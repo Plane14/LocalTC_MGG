@@ -219,16 +219,19 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
                 a1, a2 = max(a1, a2), min(a1, a2)
             speed = int(f[27]) if len(f) > 27 and f[27].isdigit() else 0
             center_pos = None
-            if len(f) > 32 and f[31] and nav is not None:
-                # X-Plane reorganises the ARINC record: column 31 is the RF arc-center fix identifier and 32 its region.
-                center_pos = nav.position(f[31], f[32], icao)
+            if len(f) > 31 and f[30] and nav is not None:
+                # X-Plane reorganises the ARINC record: column 30 is the RF arc-center fix identifier and 31 its region.
+                center_pos = nav.position(f[30], f[31], icao)
+            course_deg, course_true = _course(f[20])
+            route_distance_m, route_minutes = _route_distance(f[21])
             point = ApproachFix(ident=fix, lat=pos[0] if pos else None, lon=pos[1] if pos else None,
-                                leg_type=LEG_TYPES.get(f[11], 0), course_deg=_course(f[20]),
-                                route_distance_m=_route_distance(f[21]), course_true=f[9].upper().startswith("T"),
+                                leg_type=LEG_TYPES.get(f[11], 0), course_deg=course_deg,
+                                route_distance_m=route_distance_m, route_minutes=route_minutes, course_true=course_true,
                                 altitude={"above": "at_or_above", "below": "at_or_below"}.get(alt_kind, alt_kind),
                                 alt1_ft=a1, alt2_ft=a2 if alt_kind == "between" else 0, speed_kt=speed,
                                 vertical_angle_deg=_vertical_angle(f[28]) if len(f) > 28 else 0.0,
-                                turn_direction={"L": 1, "R": 2}.get(f[12], 0),
+                                fly_over=len(f) > 8 and f[8][1:2].upper() == "Y",
+                                turn_direction={"L": 1, "R": 2}.get(f[9].upper()[:1], 0),
                                 arc_center_lat=center_pos[0] if center_pos else None,
                                 arc_center_lon=center_pos[1] if center_pos else None)
             if route == "A":
@@ -260,23 +263,33 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
     return out
 
 
-def _course(value: str) -> float:
-    """ARINC's four-character magnetic course in tenths (or a plain decimal in abbreviated rows)."""
-    value = value.strip()
+def _course(value: str) -> tuple[float, bool]:
+    """ARINC's 0.1-degree course field; a trailing T marks a true course."""
+    value = value.strip().upper()
+    if not value:
+        return 0.0, False
+    true = value.endswith("T")
+    if true:
+        value = value[:-1].strip()
     if not value or not value.replace(".", "", 1).isdigit():
-        return 0.0
+        return 0.0, true
     try:
-        return float(value) / 10.0 if len(value) == 4 and "." not in value else float(value)
+        return (float(value) / 10.0 if len(value) == 4 and "." not in value else float(value)) % 360.0, true
     except ValueError:
-        return 0.0
+        return 0.0, true
 
 
-def _route_distance(value: str) -> float:
-    """ARINC route/holding distance in tenths of a nautical mile, returned in metres (blank/time encodings: zero)."""
-    value = value.strip()
+def _route_distance(value: str) -> tuple[float, bool]:
+    """ARINC route/holding distance in metres, or minutes when its leading T marks a time leg."""
+    value = value.strip().upper()
+    if value.startswith("T"):
+        try:
+            return float(value[1:]) / 10.0, True
+        except ValueError:
+            return 0.0, True
     if len(value) != 4 or not value.isdigit():
-        return 0.0
-    return int(value) * 0.1 * 1852.0
+        return 0.0, False
+    return int(value) * 0.1 * 1852.0, False
 
 
 def _vertical_angle(value: str) -> float:

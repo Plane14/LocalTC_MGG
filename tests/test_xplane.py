@@ -409,10 +409,13 @@ def test_rf_arc_center_from_cifp(tmp_path):
     fields[2] = "I09"
     fields[4] = "ENDRF"
     fields[5] = "K1"
+    fields[8] = "XYAA"
+    fields[9] = "R"
     fields[11] = "RF"
-    fields[12] = "R"
-    fields[31] = "CTRFX"
-    fields[32] = "K1"
+    fields[20] = "0900T"
+    fields[21] = "T010"
+    fields[30] = "CTRFX"
+    fields[31] = "K1"
     path = root / "Resources" / "default data" / "CIFP" / "KTST.dat"
     path.write_text("APPCH:" + ",".join(fields) + ";\n", encoding="utf-8")
 
@@ -424,6 +427,7 @@ def test_rf_arc_center_from_cifp(tmp_path):
     app = procedures(root, "KTST", Nav()).approaches[0]
     fix = app.final[0]
     assert fix.leg_type == 17 and fix.turn_direction == 2
+    assert fix.fly_over and fix.course_true and fix.course_deg == 90.0 and fix.route_minutes and fix.route_distance_m == 1.0
     assert fix.arc_center_lat == 47.0 and fix.arc_center_lon == -122.0
 
 
