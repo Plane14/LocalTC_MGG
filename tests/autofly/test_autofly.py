@@ -1451,3 +1451,36 @@ def test_after_push_start_still_waits_for_the_before_start_checklist():
         await flight._taxi_out(ctx, 11.0, 0.1)
         assert any(getattr(c, "name", "") == "ENGINE_AUTO_START" for c in sent.commands)
     asyncio.run(run())
+
+
+def test_rotorcraft_shutdown_cools_at_flat_pitch_and_secures_only_when_stopped():
+    from localtc.autofly.rotorcraft import RotorcraftFlight
+    from localtc.autofly.performance import ROTORCRAFT
+
+    async def run():
+        sent = Recorder()
+        flight = RotorcraftFlight(FlightDirector(sent.send), ROTORCRAFT)
+        systems = AircraftSystems(t=1.0, rotor_rpm_pct=96.0)
+        ctx = FlightContext(own=own(t=1.0, engine_running=True), systems=systems, identity=None, engine=None)
+        await flight._shutdown(ctx, 1.0)
+        assert flight.state.detail.startswith("cooling at flat pitch")
+        assert not any(getattr(c, "name", "") == "ENGINE_AUTO_SHUTDOWN" for c in sent.commands)
+
+        await flight._shutdown(ctx, 121.1)
+        assert any(getattr(c, "name", "") == "ENGINE_AUTO_SHUTDOWN" for c in sent.commands)
+        count = len([c for c in sent.commands if getattr(c, "name", "") == "ENGINE_AUTO_SHUTDOWN"])
+        await flight._shutdown(ctx, 122.0)
+        assert len([c for c in sent.commands if getattr(c, "name", "") == "ENGINE_AUTO_SHUTDOWN"]) == count
+        await flight._shutdown(ctx, 126.1)
+        assert len([c for c in sent.commands if getattr(c, "name", "") == "ENGINE_AUTO_SHUTDOWN"]) == count + 1
+
+        systems = AircraftSystems(t=127.0, rotor_rpm_pct=35.0)
+        ctx = FlightContext(own=own(t=127.0, engine_running=False), systems=systems, identity=None, engine=None)
+        await flight._shutdown(ctx, 127.0)
+        assert flight.state.phase != AutonomousPhase.COMPLETE
+        systems = AircraftSystems(t=128.0, rotor_rpm_pct=0.0)
+        ctx = FlightContext(own=own(t=128.0, engine_running=False), systems=systems, identity=None, engine=None)
+        await flight._shutdown(ctx, 128.0)
+        assert flight.state.phase is AutonomousPhase.COMPLETE
+        assert any(getattr(c, "name", "") == "MASTER_BATTERY_SET" and c.value == 0 for c in sent.commands)
+    asyncio.run(run())

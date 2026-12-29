@@ -18,7 +18,7 @@ a new minor version adds features, a patch fixes them.
   accelerate-stop decision point, occupied-runway and traffic deviations, go-arounds and emergency diversion calls
   rather than departing or continuing blindly. At a field with no tower it chooses the into-wind runway and announces
   rather than waiting forever for a controller who does not exist; runway length and wind limits are still respected.
-  Helicopters wait for real rotor speed where the sim publishes it, hold short of uncleared runway crossings in the
+  Helicopters wait for real rotor speed where the sim publishes it, cool at flat pitch before turbine cutoff and secure electrics only after positive or conservatively timed rotor stop,  hold short of uncleared runway crossings in the
   hover, hold high on final rather than landing without clearance, and fly the same timed holding pattern as a
   fixed-wing aircraft.
 - **Autonomous procedures and upset recovery:** with autofly on, the monitoring pilot runs the aircraft's real

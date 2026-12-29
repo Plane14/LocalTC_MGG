@@ -37,6 +37,9 @@ class RotorcraftState:
     hover_since: float = 0.0
     landed_since: float = 0.0
     shutdown_sent: bool = False
+    shutdown_t: float = -1e9
+    engine_stop_t: float = -1e9
+    engine_stop_retry_t: float = -1e9
     engine_start_sent: bool = False
     engine_start_t: float = 0.0
     route_index: int = 0
@@ -497,10 +500,44 @@ class RotorcraftFlight:
             self._transition(AutonomousPhase.SHUTDOWN, t, "shutting down")
 
     async def _shutdown(self, ctx: FlightContext, t: float) -> None:
+        """Cool at flat pitch before fuel cutoff; retry a stop command the model ignores.
+
+        A helicopter turbine is not chopped the instant the skids touch: the POH-shaped sequence is flat pitch and
+        friction/governor discipline, then roughly two minutes at idle before the fuel control is closed. The time is
+        deliberately conservative and starts when the controller first unloads the rotor, because X-Plane and MSFS do
+        not expose every model's collective-position or idle-ITT evidence.
+        """
         if not self.state.shutdown_sent:
-            await self.director.engine_shutdown()
             self.state.shutdown_sent = True
+            self.state.shutdown_t = t
+            await self.director.collective(0.0)
+            await self.director.cyclic(0.0, 0.0, t)
+            await self.director.pedals(0.0, t)
+            await self.director.parking_brake(True)
+            self.state.detail = "cooling at flat pitch before shutdown"
+            return
+        rotor = float(getattr(ctx.systems, "rotor_rpm_pct", 100.0) or 0.0) if ctx.systems is not None else 100.0
+        cooled = t - self.state.shutdown_t >= 120.0 or 0.0 < rotor < 30.0
+        if ctx.own.engine_running and not cooled:
+            self.state.detail = f"cooling at flat pitch, {max(0, int(120.0 - (t - self.state.shutdown_t)))} seconds"
+            return
         if ctx.own.engine_running:
+            # Stock shutdown events are not universal. The five-second retry is bounded evidence, not a toggle storm:
+            # a model that ignores the first command gets another, while one that cuts late is left to spool down.
+            if self.state.engine_stop_t < 0:
+                self.state.engine_stop_t = t
+                self.state.engine_stop_retry_t = t
+                await self.director.engine_shutdown()
+            elif t - self.state.engine_stop_retry_t >= 5.0:
+                self.state.engine_stop_retry_t = t
+                await self.director.engine_shutdown()
+            self.state.detail = "rotor winding down"
+            return
+        # Positive stopped evidence is preferred. Where a model publishes no rotor speed at all, forty-five seconds
+        # after the stop command is the conservative timeout before securing the electrics.
+        rotor_stopped = rotor <= 1.0
+        timeout_stopped = self.state.engine_stop_t >= 0 and t - self.state.engine_stop_t >= 45.0
+        if not (rotor_stopped or timeout_stopped):
             self.state.detail = "rotor winding down"
             return
         engines = int(getattr(ctx.systems, "engine_count", 0) or 1) if ctx.systems is not None else 1
