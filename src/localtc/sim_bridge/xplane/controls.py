@@ -281,16 +281,23 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
         except ValueError:
             return []
         return [Write(ACT + "fuel_pump_on", 1 if value else 0, engine - 1)]
-    if name.startswith("FUEL_SELECTOR_") and name.endswith("_ALL"):
+    if name.startswith("FUEL_SELECTOR_"):
+        tail = name.removeprefix("FUEL_SELECTOR_")
+        engine_text, _, position = tail.partition("_")
         try:
-            engine = int(name.removeprefix("FUEL_SELECTOR_").removesuffix("_ALL"))
+            engine = int(engine_text)
         except ValueError:
             return []
+        values = {"OFF": 0, "LEFT": 1, "CENTER": 2, "RIGHT": 3, "ALL": 4,
+                  "LEFT_MAIN": 1, "RIGHT_MAIN": 3, "LEFT_AUX": 1, "RIGHT_AUX": 3, "LEFT_TIP": 1, "RIGHT_TIP": 3}
+        if position not in values:
+            return []
+        value = values[position]
         if engine == 1:
-            return [Write("sim/cockpit2/fuel/fuel_tank_selector_left", 4),
-                    Write("sim/cockpit2/fuel/fuel_tank_selector", 4)]
+            return [Write("sim/cockpit2/fuel/fuel_tank_selector_left", value),
+                    Write("sim/cockpit2/fuel/fuel_tank_selector", value)]
         if engine == 2:
-            return [Write("sim/cockpit2/fuel/fuel_tank_selector_right", 4)]
+            return [Write("sim/cockpit2/fuel/fuel_tank_selector_right", value)]
         return []
 
     if name == "NAV1_RADIO_SET_HZ":

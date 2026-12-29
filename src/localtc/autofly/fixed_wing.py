@@ -163,6 +163,7 @@ class FixedWingState:
     limit_step_t: float = 0.0
     engine_limit_detail: str = ""
     fuel_transfer_t: float = -1e9
+    fuel_selector_switch_t: dict[int, float] = field(default_factory=dict)
     takeoff_power_t: float = -1e9
     configured: str = ""
     go_arounds: int = 0
@@ -2754,6 +2755,41 @@ class FixedWingFlight:
         await self.director.write("sim/cockpit2/fuel/transfer_pump_left", 1.0, force=True)
         await self.director.write("sim/cockpit2/fuel/transfer_pump_right", 1.0, force=True)
 
+
+    async def _manage_fuel_tanks(self, ctx: FlightContext, t: float) -> None:
+        """Move a side selector off a wing tank that has run dry, staying inside that tank family's own grammar.
+
+        Only direct side selections are judged here: ALL/BOTH already feed everything, OFF and crossfeed/isolate are
+        deliberate plumbing, and centre/auxiliary-only plumbing cannot honestly be judged from the two side gauges.
+        """
+        systems = ctx.systems
+        if systems is None or not ctx.own.engine_running:
+            return
+        count = max(1, min(4, int(systems.engine_count or 1)))
+        selectors = tuple(systems.fuel_selectors or ())
+        left = float(systems.fuel_left_gal or 0.0)
+        right = float(systems.fuel_right_gal or 0.0)
+        if max(left, right) <= 0.0:
+            return  # zero/zero is unavailable telemetry on many models, not two dry wings
+        mirrors = {"left": "right", "right": "left", "left_main": "right_main", "right_main": "left_main",
+                   "left_aux": "right_aux", "right_aux": "left_aux", "left_tip": "right_tip", "right_tip": "left_tip"}
+        for engine in range(1, count + 1):
+            if engine - 1 >= len(selectors):
+                continue
+            selected = selectors[engine - 1]
+            if selected not in mirrors or t - self.state.fuel_selector_switch_t.get(engine, -1e9) < 20.0:
+                continue
+            left_side = selected.startswith("left")
+            this, other = (left, right) if left_side else (right, left)
+            if other <= 2.0 or not (this < 1.0 or this < other * 0.25):
+                continue
+            want = mirrors[selected]
+            self.state.fuel_selector_switch_t[engine] = t
+            await self.director.fuel_selector_position(engine, want)
+            side = "left" if left_side else "right"
+            self.state.detail = f"{side} tank low: selector {engine} to {want.replace('_', ' ')}"
+            log.info("Autonomous fuel selector %s to %s (%.1f gal this side, %.1f other)", engine, want, this, other)
+
     async def _manage_altimeter(self, ctx: FlightContext, t: float) -> None:
         """Standard above the transition, the airport's QNH below it: the autopilot's feet must be ATC's feet."""
         if t - self.state.altimeter_t < 2.0:
@@ -3030,6 +3066,7 @@ class FixedWingFlight:
         await self._manage_piston_engine(ctx)
         await self._manage_turboprop_condition(ctx)
         await self._manage_fuel_transfer(ctx, t)
+        await self._manage_fuel_tanks(ctx, t)
         await self._manage_altimeter(ctx, t)
         await self._manage_transponder(ctx, t)
         if self.state.phase is AutonomousPhase.INIT:

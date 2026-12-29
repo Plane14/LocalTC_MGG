@@ -1378,3 +1378,25 @@ def test_xplane_feeder_transfer_pumps_are_put_in_auto_once_running():
     sent.commands.clear()
     asyncio.run(flight._manage_fuel_transfer(ctx, 20.0))
     assert not sent.commands  # the pump mode is re-asserted only on the gauge's cadence, not every frame
+
+
+def test_fuel_selector_moves_off_a_dry_side_and_respects_mirror_family():
+    sent = Recorder()
+    flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+    systems = AircraftSystems(t=1.0, engine_type=0, engine_count=2, engines_running=2,
+                              fuel_left_gal=0.2, fuel_right_gal=18.0,
+                              fuel_selectors=("left_main", "right_main"))
+    ctx = FlightContext(own=own(engine_running=True), systems=systems, identity=None, engine=None)
+    asyncio.run(flight._manage_fuel_tanks(ctx, 10.0))
+    switches = [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name.startswith("FUEL_SELECTOR")]
+    assert [c.name for c in switches] == ["FUEL_SELECTOR_1_RIGHT_MAIN"]
+    sent.commands.clear()
+    asyncio.run(flight._manage_fuel_tanks(ctx, 20.0))
+    assert not [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name.startswith("FUEL_SELECTOR")]
+
+    left = translate(SendSimEvent(name="FUEL_SELECTOR_1_LEFT", value=0))
+    right = translate(SendSimEvent(name="FUEL_SELECTOR_2_RIGHT", value=0))
+    assert [w.dataref for w in left] == ["sim/cockpit2/fuel/fuel_tank_selector_left",
+                                          "sim/cockpit2/fuel/fuel_tank_selector"]
+    assert [w.value for w in left] == [1, 1]
+    assert right == [Write("sim/cockpit2/fuel/fuel_tank_selector_right", 3)]

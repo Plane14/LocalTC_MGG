@@ -49,6 +49,12 @@ def test_the_switches_as_aircraft_systems():
     assert (s.surface_left_aileron_deg, s.surface_right_aileron_deg, s.surface_elevator_deg,
             s.surface_rudder_deg) == (8.0, -7.0, -5.0, 6.0)
 
+    v = v | {"fuel_tank_kg": [30.0, 400.0], "fuel_selector_left": 1, "fuel_selector_right": 3}
+    s = dr.systems(v, 1.0)
+    assert s.fuel_left_gal == round(30 * 2.204623 / 6.7, 1)
+    assert s.fuel_right_gal == round(400 * 2.204623 / 6.7, 1)
+    assert s.fuel_selectors == ("left", "right")
+
 
 def test_the_callsigns_type_is_the_maker_in_the_aircrafts_name():
     ident = dr.identity({"icao": "B738", "tail": "n816nn", "name": "Boeing 737-800"}, 0.0)

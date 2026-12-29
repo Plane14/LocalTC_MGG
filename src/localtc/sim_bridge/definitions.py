@@ -188,6 +188,12 @@ AIRCRAFT_MORE: tuple[Datum, ...] = (
     Datum("engine_type", "ENGINE TYPE", "Enum", I32),
     Datum("engine_count", "NUMBER OF ENGINES", "Number", I32),
     Datum("fuel_capacity_gal", "FUEL TOTAL CAPACITY", "gallons"),
+    Datum("fuel_left_gal", "FUEL LEFT QUANTITY", "gallons"),
+    Datum("fuel_right_gal", "FUEL RIGHT QUANTITY", "gallons"),
+    Datum("fuel_sel1", "FUEL TANK SELECTOR:1", "Enum", I32),
+    Datum("fuel_sel2", "FUEL TANK SELECTOR:2", "Enum", I32),
+    Datum("fuel_sel3", "FUEL TANK SELECTOR:3", "Enum", I32),
+    Datum("fuel_sel4", "FUEL TANK SELECTOR:4", "Enum", I32),
     Datum("elevator_trim_pct", "ELEVATOR TRIM PCT", "percent"),
     Datum("aileron_trim_pct", "AILERON TRIM PCT", "percent"),
     Datum("rudder_trim_pct", "RUDDER TRIM PCT", "percent"),
@@ -430,6 +436,17 @@ def _extra(raw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _msfs_fuel_selector(value) -> str:
+    names = {0: "off", 1: "all", 2: "left", 3: "right", 4: "left_aux", 5: "right_aux", 6: "center", 7: "center2",
+             8: "center3", 9: "external1", 10: "external2", 11: "right_tip", 12: "left_tip", 13: "crossfeed",
+             14: "crossfeed_left", 15: "crossfeed_right", 16: "both", 17: "external", 18: "isolate",
+             19: "left_main", 20: "right_main"}
+    try:
+        return names.get(int(value), "unknown")
+    except (TypeError, ValueError, OverflowError):
+        return "unknown"
+
+
 def _more(raw: dict[str, Any]) -> dict[str, Any]:
     if not raw:
         return {}
@@ -451,6 +468,9 @@ def _more(raw: dict[str, Any]) -> dict[str, Any]:
         "engine_type": int(raw.get("engine_type", -1)),
         "fuel_capacity_lb": float(round(raw.get("fuel_capacity_gal", 0.0)
                                         * (6.7 if int(raw.get("engine_type", -1)) in (1, 3, 5) else 6.0), 1)),
+        "fuel_left_gal": round(float(raw.get("fuel_left_gal", 0.0)), 1),
+        "fuel_right_gal": round(float(raw.get("fuel_right_gal", 0.0)), 1),
+        "fuel_selectors": tuple(_msfs_fuel_selector(raw.get(f"fuel_sel{i}")) for i in range(1, 5)),
         "fuel_tank_capacities_gal": tuple(round(float(raw.get(f"fuel_{key}_capacity_gal", 0.0)), 2)
                                           for key, _name in MSFS_FUEL_TANKS),
         "fuel_system_capacities_gal": tuple(round(float(raw.get(f"fuel_system_{index}_capacity_gal", 0.0)), 2)

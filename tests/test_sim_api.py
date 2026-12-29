@@ -166,3 +166,11 @@ def test_msfs_control_surface_signs_are_the_checklist_convention():
     assert decoded["surface_right_aileron_deg"] == -5.7
     assert decoded["surface_elevator_deg"] == -11.5
     assert decoded["surface_rudder_deg"] == -17.2
+
+
+def test_msfs_fuel_selector_codes_are_normalized():
+    from localtc.sim_bridge.definitions import _msfs_fuel_selector
+
+    assert _msfs_fuel_selector(2) == "left"
+    assert _msfs_fuel_selector(20) == "right_main"
+    assert _msfs_fuel_selector(99) == "unknown"

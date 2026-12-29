@@ -126,6 +126,10 @@ SYSTEMS = {
     "prop_rpm": "sim/cockpit2/engine/indicators/prop_speed_rpm",
     "prop_design_rpm": "sim/aircraft/prop/acf_des_rpm_prp",
     "condition_ratio": "sim/cockpit2/engine/actuators/mixture_ratio",
+    "fuel_tank_kg": "sim/flightmodel/weight/m_fuel",
+    "fuel_selector": "sim/cockpit2/fuel/fuel_tank_selector",
+    "fuel_selector_left": "sim/cockpit2/fuel/fuel_tank_selector_left",
+    "fuel_selector_right": "sim/cockpit2/fuel/fuel_tank_selector_right",
     "aileron_surface_deg": "sim/flightmodel2/wing/aileron1_deg",
     "elevator_surface_deg": "sim/flightmodel2/wing/elevator1_deg",
     "rudder_surface_deg": "sim/flightmodel2/wing/rudder1_deg",
@@ -252,6 +256,19 @@ def ownship(v: dict[str, Any], t: float) -> OwnshipState | None:
     )
 
 
+def _xplane_selector(value) -> str:
+    return {0: "off", 1: "left", 2: "center", 3: "right", 4: "all", 5: "aft"}.get(int(value or 0), "unknown")
+
+
+def _xplane_fuel_selectors(v: dict[str, Any], count: int) -> list[str]:
+    count = max(1, min(4, int(count or 1)))
+    if count == 1:
+        return [_xplane_selector(v.get("fuel_selector"))]
+    out = [_xplane_selector(v.get("fuel_selector_left")), _xplane_selector(v.get("fuel_selector_right"))]
+    master = _xplane_selector(v.get("fuel_selector"))
+    return (out + [master] * count)[:count]
+
+
 def _index(values, index: int):
     """One array element rounded for telemetry, or None when X-Plane did not publish the array/index."""
     if not isinstance(values, list) or index >= len(values):
@@ -317,6 +334,12 @@ def systems(v: dict[str, Any], t: float) -> AircraftSystems:
         rudder_trim_pct=round(_num(v, "rudder_trim") * 100.0, 1),
         engine_count=count, engine_type=kind,
         engine_condition_ratio=tuple(round(float(x), 2) for x in (v.get("condition_ratio") or [])[:4]),
+        fuel_left_gal=round(float((v.get("fuel_tank_kg") or [0.0])[0] if isinstance(v.get("fuel_tank_kg"), list) else 0.0)
+                            * LB_PER_KG / (6.7 if kind in (1, 3, 5) else 6.0), 1),
+        fuel_right_gal=round(float((v.get("fuel_tank_kg") or [0.0, 0.0])[1]
+                                   if isinstance(v.get("fuel_tank_kg"), list) and len(v.get("fuel_tank_kg")) > 1 else 0.0)
+                             * LB_PER_KG / (6.7 if kind in (1, 3, 5) else 6.0), 1),
+        fuel_selectors=tuple(_xplane_fuel_selectors(v, count)),
         fuel_capacity_lb=round(_num(v, "fuel_capacity_kg") * LB_PER_KG, 1),
         fuel_tank_ratios=tuple(round(float(x), 4) for x in (v.get("fuel_tank_ratios") or [])[:9]),
         fuel_tank_capacities_gal=tuple(

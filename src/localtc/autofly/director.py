@@ -8,6 +8,7 @@ Continuous axes are slewed like a hand moving a control, not stepped, following 
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import Awaitable, Callable
 
@@ -362,6 +363,13 @@ class FlightDirector:
         """One light aircraft's tank selector to its normal all/both feed before start."""
         engine = max(1, min(4, int(engine)))
         await self.send(f"FUEL_SELECTOR_{engine}_ALL", 0, force=True)
+
+    async def fuel_selector_position(self, engine: int, position: str) -> None:
+        """One engine's fuel selector to a documented side/tank position ("left", "right_main", ...)."""
+        engine = max(1, min(4, int(engine)))
+        name = re.sub(r"[^A-Z0-9]+", "_", position.strip().upper())
+        if re.fullmatch(r"[A-Z0-9_]+", name):
+            await self.send(f"FUEL_SELECTOR_{engine}_{name}", 0, force=True)
 
     async def mixture_engine(self, engine: int, position: float) -> None:
         engine = max(1, min(4, int(engine)))

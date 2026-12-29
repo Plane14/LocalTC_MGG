@@ -180,6 +180,9 @@ class AircraftSystems(Event, tag="aircraft_systems"):
     engine_count: int = 0
     engine_type: int = -1
     fuel_capacity_lb: float = 0.0
+    fuel_left_gal: float = 0.0  # usable quantity on the left side where the sim publishes it
+    fuel_right_gal: float = 0.0
+    fuel_selectors: tuple[str, ...] = ()  # normalized per engine: off/all/left/right/center/other/unknown
     fuel_tank_ratios: tuple[float, ...] = ()  # X-Plane's tank capacity shares, for direct refuelling writes
     # MSFS's legacy tank capacities in gallons (centre, centre2/3, mains, auxiliaries, tips, externals); X-Plane's
     # decoded the same way where its ratios and total capacity are known. Empty where the sim does not publish them.
