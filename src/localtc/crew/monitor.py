@@ -62,6 +62,7 @@ from localtc.sim_api import (
     PttPressed,
     PttReleased,
     ReadbackEvaluated,
+    SetSimVar,
     Transcript,
 )
 from localtc.sim_api.geo import haversine_nm
@@ -293,7 +294,7 @@ class Monitor(WatchMixin):
         self.talks_first = True  # [crew] talks_first: the copilot's own words (not callouts, checklists or warnings)
         self.answering = False  # (set while it answers the pilot: an answer is never held back)
         self.checklist_events: list = []  # ChecklistState, for the app and the replay
-        self.direct_commands: list[Command] = []  # time-critical physical steps, sent at once rather than behind speech
+        self.direct_commands: list = []  # time-critical physical steps, sent at once rather than behind speech
         self.handoff: tuple[float, Any] | None = None  # (when, the facility ATC sent the flight to)
         self._online_told_to: tuple[float, str] | None = None  # (when, the LocalTC station) said off an online network
         self.cleared_alt: int | None = None
@@ -1827,11 +1828,21 @@ the card reached the line, so an authored copilot action waits for the engine it
         return "flight control" in text and any(w in text for w in ("free", "correct", "full")) \
             and not any(w in text for w in ("lock", "gust"))
 
-    def _control_sweep_commands(self, pr: Progress) -> list[Command]:
+    def _control_sweep_commands(self, pr: Progress) -> list:
         """The control positions of the sweep step as simulator axis events, always centring the other axes."""
-        aileron, elevator, rudder = CONTROL_SWEEP_STEPS[max(0, min(pr.control_sweep_step, len(CONTROL_SWEEP_STEPS) - 1))]
-        return [Command("sim_event", str(value), event)
-                for event, value in (("AILERON_SET", aileron), ("ELEVATOR_SET", elevator), ("RUDDER_SET", rudder))]
+        step = max(0, min(pr.control_sweep_step, len(CONTROL_SWEEP_STEPS) - 1))
+        aileron, elevator, rudder = CONTROL_SWEEP_STEPS[step]
+        out = [Command("sim_event", str(value), event)
+               for event, value in (("AILERON_SET", aileron), ("ELEVATOR_SET", elevator), ("RUDDER_SET", rudder))]
+        if step == len(CONTROL_SWEEP_STEPS) - 1:
+            # X-Plane's axis translation works through joystick override flags. The final centre writes are followed
+            # by explicit releases; otherwise a successful check would leave the pilot's own yoke dead at zero.
+            out += [SetSimVar(name=name, unit="number", value=0.0) for name in (
+                "sim/joystick/yoke_pitch_ratio", "sim/joystick/yoke_roll_ratio", "sim/joystick/yoke_heading_ratio",
+                "sim/flightmodel2/controls/heading_ratio")]
+            out += [SetSimVar(name=f"sim/operation/override/{name}", unit="number", value=0.0) for name in (
+                "override_joystick_pitch", "override_joystick_roll", "override_joystick_heading")]
+        return out
 
     def _advance(self, t: float, opener: str = "") -> None:
         """Read on from the line ``progress.index``: the copilot's own side answered (and set), what it sees checked;

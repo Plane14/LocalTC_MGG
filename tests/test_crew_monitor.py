@@ -686,4 +686,9 @@ def test_auto_checklist_physically_sweeps_the_flight_controls():
     assert any(o.name == "AILERON_SET" and o.value == -16383 for o in events)
     assert any(o.name == "ELEVATOR_SET" and o.value == 16383 for o in events)
     assert any(o.name == "RUDDER_SET" and o.value == -16383 for o in events)
+    releases = [o for o in out if isinstance(o, SetSimVar) and o.name.startswith("sim/operation/override/")]
+    assert {o.name for o in releases} == {"sim/operation/override/override_joystick_pitch",
+                                          "sim/operation/override/override_joystick_roll",
+                                          "sim/operation/override/override_joystick_heading"}
+    assert all(o.value == 0.0 for o in releases)
     assert pm.monitor.progress is None

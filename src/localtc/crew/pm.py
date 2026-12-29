@@ -400,6 +400,9 @@ class PilotMonitoring:
         commands = self.monitor.direct_commands
         self.monitor.direct_commands = []
         for cmd in commands:
+            if isinstance(cmd, SimCommand):
+                out.append(cmd)
+                continue
             if cmd.action in self.hands_off or cmd.action in self.cockpit.dead:
                 continue
             planned = plan(cmd, self.cockpit)
