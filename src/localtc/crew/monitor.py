@@ -1928,6 +1928,30 @@ the card reached the line, so an authored copilot action waits for the engine it
         since = self._turbine_idle_since if self._turbine_idle_since is not None else t
         return t - since < self._turbine_cooldown_s(systems, self.title, self.aircraft_model)
 
+    def _battery_cutoff_pending(self, line, checklist_phase: str) -> bool:
+        """A shutdown battery cutoff reached while any combustion engine (or turning rotor) is still alive.
+
+        The battery contactor is not merely another switch on a real power-down card: switching it away while a fuel-
+        burning engine is still running removes the alternators' load path and, on study-level aircraft, kills the
+        engine's own electrics before shutdown. Electric powertrains are excepted: their battery *is* the power
+        cutoff, so waiting for combustion would hold the card forever.
+        """
+        systems = self.c.systems
+        if systems is None or checklist_phase not in ("parking", "securing"):
+            return False
+        text = f"{line.challenge} {line.response}".lower()
+        battery = "battery" in text or "batteries" in text
+        if line.action is not None and "BAT" in str(line.action[0]).upper():
+            try:
+                battery = float(line.action[1]) <= 0.2 or battery
+            except (TypeError, ValueError):
+                battery = True
+        if not battery or not re.search(r"\b(?:off|cut\s*off|disconnect(?:ed)?)\b", text):
+            return False
+        if int(systems.engine_type if systems.engine_type is not None else -1) != 6 and systems.engines_running > 0:
+            return True
+        return float(systems.rotor_rpm_pct or 0.0) > 1.0
+
     def _procedure_pending(self, line, pr: Progress, t: float) -> bool:
         """Whether this line's own procedure time is still ahead: a start threshold or a shutdown cooldown."""
         if pr.index in pr.procedure_done:
@@ -1939,6 +1963,8 @@ the card reached the line, so an authored copilot action waits for the engine it
         if self.checklist_mode != "challenge" and self._reference_pending(line):
             return True
         if self._turbine_cutoff_pending(line, pr.checklist.phase, t):
+            return True
+        if self._battery_cutoff_pending(line, pr.checklist.phase):
             return True
         dwell = self._cooldown_seconds(line)
         if dwell and pr.checklist.phase in ("parking", "securing"):

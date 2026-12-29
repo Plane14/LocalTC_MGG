@@ -813,3 +813,18 @@ def test_turbine_cutoff_is_immediate_once_the_cooling_time_has_elapsed():
     fly(pm, [own(1.0), own(62.0)])
     pm.observe(IntercomHeard(t=63, text="parking checklist"))
     assert pm.monitor.progress is None
+
+
+def test_shutdown_battery_cutoff_waits_until_combustion_is_out():
+    from localtc.crew.checklist_db import Line
+
+    pm = crew()
+    line = Line("Battery", "OFF", action=("MASTER_BATTERY_SET", 0))
+    pm.monitor.c.systems = systems(1.0, engines_running=1, engine_type=1)
+    assert pm.monitor._battery_cutoff_pending(line, "securing")
+    pm.monitor.c.systems = systems(1.0, engines_running=0, engine_type=1)
+    assert not pm.monitor._battery_cutoff_pending(line, "securing")
+    pm.monitor.c.systems = systems(1.0, engines_running=1, engine_type=6)  # the battery is the power cutoff
+    assert not pm.monitor._battery_cutoff_pending(line, "securing")
+    pm.monitor.c.systems = systems(1.0, engines_running=0, engine_type=6, rotor_rpm_pct=20.0)
+    assert pm.monitor._battery_cutoff_pending(line, "securing")
