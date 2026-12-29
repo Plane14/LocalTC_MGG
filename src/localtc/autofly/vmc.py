@@ -45,6 +45,6 @@ def convective_at(engine, icao: str) -> bool:
     if weather is None:
         return False
     for phenomenon in weather.phenomena:
-        if phenomenon.descriptor == "TS" or phenomenon.kind in ("GR", "GS"):
+        if phenomenon.descriptor == "TS" or phenomenon.kind in ("GR", "GS", "TS"):
             return True
     return False

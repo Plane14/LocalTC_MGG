@@ -401,7 +401,7 @@ def metar_sky(raw: str) -> tuple[tuple[Layer, ...] | None, int | None]:
     return (layers, None) if layers else (None, None)
 
 
-METAR_WEATHER = re.compile(r"(?:^|\s)([-+]?)(TS|FZ|SH)?(RA|DZ|SN|SG|FG|BR|HZ|FU)(?=\s|$)")
+METAR_WEATHER = re.compile(r"(?:^|\s)([-+]?)(TS|FZ|SH)?(RA|DZ|SN|SG|FG|BR|HZ|FU|GR|GS|PL|TS)(?=\s|$)")
 
 
 def metar_weather(raw: str) -> tuple[Phenomenon, ...] | None:
