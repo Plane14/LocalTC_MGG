@@ -40,7 +40,7 @@ a new minor version adds features, a patch fixes them.
   cleared side and rejoin the landing final instead of flying the instrument runway into the ground. The aircraft
   goes around when the runway environment is not visible at the approach minima, holds a non-precision MDA until
   visual reference, flies circling patterns at their category radius without re-entering after a missed approach and
-  descends only once joining the landing final, goes around or escapes with max power in low-level windshear, observes density-altitude takeoff
+  descends only once joining the landing final, rejects an unstabilized final for sink rate or bank as well as position and speed with tighter gates below five hundred feet, goes around or escapes with max power in low-level windshear, observes density-altitude takeoff
   performance, slows to penetration speed in measured vertical drafts and rough air, follows direct clearances and approved weather deviations, flies holding turns at standard rate, and recovers nose-low/nose-high, excess-bank,
   excess-sink, overspeed and autopilot-dropout upsets power-roll-pitch in the right order, and detects stall by horn,
   alpha or book speed before flying stall, spin and fast-spiral recoveries as distinct regimes.
