@@ -613,6 +613,30 @@ class FixedWingFlight:
                     introduce = values[0]
         return introduce, cut
 
+    def _start_order(self, ctx: FlightContext, count: int, kind: int) -> list[int]:
+        """The checklist's first explicitly numbered start engine where the card names one, then the type habit."""
+        preferred = 0
+        for phase, lines in (ctx.checklist_cards or {}).values():
+            if phase not in ("before_start", "engine_start", "after_start") and "start" not in phase:
+                continue
+            for line in lines or ():
+                text = f"{line.get('challenge', '')} {line.get('response', '')}".lower()
+                if not re.search(r"start|starter|ignition|condition lever|fuel lever|master", text):
+                    continue
+                explicit = re.search(r"\bengine\s+(one|two|three|four|1|2|3|4)\b", text) \
+                    or re.search(r"\b(?:engine|eng|starter|ignition|fuel)\s*#?\s*([1-4])\b", text)
+                if explicit:
+                    value = explicit.group(1)
+                    preferred = int(value) if value.isdigit() else {"one": 1, "two": 2, "three": 3, "four": 4}[value]
+                    break
+            if preferred:
+                break
+        order = self._engine_start_order(count, kind, ctx.identity)
+        if preferred in order:
+            order.remove(preferred)
+            return [preferred] + order
+        return order
+
     @classmethod
     def _engine_start_order(cls, count: int, kind: int, identity) -> list[int]:
         """The first engine by the type's procedure; transport twins commonly start the right side first."""
@@ -661,7 +685,7 @@ class FixedWingFlight:
             self.state.detail = "resting the starter"
             return True
         if self.state.start_engine <= 0:
-            order = self._engine_start_order(count, kind, ctx.identity)
+            order = self._start_order(ctx, count, kind)
             remaining = [idx for idx in order if idx not in self.state.started_engines]
             if len(self.state.started_engines) < running:
                 # Joined with part of the start already done: per-engine telemetry says which ones, where it can.

@@ -1786,3 +1786,15 @@ def test_aircraft_card_start_thresholds_override_the_type_fallback():
         assert any(isinstance(c, SendSimEvent) and c.name == "SET_FUEL_VALVE_ENG1" and c.value == 1 for c in sent.commands)
 
     asyncio.run(run())
+
+
+def test_checklist_first_numbered_engine_overrides_the_type_start_order():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    identity = SimpleNamespace(atc_model="A320", title="Airbus A320")
+    cards = {"before_start": ("before_start", (
+        {"challenge": "ENGINE ONE MASTER", "response": "ON"},
+    ))}
+    ctx = FlightContext(own=own(), systems=None, identity=identity, engine=None, checklist_cards=cards)
+    assert flight._start_order(ctx, 2, 1) == [1, 2]
+    ctx.checklist_cards = {}
+    assert flight._start_order(ctx, 2, 1) == [2, 1]
