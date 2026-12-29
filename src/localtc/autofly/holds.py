@@ -63,6 +63,13 @@ def headwind_kt(course: float, own) -> float:
     return -wind_kt * math.cos(math.radians(toward - course))
 
 
+
+def holding_turn_seconds(own) -> float:
+    """Seconds for the racetrack half-turn: standard rate, or the rate a 25-degree bank gives at high speed."""
+    speed = max(70.0, float(getattr(own, "tas_kt", 0.0) or getattr(own, "gs_kt", 0.0) or 100.0))
+    rate = min(3.0, 1091.0 * math.tan(math.radians(25.0)) / speed)
+    return 180.0 / max(1.2, rate)
+
 def outbound_seconds(hold, own) -> float:
     """The published inbound minute converted to the wind-corrected outbound leg time."""
     nominal = max(45.0, hold.leg_min * 60.0)
@@ -122,24 +129,26 @@ def timed_hold_heading(state, own, hold, t: float, wind_correct: bool = True) ->
         bearing = bearing_deg(own.lat, own.lon, hold.lat, hold.lon)
         return (bearing + clamp(-cross * 6.0, -20.0, 20.0)) % 360.0
     if state.hold_segment == "outbound_turn":
-        if elapsed >= 42.0:
+        half_turn = holding_turn_seconds(own)
+        if elapsed >= half_turn:
             state.hold_segment = "outbound"
             state.hold_segment_t = t
             return reciprocal
         # The intermediate ninety-degree line makes the assigned turn side explicit: a 180-degree autopilot
         # heading change has no shortest side and otherwise chooses it at random.
-        return wch((inbound + 90.0 * turn_sign) % 360.0 if elapsed < 20.0 else reciprocal, own)
+        return wch((inbound + 90.0 * turn_sign) % 360.0 if elapsed < half_turn / 2.0 else reciprocal, own)
     if state.hold_segment == "outbound":
         if elapsed >= outbound_seconds(hold, own):
             state.hold_segment = "inbound_turn"
             state.hold_segment_t = t
         return wch(reciprocal, own)
     if state.hold_segment == "inbound_turn":
-        if elapsed >= 42.0:
+        half_turn = holding_turn_seconds(own)
+        if elapsed >= half_turn:
             state.hold_segment = "inbound"
             state.hold_segment_t = t
             return inbound
-        return wch((reciprocal + 90.0 * turn_sign) % 360.0 if elapsed < 20.0 else inbound, own)
+        return wch((reciprocal + 90.0 * turn_sign) % 360.0 if elapsed < half_turn / 2.0 else inbound, own)
     # Inbound: close the cross-track error gently. On the next fix passage the pattern repeats.
     if dist < 0.55 or (dist < 1.4 and along > 0.12):
         state.hold_segment = "outbound_turn"
