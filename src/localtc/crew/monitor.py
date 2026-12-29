@@ -1753,10 +1753,29 @@ class Monitor(WatchMixin):
 
 
     @staticmethod
-    def _percent_threshold(text: str) -> float:
-        """The first explicit percent in a checklist line ("fuel at 25 percent N2")."""
-        found = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:%|percent)\b", text.lower())
-        return float(found.group(1)) if found else 0.0
+    def _percent_threshold(text: str, completion: bool = False) -> float:
+        """The turbine-percent threshold written in a checklist line, numeric digits or English words.
+
+        A combined line ("fuel at twenty percent, cutout at fifty-one percent") contains two procedure times: the
+        first belongs to fuel introduction, the last to completion/starter release, so ``completion`` chooses it.
+        """
+        low = text.lower()
+        found = []
+        for match in re.finditer(
+                r"\b(\d+(?:\.\d+)?)(?:\s*[-–]\s*\d+(?:\.\d+)?)?\s*(?:%|percent)\b", low):
+            found.append((match.start(), float(match.group(1))))
+        normalized = re.sub(r"[^a-z0-9%]+", " ", low.replace("-", " "))
+        words = {"ten": 10.0, "twelve": 12.0, "thirteen": 13.0, "fifteen": 15.0, "twenty": 20.0,
+                 "twenty five": 25.0, "forty": 40.0, "forty five": 45.0, "fifty": 50.0, "fifty one": 51.0,
+                 "fifty two": 52.0, "fifty six": 56.0, "sixty": 60.0, "sixty three": 63.0, "sixty five": 65.0}
+        phrases = sorted(words, key=len, reverse=True)
+        pattern = r"\b(" + "|".join(re.escape(p) for p in phrases) + r")\s*(?:percent|%)\b"
+        for match in re.finditer(pattern, normalized):
+            found.append((match.start(), words[match.group(1)]))
+        values = [value for _pos, value in sorted(found)]
+        if not values:
+            return 0.0
+        return values[-1] if completion else values[0]
 
     @staticmethod
     def _line_engine(line, text: str) -> int:
@@ -1779,7 +1798,8 @@ class Monitor(WatchMixin):
 the card reached the line, so an authored copilot action waits for the engine it names.
         """
         text = f"{line.challenge} {line.response}"
-        threshold = self._percent_threshold(text)
+        completion = bool(re.search(r"\b(?:cutout|cut\s*off|cutoff|release(?:d)?|extinguished|disengaged?)\b", text.lower()))
+        threshold = self._percent_threshold(text, completion=completion)
         systems = self.c.systems
         if not threshold or systems is None or systems.engine_type not in (1, 5):
             return False
@@ -2144,7 +2164,15 @@ the card reached the line, so an authored copilot action waits for the engine it
                 self._advance(t)
                 return
             if line.action is not None and self.checklist_mode == "auto" and self.hands:
-                if shown is not None and shown[1] is False and t - pr.asked_t >= 4.0:
+                if shown is not None and shown[1] is not False:
+                    # Visible evidence agreeing with the card is the evidence the line was waiting for: complete it,
+                    # rather than holding forever on an action that already moved the aircraft.
+                    pr.held = False
+                    pr.results[pr.index] = "ok"
+                    pr.index += 1
+                    with regions.speaking(self._region()):
+                        self._advance(t, opener=f"{run._speakable(line.challenge)}, {shown[0]}.")
+                elif shown is not None and shown[1] is False and t - pr.asked_t >= 4.0:
                     # A simulator control can miss as a real one can. Re-issue the same authored action at a modest
                     # cadence; verification still owns whether the card may move on.
                     pr.actions_sent.discard(pr.index)

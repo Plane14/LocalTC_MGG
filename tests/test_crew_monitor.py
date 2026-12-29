@@ -15,6 +15,7 @@ from localtc.crew.profiles import load_all
 from localtc.sim_api import (
     AircraftIdentity,
     AircraftSystems,
+    AircraftVars,
     AtcTransmission,
     ChecklistState,
     CrewAction,
@@ -635,6 +636,21 @@ def test_auto_checklist_performs_and_verifies_the_aircrafts_authored_action():
     assert any("complete" in w.lower() for w in said(out))
 
 
+def test_visible_authored_action_completes_when_the_aircraft_shows_it():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Test", phase="before_start",
+                     lines=(Line("TEST SWITCH", "ON", condition=("L:TEST_SWITCH", "==", 1),
+                                 action=("TEST_SWITCH_SET", 1)),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    pm.observe(IntercomHeard(t=2, text="before start checklist"))
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    out = fly(pm, [AircraftVars(t=3.0, values={"L:TEST_SWITCH": 1.0}), own(4.0), own(5.0)])
+    assert pm.monitor.progress is None
+    assert any("complete" in w.lower() for w in said(out))
+
+
 def test_auto_checklist_waits_for_the_written_engine_start_threshold():
     from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
 
@@ -758,3 +774,12 @@ def test_control_sweep_holds_when_a_surface_never_moves():
         out += fly(pm, [own(2.0 + i), systems(2.0 + i, surface_left_aileron_deg=0.0, surface_right_aileron_deg=0.0,
                                               surface_elevator_deg=0.0, surface_rudder_deg=0.0)])
     assert pm.monitor.progress is not None and pm.monitor.progress.control_failed == "roll right"
+
+
+def test_written_and_combined_turbine_start_percentages_are_the_lines_thresholds():
+    from localtc.crew.monitor import Monitor
+
+    assert Monitor._percent_threshold("FUEL LEVER OPEN AT TWENTY FIVE PERCENT N2") == 25.0
+    combined = "FUEL AT TWENTY PERCENT, STARTER CUTOUT AT FIFTY ONE PERCENT"
+    assert Monitor._percent_threshold(combined) == 20.0
+    assert Monitor._percent_threshold(combined, completion=True) == 51.0
