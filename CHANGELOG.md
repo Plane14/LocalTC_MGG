@@ -33,7 +33,7 @@ a new minor version adds features, a patch fixes them.
   legs are used where the sim's navdata has them, with their path type, fly-over termination, speed/altitude
   constraints and published vertical angle, constant-radius RF arc steering where navdata publishes the arc centre, published magnetic/true courses honoured, course/heading legs to altitude retained and terminated at their published altitude, with time/distance-terminated no-coordinate legs sequenced on their own terminators instead of trapping the procedure, altitude constraints projected back on a continuous three-degree path rather than imposed miles early,
   and simplified HF/PI course reversals that sequence only after rejoining inbound;
-  an ILS tunes NAV1, verifies the frequency before trusting the needles, keeps the
+  an ILS tunes NAV1, verifies the frequency before trusting the needles, chooses duplicate X-Plane localizer idents by runway and unwraps their encoded true course, keeps the
   vectored altitude until the localizer is established, couples approach or localizer modes only for the procedure
   actually assigned, never reverse-senses a back course, continues to the missed-approach point before turning,
   then flies the published missed-approach legs from MSFS or X-Plane navdata until ATC vectors supersede them. Circling approaches manoeuvre at their minima on the

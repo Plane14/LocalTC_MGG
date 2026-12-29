@@ -425,3 +425,19 @@ def test_rf_arc_center_from_cifp(tmp_path):
     fix = app.final[0]
     assert fix.leg_type == 17 and fix.turn_direction == 2
     assert fix.arc_center_lat == 47.0 and fix.arc_center_lon == -122.0
+
+
+def test_earth_nav_localizer_course_is_unwrapped_and_duplicate_idents_pick_the_runway(tmp_path):
+    from localtc.sim_bridge.xplane.cifp import NavData
+
+    custom = tmp_path / "Custom Data"
+    custom.mkdir()
+    (custom / "earth_fix.dat").write_text("I\n1150 Version\n99\n")
+    (custom / "earth_nav.dat").write_text(
+        "I\n1150 Version\n"
+        "4 47.42939200 -122.30805600 338 11030 25 59220.343 ISNQ KSEA 16L ILS-cat-I\n"
+        "4 47.50000000 -122.40000000 300 10950 25 26000.100 ISNQ KXXX 34R ILS-cat-I\n"
+        "99\n")
+    nav = NavData(tmp_path)
+    assert nav.navaid("ISNQ", "34R")[:3] == (47.5, -122.4, 109.5)
+    assert abs(nav.navaid("ISNQ", "16L")[4] - 180.343) < 0.001

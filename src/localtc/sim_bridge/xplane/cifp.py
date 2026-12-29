@@ -52,7 +52,8 @@ class NavData:
         self._lock = threading.Lock()
         self._fixes: dict[tuple[str, str], tuple[float, float]] | None = None
         self.localizers: dict[tuple[str, str], str] = {}  # (airport, runway) -> its ILS/LOC ident
-        self.navaids: dict[str, tuple[float, float, float, str, float]] = {}  # ident -> lat, lon, MHz, kind, course
+        self.navaids: dict[str, tuple[float, float, float, str, float]] = {}  # first ident -> lat, lon, MHz, kind, course
+        self._navaid_rows: dict[str, list[tuple[float, float, float, str, float, str, str]]] = {}
         self._vors: dict[tuple[int, int], list[tuple[float, float, float]]] = {}  # by degree: lat, lon, variation
 
     def _load(self) -> dict[tuple[str, str], tuple[float, float]]:
@@ -96,18 +97,26 @@ class NavData:
                         # magnetic bearing. Pick the column before the identifier rather than freezing one row layout.
                         freq = float(p[4]) / 100.0
                         ident = next((x for x in (p[7], p[8]) if x and not x.replace(".", "", 1).isdigit()), p[7])
-                        course = float(p[7] if ident == p[8] else p[6])
-                        self.navaids.setdefault(ident, (latlon[0], latlon[1], freq, "ils" if kind == 4 else "loc", course))
+                        course = float(p[7] if ident == p[8] else p[6]) % 360.0
+                        row = (latlon[0], latlon[1], freq, "ils" if kind == 4 else "loc", course, p[8].upper(), p[9].upper())
+                        self._navaid_rows.setdefault(ident, []).append(row)
+                        self.navaids.setdefault(ident, row[:5])
                     except (ValueError, IndexError):
                         pass
             self._fixes = fixes
             log.info("X-Plane: %d fixes and navaids", len(fixes))
             return fixes
 
-    def navaid(self, ident: str) -> tuple[float, float, float, str, float] | None:
-        """A VHF localizer/ILS by ident: lat, lon, MHz, kind and true course, where earth_nav.dat has it."""
+    def navaid(self, ident: str, runway: str = "") -> tuple[float, float, float, str, float] | None:
+        """A VHF localizer/ILS by ident and preferably runway: lat, lon, MHz, kind and true course."""
         self._load()
-        return self.navaids.get((ident or "").upper())
+        rows = self._navaid_rows.get((ident or "").upper(), ())
+        runway = (runway or "").upper()
+        if runway:
+            exact = [row for row in rows if row[6] == runway]
+            if exact:
+                return exact[0][:5]
+        return rows[0][:5] if rows else None
 
     def variation(self, lat: float, lon: float) -> float | None:
         """The magnetic variation round (lat, lon), east positive: the nearest VOR's within a few degrees."""
