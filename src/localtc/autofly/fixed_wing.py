@@ -135,6 +135,7 @@ class FixedWingState:
     start_stage_t: float = 0.0
     start_baseline_count: int = 0
     start_rest_until: float = 0.0
+    start_crank_cmd_t: float = -1e9
     fuel_checked: bool = False
     fuel_request_t: float = 0.0
     xpdr_alt_t: float = -1e9
@@ -519,6 +520,7 @@ class FixedWingFlight:
         if running >= count or (count == 1 and ctx.own.engine_running):
             if self.state.start_engine:
                 await self.director.starter(self.state.start_engine, False)
+            await self.director.throttle(0.0)  # the piston start crack is start power, not idle
             self.state.start_engine = 0
             self.state.start_stage = ""
             return False
@@ -540,20 +542,27 @@ class FixedWingFlight:
         fan = self._engine_spool(systems, engine, core=False)
         lit = running > self.state.start_baseline_count or (count == 1 and ctx.own.engine_running)
         if stage == "prepare":
-            await self.director.throttle(0.0)
+            await self.director.throttle(0.25 if kind == 0 else 0.0)
             if kind == 0:
+                await self.director.fuel_selector_open(engine)
+                await self.director.fuel_pump(engine, True)
                 await self.director.magnetos(True)
                 await self.director.mixture_engine(engine, 1.0)
             elif kind == 5:
                 await self.director.prop_pitch(1.0)
+                await self.director.turbine_ignition(engine, True)
                 await self.director.mixture_engine(engine, 0.0)  # X-Plane's condition/cutoff channel
             else:
+                await self.director.turbine_ignition(engine, True)
                 await self.director.fuel_valve(engine, False)
             await self.director.starter(engine, True)
             self.state.start_stage = "crank"
             self.state.start_stage_t = t
             return True
         if stage == "crank":
+            if t - self.state.start_crank_cmd_t >= 1.5:
+                await self.director.starter(engine, True)
+                self.state.start_crank_cmd_t = t
             if kind == 0:
                 # A piston has no N1/N2 gate: crank until the combustion count changes, with a starter duty cycle.
                 introduce = True
@@ -566,10 +575,22 @@ class FixedWingFlight:
                 self.state.start_stage = "stabilize"
                 self.state.start_stage_t = t
                 return True
+            if kind == 0:
+                # A fuel-injected piston engine is cranked with mixture rich, fuel pump on and the throttle cracked:
+                # there is no separate fuel-introduction gate. Twelve seconds cranking then twenty-four resting is
+                # the ordinary starter duty cycle; continuous cranking only flattens the battery.
+                if elapsed > 12.0:
+                    await self.director.starter(engine, False)
+                    self.state.engine_start_retries += 1
+                    if self.state.engine_start_retries >= 4:
+                        self._transition(AutonomousPhase.ERROR, t, "the engine would not fire after several honest start attempts")
+                        return True
+                    self.state.start_stage = "prepare"
+                    self.state.start_rest_until = t + 24.0
+                    self.state.start_stage_t = t
+                return True
             if introduce:
-                if kind == 0:
-                    pass  # rich already; the ignition key is its fuel/ignition path in the simulators
-                elif kind == 5:
+                if kind == 5:
                     await self.director.mixture_engine(engine, 0.5)  # condition lever low idle
                 else:
                     await self.director.fuel_valve(engine, True)
@@ -586,12 +607,6 @@ class FixedWingFlight:
                 self.state.start_rest_until = t + 60.0  # the ordinary 30 s on / 60 s off starter duty cycle
             return True
         if stage == "fuel":
-            if kind == 0:
-                if lit:
-                    await self.director.starter(engine, False)
-                self.state.start_stage = "stabilize"
-                self.state.start_stage_t = t
-                return True
             cut_spool = core if kind == 1 and core else fan
             if lit or cut_spool >= 50.0 or elapsed >= 25.0:
                 await self.director.starter(engine, False)
@@ -602,6 +617,8 @@ class FixedWingFlight:
             if lit or elapsed >= 8.0:
                 if lit:
                     await self.director.starter(engine, False)
+                    if kind in (1, 5):
+                        await self.director.turbine_ignition(engine, False)
                     self.state.start_engine = 0
                     self.state.start_stage = ""
                     self.state.engine_start_retries = 0
@@ -618,9 +635,12 @@ class FixedWingFlight:
                         self.state.start_stage_t = t
                         return True
                     if kind == 5:
+                        await self.director.turbine_ignition(engine, False)
                         await self.director.mixture_engine(engine, 0.0)
                     elif kind == 1:
+                        await self.director.turbine_ignition(engine, False)
                         await self.director.fuel_valve(engine, False)
+                    await self.director.starter(engine, False)
                     self.state.start_stage = "prepare"
                     self.state.start_rest_until = t + 60.0
                     self.state.start_stage_t = t

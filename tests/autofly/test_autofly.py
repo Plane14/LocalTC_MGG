@@ -888,3 +888,53 @@ def test_rf_arc_steering_is_tangent_and_corrects_toward_the_radius():
     ctx = FlightContext(own=state, systems=None, identity=None, engine=None)
     heading = flight._rf_arc_heading(ctx, point)
     assert 90.0 < heading < 120.0
+
+
+def test_piston_start_uses_fuel_path_and_a_starter_duty_cycle():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        systems = AircraftSystems(t=1.0, engine_count=1, engine_type=0, engines_running=0, battery=True)
+        ctx = FlightContext(own=own(t=1.0), systems=systems, identity=None, engine=None)
+        assert await flight._run_engine_start(ctx, 1.0)
+        names = [c.name for c in sent.commands if isinstance(c, SendSimEvent)]
+        assert "FUEL_SELECTOR_1_ALL" in names and "ELECT_FUEL_PUMP1_SET" in names
+        assert "SET_STARTER1_HELD" in names
+        sent.commands.clear()
+        ctx = FlightContext(own=own(t=13.5), systems=systems, identity=None, engine=None)
+        assert await flight._run_engine_start(ctx, 13.5)
+        starter_cut = [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name == "SET_STARTER1_HELD" and c.value == 0]
+        assert starter_cut
+        assert flight.state.start_rest_until == 37.5
+    asyncio.run(run())
+
+
+def test_xplane_fuel_start_control_translation():
+    pump = translate(SendSimEvent(name="ELECT_FUEL_PUMP1_SET", value=1))
+    assert pump == [Write("sim/cockpit2/engine/actuators/fuel_pump_on", 1, 0)]
+    selector = translate(SendSimEvent(name="FUEL_SELECTOR_1_ALL", value=0))
+    assert Write("sim/cockpit2/fuel/fuel_tank_selector_left", 4) in selector
+    assert Write("sim/cockpit2/fuel/fuel_tank_selector", 4) in selector
+
+
+def test_profile_timed_starter_renews_but_untimed_switch_does_not_toggle_again():
+    from localtc.crew.profiles import Profile, Write
+
+    async def run():
+        sent = Recorder()
+        director = FlightDirector(sent.send)
+        director.profile = Profile(name="test", actions={
+            "starter1_on": Write(event="sim/starters/engage_starter_1@2.4"),
+            "starter2_on": Write(event="laminar/B747/toggle_switch/engine_start2"),
+        })
+        await director.starter(1, True)
+        await director.starter(1, True)
+        assert [c.name for c in sent.commands if isinstance(c, SendSimEvent)].count("sim/starters/engage_starter_1@2.4") == 1
+        director._starter_action_t[(1, True)] -= 2.0
+        await director.starter(1, True)
+        assert [c.name for c in sent.commands if isinstance(c, SendSimEvent)].count("sim/starters/engage_starter_1@2.4") == 2
+        await director.starter(2, True)
+        director._starter_action_t[(2, True)] -= 2.0
+        await director.starter(2, True)
+        assert [c.name for c in sent.commands if isinstance(c, SendSimEvent)].count("laminar/B747/toggle_switch/engine_start2") == 1
+    asyncio.run(run())

@@ -51,6 +51,7 @@ class FlightDirector:
         self.own = None
         self.systems = None
         self._profile_action_t: dict[tuple[str, str, str], float] = {}
+        self._starter_action_t: dict[tuple[int, bool], float] = {}
 
     async def send_command(self, command: SimCommand) -> None:
         """A bridge command that is not one of the director's standard key events (a profile's clickspots or knobs)."""
@@ -305,6 +306,20 @@ class FlightDirector:
         engine = max(1, min(4, int(engine)))
         key = f"starter{engine}_{'on' if on else 'off'}"
         if key in self.profile.actions:
+            # Held custom starter buttons need overlapping renewal (the MD-82), while latching/toggling switches must
+            # not be pulsed again (the 747). Timed X-Plane commands renew at three quarters of their hold; untimed
+            # cockpit switches are one action for the start episode.
+            custom = self.profile.actions[key]
+            hold = 0.0
+            if custom.event:
+                holds = [float(part.rsplit("@", 1)[1]) for part in custom.event.split(",")
+                         if "@" in part and part.rsplit("@", 1)[1].replace(".", "", 1).isdigit()]
+                hold = max(holds, default=0.0)
+            now = time.monotonic()
+            interval = max(0.8, hold * 0.75) if hold else (3600.0 if on else 5.0)
+            if now - self._starter_action_t.get((engine, on), -1e9) < interval:
+                return
+            self._starter_action_t[(engine, on)] = now
             writes = _write(self.profile, key, SendSimEvent(name=f"STARTER{engine}_SET", value=int(on)), on=on)
             for write in (writes if isinstance(writes, tuple) else (writes,)):
                 await self.send_command(write)
@@ -317,6 +332,21 @@ class FlightDirector:
     async def fuel_valve(self, engine: int, on: bool) -> None:
         engine = max(1, min(4, int(engine)))
         await self.send(f"SET_FUEL_VALVE_ENG{engine}", 1 if on else 0, force=True)
+
+    async def turbine_ignition(self, engine: int, on: bool) -> None:
+        """One turbine's ignition switch, where the aircraft exposes the stock control."""
+        engine = max(1, min(4, int(engine)))
+        await self.send(f"TURBINE_IGNITION_SWITCH_SET{engine}", 1 if on else 0, force=True)
+
+    async def fuel_pump(self, engine: int, on: bool) -> None:
+        """Legacy electric pump control for one engine; aircraft without one simply ignore the event."""
+        engine = max(1, min(4, int(engine)))
+        await self.send(f"ELECT_FUEL_PUMP{engine}_SET", 1 if on else 0, force=True)
+
+    async def fuel_selector_open(self, engine: int) -> None:
+        """One light aircraft's tank selector to its normal all/both feed before start."""
+        engine = max(1, min(4, int(engine)))
+        await self.send(f"FUEL_SELECTOR_{engine}_ALL", 0, force=True)
 
     async def mixture_engine(self, engine: int, position: float) -> None:
         engine = max(1, min(4, int(engine)))
@@ -460,6 +490,7 @@ class FlightDirector:
         self._axis_target.clear()
         self._axis_value.clear()
         self._profile_action_t.clear()
+        self._starter_action_t.clear()
         self._axis_t.clear()
         self._sent.clear()
         self._var_sent.clear()

@@ -251,6 +251,24 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
         if name == "TOGGLE_ALL_STARTERS" or value:
             return [Write(ACT + "ignition_key", 4, i) for i in range(count)] + [Press("sim/engines/engage_starters")]
         return [Write(ACT + "ignition_key", 3, i) for i in range(count)]
+    if name.startswith("ELECT_FUEL_PUMP") and name.endswith("_SET"):
+        try:
+            engine = int(name.removeprefix("ELECT_FUEL_PUMP").removesuffix("_SET"))
+        except ValueError:
+            return []
+        return [Write(ACT + "fuel_pump_on", 1 if value else 0, engine - 1)]
+    if name.startswith("FUEL_SELECTOR_") and name.endswith("_ALL"):
+        try:
+            engine = int(name.removeprefix("FUEL_SELECTOR_").removesuffix("_ALL"))
+        except ValueError:
+            return []
+        if engine == 1:
+            return [Write("sim/cockpit2/fuel/fuel_tank_selector_left", 4),
+                    Write("sim/cockpit2/fuel/fuel_tank_selector", 4)]
+        if engine == 2:
+            return [Write("sim/cockpit2/fuel/fuel_tank_selector_right", 4)]
+        return []
+
     if name == "NAV1_RADIO_SET_HZ":
         # X-Plane's nav actuator is MHz times 100 (11030 is 110.30 MHz).
         return [Write("sim/cockpit2/radios/actuators/nav1_frequency_hz", int(round(value / 10000.0)))]
