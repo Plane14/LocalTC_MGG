@@ -1270,3 +1270,34 @@ def test_direct_clearance_steers_at_the_fix_then_resumes_after_it():
     target = flight._route_target(ctx)
     assert target is None  # the fake engine has no destination geometry; what matters is CCC was consumed
     assert flight.state.route_index == 3
+
+
+def test_go_around_flies_the_published_missed_until_vectored():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    end = SimpleNamespace(ident="09", heading_true=90.0, runway=SimpleNamespace(runway=SimpleNamespace(elev_ft=400.0)))
+    flight.state.approach_end = end
+    missed_fix = SimpleNamespace(ident="MISPT", lat=47.1, lon=-122.0, leg_type=4, course_deg=0.0,
+                                 course_true=True, altitude="at_or_above", alt1_ft=3000, fly_over=False,
+                                 route_distance_m=0.0, route_minutes=False, turn_direction=0,
+                                 arc_center_lat=None, arc_center_lon=None, speed_kt=0, vertical_angle_deg=0.0)
+    route = SimpleNamespace(kind="ils", runway="09", suffix="", missed=(missed_fix,))
+    state = SimpleNamespace(flight=SimpleNamespace(origin="KSEA", destination="KPDX"),
+                            assignments=SimpleNamespace(approach="ILS RWY 09", altitude_ft=None, heading=None))
+    engine = SimpleNamespace(state=state, _approach_routes={"KPDX": (route,)})
+    ctx = FlightContext(own=own(lat=47.0, lon=-122.0, on_ground=False, alt_agl_ft=500.0, alt_indicated_ft=900.0,
+                                alt_msl_ft=900.0, vs_fpm=500.0, ias_kt=120.0, gs_kt=120.0),
+                        systems=None, identity=None, engine=engine)
+    seen = {}
+
+    async def manual(ctx0, t0, dt0, altitude, speed, heading, **kw):
+        seen["values"] = (altitude, speed, heading)
+
+    flight._manual_enroute = manual
+    asyncio.run(flight._go_around(ctx, 20.0, 0.1))
+    altitude, _speed, heading = seen["values"]
+    assert altitude == pytest.approx(3000.0)
+    assert heading == pytest.approx(0.0, abs=1.0)  # north to the published missed fix, not runway heading east
+
+    state.assignments.heading = 270
+    asyncio.run(flight._go_around(ctx, 21.0, 0.1))
+    assert seen["values"][2] == pytest.approx(270.0)  # ATC's vector supersedes the published track

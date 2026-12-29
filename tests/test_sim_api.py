@@ -139,8 +139,12 @@ def test_msfs_approach_leg_constraint_payload_decode():
                        payload=payload, payload_bool8=payload, item_index_bool8=0, list_size_bool8=1)
     assembler.nodes[2] = type("Node", (), {"kind": "approach", "parent": 1, "approach": ("ils", "06L", "Z"), "order": 0})()
     assembler.add(msg)
+    missed_msg = FacilityData(request_id=1, unique_id=11, parent_id=2, type=9, item_index=0, list_size=1,
+                              payload=payload, payload_bool8=payload, item_index_bool8=0, list_size_bool8=1)
+    assembler.add(missed_msg)
     data = assembler.build(1.0)
     fix = data.approaches[0].final[0]
+    assert data.approaches[0].missed and data.approaches[0].missed[0].ident == "FAF"
     assert fix.ident == "FAF"
     assert fix.leg_type == 18
     assert fix.altitude == "at_or_above"

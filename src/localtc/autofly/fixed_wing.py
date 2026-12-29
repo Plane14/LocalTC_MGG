@@ -1628,27 +1628,22 @@ class FixedWingFlight:
         self.state.approach_end = end
         return end
 
-    def _select_procedure(self, ctx: FlightContext, end: RunwayEndGeometry) -> list[tuple[float, float, str]]:
-        """The cleared instrument procedure's transition/final fixes from the sim's navdata, or none.
-
-        The airport cache carries which procedures exist; ``ApproachesData`` carries where their fixes actually are.
-        A visual clearance deliberately has no procedure here. When the navdata has no transition for the aircraft's
-        position, the final legs still beat an invented straight line drawn without reference to the published path.
-        """
+    def _select_approach_route(self, ctx: FlightContext, end: RunwayEndGeometry):
+        """The cleared instrument procedure's navdata route, or None."""
         a = self._assignments(ctx)
         display = (a.approach or "") if a is not None else ""
         if not display or "VISUAL" in display.upper():
-            return []
+            return None
         from localtc.atc_core.values import Approach
 
         wanted = Approach.parse(display)
         if wanted is None or wanted.circling and not wanted.runway:
-            return []
+            return None
         flight = self._flight(ctx)
         routes = (getattr(ctx.engine, "_approach_routes", {}).get((flight.destination or "").upper(), ())
                   if ctx.engine is not None and flight is not None else ())
         if not routes:
-            return []
+            return None
         families = {
             "ILS": ("ils",), "LOC": ("localizer",), "LOC/DME": ("localizer",), "LDA": ("lda",), "SDF": ("sdf",),
             "LOC BC": ("backcourse",), "RNAV": ("rnav", "gps"), "RNP": ("rnav",), "VOR": ("vor", "vordme"),
@@ -1660,9 +1655,18 @@ class FixedWingFlight:
         if wanted.suffix:
             exact = [r for r in matches if not r.suffix or r.suffix.upper() == wanted.suffix.upper()]
             matches = exact or matches
-        if not matches:
+        return matches[0] if matches else None
+
+    def _select_procedure(self, ctx: FlightContext, end: RunwayEndGeometry) -> list[tuple[float, float, str]]:
+        """The cleared instrument procedure's transition/final fixes from the sim's navdata, or none.
+
+        The airport cache carries which procedures exist; ``ApproachesData`` carries where their fixes actually are.
+        A visual clearance deliberately has no procedure here. When the navdata has no transition for the aircraft's
+        position, the final legs still beat an invented straight line drawn without reference to the published path.
+        """
+        route = self._select_approach_route(ctx, end)
+        if route is None:
             return []
-        route = matches[0]
         own = ctx.own
         best: list = []
         best_score = math.inf
@@ -1688,6 +1692,13 @@ class FixedWingFlight:
                 out.append((fix.lat, fix.lon, fix.ident, fix))
         return out
 
+    def _select_missed(self, ctx: FlightContext, end: RunwayEndGeometry) -> list[tuple[float, float, str]]:
+        """The published missed-approach legs of the cleared procedure, in the same point shape as its final."""
+        route = self._select_approach_route(ctx, end)
+        if route is None or not route.missed:
+            return []
+        return [(fix.lat, fix.lon, fix.ident, fix) for fix in route.missed]
+
     def _procedure_fix_crossed(self, ctx: FlightContext, point, dist: float) -> bool:
         """Whether the active procedure fix may sequence: fly-by early enough to turn, fly-over only once crossed/passed."""
         fix = point[3] if len(point) > 3 else None
@@ -1697,10 +1708,10 @@ class FixedWingFlight:
         passed = abs(signed_diff(bearing, ctx.own.track_true_deg or ctx.own.hdg_true)) > 105.0 and dist < 2.0
         return dist < 0.25 or passed
 
-    def _procedure_target(self, ctx: FlightContext, end: RunwayEndGeometry) -> tuple[float, float, str] | None:
+    def _procedure_target(self, ctx: FlightContext, end: RunwayEndGeometry, *, missed: bool = False) -> tuple[float, float, str] | None:
         """The next unpublished-shape fix of the cleared procedure, advanced as the aircraft reaches it."""
         a = self._assignments(ctx)
-        key = "|".join(((a.approach or "") if a is not None else "", end.ident))
+        key = "|".join(((a.approach or "") if a is not None else "", end.ident)) + ("|missed" if missed else "")
         if key != self.state.procedure_key:
             self.state.procedure_key = key
             self.state.procedure_points = self._select_procedure(ctx, end)
@@ -2325,10 +2336,35 @@ class FixedWingFlight:
             if callable(ctx.want):
                 ctx.want("divert", t)
             self.state.detail = "weather below minima: requesting a diversion"
+        a = self._assignments(ctx)
+        missed: list = []
+        if end is not None:
+            key = "|".join(((a.approach or "") if a is not None else "", end.ident, "missed"))
+            if key != self.state.procedure_key:
+                self.state.procedure_key = key
+                self.state.procedure_points = self._select_missed(ctx, end)
+                self.state.procedure_index = 0
+                self.state.reversal_stage = ""
+                self.state.reversal_t = 0.0
+            missed = self.state.procedure_points
         if not self.state.missed_altitude_ft or t - self.state.phase_t < 1.0:
             runway_elev = end.runway.runway.elev_ft if end is not None else own.alt_msl_ft - own.alt_agl_ft
-            self.state.missed_altitude_ft = max(own.alt_indicated_ft + 800.0, runway_elev + 2500.0)
-        await self._manual_enroute(ctx, t, dt, self.state.missed_altitude_ft,
+            published = max((float(getattr(point[3], "alt1_ft", 0.0) or 0.0) for point in missed if len(point) > 3), default=0.0)
+            self.state.missed_altitude_ft = max(published, own.alt_indicated_ft + 800.0, runway_elev + 2500.0)
+        altitude = float(a.altitude_ft or self.state.missed_altitude_ft) if a is not None else self.state.missed_altitude_ft
+        if a is not None and a.heading is not None:
+            heading = float(a.heading)  # radar vectors after the miss supersede the published track
+        elif own.alt_agl_ft >= 400.0 and end is not None and missed:
+            target = self._procedure_target(ctx, end, missed=True)
+            if target is not None:
+                flight = self._flight(ctx)
+                geo = self._geometry(ctx, flight.destination if flight is not None else None)
+                magvar = float(getattr(getattr(geo, "airport", None), "magvar", 0.0) or 0.0) if geo is not None else 0.0
+                heading = self._procedure_heading(ctx, target, magvar)
+                self.state.detail = f"flying the published missed approach to {target[2]}"
+        elif missed:
+            self.state.detail = "climbing runway heading on the published missed approach"
+        await self._manual_enroute(ctx, t, dt, altitude,
                                    self.perf.goaround_kt or self.perf.climb_kt, heading)
         if own.alt_agl_ft > 1200.0 and t - self.state.phase_t > 20.0:
             self.state.configured = ""

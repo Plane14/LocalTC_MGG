@@ -200,7 +200,7 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
                 fix=fix, lat=pos[0] if pos else None, lon=pos[1] if pos else None, altitude=alt_kind,
                 alt1_ft=a1, alt2_ft=a2 if alt_kind == "between" else 0, speed_kt=speed, transition=trans))
         else:
-            a = apps.setdefault(proc, {"transitions": {}, "final": [], "faf": "", "faf_alt": 0.0})
+            a = apps.setdefault(proc, {"transitions": {}, "final": [], "missed": [], "faf": "", "faf_alt": 0.0})
             if not fix:
                 continue
             pos = nav.position(fix, region, icao) if nav is not None else None
@@ -224,7 +224,10 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
                                 arc_center_lon=center_pos[1] if center_pos else None)
             if route == "A":
                 a["transitions"].setdefault(transition, []).append(point)
-            elif not (a["final"] and a["final"][-1].ident.startswith("RW")):  # (the missed approach after it isn't)
+            elif a["final"] and a["final"][-1].ident.startswith("RW"):
+                if not a["missed"] or a["missed"][-1].ident != fix:
+                    a["missed"].append(point)
+            else:
                 if not a["final"] or a["final"][-1].ident != fix:
                     a["final"].append(point)
                 if len(f[8]) >= 4 and f[8][3] == "F" and not a["faf"]:
@@ -239,9 +242,10 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
         if kind == "other":
             continue
         final = tuple(a["final"])
+        missed = tuple(a["missed"])
         transitions = tuple(tuple(t) for t in a["transitions"].values() if t)  # (as MSFS's: the final apart)
         out.approaches.append(ApproachRoute(kind=kind, runway=runway, suffix=suffix, transitions=transitions,
-                                            final=final))
+                                            final=final, missed=missed))
         out.published.append(ApproachProcedure(kind=kind, runway=runway, suffix=suffix, rnp_ar=name.startswith("H"),
                                                faf=a["faf"], faf_alt_ft=a["faf_alt"]))
     return out

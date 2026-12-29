@@ -168,7 +168,8 @@ def test_procedures_from_cifp(tmp_path):
     assert leg.speed_kt == 250 and leg.transition == ""
     (app,) = p.approaches
     assert app.kind == "ils" and app.runway == "09" and [f.ident for f in app.transitions[0]] == ["ALPHA"]
-    assert [f.ident for f in app.final] == ["BRAVO", "RW09"]  # (the missed approach after the runway isn't)
+    assert [f.ident for f in app.final] == ["BRAVO", "RW09"]
+    assert [f.ident for f in app.missed] == ["ALPHA"]  # the legs after the runway are the published missed approach
     assert app.final[0].altitude == "at" and app.final[0].alt1_ft == 2500
     assert app.final[0].leg_type == 15 and app.final[1].leg_type == 18
     assert p.published[0].faf == "BRAVO" and p.published[0].faf_alt_ft == 2500 and p.localizers == {"09": "ITST"}

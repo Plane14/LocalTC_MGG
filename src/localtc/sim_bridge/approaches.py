@@ -15,7 +15,7 @@ from localtc.sim_bridge.arrivals import _text
 from localtc.sim_bridge.facilities import APPROACH_KINDS, RUNWAY_DESIGNATORS
 from localtc.sim_bridge.protocol import FacilityData
 
-T_AIRPORT, T_APPROACH, T_TRANSITION, T_LEG, T_FINAL_LEG = 0, 5, 6, 7, 8
+T_AIRPORT, T_APPROACH, T_TRANSITION, T_LEG, T_FINAL_LEG, T_MISSED_LEG = 0, 5, 6, 7, 8, 9
 APPROACH = struct.Struct("<iiii")  # TYPE, SUFFIX, RUNWAY_NUMBER, RUNWAY_DESIGNATOR
 NAME8 = struct.Struct("<8s")  # the airport's ICAO, a transition's IAF
 LEG = struct.Struct("<i8sddiiiiffiffff8s8sidddiiii")
@@ -36,6 +36,7 @@ def definition_lines() -> list[str]:
             "OPEN APPROACH_TRANSITION", "IAF_ICAO", "OPEN APPROACH_LEG", *leg, "CLOSE APPROACH_LEG",
             "CLOSE APPROACH_TRANSITION",
             "OPEN FINAL_APPROACH_LEG", *leg, "CLOSE FINAL_APPROACH_LEG",
+            "OPEN MISSED_APPROACH_LEG", *leg, "CLOSE MISSED_APPROACH_LEG",
             "CLOSE APPROACH", "CLOSE AIRPORT"]
 
 
@@ -83,8 +84,14 @@ class ApproachAssembler:
                               fly_over=bool(fly_over), turn_direction=turn_direction,
                               arc_center_lat=round(center_lat, 6) if abs(center_lat) <= 90 and center_lat else None,
                               arc_center_lon=round(center_lon, 6) if abs(center_lon) <= 180 and center_lon else None)
-            final = msg.type == T_FINAL_LEG or (msg.type != T_LEG and parent is not None and parent.kind == "approach")
-            return _Node("final" if final else "leg", msg.parent_id, fix=fix)
+            if msg.type == T_FINAL_LEG or (msg.type != T_LEG and msg.type != T_MISSED_LEG
+                                           and parent is not None and parent.kind == "approach"):
+                kind = "final"
+            elif msg.type == T_MISSED_LEG:
+                kind = "missed"
+            else:
+                kind = "leg"
+            return _Node(kind, msg.parent_id, fix=fix)
         if size == APPROACH.size:
             kind, suffix, number, designator = APPROACH.unpack(payload)
             runway = f"{number:02d}{RUNWAY_DESIGNATORS.get(designator, '')}" if number else ""
@@ -111,5 +118,7 @@ class ApproachAssembler:
                     if legs:
                         transitions.append(legs)
             final = tuple(n.fix for _, n in ordered if n.parent == uid and n.kind == "final" and n.fix is not None)
-            out.append(ApproachRoute(kind=kind, runway=runway, suffix=suffix, transitions=tuple(transitions), final=final))
+            missed = tuple(n.fix for _, n in ordered if n.parent == uid and n.kind == "missed" and n.fix is not None)
+            out.append(ApproachRoute(kind=kind, runway=runway, suffix=suffix, transitions=tuple(transitions), final=final,
+                                     missed=missed))
         return ApproachesData(t=t, airport=self.icao, approaches=tuple(out))

@@ -507,14 +507,15 @@ class ApproachFix(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class ApproachRoute(msgspec.Struct, frozen=True, kw_only=True):
-    """An instrument approach with its transitions (each the fixes from where it starts, its IAF, to the final) and its
-    final approach legs, from the sim's navdata."""
+    """An instrument approach with its transitions (each the fixes from where it starts, its IAF, to the final), its
+    final approach legs and its published missed-approach legs, from the sim's navdata."""
 
     kind: str  # ils, rnav, ... (sim_bridge.facilities.APPROACH_KINDS)
     runway: str = ""
     suffix: str = ""
     transitions: tuple[tuple[ApproachFix, ...], ...] = ()
     final: tuple[ApproachFix, ...] = ()
+    missed: tuple[ApproachFix, ...] = ()
 
 
 class NavaidData(Event, tag="navaid_data"):
