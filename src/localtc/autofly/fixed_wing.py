@@ -1915,9 +1915,13 @@ class FixedWingFlight:
             self.state.detail = "waiting for destination runway data"
             return
         circle = self._circle_clearance(ctx)
-        guidance_end = end
-        if circle is not None and not self.state.circle_done and circle.runway:
-            guidance_end = geo.end(circle.runway) or end
+        land_end = end
+        if circle is not None and circle.runway:
+            land_end = geo.end(circle.runway) or end
+        in_visual_circle = circle is not None and (self.state.circle_active or self.state.circle_done)
+        # Before the visual manoeuvre the aeroplane is still on the instrument approach's own final; inside or after
+        # it, the landing runway owns the centreline. Those are different runways on a circle-to-land clearance.
+        guidance_end = land_end if in_visual_circle else end
         along, across = self._final_geometry(geo, guidance_end, own)
         dist_m = max(100.0, -along)
         runway_elev0 = end.runway.runway.elev_ft or geo.airport.elev_ft
@@ -1927,7 +1931,7 @@ class FixedWingFlight:
             near_circle = dist_m < 3.0 * 1852.0 and height0 <= circle_minima_h + 100.0
             if (near_circle or dist_m < 1.5 * 1852.0) and t - self.state.go_around_started_t >= 180.0:
                 self.state.circle_active = True
-                self.state.circle_points = self._build_circle(ctx, geo, end, circle)
+                self.state.circle_points = self._build_circle(ctx, geo, land_end, circle)
                 self.state.circle_index = 0
                 # The rectangle is charted in the landing runway's frame, but the aeroplane reaches the manoeuvre
                 # where it reaches it. Join at the latest vertex still broadly ahead rather than flying back to
@@ -1940,7 +1944,7 @@ class FixedWingFlight:
                         best = i
                 self.state.circle_index = max(0, best - 1)
                 self.state.circle_segment_t = t
-        navaid = await self._ils_navaid(ctx, guidance_end, t)
+        navaid = None if in_visual_circle else await self._ils_navaid(ctx, guidance_end, t)
         loc_live, gs_live = self._ils_ready(ctx, navaid)
         a0 = self._assignments(ctx)
         approach_name = ((a0.approach or "") if a0 is not None else "").upper()
@@ -1953,25 +1957,25 @@ class FixedWingFlight:
         # Join a 7 nm final. A published transition/final in navdata is flown first; outside it, fly to the
         # intercept; inside it, track the centreline.
         intercept_m = 7.0 * 1852.0
-        procedure = self._procedure_target(ctx, guidance_end)
+        procedure = None if in_visual_circle else self._procedure_target(ctx, guidance_end)
         circle_target = self._circle_target(ctx, t) if self.state.circle_active else None
         if circle_target is not None:
-            land_along0, land_across0 = self._final_geometry(geo, end, own)
+            land_along0, land_across0 = self._final_geometry(geo, land_end, own)
             on_circle_final = self.state.circle_index >= len(self.state.circle_points) - 1
             if on_circle_final:
                 # The last leg is the runway centreline, not pursuit of a point at/near the threshold that sits inside
                 # the turn circle. Correct displacement continuously and let the final gate take over when aligned.
                 correction = math.degrees(math.atan2(-land_across0, 750.0))
-                heading = (end.heading_true + clamp(correction, -30.0, 30.0)) % 360.0
+                heading = (land_end.heading_true + clamp(correction, -30.0, 30.0)) % 360.0
             else:
                 heading = bearing_deg(own.lat, own.lon, *circle_target)
             self.state.detail = "circling to land"
             # Once the base-to-final vertex is reached and the landing final is genuinely joined, the normal
             # centreline/path controller sees the landing runway home. Merely crossing the line while turning is not final.
-            land_along, land_across = self._final_geometry(geo, end, own)
+            land_along, land_across = self._final_geometry(geo, land_end, own)
             if (self.state.circle_index >= len(self.state.circle_points) - 1 and land_along < -500.0
                     and abs(land_across) < 1500.0
-                    and abs(signed_diff(end.heading_true, own.track_true_deg or own.hdg_true)) < 45.0
+                    and abs(signed_diff(land_end.heading_true, own.track_true_deg or own.hdg_true)) < 45.0
                     and abs(own.bank_deg) < 15.0):
                 self.state.circle_active = False
                 self.state.circle_done = True
@@ -1980,17 +1984,17 @@ class FixedWingFlight:
             heading = self._procedure_heading(ctx, procedure, float(getattr(geo.airport, "magvar", 0.0) or 0.0))
             self.state.detail = f"flying the procedure to {procedure[2]}"
         elif along < -intercept_m * 1.15 or abs(across) > 5000.0:
-            ux, uy = unit(end.heading_true)
-            point = (end.threshold[0] - ux * intercept_m, end.threshold[1] - uy * intercept_m)
+            ux, uy = unit(guidance_end.heading_true)
+            point = (guidance_end.threshold[0] - ux * intercept_m, guidance_end.threshold[1] - uy * intercept_m)
             lat, lon = geo.frame.to_latlon(*point)
             heading = bearing_deg(own.lat, own.lon, lat, lon)
         else:
             correction = math.degrees(math.atan2(-across, dist_m))
-            heading = (end.heading_true + clamp(correction, -35.0, 35.0)) % 360.0
+            heading = (guidance_end.heading_true + clamp(correction, -35.0, 35.0)) % 360.0
         if own.gs_kt > 40.0 and own.track_true_deg:
             drift = clamp(signed_diff(heading, own.track_true_deg) * 0.65, -20.0, 20.0)
             heading = (own.hdg_true + drift) % 360.0
-        runway_elev = end.runway.runway.elev_ft or geo.airport.elev_ft
+        runway_elev = guidance_end.runway.runway.elev_ft or geo.airport.elev_ft
         early_minima_h, early_minima_vis = self._approach_minima(ctx)
         glide_deg = next((float(p[3].vertical_angle_deg) for p in reversed(self.state.procedure_points)
                           if len(p) > 3 and getattr(p[3], "vertical_angle_deg", 0.0) > 0.5), 3.0)
@@ -2001,7 +2005,7 @@ class FixedWingFlight:
         loc_dev = abs(ctx.systems.loc_deviation) if ctx.systems is not None else 127
         track = own.track_true_deg or own.hdg_true
         established = (loc_live and loc_dev <= 45) or (loc_live and abs(across) < 1500.0
-                                                          and abs(signed_diff(end.heading_true, track)) < 35.0)
+                                                          and abs(signed_diff(guidance_end.heading_true, track)) < 35.0)
         vectored = a is not None and a.heading is not None
         if vectored and localizer_approach and not established and along < -1.0:
             # On a vectored ILS the cleared altitude is kept until the localizer is actually established; only then
@@ -2082,7 +2086,7 @@ class FixedWingFlight:
             gear_down = ctx.systems is not None and (ctx.systems.gear_pct >= 99.0 or 0.99 <= ctx.systems.gear_pct <= 1.01)
             if self.state.configured in ("circle_initial", "gear") and gear_allowed and not gear_down:
                 await self.director.gear(True)
-            land_dist_m = haversine_nm(own.lat, own.lon, *geo.frame.to_latlon(*end.threshold)) * 1852.0
+            land_dist_m = haversine_nm(own.lat, own.lon, *geo.frame.to_latlon(*land_end.threshold)) * 1852.0
             final_stage = (self.state.circle_index >= len(self.state.circle_points) - 1 or
                            (self.state.circle_index >= len(self.state.circle_points) - 2 and land_dist_m < 3.0 * 1852.0))
             if final_stage and self.state.configured != "landing" and flaps_allowed:
@@ -2678,7 +2682,7 @@ class FixedWingFlight:
         sample = UpsetSample(
             now=t, on_ground=own.on_ground, agl_ft=own.alt_agl_ft, ias_kt=own.ias_kt,
             pitch_deg=own.pitch_deg, bank_deg=own.bank_deg, vs_fpm=own.vs_fpm,
-            phase=str(self.state.phase), autopilot=bool(systems and systems.ap_master),
+            phase=self.state.phase.value, autopilot=bool(systems and systems.ap_master),
             ap_expected=ctx.use_autopilot and not self.state.manual_flight,
             stall_warning=bool(systems and systems.stall_warning),
             aoa_deg=(systems.aoa_deg if systems is not None else None),
