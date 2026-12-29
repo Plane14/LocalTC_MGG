@@ -37,3 +37,14 @@ def vmc_at(engine, icao: str) -> bool:
     if ceiling is not None and ceiling < ceiling_floor_ft:
         return False
     return visibility is None or visibility >= visibility_floor_sm
+
+
+def convective_at(engine, icao: str) -> bool:
+    """Thunderstorm or hail evidence in the exact field's own report; unknown weather is not convective evidence."""
+    weather = exact_surface(engine, icao)
+    if weather is None:
+        return False
+    for phenomenon in weather.phenomena:
+        if phenomenon.descriptor == "TS" or phenomenon.kind in ("GR", "GS"):
+            return True
+    return False

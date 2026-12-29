@@ -157,6 +157,7 @@ class FixedWingState:
     imc_since: float = 0.0
     ifr_pickup_sent: bool = False
     ifr_pickup_t: float = -1e9
+    convective_hold_t: float = -1e9
     cowl_open: float = -1.0
     mixture_leaned: bool = False
     mixture_setting: float = 1.0
@@ -868,12 +869,30 @@ class FixedWingFlight:
 
         return not vmc_at(ctx.engine, origin)
 
+    def _convective_at_origin(self, ctx: FlightContext) -> bool:
+        flight = self._flight(ctx)
+        origin = (getattr(flight, "origin", "") or "").upper() if flight is not None else ""
+        if not origin:
+            return False
+        from localtc.autofly.vmc import convective_at
+
+        return convective_at(ctx.engine, origin)
+
     async def _preflight(self, ctx: FlightContext, t: float) -> None:
         own = ctx.own
         if not own.on_ground:
             # Started in the air: take over as an enroute flight, cold-start or not.
             self._transition(AutonomousPhase.CRUISE, t, "joined in flight")
             return
+        if self._convective_at_origin(ctx):
+            if self.state.convective_hold_t < -1e8:
+                self.state.convective_hold_t = t
+            if t - self.state.convective_hold_t >= 1200.0:
+                self._transition(AutonomousPhase.ERROR, t, "thunderstorm over the field for twenty minutes")
+                return
+            self.state.detail = "holding departure: thunderstorm at the field"
+            return
+        self.state.convective_hold_t = -1e9
         if self._ifr_required_on_departure(ctx):
             if self.state.ifr_pickup_sent and t - self.state.ifr_pickup_t >= 30.0:
                 self.state.ifr_pickup_sent = False  # an unanswered request is re-asked, not silently abandoned
@@ -1246,6 +1265,8 @@ class FixedWingFlight:
                 # A takeoff/line-up clearance does not make another fuselage transparent. Hold position and let ATC's
                 # own runway-occupancy logic sort the traffic out.
                 self.state.detail = f"runway occupied by {getattr(traffic, 'atc_id', '') or 'traffic'}"
+            elif self._convective_at_origin(ctx):
+                self.state.detail = "holding departure: thunderstorm at the field"
             elif clearance_ok(ctx.engine, "takeoff"):
                 self._transition(AutonomousPhase.TAKEOFF, t, "cleared for takeoff")
             else:

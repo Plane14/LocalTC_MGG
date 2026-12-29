@@ -1664,3 +1664,24 @@ def test_carb_heat_low_power_reads_the_actual_lever_not_the_last_command():
     systems = AircraftSystems(t=1.0, engine_type=0, engine_count=1, engine_throttle_pct=(80.0,))
     ctx.systems = systems
     assert not flight._piston_carb_heat_wanted(ctx)
+
+
+def test_thunderstorm_at_the_exact_field_holds_departure_before_start():
+    from localtc.atc_core.atis.observation import Phenomenon, Weather, WeatherTracker, Wind
+
+    async def run():
+        weather = WeatherTracker()
+        weather.reports["KSEA"] = Weather(wind=Wind(direction_mag=360, speed_kt=5), visibility_sm=5.0,
+                                          reported=(Phenomenon("RA", "", "TS"),))
+        engine = SimpleNamespace(weather=weather, tracker=SimpleNamespace(context_builder=SimpleNamespace(airports={})),
+                                 state=SimpleNamespace(flight=SimpleNamespace(rules="IFR", origin="KSEA", destination="KPDX")))
+        flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+        ctx = FlightContext(own=own(engine_running=False), systems=AircraftSystems(t=1.0, engine_type=0, engine_count=1),
+                            identity=None, engine=engine)
+        await flight._preflight(ctx, 10.0)
+        assert flight.state.detail == "holding departure: thunderstorm at the field"
+        assert not flight.state.engine_start_sent
+        await flight._preflight(ctx, 1210.1)
+        assert flight.state.phase is AutonomousPhase.ERROR
+
+    asyncio.run(run())
