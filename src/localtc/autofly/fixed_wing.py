@@ -114,6 +114,7 @@ class FixedWingState:
     upset: UpsetState = field(default_factory=UpsetState)
     wind_z_hist: list[tuple[float, float]] = field(default_factory=list)
     windshear_since: float = 0.0
+    turbulence_until: float = 0.0
     upset_spoilers: bool = False
     ap_tried_t: float = 0.0
     manual_flight: bool = False
@@ -1155,9 +1156,15 @@ class FixedWingFlight:
                      AutonomousPhase.DESCENT: min(self.perf.cruise_kt, 240.0),
                      AutonomousPhase.APPROACH: self.perf.approach_kt}.get(phase, self.perf.cruise_kt)
         systems = ctx.systems
-        if systems is not None and phase in (AutonomousPhase.CLIMB, AutonomousPhase.CRUISE, AutonomousPhase.DESCENT):
+        if phase in (AutonomousPhase.CLIMB, AutonomousPhase.CRUISE, AutonomousPhase.DESCENT):
             # Turbulence penetration is a speed reduction before the airframe's G envelope becomes the problem.
-            if systems.g_force < 0.65 or systems.g_force > 1.35:
+            # Ten knots of vertical air movement is a thousand feet a minute; keep the reduced speed briefly after
+            # the draft rather than oscillating in and out of it on every telemetry frame.
+            if abs(ctx.own.wind_y_kt) >= 10.0:
+                self.state.turbulence_until = ctx.own.t + 30.0
+            rough = (ctx.own.t < self.state.turbulence_until or
+                     (systems is not None and (systems.g_force < 0.65 or systems.g_force > 1.35)))
+            if rough:
                 speed = min(speed, max(self.perf.approach_kt + 20.0, self.perf.cruise_kt * 0.75))
         target = self._route_target(ctx)
         if target is not None and target[3] > 0 and not (a is not None and a.altitude_ft):
@@ -1433,7 +1440,8 @@ class FixedWingFlight:
         if wanted is None or wanted.circling and not wanted.runway:
             return []
         flight = self._flight(ctx)
-        routes = getattr(ctx.engine, "_approach_routes", {}).get((flight.destination or "").upper(), ())             if ctx.engine is not None and flight is not None else ()
+        routes = (getattr(ctx.engine, "_approach_routes", {}).get((flight.destination or "").upper(), ())
+                  if ctx.engine is not None and flight is not None else ())
         if not routes:
             return []
         families = {
@@ -1517,6 +1525,32 @@ class FixedWingFlight:
         if self.state.procedure_index < len(points) - 1:
             return points[self.state.procedure_index]
         return points[self.state.procedure_index] if dist_final > 0.25 else None
+
+    def _rf_arc_heading(self, ctx: FlightContext, procedure) -> float | None:
+        """Tangent steering on an RF constant-radius arc, with radial correction back onto its published radius."""
+        fix = procedure[3] if len(procedure) > 3 else None
+        if fix is None or getattr(fix, "leg_type", 0) != 17 or fix.arc_center_lat is None or fix.arc_center_lon is None:
+            return None
+        own = ctx.own
+        center_lat, center_lon = fix.arc_center_lat, fix.arc_center_lon
+        radius_nm = haversine_nm(center_lat, center_lon, procedure[0], procedure[1])
+        dist_nm = haversine_nm(center_lat, center_lon, own.lat, own.lon)
+        if radius_nm < 0.05 or dist_nm < 0.02:
+            return None
+        direction = getattr(fix, "turn_direction", 0)
+        if direction not in (1, 2) and self.state.procedure_index > 0:
+            previous = self.state.procedure_points[self.state.procedure_index - 1]
+            before = bearing_deg(center_lat, center_lon, previous[0], previous[1])
+            after = bearing_deg(center_lat, center_lon, procedure[0], procedure[1])
+            direction = 2 if signed_diff(after, before) >= 0.0 else 1
+        right = direction != 1  # unknown/either defaults to the usual right-turn interpretation rather than reversal
+        radial = bearing_deg(center_lat, center_lon, own.lat, own.lon)
+        tangent = (radial + (90.0 if right else -90.0)) % 360.0
+        # Positive radial error is outside the arc. For a right turn the centre is on the right; for a left turn,
+        # on the left. Treat one mile ahead as the correction triangle, capped so the tangent remains dominant.
+        radial_error = dist_nm - radius_nm
+        correction = clamp(math.degrees(math.atan2(radial_error, 1.0)), -30.0, 30.0)
+        return (tangent + (correction if right else -correction)) % 360.0
 
     def _procedure_reversal_heading(self, ctx: FlightContext, procedure, direct: float) -> float | None:
         """A simplified HF/PI course reversal: cross the fix, fly the published outbound minute, then rejoin inbound.
@@ -1613,6 +1647,9 @@ class FixedWingFlight:
         reversal = self._procedure_reversal_heading(ctx, procedure, direct)
         if reversal is not None:
             return reversal
+        rf = self._rf_arc_heading(ctx, procedure)
+        if rf is not None:
+            return rf
         idx = self.state.procedure_index
         if idx <= 0 or idx >= len(self.state.procedure_points):
             return direct
@@ -1860,7 +1897,10 @@ class FixedWingFlight:
             # Once the base-to-final vertex is reached and the landing final is genuinely joined, the normal
             # centreline/path controller sees the landing runway home. Merely crossing the line while turning is not final.
             land_along, land_across = self._final_geometry(geo, end, own)
-            if self.state.circle_index >= len(self.state.circle_points) - 1 and land_along < -500.0                     and abs(land_across) < 1500.0                     and abs(signed_diff(end.heading_true, own.track_true_deg or own.hdg_true)) < 45.0                     and abs(own.bank_deg) < 15.0:
+            if (self.state.circle_index >= len(self.state.circle_points) - 1 and land_along < -500.0
+                    and abs(land_across) < 1500.0
+                    and abs(signed_diff(end.heading_true, own.track_true_deg or own.hdg_true)) < 45.0
+                    and abs(own.bank_deg) < 15.0):
                 self.state.circle_active = False
                 self.state.circle_done = True
                 self.state.circle_points = []
@@ -1903,7 +1943,8 @@ class FixedWingFlight:
             # is in sight and the descent resumes on the ordinary path; holding the MDA then crosses the threshold high.
             if self.state.circle_index < len(self.state.circle_points) - 1:
                 altitude = max(altitude, runway_elev0 + circle_minima_h)
-        elif early_minima_h and not self._approach_has_glidepath(ctx) and dist_m < 4.0 * 1852.0                     and not self._runway_environment_visible(ctx, early_minima_vis):
+        elif (early_minima_h and not self._approach_has_glidepath(ctx) and dist_m < 4.0 * 1852.0
+              and not self._runway_environment_visible(ctx, early_minima_vis)):
             # A non-precision MDA is a floor until the runway environment is actually in sight. The missed-approach
             # decision below still goes around at it; this prevents the computed three-degree line from dipping
             # underneath the MDA in the mile before that decision.
@@ -1970,7 +2011,8 @@ class FixedWingFlight:
             if self.state.configured in ("circle_initial", "gear") and gear_allowed and not gear_down:
                 await self.director.gear(True)
             land_dist_m = haversine_nm(own.lat, own.lon, *geo.frame.to_latlon(*end.threshold)) * 1852.0
-            final_stage = self.state.circle_index >= len(self.state.circle_points) - 1 or                         (self.state.circle_index >= len(self.state.circle_points) - 2 and land_dist_m < 3.0 * 1852.0)
+            final_stage = (self.state.circle_index >= len(self.state.circle_points) - 1 or
+                           (self.state.circle_index >= len(self.state.circle_points) - 2 and land_dist_m < 3.0 * 1852.0))
             if final_stage and self.state.configured != "landing" and flaps_allowed:
                 await self.director.flaps(self.perf.landing_flaps or 1.0)
                 if gear_allowed and not gear_down:

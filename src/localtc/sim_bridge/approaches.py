@@ -18,15 +18,19 @@ from localtc.sim_bridge.protocol import FacilityData
 T_AIRPORT, T_APPROACH, T_TRANSITION, T_LEG, T_FINAL_LEG = 0, 5, 6, 7, 8
 APPROACH = struct.Struct("<iiii")  # TYPE, SUFFIX, RUNWAY_NUMBER, RUNWAY_DESIGNATOR
 NAME8 = struct.Struct("<8s")  # the airport's ICAO, a transition's IAF
-LEG = struct.Struct("<i8sddiiiffiffff")
+LEG = struct.Struct("<i8sddiiiffiffff8s8sidddiiii")
 # TYPE, FIX_ICAO, FIX_LATITUDE, FIX_LONGITUDE, FLY_OVER, TRUE_DEGREE, TURN_DIRECTION, COURSE,
-# ROUTE_DISTANCE, APPROACH_ALT_DESC, ALTITUDE1, ALTITUDE2, SPEED_LIMIT, VERTICAL_ANGLE
+# ROUTE_DISTANCE, APPROACH_ALT_DESC, ALTITUDE1, ALTITUDE2, SPEED_LIMIT, VERTICAL_ANGLE,
+# ARC_CENTER_FIX_ICAO, ARC_CENTER_FIX_REGION, ARC_CENTER_FIX_TYPE, ARC_CENTER_FIX_LATITUDE,
+# ARC_CENTER_FIX_LONGITUDE, ARC_CENTER_FIX_ALTITUDE, IS_IAF, IS_IF, IS_FAF, IS_MAP
 
 
 def definition_lines() -> list[str]:
     """The strings passed to SimConnect_AddToFacilityDefinition, in order."""
     leg = ["TYPE", "FIX_ICAO", "FIX_LATITUDE", "FIX_LONGITUDE", "FLY_OVER", "TRUE_DEGREE", "TURN_DIRECTION",
-           "COURSE", "ROUTE_DISTANCE", "APPROACH_ALT_DESC", "ALTITUDE1", "ALTITUDE2", "SPEED_LIMIT", "VERTICAL_ANGLE"]
+           "COURSE", "ROUTE_DISTANCE", "APPROACH_ALT_DESC", "ALTITUDE1", "ALTITUDE2", "SPEED_LIMIT", "VERTICAL_ANGLE",
+           "ARC_CENTER_FIX_ICAO", "ARC_CENTER_FIX_REGION", "ARC_CENTER_FIX_TYPE", "ARC_CENTER_FIX_LATITUDE",
+           "ARC_CENTER_FIX_LONGITUDE", "ARC_CENTER_FIX_ALTITUDE", "IS_IAF", "IS_IF", "IS_FAF", "IS_MAP"]
     return ["OPEN AIRPORT", "ICAO",
             "OPEN APPROACH", "TYPE", "SUFFIX", "RUNWAY_NUMBER", "RUNWAY_DESIGNATOR",
             "OPEN APPROACH_TRANSITION", "IAF_ICAO", "OPEN APPROACH_LEG", *leg, "CLOSE APPROACH_LEG",
@@ -66,7 +70,8 @@ class ApproachAssembler:
         parent = self.nodes.get(msg.parent_id)
         if size == LEG.size:
             (leg_type, ident, lat, lon, fly_over, true_degree, turn_direction, course, route_distance,
-             alt_desc, alt1_m, alt2_m, speed_limit, vertical_angle) = LEG.unpack(payload)
+             alt_desc, alt1_m, alt2_m, speed_limit, vertical_angle, center_ident, center_region, center_type,
+             center_lat, center_lon, center_alt, is_iaf, is_if, is_faf, is_map) = LEG.unpack(payload)
             ok = abs(lat) <= 90 and abs(lon) <= 180 and (lat, lon) != (0.0, 0.0)
             altitude = {1: "at", 2: "at_or_above", 3: "at_or_below", 4: "between"}.get(alt_desc, "")
             fix = ApproachFix(ident=_text(ident), lat=round(lat, 6) if ok else None, lon=round(lon, 6) if ok else None,
@@ -74,7 +79,9 @@ class ApproachAssembler:
                               route_distance_m=round(route_distance, 1), altitude=altitude,
                               alt1_ft=round(alt1_m * 3.28084), alt2_ft=round(alt2_m * 3.28084),
                               speed_kt=round(speed_limit), vertical_angle_deg=round(vertical_angle, 1),
-                              fly_over=bool(fly_over), turn_direction=turn_direction)
+                              fly_over=bool(fly_over), turn_direction=turn_direction,
+                              arc_center_lat=round(center_lat, 6) if abs(center_lat) <= 90 and center_lat else None,
+                              arc_center_lon=round(center_lon, 6) if abs(center_lon) <= 180 and center_lon else None)
             final = msg.type == T_FINAL_LEG or (msg.type != T_LEG and parent is not None and parent.kind == "approach")
             return _Node("final" if final else "leg", msg.parent_id, fix=fix)
         if size == APPROACH.size:

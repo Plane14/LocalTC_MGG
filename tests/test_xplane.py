@@ -383,3 +383,31 @@ def test_xplane_localizer_navaid_reads_version_1150_true_course(tmp_path):
         "99\n", encoding="utf-8")
     nav = NavData(tmp_path)
     assert nav.navaid("ITST") == (47.1, -122.2, 110.3, "ils", 269.5)
+
+
+def test_rf_arc_center_from_cifp(tmp_path):
+    from localtc.sim_bridge.xplane.cifp import NavData, procedures
+
+    root = install(tmp_path)
+    fields = [""] * 38
+    fields[0] = "010"
+    fields[1] = "I"
+    fields[2] = "I09"
+    fields[4] = "ENDRF"
+    fields[5] = "K1"
+    fields[11] = "RF"
+    fields[12] = "R"
+    fields[31] = "CTRFX"
+    fields[32] = "K1"
+    path = root / "Resources" / "default data" / "CIFP" / "KTST.dat"
+    path.write_text("APPCH:" + ",".join(fields) + ";\n", encoding="utf-8")
+
+    class Nav:
+        @staticmethod
+        def position(ident, region, airport=""):
+            return {"ENDRF": (47.02, -122.0), "CTRFX": (47.0, -122.0)}.get(ident)
+
+    app = procedures(root, "KTST", Nav()).approaches[0]
+    fix = app.final[0]
+    assert fix.leg_type == 17 and fix.turn_direction == 2
+    assert fix.arc_center_lat == 47.0 and fix.arc_center_lon == -122.0

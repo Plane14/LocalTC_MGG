@@ -209,13 +209,19 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
             if alt_kind == "between":
                 a1, a2 = max(a1, a2), min(a1, a2)
             speed = int(f[27]) if len(f) > 27 and f[27].isdigit() else 0
+            center_pos = None
+            if len(f) > 32 and f[31] and nav is not None:
+                # X-Plane reorganises the ARINC record: column 31 is the RF arc-center fix identifier and 32 its region.
+                center_pos = nav.position(f[31], f[32], icao)
             point = ApproachFix(ident=fix, lat=pos[0] if pos else None, lon=pos[1] if pos else None,
                                 leg_type=LEG_TYPES.get(f[11], 0), course_deg=_course(f[20]),
                                 route_distance_m=_route_distance(f[21]),
                                 altitude={"above": "at_or_above", "below": "at_or_below"}.get(alt_kind, alt_kind),
                                 alt1_ft=a1, alt2_ft=a2 if alt_kind == "between" else 0, speed_kt=speed,
                                 vertical_angle_deg=_vertical_angle(f[28]) if len(f) > 28 else 0.0,
-                                turn_direction={"L": 1, "R": 2}.get(f[12], 0))
+                                turn_direction={"L": 1, "R": 2}.get(f[12], 0),
+                                arc_center_lat=center_pos[0] if center_pos else None,
+                                arc_center_lon=center_pos[1] if center_pos else None)
             if route == "A":
                 a["transitions"].setdefault(transition, []).append(point)
             elif not (a["final"] and a["final"][-1].ident.startswith("RW")):  # (the missed approach after it isn't)

@@ -874,3 +874,17 @@ def test_holding_crabs_into_wind_and_extends_a_headwind_outbound():
     assert headwind_kt(270.0, west_wind) == pytest.approx(20.0, abs=0.1)
     hold = SimpleNamespace(inbound_true=90.0, leg_min=1.0)
     assert outbound_seconds(hold, west_wind) == pytest.approx(75.0, abs=0.5)
+
+
+def test_rf_arc_steering_is_tangent_and_corrects_toward_the_radius():
+    from localtc.sim_api import ApproachFix
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    fix = ApproachFix(ident="END", lat=47.02, lon=-122.0, leg_type=17, turn_direction=2,
+                      arc_center_lat=47.0, arc_center_lon=-122.0)
+    point = (fix.lat, fix.lon, fix.ident, fix)
+    # North of the centre on a right-turning arc: the tangent is east; farther out than the end radius turns inward.
+    state = own(lat=47.023, lon=-122.0, on_ground=False)
+    ctx = FlightContext(own=state, systems=None, identity=None, engine=None)
+    heading = flight._rf_arc_heading(ctx, point)
+    assert 90.0 < heading < 120.0

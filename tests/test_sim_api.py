@@ -132,7 +132,8 @@ def test_msfs_approach_leg_constraint_payload_decode():
     from localtc.sim_bridge.protocol import FacilityData
 
     payload = struct.pack(
-        LEG.format, 18, b"FAF\0\0\0\0\0", 47.02, -122.10, 0, 1, 0, 269.5, 0.0, 2, 2000.0, 0.0, 170.0, 3.0)
+        LEG.format, 18, b"FAF\0\0\0\0\0", 47.02, -122.10, 0, 1, 0, 269.5, 0.0, 2, 2000.0, 0.0, 170.0, 3.0,
+        b"CTR\0\0\0\0\0", b"K1\0\0\0\0\0\0", 87, 47.01, -122.11, 0.0, 0, 0, 1, 0)
     assembler = ApproachAssembler("KTEST")
     msg = FacilityData(request_id=1, unique_id=10, parent_id=2, type=8, item_index=0, list_size=1,
                        payload=payload, payload_bool8=payload, item_index_bool8=0, list_size_bool8=1)
@@ -146,3 +147,4 @@ def test_msfs_approach_leg_constraint_payload_decode():
     assert fix.alt1_ft == 6562
     assert fix.speed_kt == 170
     assert fix.vertical_angle_deg == 3.0
+    assert fix.arc_center_lat == 47.01 and fix.arc_center_lon == -122.11

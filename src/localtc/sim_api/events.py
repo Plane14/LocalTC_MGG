@@ -492,6 +492,8 @@ class ApproachFix(msgspec.Struct, frozen=True, kw_only=True):
     vertical_angle_deg: float = 0.0
     fly_over: bool = False
     turn_direction: int = 0  # 1 left, 2 right, 3 either
+    arc_center_lat: float | None = None
+    arc_center_lon: float | None = None
 
 
 class ApproachRoute(msgspec.Struct, frozen=True, kw_only=True):
