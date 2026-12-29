@@ -901,13 +901,21 @@ def test_piston_start_uses_fuel_path_and_a_starter_duty_cycle():
         assert await flight._run_engine_start(ctx, 1.0)
         names = [c.name for c in sent.commands if isinstance(c, SendSimEvent)]
         assert "FUEL_SELECTOR_1_ALL" in names and "ELECT_FUEL_PUMP1_SET" in names
+        assert "MIXTURE1_SET" in names and "SET_STARTER1_HELD" not in names  # priming comes before cranking
+        assert await flight._run_engine_start(ctx, 1.6)
+        assert flight.state.start_stage == "prime"
+        assert await flight._run_engine_start(ctx, 4.7)
+        assert flight.state.start_stage == "crank_ready"
+        assert await flight._run_engine_start(ctx, 5.3)
+        assert flight.state.start_stage == "crank"
+        names = [c.name for c in sent.commands if isinstance(c, SendSimEvent)]
         assert "SET_STARTER1_HELD" in names
         sent.commands.clear()
-        ctx = FlightContext(own=own(t=13.5), systems=systems, identity=None, engine=None)
-        assert await flight._run_engine_start(ctx, 13.5)
+        ctx = FlightContext(own=own(t=17.5), systems=systems, identity=None, engine=None)
+        assert await flight._run_engine_start(ctx, 17.5)
         starter_cut = [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name == "SET_STARTER1_HELD" and c.value == 0]
         assert starter_cut
-        assert flight.state.start_rest_until == 37.5
+        assert flight.state.start_rest_until == 41.5
     asyncio.run(run())
 
 
@@ -1180,3 +1188,34 @@ def test_faa_hold_entry_examples_use_heading_at_the_fix():
     hold.turn = "left"
     assert entry_for(hold, 210.0) == "teardrop"
     assert entry_for(hold, 90.0) == "parallel"
+
+
+def test_piston_start_enriches_after_the_engine_catches():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        systems = AircraftSystems(t=1.0, engine_count=1, engine_type=0, engines_running=0, battery=True,
+                                  engine_rpm=(0.0,))
+        ctx = FlightContext(own=own(t=1.0), systems=systems, identity=None, engine=None)
+        for t in (1.0, 1.6, 4.7, 5.3):
+            assert await flight._run_engine_start(ctx, t)
+        assert flight.state.start_stage == "crank"
+        from msgspec.structs import replace
+
+        systems = replace(systems, engine_rpm=(450.0,))
+        ctx = FlightContext(own=own(t=5.8), systems=systems, identity=None, engine=None)
+        assert await flight._run_engine_start(ctx, 5.8)
+        assert flight.state.start_stage == "enrich"
+        sent.commands.clear()
+        assert await flight._run_engine_start(ctx, 6.4)
+        mixtures = [c.value for c in sent.commands if isinstance(c, SendSimEvent) and c.name == "MIXTURE1_SET"]
+        assert mixtures and mixtures[-1] == 16383
+    asyncio.run(run())
+
+
+def test_start_crack_moves_only_the_engine_being_started():
+    from localtc.sim_bridge.xplane.controls import Write, translate
+
+    ops = translate(SendSimEvent(name="THROTTLE2_SET", value=4096), engine_count=2)
+    assert Write("sim/cockpit2/engine/actuators/throttle_ratio", round(4096 / 16383.0, 4), 1) in ops
+    assert not any(isinstance(o, Write) and o.index == 0 and o.dataref.endswith("throttle_ratio") for o in ops)

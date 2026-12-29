@@ -194,6 +194,17 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
             for write in (Write(ACT + "throttle_ratio", round(ratio, 4), i),
                           Write(ENGINE_USE, round(ratio, 4), i))
         ]
+    if name.startswith("THROTTLE") and name.endswith("_SET") and name != "THROTTLE_SET":
+        try:
+            engine = int(name[len("THROTTLE"):-len("_SET")])
+        except ValueError:
+            return []
+        if not 1 <= engine <= 16:
+            return []
+        ratio = max(0.0, min(1.0, value / 16383.0))
+        return [Write(OVR + "override_throttles", 1),
+                Write(ACT + "throttle_ratio", round(ratio, 4), engine - 1),
+                Write(ENGINE_USE, round(ratio, 4), engine - 1)]
     if name == "MIXTURE_SET":
         ratio = max(0.0, min(1.0, value / 16383.0))
         count = max(1, min(16, engine_count or 1))

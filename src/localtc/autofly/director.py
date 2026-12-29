@@ -143,6 +143,12 @@ class FlightDirector:
         value = int(round(position * 16383.0))
         await self.send("THROTTLE_SET", value)
 
+    async def throttle_engine(self, engine: int, position: float) -> None:
+        """One engine's throttle, 0 idle .. 1 full, without moving the engine already running beside it."""
+        position = max(0.0, min(1.0, position, self.throttle_limit))
+        value = int(round(position * 16383.0))
+        await self.send(f"THROTTLE{max(1, min(4, int(engine)))}_SET", value)
+
     async def cowl_flaps(self, position: float, engines: int = 1) -> None:
         """Piston cowl flaps, 0 closed .. 1 open, for every engine the airframe has."""
         value = int(round(max(0.0, min(1.0, position)) * 16383.0))
