@@ -135,6 +135,15 @@ AIRCRAFT: tuple[Datum, ...] = (
     Datum("n2_1", "ENG N2 RPM:1", "percent"), Datum("n2_2", "ENG N2 RPM:2", "percent"),
     Datum("n2_3", "ENG N2 RPM:3", "percent"), Datum("n2_4", "ENG N2 RPM:4", "percent"),
     Datum("mach", "AIRSPEED MACH", "mach"),
+    Datum("rpm1", "GENERAL ENG RPM:1", "rpm"), Datum("rpm2", "GENERAL ENG RPM:2", "rpm"),
+    Datum("rpm3", "GENERAL ENG RPM:3", "rpm"), Datum("rpm4", "GENERAL ENG RPM:4", "rpm"),
+    Datum("itt1", "TURB ENG ITT:1", "rankine"), Datum("itt2", "TURB ENG ITT:2", "rankine"),
+    Datum("itt3", "TURB ENG ITT:3", "rankine"), Datum("itt4", "TURB ENG ITT:4", "rankine"),
+    Datum("cht1", "ENG CYLINDER HEAD TEMPERATURE:1", "rankine"), Datum("cht2", "ENG CYLINDER HEAD TEMPERATURE:2", "rankine"),
+    Datum("cht3", "ENG CYLINDER HEAD TEMPERATURE:3", "rankine"), Datum("cht4", "ENG CYLINDER HEAD TEMPERATURE:4", "rankine"),
+    Datum("tq1", "ENG TORQUE:1", "foot pounds"), Datum("tq2", "ENG TORQUE:2", "foot pounds"),
+    Datum("tq3", "ENG TORQUE:3", "foot pounds"), Datum("tq4", "ENG TORQUE:4", "foot pounds"),
+    Datum("max_rpm", "ENG MAX RPM:1", "rpm"),
 )
 
 # Asked for separately from AIRCRAFT: an add-on (or a sim version) that doesn't know one of these names fails only
@@ -372,6 +381,11 @@ def systems_from_raw(raw: dict[str, Any], t: float, extra: dict[str, Any] | None
         engines_running=sum(bool(raw[f"eng{i}"]) for i in range(1, 5)),
         engine_n1_pct=tuple(round(float(raw.get(f"n1_{i}", 0.0)), 1) for i in range(1, 5)),
         engine_n2_pct=tuple(round(float(raw.get(f"n2_{i}", 0.0)), 1) for i in range(1, 5)),
+        engine_rpm=tuple(round(float(raw.get(f"rpm{i}", 0.0)), 1) for i in range(1, 5)),
+        engine_itt_c=tuple(round((float(raw.get(f"itt{i}", 0.0)) - 491.67) * 5.0 / 9.0, 1) for i in range(1, 5)),
+        engine_cht_c=tuple(round((float(raw.get(f"cht{i}", 0.0)) - 491.67) * 5.0 / 9.0, 1) for i in range(1, 5)),
+        engine_torque_nm=tuple(round(float(raw.get(f"tq{i}", 0.0)) * 1.3558179483314004, 1) for i in range(1, 5)),
+        max_rated_rpm=float(round(raw.get("max_rpm", 0.0))),
         mach=round(raw["mach"], 2),
         **_extra(extra or {}),
         **_more(more or {}),

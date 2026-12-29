@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from localtc.autofly.director import FlightDirector, axis_value
 from localtc.atc_core.engine import AtcEngine, EngineConfig
-from localtc.autofly.fixed_wing import ChainPlan, FixedWingFlight, FlightContext, aircraft_type_code, choose_chain_destination, clearance_ok
+from localtc.autofly.fixed_wing import AutonomousPhase, ChainPlan, FixedWingFlight, FlightContext, aircraft_type_code, choose_chain_destination, clearance_ok
 from localtc.autofly.performance import LIGHT, classify
 from localtc.sim_api import AircraftSystems, OwnshipState, SendSimEvent, SetSimVar
 from localtc.sim_bridge.xplane.controls import Press, Write, translate
@@ -1005,3 +1005,64 @@ def test_ap_dropout_recovery_does_not_finish_while_autopilot_still_off_after_ret
     for i in range(2, 8):
         sample = UpsetSample(**{**sample.__dict__, "now": float(i)})
         assert monitor_upset(cfg, sample, state) is UpsetKind.AP_DROPOUT
+
+
+def test_piston_mixture_and_cowl_flaps_follow_phase_and_altitude():
+    async def run():
+        from localtc.autofly.fixed_wing import AutonomousPhase
+
+        sent = Recorder()
+        director = FlightDirector(sent.send)
+        flight = FixedWingFlight(director, LIGHT)
+        systems = AircraftSystems(t=1.0, engine_count=2, engine_type=0, engines_running=2)
+        high = own(t=1.0, alt_msl_ft=8000.0, alt_indicated_ft=8000.0, ias_kt=95.0, engine_running=True, on_ground=False)
+        ctx = FlightContext(own=high, systems=systems, identity=SimpleNamespace(atc_model="BE36", title="Bonanza"), engine=None)
+        flight.state.phase = AutonomousPhase.CRUISE
+        await flight._manage_piston_engine(ctx)
+        mixture = [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name == "MIXTURE_SET"]
+        assert mixture and mixture[-1].value < 16383
+        assert any(c.name == "COWLFLAP1_SET" and c.value == 0 for c in sent.commands if isinstance(c, SendSimEvent))
+
+        sent.commands.clear()
+        flight.state.phase = AutonomousPhase.APPROACH
+        await flight._manage_piston_engine(ctx)
+        mixture = [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name == "MIXTURE_SET"]
+        assert mixture and mixture[-1].value == 16383
+    asyncio.run(run())
+
+
+def test_xplane_cowl_flap_translation():
+    commands = translate(SendSimEvent(name="COWLFLAP2_SET", value=8192))
+    assert commands == [Write("sim/cockpit2/engine/actuators/cowl_flap_ratio", pytest.approx(0.5, abs=0.01), 1)]
+
+
+def test_engine_limit_cap_persists_then_walks_power_down():
+    sent = Recorder()
+    director = FlightDirector(sent.send)
+    flight = FixedWingFlight(director, LIGHT)
+    identity = SimpleNamespace(atc_model="BE36", title="Bonanza")
+    systems = AircraftSystems(t=1.0, engine_count=1, engine_type=0, engines_running=1,
+                              engine_rpm=(2760.0, 0.0, 0.0, 0.0), max_rated_rpm=2700.0)
+    ctx = FlightContext(own=own(t=1.0, engine_running=True, on_ground=False, ias_kt=120.0),
+                        systems=systems, identity=identity, engine=None)
+    flight.state.phase = AutonomousPhase.CRUISE
+    for t in (1.0, 2.0, 3.2):
+        ctx.own = own(t=t, engine_running=True, on_ground=False, ias_kt=120.0)
+        flight._update_engine_limit_cap(ctx, t)
+    assert director.throttle_limit == pytest.approx(0.85)
+    for t in (5.3, 7.4):
+        ctx.own = own(t=t, engine_running=True, on_ground=False, ias_kt=120.0)
+        flight._update_engine_limit_cap(ctx, t)
+    assert director.throttle_limit < 0.85
+
+
+def test_fixed_cowl_trainers_do_not_receive_imaginary_cowl_lever_writes():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        systems = AircraftSystems(t=1.0, engine_count=1, engine_type=0, engines_running=1)
+        ctx = FlightContext(own=own(t=1.0, engine_running=True), systems=systems,
+                            identity=SimpleNamespace(atc_model="C172", title="Skyhawk"), engine=None)
+        await flight._manage_piston_engine(ctx)
+        assert not [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name.startswith("COWLFLAP")]
+    asyncio.run(run())

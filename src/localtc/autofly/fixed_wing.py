@@ -22,6 +22,7 @@ from localtc.atc_core.route import TOD_NM_PER_1000FT
 from localtc.autofly.control import Pid
 from localtc.autofly.gains import fixed_wing_gains
 from localtc.autofly.performance import Performance
+from localtc.autofly.powerplant import cooling_for, limits_for
 from localtc.autofly.stall import StallSample, StallState, monitor as monitor_stall, recovery_command
 from localtc.autofly.upset import UpsetConfig, UpsetKind, UpsetSample, UpsetState, compute_upset_command, monitor_upset
 from localtc.sim_api.geo import angle_diff, bearing_deg, haversine_nm, unit
@@ -146,6 +147,18 @@ class FixedWingState:
     xpdr_code_t: float = -1e9
     altimeter_t: float = -1e9
     icing_on: bool = False
+    carb_heat_on: bool = False
+    anti_ice_on: bool = False
+    pitot_ice_on: bool = False
+    cowl_open: float = -1.0
+    mixture_leaned: bool = False
+    mixture_setting: float = 1.0
+    limit_cap: float = 1.0
+    limit_over_since: dict[tuple[str, bool], float] = field(default_factory=dict)
+    limit_clean_t: float = 0.0
+    limit_step_t: float = 0.0
+    engine_limit_detail: str = ""
+    takeoff_power_t: float = -1e9
     configured: str = ""
     go_arounds: int = 0
     go_around_started_t: float = -1e9
@@ -1108,6 +1121,8 @@ class FixedWingFlight:
                                  "takeoff rejected: engine failure" if engine_failed else "takeoff rejected: runway remaining")
                 return
         await self.director.brakes(0.0)
+        if self.state.takeoff_power_t < 0:
+            self.state.takeoff_power_t = t
         await self.director.throttle(1.0)
         err = signed_diff(end.heading_true, own.hdg_true)
         correction = 0.0
@@ -2289,8 +2304,19 @@ class FixedWingFlight:
                 pass
         return float(getattr(ctx.own, "altimeter_setting_inhg", 0.0) or 29.92)
 
+    def _piston_carb_heat_wanted(self, ctx: FlightContext) -> bool:
+        """The POH induction-ice case: visible moisture in the broad carb-ice temperature window, or low power."""
+        own = ctx.own
+        temperature = own.temperature_c
+        if temperature is None or not own.engine_running:
+            return False
+        moisture = bool(own.precip or own.in_cloud or (own.visibility_m is not None and own.visibility_m < 1600.0))
+        in_window = -4.0 <= temperature <= 30.0 and moisture
+        low_power = self.director.last_throttle_position < 0.35
+        return bool(in_window or low_power)
+
     async def _manage_icing(self, ctx: FlightContext) -> None:
-        """Generic anti-ice in visible moisture at icing temperatures; only what autofly switched on is switched off."""
+        """Type-appropriate ice protection: pitot/inlet anti-ice in icing, and carb heat on a piston's own envelope."""
         if self.state.phase in (AutonomousPhase.SHUTDOWN, AutonomousPhase.COMPLETE, AutonomousPhase.ERROR):
             return
         own = ctx.own
@@ -2299,15 +2325,145 @@ class FixedWingFlight:
             return
         moisture = bool(own.precip or own.in_cloud or (own.visibility_m is not None and own.visibility_m < 1600.0))
         icing = moisture and -30.0 < temperature <= (10.0 if own.on_ground else 6.0)
-        if icing == self.state.icing_on:
-            return
         clear = not moisture or temperature >= 12.0 or temperature <= -32.0
-        if not icing and not clear:
-            return
-        self.state.icing_on = icing
+        if icing != self.state.icing_on and (icing or clear):
+            self.state.icing_on = icing
         engines = int(getattr(ctx.systems, "engine_count", 0) or 1) if ctx.systems is not None else 1
-        await self.director.pitot_heat(icing)
-        await self.director.anti_ice(icing, engines)
+        kind = int(getattr(ctx.systems, "engine_type", -1) or -1) if ctx.systems is not None else -1
+        piston = kind == 0
+        carb = piston and self._piston_carb_heat_wanted(ctx)
+        if carb != self.state.carb_heat_on:
+            self.state.carb_heat_on = carb
+        target = self.state.icing_on or carb
+        if target != self.state.anti_ice_on:
+            self.state.anti_ice_on = target
+            await self.director.anti_ice(target, engines)
+        if self.state.icing_on and not self.state.pitot_ice_on:
+            self.state.pitot_ice_on = True
+            await self.director.pitot_heat(True)
+        elif clear and self.state.pitot_ice_on:
+            self.state.pitot_ice_on = False
+            await self.director.pitot_heat(False)
+
+    def _engines_over_limit(self, systems, identity, *, takeoff: bool) -> list[str]:
+        """Published gauges past their red lines, using only values the simulator actually reports."""
+        limits = limits_for(identity)
+        cooling = cooling_for(identity)
+        over: list[str] = []
+        kind = int(systems.engine_type if systems.engine_type is not None else -1)
+        turbine = kind in (1, 3, 5)
+        if turbine:
+            itt_ceiling = limits.itt_takeoff_c if takeoff and limits.itt_takeoff_c else limits.itt_max_c
+            torque_ceiling = limits.tq_takeoff_nm if takeoff and limits.tq_takeoff_nm else limits.tq_max_nm
+            for i, value in enumerate(systems.engine_n1_pct[:4]):
+                if limits.ng_max_pct and value > limits.ng_max_pct + 0.5:
+                    over.append(f"ng#{i + 1}")
+            for i, value in enumerate(systems.engine_itt_c[:4]):
+                if itt_ceiling and value > itt_ceiling + 8.0:
+                    over.append(f"itt#{i + 1}")
+            for i, value in enumerate(systems.engine_torque_nm[:4]):
+                if torque_ceiling and value > torque_ceiling + 40.0:
+                    over.append(f"torque#{i + 1}")
+        rpm_ceiling = float(systems.max_rated_rpm or 0.0) or limits.rpm_max
+        for i, value in enumerate(systems.engine_rpm[:4]):
+            if rpm_ceiling and value > rpm_ceiling + 30.0:
+                over.append(f"rpm#{i + 1}")
+        if cooling.cht_max_c:
+            for i, value in enumerate(systems.engine_cht_c[:4]):
+                if value > cooling.cht_max_c + 5.0:
+                    over.append(f"cht#{i + 1}")
+        return over
+
+    def _takeoff_rating_active(self, t: float) -> bool:
+        return self.state.phase in (AutonomousPhase.TAKEOFF, AutonomousPhase.CLIMB) and t - self.state.takeoff_power_t < 300.0
+
+    def _update_engine_limit_cap(self, ctx: FlightContext, t: float) -> None:
+        """The hand's red-line reflex: pull back, keep walking down while the gauge stays out, restore only after clean time."""
+        systems = ctx.systems
+        if systems is None or not ctx.own.engine_running:
+            self.director.throttle_limit = 1.0
+            self.state.limit_over_since.clear()
+            self.state.engine_limit_detail = ""
+            return
+        takeoff = self._takeoff_rating_active(t)
+        instant = self._engines_over_limit(systems, ctx.identity, takeoff=takeoff)
+        active = {(name, takeoff) for name in instant}
+        for key in tuple(self.state.limit_over_since):
+            if key not in active:
+                del self.state.limit_over_since[key]
+        over = []
+        for name in instant:
+            key = (name, takeoff)
+            start = self.state.limit_over_since.setdefault(key, t)
+            if t - start >= 2.0:
+                over.append(name)
+        if not over:
+            if t - self.state.limit_clean_t >= 10.0:
+                self.state.limit_cap = 1.0
+            self.director.throttle_limit = self.state.limit_cap
+            self.state.engine_limit_detail = ""
+            return
+        self.state.limit_clean_t = t
+        floor = 0.30
+        if self.state.phase is AutonomousPhase.CLIMB and ctx.own.ias_kt < self.perf.climb_kt:
+            floor = 0.70  # limit protection must not starve climb energy while already slow
+        cap = self.state.limit_cap
+        if cap >= 1.0:
+            cap = 0.85
+            self.state.limit_step_t = t
+        elif t - self.state.limit_step_t >= 2.0:
+            self.state.limit_step_t = t
+            cap = max(floor, cap - 0.07)
+        self.state.limit_cap = cap
+        self.director.throttle_limit = cap
+        detail = "engine limit reached (" + ", ".join(over) + "): easing the power off"
+        if detail != self.state.engine_limit_detail:
+            self.state.engine_limit_detail = detail
+            log.warning("Autonomous %s", detail)
+
+    async def _manage_piston_engine(self, ctx: FlightContext) -> None:
+        """The red knob and cowl flaps of a normally aspirated piston, by phase and altitude."""
+        systems = ctx.systems
+        if systems is None or int(systems.engine_type if systems.engine_type is not None else -1) != 0:
+            return
+        if not ctx.own.engine_running:
+            return
+        title = (getattr(ctx.identity, "title", "") or "").lower()
+        model = (getattr(ctx.identity, "atc_model", "") or "").upper()
+        fadec = model in {"DA40", "DA42", "DA62"} or any(word in title for word in ("tdi", "austro", "diesel", "fadec"))
+        engines = max(1, int(systems.engine_count or 1))
+        # Cowl flaps: open on the ground and in high-power/low-speed flight, closed in cruise/descent. Without a CHT
+        # feed the schedule stays conservative; it never uses the flaps as a speed brake.
+        cooling = cooling_for(ctx.identity)
+        open_now = cooling.cowl_flaps and (ctx.own.on_ground or self.state.phase in (
+            AutonomousPhase.TAKEOFF, AutonomousPhase.CLIMB, AutonomousPhase.GO_AROUND) or (
+            self.director.last_throttle_position >= 0.65 and ctx.own.ias_kt < 120.0))
+        if cooling.cowl_flaps and cooling.cht_max_c and systems.engine_cht_c:
+            hottest = max(systems.engine_cht_c[:engines])
+            if hottest >= cooling.cht_max_c - 15.0:
+                open_now = True
+            elif open_now and hottest < cooling.cht_max_c - 35.0 and self.state.phase not in (
+                    AutonomousPhase.TAKEOFF, AutonomousPhase.CLIMB, AutonomousPhase.GO_AROUND) and not ctx.own.on_ground:
+                open_now = False
+        cowl = 1.0 if open_now else 0.0
+        if cooling.cowl_flaps and abs(cowl - self.state.cowl_open) > 0.05:
+            self.state.cowl_open = cowl
+            await self.director.cowl_flaps(cowl, engines)
+        if fadec:
+            return
+        if self.state.phase in (AutonomousPhase.CLIMB, AutonomousPhase.CRUISE):
+            pressure_alt = float(ctx.own.alt_indicated_ft or ctx.own.alt_msl_ft or 0.0)
+            if pressure_alt >= 3000.0:
+                setting = max(0.65, 1.0 - min(0.35, (pressure_alt - 3000.0) / 7000.0 * 0.35))
+                if abs(setting - self.state.mixture_setting) >= 0.01:
+                    self.state.mixture_setting = setting
+                    self.state.mixture_leaned = True
+                    await self.director.mixture(setting)
+                return
+        if self.state.mixture_setting != 1.0 or self.state.mixture_leaned:
+            self.state.mixture_setting = 1.0
+            self.state.mixture_leaned = False
+            await self.director.mixture(1.0)
 
     async def _manage_altimeter(self, ctx: FlightContext, t: float) -> None:
         """Standard above the transition, the airport's QNH below it: the autopilot's feet must be ATC's feet."""
@@ -2380,7 +2536,7 @@ class FixedWingFlight:
         stall_kt = float(getattr(systems, "vs1_kt", 0.0) or 0.0) if systems is not None else 0.0
         sample = StallSample(
             now=t, on_ground=own.on_ground, agl_ft=own.alt_agl_ft, ias_kt=own.ias_kt,
-            stall_kt=stall_kt or max(45.0, self.perf.approach_kt - 25.0), heading_deg=own.heading_true,
+            stall_kt=stall_kt or max(45.0, self.perf.approach_kt - 25.0), heading_deg=own.hdg_true,
             pitch_deg=own.pitch_deg, bank_deg=own.bank_deg,
             stall_warning=bool(systems and systems.stall_warning),
             aoa_deg=(systems.aoa_deg if systems is not None else None),
@@ -2512,6 +2668,8 @@ class FixedWingFlight:
         if ctx.systems is not None:
             self.state.engines_seen = max(self.state.engines_seen, int(ctx.systems.engines_running or 0))
         await self._manage_icing(ctx)
+        self._update_engine_limit_cap(ctx, t)
+        await self._manage_piston_engine(ctx)
         await self._manage_altimeter(ctx, t)
         await self._manage_transponder(ctx, t)
         if self.state.phase is AutonomousPhase.INIT:

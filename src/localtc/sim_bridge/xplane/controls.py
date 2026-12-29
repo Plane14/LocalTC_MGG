@@ -251,6 +251,12 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
         if name == "TOGGLE_ALL_STARTERS" or value:
             return [Write(ACT + "ignition_key", 4, i) for i in range(count)] + [Press("sim/engines/engage_starters")]
         return [Write(ACT + "ignition_key", 3, i) for i in range(count)]
+    if name.startswith("COWLFLAP") and name.endswith("_SET"):
+        try:
+            engine = int(name.removeprefix("COWLFLAP").removesuffix("_SET"))
+        except ValueError:
+            return []
+        return [Write(ACT + "cowl_flap_ratio", max(0.0, min(1.0, value / 16383.0)), engine - 1)]
     if name.startswith("ELECT_FUEL_PUMP") and name.endswith("_SET"):
         try:
             engine = int(name.removeprefix("ELECT_FUEL_PUMP").removesuffix("_SET"))

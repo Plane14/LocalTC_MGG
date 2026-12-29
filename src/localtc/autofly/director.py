@@ -52,6 +52,8 @@ class FlightDirector:
         self.systems = None
         self._profile_action_t: dict[tuple[str, str, str], float] = {}
         self._starter_action_t: dict[tuple[int, bool], float] = {}
+        self.last_throttle_position = 0.0
+        self.throttle_limit = 1.0  # the engine-limit cap the aircraft controller may impose
 
     async def send_command(self, command: SimCommand) -> None:
         """A bridge command that is not one of the director's standard key events (a profile's clickspots or knobs)."""
@@ -136,9 +138,16 @@ class FlightDirector:
 
     async def throttle(self, position: float) -> None:
         """All throttles, 0 idle .. 1 full."""
-        position = max(0.0, min(1.0, position))
+        position = max(0.0, min(1.0, position, self.throttle_limit))
+        self.last_throttle_position = position
         value = int(round(position * 16383.0))
         await self.send("THROTTLE_SET", value)
+
+    async def cowl_flaps(self, position: float, engines: int = 1) -> None:
+        """Piston cowl flaps, 0 closed .. 1 open, for every engine the airframe has."""
+        value = int(round(max(0.0, min(1.0, position)) * 16383.0))
+        for engine in range(1, max(1, min(4, engines)) + 1):
+            await self.send(f"COWLFLAP{engine}_SET", value, force=True)
 
     async def mixture(self, position: float) -> None:
         """All mixture/condition levers, 0 cutoff/lean .. 1 rich."""
@@ -491,6 +500,7 @@ class FlightDirector:
         self._axis_value.clear()
         self._profile_action_t.clear()
         self._starter_action_t.clear()
+        self.throttle_limit = 1.0
         self._axis_t.clear()
         self._sent.clear()
         self._var_sent.clear()

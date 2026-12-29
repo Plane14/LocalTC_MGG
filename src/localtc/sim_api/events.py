@@ -140,6 +140,11 @@ class AircraftSystems(Event, tag="aircraft_systems"):
     engines_running: int = 0  # how many
     engine_n1_pct: tuple[float, ...] = ()  # fan/producer speed by engine, percent (Ng on a turboprop where published there)
     engine_n2_pct: tuple[float, ...] = ()  # core speed by engine, percent
+    engine_rpm: tuple[float, ...] = ()
+    engine_itt_c: tuple[float, ...] = ()
+    engine_cht_c: tuple[float, ...] = ()
+    engine_torque_nm: tuple[float, ...] = ()
+    max_rated_rpm: float = 0.0
     mach: float = 0.0
     # The aircraft's own numbers and warnings, for the copilot's callouts (a separate request: 0 / False where the sim
     # or an add-on doesn't give them).
