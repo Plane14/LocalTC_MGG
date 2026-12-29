@@ -2260,7 +2260,10 @@ class FixedWingFlight:
             # The rectangle is visual manoeuvring at its MDA. Once the final vertex has been sequenced the runway
             # is in sight and the descent resumes on the ordinary path; holding the MDA then crosses the threshold high.
             if self.state.circle_index < len(self.state.circle_points) - 1:
-                altitude = max(altitude, runway_elev0 + circle_minima_h)
+                # The manoeuvring legs are flown at the circling MDA, not on the straight-in three-degree line.
+                # Taking max() here climbed the aeroplane away from the visual pattern merely because a runway-
+                # projected path several miles out mathematically sat above the MDA.
+                altitude = runway_elev0 + circle_minima_h
         elif (early_minima_h and not self._approach_has_glidepath(ctx) and dist_m < 4.0 * 1852.0
               and not self._runway_environment_visible(ctx, early_minima_vis)):
             # A non-precision MDA is a floor until the runway environment is actually in sight. The missed-approach
