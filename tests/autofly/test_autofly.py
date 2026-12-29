@@ -1704,3 +1704,26 @@ def test_track_from_fix_distance_leg_does_not_steer_back_to_its_own_origin():
     assert target[3] is fc and flight._procedure_heading(ctx, target) == pytest.approx(90.0)
     ctx.own = own(t=20.0, lat=47.0, lon=-122.0 + 1.0 / (60.0 * math.cos(math.radians(47.0))), hdg_true=90.0)
     assert flight._procedure_target(ctx, end)[3] is tf
+
+
+def test_procedure_hold_flies_racetrack_and_altitude_terminates_it():
+    from localtc.sim_api import ApproachFix
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    end = SimpleNamespace(ident="09")
+    ha = ApproachFix(ident="HOLD", lat=47.0, lon=-122.0, leg_type=12, course_deg=180.0, course_true=True,
+                     turn_direction=2, route_distance_m=1.0, route_minutes=True, alt1_ft=3000)
+    tf = ApproachFix(ident="NEXT", lat=47.1, lon=-122.0, leg_type=18)
+    flight.state.procedure_key = "|09"
+    flight.state.procedure_points = [(47.0, -122.0, "HOLD", ha), (47.1, -122.0, "NEXT", tf)]
+    flight.state.procedure_index = 0
+    ctx = FlightContext(own=own(t=10.0, lat=47.05, lon=-122.0, hdg_true=180.0, track_true_deg=180.0,
+                                alt_indicated_ft=2000.0),
+                        systems=None, identity=None, engine=None)
+    target = flight._procedure_target(ctx, end)
+    assert target[3] is ha
+    assert isinstance(flight._procedure_heading(ctx, target), float)
+    assert flight._procedure_target(ctx, end)[3] is ha
+    ctx.own = own(t=20.0, lat=47.0, lon=-122.0, alt_indicated_ft=3000.0)
+    assert flight._procedure_target(ctx, end)[3] is tf
+    assert not flight.state.hold_segment

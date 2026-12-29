@@ -106,6 +106,7 @@ class FixedWingState:
     procedure_index: int = 0
     procedure_leg_t: float = -1e9
     procedure_leg_start: tuple[float, float] | None = None
+    procedure_hold_key: str = ""
     reversal_stage: str = ""
     reversal_t: float = 0.0
     navaid_requested: dict[tuple[str, str], float] = field(default_factory=dict)
@@ -1788,6 +1789,7 @@ class FixedWingFlight:
             self.state.procedure_leg_start = None
             self.state.reversal_stage = ""
             self.state.reversal_t = 0.0
+            self.state.procedure_hold_key = ""
             if self.state.procedure_points:
                 # Join at the nearest point still useful rather than unconditionally backtracking to the IAF.
                 positioned = [i for i, p in enumerate(self.state.procedure_points) if p[0] is not None and p[1] is not None]
@@ -1841,6 +1843,22 @@ class FixedWingFlight:
                     continue
                 break
             dist = haversine_nm(ctx.own.lat, ctx.own.lon, point[0], point[1])
+            if leg_type in (12, 14):  # HA/HM: the procedure's own hold, terminated by altitude or manually
+                hold_key = f"{key}:{self.state.procedure_index}"
+                if self.state.procedure_hold_key != hold_key:
+                    self.state.procedure_hold_key = hold_key
+                    self.state.hold_segment = ""
+                    self.state.hold_segment_t = ctx.own.t
+                if leg_type == 12:
+                    target_alt = float(getattr(fix, "alt1_ft", 0) or 0.0)
+                    if target_alt and abs(ctx.own.alt_indicated_ft - target_alt) < 150.0:
+                        self.state.procedure_index += 1
+                        self.state.procedure_leg_t = ctx.own.t
+                        self.state.procedure_leg_start = (ctx.own.lat, ctx.own.lon)
+                        self.state.procedure_hold_key = ""
+                        self.state.hold_segment = ""
+                        continue
+                break
             reversal = leg_type in (13, 16)
             if reversal and self.state.reversal_stage != "done":
                 break
@@ -1849,6 +1867,8 @@ class FixedWingFlight:
             self.state.procedure_index += 1
             self.state.procedure_leg_t = ctx.own.t
             self.state.procedure_leg_start = (ctx.own.lat, ctx.own.lon)
+            self.state.procedure_hold_key = ""
+            self.state.hold_segment = ""
         if self.state.procedure_index >= len(points):
             return None
         lat, lon, ident = points[self.state.procedure_index][:3]
@@ -1982,6 +2002,19 @@ class FixedWingFlight:
         """
         own = ctx.own
         direct = bearing_deg(own.lat, own.lon, procedure[0], procedure[1]) if procedure[0] is not None and procedure[1] is not None else own.hdg_true
+        fix = procedure[3] if len(procedure) > 3 else None
+        if fix is not None and getattr(fix, "leg_type", 0) in (12, 14) and procedure[0] is not None and procedure[1] is not None:
+            from types import SimpleNamespace
+            from localtc.autofly.holds import timed_hold_heading
+
+            course = float(getattr(fix, "course_deg", 0.0) or 0.0)
+            if course and not getattr(fix, "course_true", False):
+                course += magvar
+            minutes = float(getattr(fix, "route_distance_m", 0.0) or 0.0) if getattr(fix, "route_minutes", False) else 0.0
+            hold = SimpleNamespace(lat=procedure[0], lon=procedure[1], inbound_true=course % 360.0,
+                                   turn="left" if getattr(fix, "turn_direction", 0) == 1 else "right",
+                                   leg_min=minutes or 1.0)
+            return timed_hold_heading(self.state, own, hold, own.t)
         reversal = self._procedure_reversal_heading(ctx, procedure, direct, magvar)
         if reversal is not None:
             return reversal
