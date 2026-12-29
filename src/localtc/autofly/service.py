@@ -252,29 +252,12 @@ class AutonomousService:
         )
 
 
-    def _vmc_at(self, engine, icao: str) -> bool:
-        """The exact field's reported weather against its region's control-zone VMC minima; unknown weather holds nobody back."""
-        if engine is None or not icao:
-            return True
-        weather_tracker = getattr(engine, "weather", None)
-        if weather_tracker is None or (icao not in getattr(weather_tracker, "reports", {})
-                                       and icao not in getattr(weather_tracker, "samples", {})):
-            return True  # a non-reporting field, or no observation: not evidence against VFR
-        airports = engine.tracker.context_builder.airports
-        weather = weather_tracker.surface(icao, airports, report_first=True)
-        if weather is None:
-            return True
-        from localtc.atc_core.region import region_for
+    @staticmethod
+    def _vmc_at(engine, icao: str) -> bool:
+        """The exact field's reported weather against its region's control-zone VMC minima."""
+        from localtc.autofly.vmc import vmc_at
 
-        if region_for(icao).icao:
-            ceiling_floor_ft, visibility_floor_sm = 1500.0, 5000.0 / 1609.344
-        else:
-            ceiling_floor_ft, visibility_floor_sm = 1000.0, 3.0
-        ceiling = weather.ceiling_ft
-        visibility = weather.visibility_sm
-        if ceiling is not None and ceiling < ceiling_floor_ft:
-            return False
-        return visibility is None or visibility >= visibility_floor_sm
+        return vmc_at(engine, icao)
 
     @staticmethod
     def _vfr_level(level: int, controller) -> int:

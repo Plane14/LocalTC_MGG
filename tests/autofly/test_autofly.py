@@ -1404,6 +1404,7 @@ def test_fuel_selector_moves_off_a_dry_side_and_respects_mirror_family():
 
 def test_chained_leg_rules_follow_operation_weather_and_night():
     from localtc.atc_core.atis.observation import Weather, WeatherTracker, Wind
+    from localtc.autofly.performance import AIRLINER
     from localtc.autofly.service import AutonomousService
     from localtc.bus import EventBus
     from localtc.config import AutoflyConfig
@@ -1486,4 +1487,36 @@ def test_rotorcraft_shutdown_cools_at_flat_pitch_and_secures_only_when_stopped()
         await flight._shutdown(ctx, 128.0)
         assert flight.state.phase is AutonomousPhase.COMPLETE
         assert any(getattr(c, "name", "") == "MASTER_BATTERY_SET" and c.value == 0 for c in sent.commands)
+    asyncio.run(run())
+
+
+def test_vfr_departure_below_control_zone_vmc_picks_up_ifr_before_moving():
+    from localtc.atc_core.atis.observation import Weather, WeatherTracker, Wind
+    from localtc.autofly.performance import AIRLINER
+
+    async def run():
+        weather = WeatherTracker()
+        weather.reports["KSEA"] = Weather(wind=Wind(direction_mag=360, speed_kt=5), visibility_sm=0.5,
+                                          sky=(SimpleNamespace(ceiling=True, base_ft=300),))
+        engine = SimpleNamespace(weather=weather, tracker=SimpleNamespace(context_builder=SimpleNamespace(airports={})),
+                                 state=SimpleNamespace(flight=SimpleNamespace(rules="VFR", origin="KSEA", destination="KPDX")))
+        calls = []
+        flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+        ctx = FlightContext(own=own(), systems=AircraftSystems(t=1.0, engine_type=0, engine_count=1),
+                            identity=None, engine=engine, want=lambda word, t: calls.append((word, t)))
+        await flight._preflight(ctx, 10.0)
+        assert calls == [("ifr", 10.0)]
+        assert flight.state.detail == "picking up IFR before departure"
+        await flight._preflight(ctx, 20.0)
+        assert len(calls) == 1
+        await flight._preflight(ctx, 40.1)
+        assert calls[-1] == ("ifr", 40.1)
+
+        calls.clear()
+        weather.reports["KSEA"] = Weather(wind=Wind(direction_mag=360, speed_kt=5), visibility_sm=10.0, sky=())
+        transport = FixedWingFlight(FlightDirector(Recorder().send), AIRLINER)
+        ctx = FlightContext(own=own(), systems=AircraftSystems(t=1.0, engine_type=1, engine_count=2, jet=True),
+                            identity=None, engine=engine, want=lambda word, t: calls.append((word, t)))
+        await transport._preflight(ctx, 11.0)
+        assert calls == [("ifr", 11.0)]
     asyncio.run(run())

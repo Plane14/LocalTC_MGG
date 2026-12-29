@@ -154,6 +154,7 @@ class FixedWingState:
     ice_warned: bool = False
     imc_since: float = 0.0
     ifr_pickup_sent: bool = False
+    ifr_pickup_t: float = -1e9
     cowl_open: float = -1.0
     mixture_leaned: bool = False
     mixture_setting: float = 1.0
@@ -837,11 +838,38 @@ class FixedWingFlight:
             self.state.checklist_wait_t = t
         return t - self.state.checklist_wait_t >= 45.0
 
+    def _ifr_required_on_departure(self, ctx: FlightContext) -> bool:
+        """Whether the leg cannot honestly leave VFR: transport operation, or the exact field below control-zone VMC."""
+        flight = self._flight(ctx)
+        if flight is None or (getattr(flight, "rules", "") or "").upper() != "VFR":
+            return False
+        systems = ctx.systems
+        engine_type = int(getattr(systems, "engine_type", -1) if systems is not None else -1)
+        engine_count = int(getattr(systems, "engine_count", 1) if systems is not None else 1)
+        jet = bool(getattr(systems, "jet", False)) if systems is not None else bool(getattr(self.perf, "jet", False))
+        if jet or self.perf.rotate_kt >= 130.0 or (engine_count > 1 and engine_type in (1, 5)):
+            return True
+        origin = (getattr(flight, "origin", "") or "").upper()
+        if not origin:
+            return False
+        from localtc.autofly.vmc import vmc_at
+
+        return not vmc_at(ctx.engine, origin)
+
     async def _preflight(self, ctx: FlightContext, t: float) -> None:
         own = ctx.own
         if not own.on_ground:
             # Started in the air: take over as an enroute flight, cold-start or not.
             self._transition(AutonomousPhase.CRUISE, t, "joined in flight")
+            return
+        if self._ifr_required_on_departure(ctx):
+            if self.state.ifr_pickup_sent and t - self.state.ifr_pickup_t >= 30.0:
+                self.state.ifr_pickup_sent = False  # an unanswered request is re-asked, not silently abandoned
+            if not self.state.ifr_pickup_sent and callable(ctx.want):
+                self.state.ifr_pickup_sent = True
+                self.state.ifr_pickup_t = t
+                ctx.want("ifr", t)
+            self.state.detail = "picking up IFR before departure"
             return
         systems = ctx.systems
         if systems is not None and not systems.battery:
@@ -2878,6 +2906,7 @@ class FixedWingFlight:
         if t - self.state.imc_since < 25.0:
             return
         self.state.ifr_pickup_sent = True
+        self.state.ifr_pickup_t = t
         ctx.want("ifr", t)
         self.state.detail = "in cloud on a VFR leg: picking up IFR"
 
