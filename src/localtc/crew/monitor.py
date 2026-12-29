@@ -157,6 +157,16 @@ PROMPTS = ("clearance_prompt", "brief", "prompt:", "flaps_for_takeoff", "tod_soo
            "app_mode", "lights:", "push_brake", "seatbelt", "turb:belts")
 
 
+
+CONTROL_SWEEP_STEPS = (
+    (0, 0, 0),
+    (16383, 0, 0), (-16383, 0, 0),      # roll right, roll left
+    (0, 16383, 0), (0, -16383, 0),      # pull, push
+    (0, 0, 16383), (0, 0, -16383),      # rudder right, rudder left
+    (0, 0, 0),
+)
+CONTROL_SWEEP_STEP_S = 0.8
+
 CLEARANCE_DUE_S = 20 * 60  # this long before off-block with no clearance: said
 DOORS_DUE_S = 5 * 60  # this long before off-block: said
 LATE_CALLS = ((60, "An hour"), (30, "Half an hour"), (15, "Fifteen minutes"), (5, "Five minutes"))  # how late: said, once each
@@ -283,6 +293,7 @@ class Monitor(WatchMixin):
         self.talks_first = True  # [crew] talks_first: the copilot's own words (not callouts, checklists or warnings)
         self.answering = False  # (set while it answers the pilot: an answer is never held back)
         self.checklist_events: list = []  # ChecklistState, for the app and the replay
+        self.direct_commands: list[Command] = []  # time-critical physical steps, sent at once rather than behind speech
         self.handoff: tuple[float, Any] | None = None  # (when, the facility ATC sent the flight to)
         self._online_told_to: tuple[float, str] | None = None  # (when, the LocalTC station) said off an online network
         self.cleared_alt: int | None = None
@@ -1737,6 +1748,91 @@ class Monitor(WatchMixin):
         self._checklist_event(t, "started")
         self._advance(t, opener=f"{cl.name} checklist.")
 
+
+    @staticmethod
+    def _percent_threshold(text: str) -> float:
+        """The first explicit percent in a checklist line ("fuel at 25 percent N2")."""
+        found = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:%|percent)\b", text.lower())
+        return float(found.group(1)) if found else 0.0
+
+    @staticmethod
+    def _line_engine(line, text: str) -> int:
+        """The engine a line or its authored event names, one-based; engine one when unsaid."""
+        low = text.lower()
+        words = re.search(r"\bengine\s+(one|two|three|four|1|2|3|4)\b", low)
+        if words:
+            if words.group(1).isdigit():
+                return int(words.group(1))
+            return {"one": 1, "two": 2, "three": 3, "four": 4}[words.group(1)]
+        event = str(line.action[0] if line.action is not None else "").upper()
+        numbered = re.search(r"(?:ENG(?:INE)?|STARTER|IGNITION|FUEL)[_ ]?([1-4])", event)
+        return int(numbered.group(1)) if numbered else 1
+
+    def _start_threshold_pending(self, line) -> bool:
+        """A turbine start line whose written spool threshold has not arrived yet.
+
+        Manufacturer cards write the procedure time into the line ("fuel lever open at 25 percent N2",
+        "starter cuts out at 56 percent"). The physical control belongs to that moment, not to whenever
+the card reached the line, so an authored copilot action waits for the engine it names.
+        """
+        text = f"{line.challenge} {line.response}"
+        threshold = self._percent_threshold(text)
+        systems = self.c.systems
+        if not threshold or systems is None or systems.engine_type not in (1, 5):
+            return False
+        engine = max(1, self._line_engine(line, text)) - 1
+        low = text.lower()
+        values = systems.engine_n1_pct if re.search(r"\bn\s*1\b|\bn1\b", low) else systems.engine_n2_pct
+        if not values and systems.engine_n2_pct:
+            values = systems.engine_n2_pct
+        return engine < len(values) and values[engine] < threshold - 0.2
+
+
+    @staticmethod
+    def _cooldown_seconds(line) -> float:
+        """The published idle/cooldown dwell in a shutdown line, seconds, or zero for no timed line."""
+        text = f"{line.challenge} {line.response}".lower()
+        if "cooldown" not in text and "cool down" not in text and not re.search(
+                r"\bidle\b[^.]*\b(?:for|at)\b[^.]*\b(?:minute|min|second|sec)\b", text):
+            return 0.0
+        amount = 0.0
+        for word, number in {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+                             "1": 1, "2": 2, "3": 3, "4": 4, "5": 5}.items():
+            if re.search(rf"\b{word}\s*(?:minute|min)s?\b", text):
+                amount = float(number) * 60.0
+                break
+            if re.search(rf"\b{word}\s*(?:second|sec)s?\b", text):
+                amount = float(number)
+                break
+        return amount or (60.0 if "cool" in text else 0.0)
+
+    def _procedure_pending(self, line, pr: Progress, t: float) -> bool:
+        """Whether this line's own procedure time is still ahead: a start threshold or a shutdown cooldown."""
+        if pr.index in pr.procedure_done:
+            return False
+        if line.action is not None and self._start_threshold_pending(line):
+            return True
+        dwell = self._cooldown_seconds(line)
+        if dwell and pr.checklist.phase in ("parking", "securing"):
+            if not pr.procedure_hold:
+                pr.asked_t = t
+            return t - pr.asked_t < dwell
+        return False
+
+
+    @staticmethod
+    def _control_sweep_item(line) -> bool:
+        """The real "flight controls free and correct" line, not a gust-lock or a control-lock line."""
+        text = f"{line.challenge} {line.response}".lower()
+        return "flight control" in text and any(w in text for w in ("free", "correct", "full")) \
+            and not any(w in text for w in ("lock", "gust"))
+
+    def _control_sweep_commands(self, pr: Progress) -> list[Command]:
+        """The control positions of the sweep step as simulator axis events, always centring the other axes."""
+        aileron, elevator, rudder = CONTROL_SWEEP_STEPS[max(0, min(pr.control_sweep_step, len(CONTROL_SWEEP_STEPS) - 1))]
+        return [Command("sim_event", str(value), event)
+                for event, value in (("AILERON_SET", aileron), ("ELEVATOR_SET", elevator), ("RUDDER_SET", rudder))]
+
     def _advance(self, t: float, opener: str = "") -> None:
         """Read on from the line ``progress.index``: the copilot's own side answered (and set), what it sees checked;
         in challenge and response it stops at the captain's next item and waits; it holds at one that's wrong."""
@@ -1755,6 +1851,23 @@ class Monitor(WatchMixin):
                     continue
                 shown = run.seen(line, self.c, values)
                 mine = run.side(line) == "copilot"
+                if mode == "auto" and self.hands and pr.index not in pr.procedure_done and self._control_sweep_item(line) \
+                        and self.c.own is not None and self.c.own.on_ground and self.c.own.gs_kt < 1.0:
+                    if pr.control_sweep_step < 0:
+                        pr.control_sweep_step, pr.control_sweep_t = 0, t
+                    if 0 <= pr.control_sweep_step < len(CONTROL_SWEEP_STEPS):
+                        self.direct_commands.extend(self._control_sweep_commands(pr))
+                        lines.append(f"{run._speakable(line.challenge)}, checking full and free movement.")
+                        pr.held, pr.procedure_hold, pr.asked_t = True, True, t
+                        self._checklist_event(t, "held")
+                        break
+                if self._procedure_pending(line, pr, t):
+                    what = "engine-start threshold" if line.action is not None and self._start_threshold_pending(line) else "cooldown time"
+                    lines.append(f"{run._speakable(line.challenge)}, waiting for the {what}.")
+                    pr.held, pr.procedure_hold = True, True
+                    pr.asked_t = pr.asked_t if self._cooldown_seconds(line) else t
+                    self._checklist_event(t, "held")
+                    break
                 if line.action is not None and mode == "auto" and self.hands and (shown is None or shown[1] is not True):
                     # The aircraft's own checklist has told its copilot exactly which control to use. Do it even when
                     # LocalTC cannot read the item back, then hold the line for the checklist's own evidence rather
@@ -1763,7 +1876,7 @@ class Monitor(WatchMixin):
                         pr.actions_sent.add(pr.index)
                         cmds.append(Command("sim_event", str(line.action[1]), line.action[0]))
                         lines.append(run.done(line, values, "done"))
-                    pr.held, pr.asked_t = True, t
+                    pr.held, pr.procedure_hold, pr.asked_t = True, False, t
                     self._checklist_event(t, "held")
                     break
                 if shown is not None and shown[1] is False and (mine or mode != "challenge"):
@@ -1898,6 +2011,30 @@ class Monitor(WatchMixin):
         line = pr.checklist.lines[pr.index]
         if pr.held:
             shown = run.seen(line, self.c, self.values())
+            if pr.control_sweep_step >= 0:
+                if t - pr.control_sweep_t < CONTROL_SWEEP_STEP_S:
+                    return
+                pr.control_sweep_step += 1
+                if pr.control_sweep_step < len(CONTROL_SWEEP_STEPS):
+                    pr.control_sweep_t = t
+                    pr.held = False
+                    self._advance(t)
+                else:
+                    # End centred: the check owns the axes only for its sweep, never into taxi.
+                    pr.control_sweep_step = -1
+                    pr.procedure_done.add(pr.index)
+                    pr.procedure_hold = False
+                    pr.held = False
+                    self._advance(t)
+                return
+            if pr.procedure_hold:
+                if self._procedure_pending(line, pr, t):
+                    return
+                pr.procedure_done.add(pr.index)
+                pr.procedure_hold = False
+                pr.held = False
+                self._advance(t)
+                return
             if line.action is not None and self.checklist_mode == "auto" and self.hands:
                 if shown is not None and shown[1] is False and t - pr.asked_t >= 4.0:
                     # A simulator control can miss as a real one can. Re-issue the same authored action at a modest

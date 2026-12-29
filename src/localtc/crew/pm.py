@@ -378,6 +378,7 @@ class PilotMonitoring:
             self._read_clearance()
             out += self._heard(ev)
         self.monitor.observe(ev)
+        out += self._direct_commands(ev.t)
         out += self._tick(ev.t)
         for call in self.monitor.due(ev.t):
             out += self._callout(call, ev.t)
@@ -389,6 +390,24 @@ class PilotMonitoring:
         if self.monitor.requests:  # what the monitor wants from the sim: an arrival's restrictions, airports around
             out += self.monitor.requests
             self.monitor.requests = []
+        return out
+
+
+    def _direct_commands(self, t: float) -> list[Any]:
+        """Time-critical physical steps the monitor owns directly (the flight-control sweep), without waiting for
+        a speech gap. Checklist speech remains queued; the control movement itself must happen when its step does."""
+        out: list[Any] = []
+        commands = self.monitor.direct_commands
+        self.monitor.direct_commands = []
+        for cmd in commands:
+            if cmd.action in self.hands_off or cmd.action in self.cockpit.dead:
+                continue
+            planned = plan(cmd, self.cockpit)
+            if isinstance(planned, str) or safety(cmd, self.cockpit).kind != "ok":
+                continue
+            out += planned.writes
+            out.append(CrewAction(t=t, action=planned.action, value=planned.value, outcome="sent",
+                                  detail="checklist control sweep"))
         return out
 
     def _callout(self, call: Call, t: float) -> list[Any]:

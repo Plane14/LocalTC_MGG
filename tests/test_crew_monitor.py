@@ -633,3 +633,57 @@ def test_auto_checklist_performs_and_verifies_the_aircrafts_authored_action():
     # Nothing in the sim exposes this test item: after the action has had its moment, the card may move on.
     assert pm.monitor.progress is None
     assert any("complete" in w.lower() for w in said(out))
+
+
+def test_auto_checklist_waits_for_the_written_engine_start_threshold():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Test", phase="before_start",
+                     lines=(Line("ENGINE 2 FUEL LEVER", "OPEN AT 25 PERCENT N2", action=("FUEL_VALVE_ENG2", 1)),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    pm.observe(systems(1.0, engine_type=1, engine_n2_pct=(0.0, 20.0), engines_running=0))
+    out = pm.observe(IntercomHeard(t=2, text="before start checklist"))
+    assert not any(isinstance(o, SendSimEvent) and o.name == "FUEL_VALVE_ENG2" for o in out)
+    assert pm.monitor.progress is not None and pm.monitor.progress.held and pm.monitor.progress.procedure_hold
+    out = fly(pm, [systems(3.0, engine_type=1, engine_n2_pct=(0.0, 26.0), engines_running=0), own(4.0), own(6.5)])
+    assert any(isinstance(o, SendSimEvent) and o.name == "FUEL_VALVE_ENG2" and o.value == 1 for o in out)
+    assert pm.monitor.progress is not None and pm.monitor.progress.held and not pm.monitor.progress.procedure_hold
+
+
+def test_auto_checklist_holds_the_published_shutdown_cooldown():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Test", phase="parking",
+                     lines=(Line("ENGINE", "IDLE FOR ONE MINUTE COOLDOWN"),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    out = pm.observe(IntercomHeard(t=2, text="parking checklist"))
+    assert pm.monitor.progress is not None and pm.monitor.progress.held and pm.monitor.progress.procedure_hold
+    assert any("cooldown" in w.lower() for w in said(out))
+    out = fly(pm, [own(4.0), own(8.0), own(20.0)])
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    out = fly(pm, [own(63.0), own(64.0)])
+    assert pm.monitor.progress is None
+
+
+def test_auto_checklist_physically_sweeps_the_flight_controls():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Test", phase="taxi",
+                     lines=(Line("FLIGHT CONTROLS", "FREE AND CORRECT"),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    pm.observe(own(1.0))
+    out = pm.observe(IntercomHeard(t=2, text="taxi checklist"))
+    assert pm.monitor.progress is not None and pm.monitor.progress.control_sweep_step == 0
+    assert any(isinstance(o, SendSimEvent) and o.name == "AILERON_SET" for o in out)
+    out = []
+    for i in range(1, 12):
+        out += fly(pm, [own(2.0 + i * 0.8), own(2.0 + i * 0.8 + 0.1)])
+    events = [o for o in out if isinstance(o, SendSimEvent)]
+    assert any(o.name == "AILERON_SET" and o.value == 16383 for o in events)
+    assert any(o.name == "AILERON_SET" and o.value == -16383 for o in events)
+    assert any(o.name == "ELEVATOR_SET" and o.value == 16383 for o in events)
+    assert any(o.name == "RUDDER_SET" and o.value == -16383 for o in events)
+    assert pm.monitor.progress is None

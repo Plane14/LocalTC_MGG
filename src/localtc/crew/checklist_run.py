@@ -47,6 +47,10 @@ class Progress:
     results: list[str] = field(default_factory=list)
     skipped: dict[int, str] = field(default_factory=dict)  # line -> why
     actions_sent: set[int] = field(default_factory=set)  # physical copilot actions already commanded on their line
+    procedure_hold: bool = False  # held for the procedure's own time/threshold, not for a control verification
+    procedure_done: set[int] = field(default_factory=set)  # procedure-time gates already satisfied on their line
+    control_sweep_step: int = -1  # the free-and-correct control sweep's step; -1 none/not started
+    control_sweep_t: float = 0.0
 
     def __post_init__(self) -> None:
         if not self.results:
