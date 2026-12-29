@@ -1755,6 +1755,17 @@ class Monitor(WatchMixin):
                     continue
                 shown = run.seen(line, self.c, values)
                 mine = run.side(line) == "copilot"
+                if line.action is not None and mode == "auto" and self.hands and (shown is None or shown[1] is not True):
+                    # The aircraft's own checklist has told its copilot exactly which control to use. Do it even when
+                    # LocalTC cannot read the item back, then hold the line for the checklist's own evidence rather
+                    # than narrating it complete before the simulator has moved.
+                    if pr.index not in pr.actions_sent:
+                        pr.actions_sent.add(pr.index)
+                        cmds.append(Command("sim_event", str(line.action[1]), line.action[0]))
+                        lines.append(run.done(line, values, "done"))
+                    pr.held, pr.asked_t = True, t
+                    self._checklist_event(t, "held")
+                    break
                 if shown is not None and shown[1] is False and (mine or mode != "challenge"):
                     # (Challenge and response: the captain's item is asked all the same; the answer's checked.)
                     fix = run.fix_for(line, self.c, values) if (mine or mode == "auto") and self.hands else None
@@ -1887,6 +1898,20 @@ class Monitor(WatchMixin):
         line = pr.checklist.lines[pr.index]
         if pr.held:
             shown = run.seen(line, self.c, self.values())
+            if line.action is not None and self.checklist_mode == "auto" and self.hands:
+                if shown is not None and shown[1] is False and t - pr.asked_t >= 4.0:
+                    # A simulator control can miss as a real one can. Re-issue the same authored action at a modest
+                    # cadence; verification still owns whether the card may move on.
+                    pr.actions_sent.discard(pr.index)
+                    pr.held = False
+                    self._advance(t)
+                elif shown is None and t - pr.asked_t >= 2.0:
+                    # Nothing in the sim exposes the item: the authored action itself is all the evidence there is.
+                    pr.held = False
+                    pr.results[pr.index] = "read"
+                    pr.index += 1
+                    self._advance(t)
+                return
             if shown is not None and shown[1] is not False and t - pr.asked_t > 3:
                 pr.held = False
                 pr.results[pr.index] = "ok"

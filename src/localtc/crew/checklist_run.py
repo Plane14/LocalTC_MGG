@@ -46,6 +46,7 @@ class Progress:
     paused: bool = False
     results: list[str] = field(default_factory=list)
     skipped: dict[int, str] = field(default_factory=dict)  # line -> why
+    actions_sent: set[int] = field(default_factory=set)  # physical copilot actions already commanded on their line
 
     def __post_init__(self) -> None:
         if not self.results:

@@ -617,3 +617,19 @@ def test_an_engine_reading_stopped_for_a_second_isnt_a_failure():
     assert not [w for w in said(out) if "Engine failure" in w]
     out = pm.observe(systems(20, engines_running=0, piston=True)) + fly(pm, [air(21 + i) for i in range(8)])
     assert "Engine failure!" in said(out)  # (no further systems reading: the sim sends them only on a change)
+
+
+def test_auto_checklist_performs_and_verifies_the_aircrafts_authored_action():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Test", phase="before_start",
+                     lines=(Line("TEST SWITCH", "ON", action=("TEST_SWITCH_SET", 1)),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    out = pm.observe(IntercomHeard(t=2, text="before start checklist"))
+    assert any(isinstance(o, SendSimEvent) and o.name == "TEST_SWITCH_SET" and o.value == 1 for o in out)
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    out = fly(pm, [own(4.5), own(5.0)])
+    # Nothing in the sim exposes this test item: after the action has had its moment, the card may move on.
+    assert pm.monitor.progress is None
+    assert any("complete" in w.lower() for w in said(out))
