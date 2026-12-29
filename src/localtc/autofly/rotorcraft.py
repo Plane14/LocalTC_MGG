@@ -368,7 +368,7 @@ class RotorcraftFlight:
         holding_active = hold is not None and getattr(hold, "state", "") in ("cleared", "entering", "holding")
         if holding_active:
             from localtc.autofly.holds import timed_hold_heading
-            heading = timed_hold_heading(self.state, ctx.own, hold, t)
+            heading = timed_hold_heading(self.state, ctx.own, hold, t, wind_correct=False)
             altitude = float(hold.altitude_ft or altitude)
             speed = min(speed, float(getattr(hold, "tas_kt", 0.0) or speed))
             self.state.detail = f"holding at {hold.fix}"

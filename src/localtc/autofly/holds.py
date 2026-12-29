@@ -44,9 +44,38 @@ def entry_for(hold, heading: float) -> str:
     return "direct"
 
 
-def timed_hold_heading(state, own, hold, t: float) -> float:
+def wind_corrected_heading(course: float, own) -> float:
+    """The heading that makes ``course`` in a steady wind, using the sim's measured wind at the aircraft."""
+    wind_kt = float(getattr(own, "wind_kt", 0.0) or 0.0)
+    speed = float(getattr(own, "tas_kt", 0.0) or getattr(own, "gs_kt", 0.0) or 0.0)
+    if wind_kt < 1.0 or speed < 40.0:
+        return course % 360.0
+    # Positive crosswind is wind from the right, so the crab is right/positive into it.
+    crosswind = wind_kt * math.sin(math.radians(float(getattr(own, "wind_dir_true", 0.0) or 0.0) - course))
+    crab = math.degrees(math.asin(clamp(crosswind / max(speed, 1.0), -0.45, 0.45)))
+    return (course + crab) % 360.0
+
+
+def headwind_kt(course: float, own) -> float:
+    """Positive headwind component on ``course`` from the sim's horizontal wind."""
+    wind_kt = float(getattr(own, "wind_kt", 0.0) or 0.0)
+    toward = (float(getattr(own, "wind_dir_true", 0.0) or 0.0) + 180.0) % 360.0
+    return -wind_kt * math.cos(math.radians(toward - course))
+
+
+def outbound_seconds(hold, own) -> float:
+    """The published inbound minute converted to the wind-corrected outbound leg time."""
+    nominal = max(45.0, hold.leg_min * 60.0)
+    speed = max(70.0, float(getattr(own, "tas_kt", 0.0) or getattr(own, "gs_kt", 0.0) or 100.0))
+    outbound = (hold.inbound_true + 180.0) % 360.0
+    ground = max(35.0, speed - headwind_kt(outbound, own))
+    return nominal * clamp(speed / ground, 0.75, 1.45)
+
+
+def timed_hold_heading(state, own, hold, t: float, wind_correct: bool = True) -> float:
     """The next racetrack heading for a state object with ``hold_segment`` and ``hold_segment_t``."""
     dist, along, cross = hold_frame(own, hold)
+    wch = wind_corrected_heading if wind_correct else lambda course, _own: course % 360.0
     inbound = hold.inbound_true % 360.0
     reciprocal = (inbound + 180.0) % 360.0
     turn_sign = 1.0 if hold.turn == "right" else -1.0
@@ -64,17 +93,17 @@ def timed_hold_heading(state, own, hold, t: float) -> float:
     elapsed = t - state.hold_segment_t
     if state.hold_segment == "teardrop_out":
         # Thirty degrees into the holding side for the published minute, then turn back toward the inbound course.
-        if elapsed >= max(45.0, hold.leg_min * 60.0):
+        if elapsed >= outbound_seconds(hold, own):
             state.hold_segment = "inbound_turn"
             state.hold_segment_t = t
-            return inbound
-        return (reciprocal - 30.0 * turn_sign) % 360.0
+            return wch(inbound, own)
+        return wch((reciprocal - 30.0 * turn_sign) % 360.0, own)
     if state.hold_segment == "parallel_out":
         # Parallel the outbound course on the non-holding side for the published minute.
-        if elapsed >= max(45.0, hold.leg_min * 60.0):
+        if elapsed >= outbound_seconds(hold, own):
             state.hold_segment = "parallel_return"
             state.hold_segment_t = t
-        return reciprocal
+        return wch(reciprocal, own)
     if state.hold_segment == "parallel_return":
         # Then turn through more than 180 degrees back to the fix/intercept. Position closure is deliberately the
         # test here rather than another fixed-time turn: the wind decides how far the parallel leg drifted.
@@ -91,18 +120,18 @@ def timed_hold_heading(state, own, hold, t: float) -> float:
             return reciprocal
         # The intermediate ninety-degree line makes the assigned turn side explicit: a 180-degree autopilot
         # heading change has no shortest side and otherwise chooses it at random.
-        return (inbound + 90.0 * turn_sign) % 360.0 if elapsed < 20.0 else reciprocal
+        return wch((inbound + 90.0 * turn_sign) % 360.0 if elapsed < 20.0 else reciprocal, own)
     if state.hold_segment == "outbound":
-        if elapsed >= max(45.0, hold.leg_min * 60.0):
+        if elapsed >= outbound_seconds(hold, own):
             state.hold_segment = "inbound_turn"
             state.hold_segment_t = t
-        return reciprocal
+        return wch(reciprocal, own)
     if state.hold_segment == "inbound_turn":
         if elapsed >= 42.0:
             state.hold_segment = "inbound"
             state.hold_segment_t = t
             return inbound
-        return (reciprocal + 90.0 * turn_sign) % 360.0 if elapsed < 20.0 else inbound
+        return wch((reciprocal + 90.0 * turn_sign) % 360.0 if elapsed < 20.0 else inbound, own)
     # Inbound: close the cross-track error gently. On the next fix passage the pattern repeats.
     if dist < 0.55 or (dist < 1.4 and along > 0.12):
         state.hold_segment = "outbound_turn"
@@ -110,4 +139,4 @@ def timed_hold_heading(state, own, hold, t: float) -> float:
         state.hold_entry = "direct"
         return (inbound + 90.0 * turn_sign) % 360.0
     correction = clamp(-cross * 8.0, -30.0, 30.0)
-    return (inbound + correction) % 360.0
+    return wch((inbound + correction) % 360.0, own)

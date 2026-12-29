@@ -840,3 +840,37 @@ def test_low_approach_headwind_shear_goes_around():
         assert flight.state.detail == "windshear"
         assert calls and calls[-1][0] == "go_around"
     asyncio.run(run())
+
+
+def test_procedure_turn_reversal_does_not_sequence_the_fix():
+    from localtc.sim_api import ApproachFix
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    fix = ApproachFix(ident="PTFIX", lat=47.0, lon=-122.0, leg_type=16, course_deg=90.0)
+    nxt = ApproachFix(ident="FAF", lat=47.0, lon=-121.9, leg_type=18)
+    points = [(fix.lat, fix.lon, fix.ident, fix), (nxt.lat, nxt.lon, nxt.ident, nxt)]
+    flight.state.procedure_points = points
+    flight.state.procedure_index = 0
+    flight.state.procedure_key = "|09"
+    state = own(t=1.0, lat=47.0, lon=-122.005, on_ground=False, hdg_true=270.0, track_true_deg=270.0, gs_kt=100.0)
+    ctx = FlightContext(own=state, systems=None, identity=None, engine=None)
+    direct = 90.0
+    assert round(flight._procedure_reversal_heading(ctx, points[0], direct)) == 270
+    assert flight.state.reversal_stage == "outbound"
+    assert flight._procedure_target(ctx, SimpleNamespace(ident="09")) is points[0]  # still the reversal terminator
+    state2 = own(t=62.0, lat=47.0, lon=-122.12, on_ground=False, hdg_true=270.0, track_true_deg=270.0, gs_kt=100.0)
+    ctx2 = FlightContext(own=state2, systems=None, identity=None, engine=None)
+    heading = flight._procedure_reversal_heading(ctx2, points[0], direct)
+    assert 45.0 <= heading <= 135.0
+    assert flight.state.reversal_stage == "return"
+
+
+def test_holding_crabs_into_wind_and_extends_a_headwind_outbound():
+    from localtc.autofly.holds import headwind_kt, outbound_seconds, wind_corrected_heading
+
+    state = own(tas_kt=100.0, gs_kt=100.0, wind_dir_true=90.0, wind_kt=20.0)
+    assert wind_corrected_heading(0.0, state) > 0.0  # wind from the right means a right crab
+    west_wind = own(tas_kt=100.0, gs_kt=100.0, wind_dir_true=270.0, wind_kt=20.0)
+    assert headwind_kt(270.0, west_wind) == pytest.approx(20.0, abs=0.1)
+    hold = SimpleNamespace(inbound_true=90.0, leg_min=1.0)
+    assert outbound_seconds(hold, west_wind) == pytest.approx(75.0, abs=0.5)

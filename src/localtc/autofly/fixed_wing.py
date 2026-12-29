@@ -100,6 +100,8 @@ class FixedWingState:
     intercept_altitude_ft: float = 0.0
     procedure_points: list[tuple[float, float, str]] = field(default_factory=list)
     procedure_index: int = 0
+    reversal_stage: str = ""
+    reversal_t: float = 0.0
     navaid_requested: dict[tuple[str, str], float] = field(default_factory=dict)
     nav_tuned: str = ""
     nav_tune_t: float = -1e9
@@ -1489,6 +1491,8 @@ class FixedWingFlight:
             self.state.procedure_key = key
             self.state.procedure_points = self._select_procedure(ctx, end)
             self.state.procedure_index = 0
+            self.state.reversal_stage = ""
+            self.state.reversal_t = 0.0
             if self.state.procedure_points:
                 # Join at the nearest point still useful rather than unconditionally backtracking to the IAF.
                 self.state.procedure_index = min(
@@ -1498,6 +1502,10 @@ class FixedWingFlight:
         while self.state.procedure_index < len(points) - 1:
             point = points[self.state.procedure_index]
             dist = haversine_nm(ctx.own.lat, ctx.own.lon, point[0], point[1])
+            fix = point[3] if len(point) > 3 else None
+            reversal = fix is not None and getattr(fix, "leg_type", 0) in (13, 16)
+            if reversal and self.state.reversal_stage != "done":
+                break
             if not self._procedure_fix_crossed(ctx, point, dist):
                 break
             self.state.procedure_index += 1
@@ -1506,7 +1514,92 @@ class FixedWingFlight:
         lat, lon, ident = points[self.state.procedure_index][:3]
         # The final legs end at the runway/missed-approach point. Once there the centreline controller owns the aircraft.
         dist_final = haversine_nm(ctx.own.lat, ctx.own.lon, lat, lon)
+        if self.state.procedure_index < len(points) - 1:
+            return points[self.state.procedure_index]
         return points[self.state.procedure_index] if dist_final > 0.25 else None
+
+    def _procedure_reversal_heading(self, ctx: FlightContext, procedure, direct: float) -> float | None:
+        """A simplified HF/PI course reversal: cross the fix, fly the published outbound minute, then rejoin inbound.
+
+        Navdata gives the reversal leg but not the drawn protected shape. The deterministic core is what the
+        procedure requires: do not sequence the fix while flying the wrong way; reverse course outside the final;
+        rejoin the inbound course before the terminator is allowed to sequence. Already-aligned arrivals skip it.
+        """
+        fix = procedure[3] if len(procedure) > 3 else None
+        if fix is None or getattr(fix, "leg_type", 0) not in (13, 16):
+            return None
+        own = ctx.own
+        dist = haversine_nm(own.lat, own.lon, procedure[0], procedure[1])
+        idx = self.state.procedure_index
+        if idx + 1 < len(self.state.procedure_points):
+            nxt = self.state.procedure_points[idx + 1]
+            inbound = bearing_deg(procedure[0], procedure[1], nxt[0], nxt[1])
+        else:
+            inbound = float(getattr(fix, "course_deg", 0.0) or direct)
+        track = own.track_true_deg or own.hdg_true
+        aligned = abs(signed_diff(track, inbound)) < 70.0
+        stage = self.state.reversal_stage
+        if not stage:
+            bearing = bearing_deg(own.lat, own.lon, procedure[0], procedure[1])
+            passed = abs(signed_diff(bearing, track)) > 105.0 and dist < 2.0
+            if dist < 0.35 or passed:
+                if aligned:
+                    self.state.reversal_stage = "done"
+                    return direct
+                self.state.reversal_stage = "outbound"
+                self.state.reversal_t = own.t
+                return (inbound + 180.0) % 360.0
+            return direct
+        if stage == "done":
+            return None
+        outbound = (inbound + 180.0) % 360.0
+        elapsed = own.t - self.state.reversal_t
+        if stage == "outbound":
+            # Route distance is the published leg length where present; otherwise one minute, as a light-aircraft
+            # procedure turn/holding course reversal is flown. Clamp improbable database values to a useful pattern.
+            speed = max(70.0, own.gs_kt or own.tas_kt or self.perf.approach_kt)
+            if getattr(fix, "route_distance_m", 0.0) > 500.0:
+                duration = clamp(fix.route_distance_m / 1852.0 / speed * 3600.0, 35.0, 120.0)
+            else:
+                duration = 60.0
+            if elapsed < duration and dist < 4.5:
+                return outbound
+            self.state.reversal_stage = "return"
+            self.state.reversal_t = own.t
+            stage = "return"
+        if stage == "return":
+            # Aim at a point two miles down the inbound course rather than the fix itself: steering straight back
+            # to the fix approaches the final at a large angle, while this point captures the inbound line first.
+            lat = procedure[0] + math.cos(math.radians(inbound)) * 2.0 / 60.0
+            lon_scale = 60.0 * max(0.2, math.cos(math.radians(procedure[0])))
+            lon = procedure[1] + math.sin(math.radians(inbound)) * 2.0 / lon_scale
+            capture = bearing_deg(own.lat, own.lon, lat, lon)
+            east = ((own.lon - procedure[1] + 540.0) % 360.0 - 180.0) * 60.0 * math.cos(math.radians(procedure[0]))
+            north = (own.lat - procedure[0]) * 60.0
+            ux, uy = math.sin(math.radians(inbound)), math.cos(math.radians(inbound))
+            cross = east * uy - north * ux
+            if dist < 3.0 and (abs(cross) < 0.5 or abs(signed_diff(capture, inbound)) < 25.0):
+                self.state.reversal_stage = "inbound"
+                self.state.reversal_t = own.t
+                stage = "inbound"
+            else:
+                return capture
+        if stage == "inbound":
+            east = ((own.lon - procedure[1] + 540.0) % 360.0 - 180.0) * 60.0 * math.cos(math.radians(procedure[0]))
+            north = (own.lat - procedure[0]) * 60.0
+            ux, uy = math.sin(math.radians(inbound)), math.cos(math.radians(inbound))
+            cross = east * uy - north * ux
+            heading = (inbound + clamp(-cross * 8.0, -30.0, 30.0)) % 360.0
+            bearing = bearing_deg(own.lat, own.lon, procedure[0], procedure[1])
+            passed = abs(signed_diff(bearing, track)) > 105.0 and dist < 2.0
+            if (dist < 0.8 or passed) and abs(signed_diff(track, inbound)) < 70.0:
+                self.state.reversal_stage = "done"
+            elif dist > 4.5 and elapsed > 30.0:
+                self.state.reversal_stage = "outbound"
+                self.state.reversal_t = own.t
+                return outbound
+            return heading
+        return direct
 
     def _procedure_heading(self, ctx: FlightContext, procedure) -> float:
         """Steer the active published leg rather than merely pointing at its end fix.
@@ -1517,6 +1610,9 @@ class FixedWingFlight:
         """
         own = ctx.own
         direct = bearing_deg(own.lat, own.lon, procedure[0], procedure[1])
+        reversal = self._procedure_reversal_heading(ctx, procedure, direct)
+        if reversal is not None:
+            return reversal
         idx = self.state.procedure_index
         if idx <= 0 or idx >= len(self.state.procedure_points):
             return direct
