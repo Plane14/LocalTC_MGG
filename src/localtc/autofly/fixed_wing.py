@@ -161,6 +161,8 @@ class FixedWingState:
     takeoff_power_t: float = -1e9
     configured: str = ""
     go_arounds: int = 0
+    weather_go_arounds: int = 0
+    weather_divert_sent: bool = False
     go_around_started_t: float = -1e9
     missed_altitude_ft: float = 0.0
     reversed: bool = False
@@ -2031,7 +2033,7 @@ class FixedWingFlight:
                         altitude = min(altitude, float(fix.alt1_ft))
                 elif kind == "at_or_below" and fix_dist_m < 8.0 * 1852.0:
                     altitude = min(altitude, float(fix.alt1_ft) + 100.0)
-        vapp = self.perf.touchdown_kt or self.perf.approach_kt
+        vapp = self._vapp(ctx)
         speed = vapp + (15.0 if dist_m > 5.0 * 1852.0 else 5.0)
         if procedure is not None and len(procedure) > 3 and getattr(procedure[3], "speed_kt", 0):
             speed = min(speed, float(procedure[3].speed_kt))
@@ -2110,13 +2112,15 @@ class FixedWingFlight:
         minima_h, minima_vis = self._approach_minima(ctx)
         height_above_runway = own.alt_indicated_ft - runway_elev
         at_minima = minima_h and dist_m < 2.8 * 1852.0 and height_above_runway <= minima_h + 25.0
-        no_visual = at_minima and not self._runway_environment_visible(ctx, minima_vis)
+        no_visual = at_minima and (not self._runway_environment_visible(ctx, minima_vis) or self._weather_below_minima(ctx))
         unstable = own.alt_agl_ft < 1000.0 and (
             abs(across) > 260.0 or abs(own.alt_indicated_ft - path_alt) > 350.0 or own.ias_kt > vapp + 25.0)
         runway_traffic = self._runway_traffic(ctx, geo, end) if dist_m < 2.5 * 1852.0 and own.alt_agl_ft < 800.0 else None
         no_clearance = dist_m < 3.0 * 1852.0 and not clearance_ok(ctx.engine, "landing")
         if unstable or no_clearance or runway_traffic is not None or no_visual:
             self.state.go_arounds += 1
+            if no_visual:
+                self.state.weather_go_arounds += 1
             if callable(ctx.want):
                 ctx.want("go_around", t)
             self._transition(AutonomousPhase.GO_AROUND, t,
@@ -2137,6 +2141,11 @@ class FixedWingFlight:
         await self.director.flaps(0.35)
         if own.vs_fpm > 200.0:
             await self.director.gear(False)
+        if self.state.weather_go_arounds >= 2 and not self.state.weather_divert_sent and own.vs_fpm > 100.0:
+            self.state.weather_divert_sent = True
+            if callable(ctx.want):
+                ctx.want("divert", t)
+            self.state.detail = "weather below minima: requesting a diversion"
         if not self.state.missed_altitude_ft or t - self.state.phase_t < 1.0:
             runway_elev = end.runway.runway.elev_ft if end is not None else own.alt_msl_ft - own.alt_agl_ft
             self.state.missed_altitude_ft = max(own.alt_indicated_ft + 800.0, runway_elev + 2500.0)
@@ -2523,6 +2532,48 @@ class FixedWingFlight:
         self.state.intercept_altitude_ft = 0.0
         self.state.procedure_points = []
         self.state.procedure_index = 0
+        self.state.weather_go_arounds = 0
+        self.state.weather_divert_sent = False
+
+    def _field_weather(self, ctx: FlightContext, icao: str):
+        """The destination's own surface weather as ATC knows it: the aircraft's sample there, else its METAR."""
+        engine = ctx.engine
+        if engine is None or not icao:
+            return None
+        try:
+            airports = engine.tracker.context_builder.airports
+            return engine.weather.surface(icao, airports)
+        except Exception:  # noqa: BLE001 - weather is advisory; it must never break aircraft control
+            return None
+
+    def _vapp(self, ctx: FlightContext) -> float:
+        """The book approach speed plus half the gust increment, capped at fifteen knots."""
+        base = self.perf.touchdown_kt or self.perf.approach_kt
+        flight = self._flight(ctx)
+        destination = (flight.destination or "") if flight is not None else ""
+        weather = self._field_weather(ctx, destination)
+        if weather is None:
+            return base
+        gust = float(getattr(weather, "gust_kt", 0.0) or 0.0)
+        wind = getattr(weather, "wind", None)
+        steady = float(getattr(wind, "speed_kt", 0.0) or 0.0)
+        return base + max(0.0, min((gust - steady) * 0.5, 15.0))
+
+    def _weather_below_minima(self, ctx: FlightContext) -> bool:
+        """A current own-field report below the cleared approach's ceiling/visibility minima."""
+        flight = self._flight(ctx)
+        destination = (flight.destination or "") if flight is not None else ""
+        weather = self._field_weather(ctx, destination)
+        if weather is None:
+            return False
+        minima_h, minima_vis = self._approach_minima(ctx)
+        sky = getattr(weather, "sky", None)
+        if sky:
+            ceiling = min((layer.base_ft for layer in sky if layer.cover in ("BKN", "OVC", "VV")), default=None)
+            if ceiling is not None and ceiling + 50.0 < minima_h:
+                return True
+        visibility = getattr(weather, "visibility_sm", None)
+        return visibility is not None and float(visibility) < minima_vis
 
     async def _manage_stall(self, ctx: FlightContext, t: float) -> bool:
         """The envelope's floor: horn/alpha/book-speed detection, then stall, spin or spiral recovery by the book."""
@@ -2652,6 +2703,7 @@ class FixedWingFlight:
         hist.clear()
         if approaching:
             self.state.go_arounds += 1
+            self.state.weather_go_arounds += 1
             if callable(ctx.want):
                 ctx.want("go_around", t)
             self._transition(AutonomousPhase.GO_AROUND, t, "windshear")

@@ -1066,3 +1066,36 @@ def test_fixed_cowl_trainers_do_not_receive_imaginary_cowl_lever_writes():
         await flight._manage_piston_engine(ctx)
         assert not [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name.startswith("COWLFLAP")]
     asyncio.run(run())
+
+
+def test_destination_report_below_minima_counts_as_no_visual_reference():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    layer = SimpleNamespace(cover="OVC", base_ft=100)
+    weather = SimpleNamespace(sky=(layer,), visibility_sm=2.0)
+    surface = SimpleNamespace(airports={})
+    engine = SimpleNamespace(tracker=SimpleNamespace(context_builder=surface),
+                             weather=SimpleNamespace(surface=lambda icao, airports: weather),
+                             state=SimpleNamespace(flight=SimpleNamespace(destination="KSEA")))
+    flight._approach_minima = lambda ctx: (200.0, 0.75)
+    ctx = FlightContext(own=own(), systems=None, identity=None, engine=engine)
+    assert flight._weather_below_minima(ctx)
+    weather.visibility_sm = 2.0
+    layer.base_ft = 1000
+    assert not flight._weather_below_minima(ctx)
+
+
+def test_second_weather_missed_approach_requests_a_diversion_once():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        wants = []
+        ctx = FlightContext(own=own(t=1.0, on_ground=False, alt_agl_ft=1400.0, vs_fpm=500.0),
+                            systems=None, identity=None, engine=None, want=lambda name, t: wants.append(name))
+        flight.state.phase = AutonomousPhase.GO_AROUND
+        flight.state.phase_t = -30.0
+        flight.state.weather_go_arounds = 2
+        await flight._go_around(ctx, 1.0, 0.1)
+        assert wants == ["divert"]
+        await flight._go_around(ctx, 2.0, 0.1)
+        assert wants == ["divert"]
+    asyncio.run(run())
