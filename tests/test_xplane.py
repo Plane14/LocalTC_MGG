@@ -380,20 +380,7 @@ def test_xplane_localizer_navaid_frequency_and_course(tmp_path):
     data.mkdir()
     (data / "earth_nav.dat").write_text(
         "I\n1200 Version\n\n"
-        "4 47.100000 -122.200000 500 11030 25 269.500 ITST KTST 06L ILS-cat-I\n"
-        "99\n", encoding="utf-8")
-    nav = NavData(tmp_path)
-    assert nav.navaid("ITST") == (47.1, -122.2, 110.3, "ils", 269.5)
-
-
-def test_xplane_localizer_navaid_reads_version_1150_true_course(tmp_path):
-    from localtc.sim_bridge.xplane.cifp import NavData
-
-    data = tmp_path / "Custom Data"
-    data.mkdir()
-    (data / "earth_nav.dat").write_text(
-        "I\n1200 Version\n\n"
-        "4 47.100000 -122.200000 500 11030 25 268.000 269.500 ITST KTST 06L ILS-cat-I\n"
+        "4 47.100000 -122.200000 500 11030 25 269.500 ITST KTST K1 06L ILS-cat-I\n"
         "99\n", encoding="utf-8")
     nav = NavData(tmp_path)
     assert nav.navaid("ITST") == (47.1, -122.2, 110.3, "ils", 269.5)
@@ -439,8 +426,8 @@ def test_earth_nav_localizer_course_is_unwrapped_and_duplicate_idents_pick_the_r
     (custom / "earth_fix.dat").write_text("I\n1150 Version\n99\n")
     (custom / "earth_nav.dat").write_text(
         "I\n1150 Version\n"
-        "4 47.42939200 -122.30805600 338 11030 25 59220.343 ISNQ KSEA 16L ILS-cat-I\n"
-        "4 47.50000000 -122.40000000 300 10950 25 26000.100 ISNQ KXXX 34R ILS-cat-I\n"
+        "4 47.42939200 -122.30805600 338 11030 25 59220.343 ISNQ KSEA K1 16L ILS-cat-I\n"
+        "4 47.50000000 -122.40000000 300 10950 25 26000.100 ISNQ KXXX K2 34R ILS-cat-I\n"
         "99\n")
     nav = NavData(tmp_path)
     assert nav.navaid("ISNQ", "34R")[:3] == (47.5, -122.4, 109.5)

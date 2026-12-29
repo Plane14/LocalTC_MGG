@@ -90,15 +90,18 @@ class NavData:
                                 (latlon[0], latlon[1], float(p[6])))
                         except ValueError:
                             pass
-                elif kind in (4, 5) and len(p) >= 11:  # an ILS's localizer, or a localizer alone
-                    self.localizers.setdefault((p[8], p[9]), p[7])
+                elif kind in (4, 5) and len(p) >= 10:  # an ILS's localizer, or a localizer alone
+                    airport, region = p[8].upper(), p[9].upper()
+                    runway = p[10].upper() if len(p) > 10 else ""
+                    self.localizers.setdefault((airport, runway), p[7])
                     try:
-                        # Version 1150 adds a true-bearing column after the magnetic one; version 810 has only the
-                        # magnetic bearing. Pick the column before the identifier rather than freezing one row layout.
+                        # XP-NAV1150 packs the localizer's magnetic front course times 360 plus its true course in
+                        # one bearing column. The true course is the modulo; there is no second bearing column.
                         freq = float(p[4]) / 100.0
-                        ident = next((x for x in (p[7], p[8]) if x and not x.replace(".", "", 1).isdigit()), p[7])
-                        course = float(p[7] if ident == p[8] else p[6]) % 360.0
-                        row = (latlon[0], latlon[1], freq, "ils" if kind == 4 else "loc", course, p[8].upper(), p[9].upper())
+                        ident = p[7].upper()
+                        course = float(p[6]) % 360.0
+                        row = (latlon[0], latlon[1], freq, "ils" if kind == 4 else "loc", course,
+                               airport, region, runway)
                         self._navaid_rows.setdefault(ident, []).append(row)
                         self.navaids.setdefault(ident, row[:5])
                     except (ValueError, IndexError):
@@ -113,7 +116,7 @@ class NavData:
         rows = self._navaid_rows.get((ident or "").upper(), ())
         runway = (runway or "").upper()
         if runway:
-            exact = [row for row in rows if row[6] == runway]
+            exact = [row for row in rows if len(row) > 7 and row[7] == runway]
             if exact:
                 return exact[0][:5]
         return rows[0][:5] if rows else None
