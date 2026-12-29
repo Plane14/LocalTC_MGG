@@ -953,3 +953,55 @@ def test_autonomous_start_waits_for_the_real_before_start_checklist():
     assert not flight._before_start_checklist_ready(ctx, 200.0)
     ctx.checklists["before_start"] = "completed"
     assert flight._before_start_checklist_ready(ctx, 200.0)
+
+
+def test_stall_recovery_unloads_wing_then_hands_back_when_flying():
+    from localtc.autofly.stall import StallSample, StallState, monitor as monitor_stall, recovery_command
+
+    state = StallState()
+    slow = StallSample(now=2.0, on_ground=False, agl_ft=1000.0, ias_kt=43.0, stall_kt=50.0,
+                       heading_deg=90.0, pitch_deg=8.0, bank_deg=20.0)
+    assert not monitor_stall(slow, state)
+    assert monitor_stall(StallSample(**{**slow.__dict__, "now": 3.2}), state)
+    cmd = recovery_command(StallSample(**{**slow.__dict__, "now": 3.2}), state)
+    assert cmd.elevator < 0.0 and cmd.throttle == 0.4 and cmd.aileron < 0.0
+    fast = StallSample(now=4.0, on_ground=False, agl_ft=1000.0, ias_kt=60.0, stall_kt=50.0,
+                       heading_deg=90.0, pitch_deg=2.0, bank_deg=3.0)
+    assert monitor_stall(fast, state)
+    assert monitor_stall(StallSample(**{**fast.__dict__, "now": 5.6}), state) is False
+
+
+def test_spin_and_fast_spiral_are_flown_differently():
+    from localtc.autofly.stall import StallSample, StallState, recovery_command
+
+    state = StallState()
+    sample = StallSample(now=1.0, on_ground=False, agl_ft=1000.0, ias_kt=45.0, stall_kt=50.0,
+                         heading_deg=90.0, pitch_deg=-5.0, bank_deg=20.0)
+    recovery_command(sample, state)
+    sample = StallSample(**{**sample.__dict__, "now": 1.3, "heading_deg": 110.0})
+    spin = recovery_command(sample, state)
+    assert spin.spin and spin.rudder < 0.0 and spin.throttle == 0.0 and spin.aileron == 0.0
+
+    state = StallState()
+    sample = StallSample(now=1.0, on_ground=False, agl_ft=1000.0, ias_kt=130.0, stall_kt=50.0,
+                         heading_deg=90.0, pitch_deg=-12.0, bank_deg=55.0)
+    recovery_command(sample, state)
+    sample = StallSample(**{**sample.__dict__, "now": 1.3, "heading_deg": 110.0})
+    spiral = recovery_command(sample, state)
+    assert spiral.spiral and spiral.throttle == 0.0 and spiral.aileron < 0.0 and spiral.rudder == 0.0
+
+
+def test_ap_dropout_recovery_does_not_finish_while_autopilot_still_off_after_retry_limit():
+    from localtc.autofly.upset import UpsetConfig, UpsetKind, UpsetSample, UpsetState, monitor_upset
+
+    cfg = UpsetConfig(ap_dropout_s=0.1, max_ap_retries=0)
+    state = UpsetState()
+    sample = UpsetSample(now=1.0, agl_ft=2000.0, ias_kt=180.0, pitch_deg=3.0, bank_deg=2.0, vs_fpm=0.0,
+                         phase="cruise", autopilot=False, ap_expected=True)
+    assert monitor_upset(cfg, sample, state) is UpsetKind.NONE
+    sample = UpsetSample(**{**sample.__dict__, "now": 1.3})
+    assert monitor_upset(cfg, sample, state) is UpsetKind.AP_DROPOUT
+    # Even when the retry budget is exhausted, recovery completion still requires confirmed autopilot re-engagement.
+    for i in range(2, 8):
+        sample = UpsetSample(**{**sample.__dict__, "now": float(i)})
+        assert monitor_upset(cfg, sample, state) is UpsetKind.AP_DROPOUT

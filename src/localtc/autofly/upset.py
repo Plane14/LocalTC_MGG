@@ -60,6 +60,7 @@ class UpsetKind(StrEnum):
 class UpsetConfig:
     is_jet: bool = False
     stall_kt: float = 0.0
+    stall_aoa_deg: float = 0.0
     vmo_kt: float = 0.0
     pos_g_limit: float = 3.5
     climb_pitch_deg: float = 10.0
@@ -102,6 +103,7 @@ class UpsetSample:
     ap_expected: bool = False
     emergency_descent: bool = False
     stall_warning: bool = False
+    aoa_deg: float | None = None
     pitch_rate_degs: float | None = None
     roll_rate_degs: float | None = None
     load_factor_g: float | None = None
@@ -167,6 +169,18 @@ def _refresh_rates(sample: UpsetSample, state: UpsetState) -> tuple[float, float
         state.last_roll_rate_degs = state.roll_rate_est.update(sample.bank_deg, sample.now, sample.roll_rate_degs)
         state.rate_time = sample.now
     return state.last_pitch_rate_degs, state.last_roll_rate_degs
+
+
+def is_spiral_dive(sample: UpsetSample, cfg: UpsetConfig) -> bool:
+    """A fast, unstalled steep spiral, never a spin: banked, fast, without horn or critical alpha."""
+    if abs(float(sample.bank_deg)) <= 35.0:
+        return False
+    if cfg.stall_kt > 0.0 and float(sample.ias_kt) < cfg.stall_kt * 1.25:
+        return False
+    if bool(sample.stall_warning):
+        return False
+    aoa = sample.aoa_deg
+    return not (aoa is not None and cfg.stall_aoa_deg > 0.0 and float(aoa) >= cfg.stall_aoa_deg - 2.0)
 
 
 def _detect_attitude_upset(cfg: UpsetConfig, sample: UpsetSample) -> tuple[UpsetKind, bool]:
@@ -259,7 +273,7 @@ def monitor_upset(cfg: UpsetConfig, sample: UpsetSample, state: UpsetState) -> U
             _enter_upset(state, att_kind, sample.now)
 
     clear = _is_stabilized(cfg, sample, pitch_rate, roll_rate)
-    if state.active == UpsetKind.AP_DROPOUT and sample.ap_expected and state.ap_retries < cfg.max_ap_retries:
+    if state.active == UpsetKind.AP_DROPOUT and sample.ap_expected:
         ap_confirmed = sample.autopilot and state.ap_on_since is not None and sample.now - state.ap_on_since >= cfg.ap_confirm_s
         clear = clear and ap_confirmed
     if not clear:

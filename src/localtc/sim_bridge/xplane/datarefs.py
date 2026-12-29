@@ -94,6 +94,7 @@ SYSTEMS = {
     "vs": "sim/aircraft/view/acf_Vs",
     "vno": "sim/aircraft/view/acf_Vno",
     "stall": "sim/cockpit2/annunciators/stall_warning",
+    "aoa": "sim/flightmodel/position/alpha",
     "overspeed": "sim/flightmodel/failures/over_vne",
     "loc": "sim/cockpit2/radios/indicators/nav1_display_horizontal",
     "gs": "sim/cockpit2/radios/indicators/nav1_display_vertical",
@@ -270,6 +271,7 @@ def systems(v: dict[str, Any], t: float) -> AircraftSystems:
         mach=round(_num(v, "mach"), 2),
         vs0_kt=float(round(_num(v, "vso"))), vs1_kt=float(round(_num(v, "vs"))), vmo_kt=float(round(_num(v, "vno"))),
         stall_warning=bool(_num(v, "stall")), overspeed_warning=bool(_num(v, "overspeed")),
+        aoa_deg=round(_num(v, "aoa"), 1),
         loc_received=bool(_num(v, "loc")), gs_received=bool(_num(v, "gs")),
         # (dots, 2.5 full scale, to MSFS's -127..127 in tens)
         loc_deviation=int(round(max(-127.0, min(127.0, _num(v, "loc_dots") * 127 / 2.5)), -1)),

@@ -22,6 +22,7 @@ from localtc.atc_core.route import TOD_NM_PER_1000FT
 from localtc.autofly.control import Pid
 from localtc.autofly.gains import fixed_wing_gains
 from localtc.autofly.performance import Performance
+from localtc.autofly.stall import StallSample, StallState, monitor as monitor_stall, recovery_command
 from localtc.autofly.upset import UpsetConfig, UpsetKind, UpsetSample, UpsetState, compute_upset_command, monitor_upset
 from localtc.sim_api.geo import angle_diff, bearing_deg, haversine_nm, unit
 
@@ -114,6 +115,7 @@ class FixedWingState:
     circle_index: int = 0
     circle_segment_t: float = 0.0
     upset: UpsetState = field(default_factory=UpsetState)
+    stall: StallState = field(default_factory=StallState)
     wind_z_hist: list[tuple[float, float]] = field(default_factory=list)
     windshear_since: float = 0.0
     turbulence_until: float = 0.0
@@ -2366,6 +2368,42 @@ class FixedWingFlight:
         self.state.procedure_points = []
         self.state.procedure_index = 0
 
+    async def _manage_stall(self, ctx: FlightContext, t: float) -> bool:
+        """The envelope's floor: horn/alpha/book-speed detection, then stall, spin or spiral recovery by the book."""
+        own, systems = ctx.own, ctx.systems
+        if self.state.phase in (AutonomousPhase.PREFLIGHT, AutonomousPhase.PUSHBACK, AutonomousPhase.TAXI_OUT,
+                                AutonomousPhase.HOLDING_SHORT, AutonomousPhase.LINE_UP, AutonomousPhase.TAXI_IN,
+                                AutonomousPhase.PARKED, AutonomousPhase.SHUTDOWN, AutonomousPhase.COMPLETE,
+                                AutonomousPhase.ERROR):
+            self.state.stall.reset()
+            return False
+        stall_kt = float(getattr(systems, "vs1_kt", 0.0) or 0.0) if systems is not None else 0.0
+        sample = StallSample(
+            now=t, on_ground=own.on_ground, agl_ft=own.alt_agl_ft, ias_kt=own.ias_kt,
+            stall_kt=stall_kt or max(45.0, self.perf.approach_kt - 25.0), heading_deg=own.heading_true,
+            pitch_deg=own.pitch_deg, bank_deg=own.bank_deg,
+            stall_warning=bool(systems and systems.stall_warning),
+            aoa_deg=(systems.aoa_deg if systems is not None else None),
+            stall_aoa_deg=(systems.stall_aoa_deg if systems is not None else 0.0),
+        )
+        was = self.state.stall.recovering
+        active = monitor_stall(sample, self.state.stall)
+        if not active:
+            if was:
+                await self.director.center_controls(t)
+                self.state.detail = "stall recovered"
+            return False
+        if not was:
+            await self.director.autopilot(False)
+        cmd = recovery_command(sample, self.state.stall)
+        await self.director.throttle(cmd.throttle)
+        await self.director.spoilers(False)
+        await self.director.aileron(cmd.aileron, t, immediate=True)
+        await self.director.elevator(cmd.elevator, t, immediate=True)
+        await self.director.rudder(cmd.rudder, t, immediate=True)
+        self.state.detail = ("spin recovery" if cmd.spin else "spiral recovery" if cmd.spiral else "stall recovery")
+        return True
+
     async def _manage_upset(self, ctx: FlightContext, t: float) -> bool:
         """Detect and fly an unusual-attitude/energy recovery; True while it owns the aircraft.
 
@@ -2387,6 +2425,7 @@ class FixedWingFlight:
         cfg = UpsetConfig(
             is_jet=bool(getattr(systems, "jet", False)) if systems is not None else self.perf.jet,
             stall_kt=stall or max(45.0, self.perf.approach_kt - 25.0),
+            stall_aoa_deg=(systems.stall_aoa_deg if systems is not None else 0.0),
             vmo_kt=vmo or self.perf.cruise_kt * 1.2,
             pos_g_limit=self.perf.pos_g or 3.5,
             climb_pitch_deg=10.0,
@@ -2397,6 +2436,7 @@ class FixedWingFlight:
             phase=str(self.state.phase), autopilot=bool(systems and systems.ap_master),
             ap_expected=ctx.use_autopilot and not self.state.manual_flight,
             stall_warning=bool(systems and systems.stall_warning),
+            aoa_deg=(systems.aoa_deg if systems is not None else None),
             load_factor_g=(float(systems.g_force) if systems is not None else None),
         )
         active = monitor_upset(cfg, sample, self.state.upset)
@@ -2476,6 +2516,8 @@ class FixedWingFlight:
         await self._manage_transponder(ctx, t)
         if self.state.phase is AutonomousPhase.INIT:
             self._transition(AutonomousPhase.PREFLIGHT, t, "preflight")
+        if await self._manage_stall(ctx, t):
+            return
         if await self._manage_upset(ctx, t):
             return
         if await self._weather_shear(ctx, t):

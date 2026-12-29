@@ -146,6 +146,8 @@ AIRCRAFT_EXTRA: tuple[Datum, ...] = (
     Datum("vmo_kt", "DESIGN SPEED VC", "knots"),
     Datum("stall_warning", "STALL WARNING", "Bool", I32),
     Datum("overspeed_warning", "OVERSPEED WARNING", "Bool", I32),
+    Datum("aoa_rad", "INCIDENCE ALPHA", "radians"),
+    Datum("stall_aoa_rad", "STALL ALPHA", "radians"),
     Datum("loc_received", "NAV HAS LOCALIZER:1", "Bool", I32),
     Datum("gs_received", "NAV HAS GLIDE SLOPE:1", "Bool", I32),
     Datum("loc_deviation", "NAV CDI:1", "Number"),
@@ -383,6 +385,8 @@ def _extra(raw: dict[str, Any]) -> dict[str, Any]:
         "vs0_kt": float(round(raw["vs0_kt"])), "vs1_kt": float(round(raw["vs1_kt"])),
         "takeoff_kt": float(round(raw["takeoff_kt"])), "vmo_kt": float(round(raw["vmo_kt"])),
         "stall_warning": bool(raw["stall_warning"]), "overspeed_warning": bool(raw["overspeed_warning"]),
+        "aoa_deg": round(raw["aoa_rad"] * 57.29577951308232, 1),
+        "stall_aoa_deg": round(raw["stall_aoa_rad"] * 57.29577951308232, 1),
         "loc_received": bool(raw["loc_received"]), "gs_received": bool(raw["gs_received"]),
         # To 10 of the 127: enough for "alive", without a new message for every wobble of the needle.
         "loc_deviation": int(round(max(-127.0, min(127.0, raw["loc_deviation"])), -1)),
