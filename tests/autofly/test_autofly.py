@@ -1250,3 +1250,21 @@ def test_right_first_jet_start_proceeds_to_the_other_engine():
         assert await flight._run_engine_start(ctx, 4.0)
         assert flight.state.start_engine == 1
     asyncio.run(run())
+
+
+def test_direct_clearance_steers_at_the_fix_then_resumes_after_it():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    fixes = [SimpleNamespace(ident="AAA", lat=47.1, lon=-122.0, alt_ft=0),
+             SimpleNamespace(ident="BBB", lat=47.2, lon=-122.0, alt_ft=0),
+             SimpleNamespace(ident="CCC", lat=47.3, lon=-122.0, alt_ft=0)]
+    state = SimpleNamespace(
+        flight=SimpleNamespace(origin="KSEA", destination="KPDX"),
+        issued={"common.direct": SimpleNamespace(slots={"fix": "CCC"})})
+    engine = SimpleNamespace(state=state, route=SimpleNamespace(fixes=fixes))
+    ctx = FlightContext(own=own(lat=47.0, lon=-122.0), systems=None, identity=None, engine=engine)
+    target = flight._route_target(ctx)
+    assert target[:3] == (47.3, -122.0, "CCC")
+    ctx = FlightContext(own=own(lat=47.3, lon=-122.0), systems=None, identity=None, engine=engine)
+    target = flight._route_target(ctx)
+    assert target is None  # the fake engine has no destination geometry; what matters is CCC was consumed
+    assert flight.state.route_index == 3

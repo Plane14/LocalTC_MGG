@@ -288,7 +288,8 @@ class FixedWingFlight:
     def _geometry(self, ctx: FlightContext, icao: str | None) -> AirportGeometry | None:
         if not icao or ctx.engine is None:
             return None
-        return ctx.engine.geometry(icao)
+        geometry = getattr(ctx.engine, "geometry", None)
+        return geometry(icao) if callable(geometry) else None
 
     def _flight(self, ctx: FlightContext):
         return ctx.engine.state.flight if ctx.engine is not None else None
@@ -1308,6 +1309,25 @@ class FixedWingFlight:
         meaningful = [] if self.state.route_amended else [
             f for f in fixes if f.ident.upper() not in ("TOC", "TOD")
             and not (len(f.ident) == 4 and f.ident.isalpha())]  # airport endpoints, not enroute fixes
+        state = getattr(ctx.engine, "state", None) if ctx.engine is not None else None
+        direct_issue = (state.issued.get("common.direct") if state is not None else None)
+        direct_fix = str(getattr(direct_issue, "slots", {}).get("fix", "") or "").upper() if direct_issue is not None else ""
+        if direct_fix:
+            direct_index = next((i for i, f in enumerate(meaningful) if f.ident.upper() == direct_fix), -1)
+            if direct_index >= self.state.route_index and direct_index >= 0:
+                fix = meaningful[direct_index]
+                if haversine_nm(ctx.own.lat, ctx.own.lon, fix.lat, fix.lon) > 2.5:
+                    # A direct clearance cuts the filed legs honestly: steer at that fix, then resume the route
+                    # after it rather than returning to the fix the shortcut removed.
+                    return fix.lat, fix.lon, fix.ident, int(getattr(fix, "alt_ft", 0) or 0)
+                self.state.route_index = direct_index + 1
+            elif direct_index < 0:
+                # ATC renders "direct to the airport" as the airport's spoken name rather than the route's ICAO
+                # endpoint. It validates every other direct against a fix of the flight, so an unmatched direct
+                # here is the destination, not a licence to keep flying the legs it replaced.
+                geo = self._geometry(ctx, flight.destination)
+                if geo is not None and haversine_nm(ctx.own.lat, ctx.own.lon, geo.airport.lat, geo.airport.lon) > 2.5:
+                    return geo.airport.lat, geo.airport.lon, flight.destination, 0
         while self.state.route_index < len(meaningful):
             fix = meaningful[self.state.route_index]
             if haversine_nm(ctx.own.lat, ctx.own.lon, fix.lat, fix.lon) > 2.5:
