@@ -86,3 +86,45 @@ def limits_for(identity) -> EngineLimits:
 def cooling_for(identity) -> CoolingKit:
     """Cooling for a type; unknown pistons conservatively get the CHT warning but no imaginary cowl lever."""
     return FW_COOLING.get(type_code(identity), CoolingKit(False, 238.0))
+
+
+@dataclass(frozen=True)
+class IceKit:
+    pitot: bool = True
+    engine_inlet: bool = False
+    inertial_separator: bool = False
+    prop_deice: bool = False
+    airframe_deice: bool = False
+    windshield: bool = False
+    carb_heat: bool = False
+    known_ice: bool = False
+
+
+_JET_KNOWN = IceKit(engine_inlet=True, windshield=True, known_ice=True)
+_TURBOPROP = IceKit(engine_inlet=True, inertial_separator=True, prop_deice=True, airframe_deice=True,
+                    windshield=True, known_ice=True)
+_PISTON_CARB = IceKit(carb_heat=True)
+
+FW_ICE: dict[str, IceKit] = {
+    "A319": _JET_KNOWN, "A320": _JET_KNOWN, "A321": _JET_KNOWN, "A20N": _JET_KNOWN, "A21N": _JET_KNOWN,
+    "A333": _JET_KNOWN, "B737": _JET_KNOWN, "B738": _JET_KNOWN, "B37M": _JET_KNOWN, "B38M": _JET_KNOWN,
+    "B744": _JET_KNOWN, "B77W": _JET_KNOWN, "B789": _JET_KNOWN, "MD82": _JET_KNOWN, "E190": _JET_KNOWN,
+    "C750": _JET_KNOWN, "SF50": _JET_KNOWN,
+    "TBM9": _TURBOPROP, "TBM8": _TURBOPROP, "PC12": _TURBOPROP, "BE9L": _TURBOPROP, "C208": _TURBOPROP,
+    "AT76": _TURBOPROP, "DH8D": _TURBOPROP,
+    "C152": _PISTON_CARB, "C172": _PISTON_CARB, "C182": _PISTON_CARB, "PA28": _PISTON_CARB,
+    "PA18": _PISTON_CARB, "BE36": _PISTON_CARB, "BE58": _PISTON_CARB, "RV10": _PISTON_CARB,
+    "SR20": IceKit(), "SR22": IceKit(), "DA40": IceKit(), "DA42": IceKit(), "DA62": IceKit(),
+}
+
+
+def ice_kit_for(identity, engine_type: int | None = None) -> IceKit:
+    """The protection this type actually carries; unknown types get only pitot heat, not imaginary boots."""
+    kit = FW_ICE.get(type_code(identity))
+    if kit is not None:
+        return kit
+    if engine_type in (1, 5):  # turboprop / jet in the sim's engine classes
+        return _JET_KNOWN if engine_type == 1 else _TURBOPROP
+    if engine_type == 0:
+        return _PISTON_CARB
+    return IceKit()

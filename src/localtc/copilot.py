@@ -739,6 +739,9 @@ class Copilot(CallWords):
                     said = "Mayday, mayday, mayday" if word == "mayday" else "Pan-pan, pan-pan, pan-pan"
                     self._push("say", t, text=self._own(word, st.comms.tuned) or
                                f"{said}, {st.comms.tuned.station}, {self._callsign()}, declaring an emergency", pause=0.5)
+            if st.comms.tuned is not None and self.deck.take_want("ifr", t):
+                self._push("say", t, text=f"{st.comms.tuned.station}, {self._callsign()}, "
+                                          f"request IFR clearance to {self._destination()}", pause=0.5)
             if st.comms.tuned is not None and self.deck.take_want("divert", t):
                 self._push("say", t, text=f"{st.comms.tuned.station}, {self._callsign()}, "
                                           "request vectors to the nearest suitable airport", pause=0.5)

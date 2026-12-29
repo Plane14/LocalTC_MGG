@@ -22,7 +22,7 @@ from localtc.atc_core.route import TOD_NM_PER_1000FT
 from localtc.autofly.control import Pid
 from localtc.autofly.gains import fixed_wing_gains
 from localtc.autofly.performance import Performance
-from localtc.autofly.powerplant import cooling_for, limits_for
+from localtc.autofly.powerplant import cooling_for, ice_kit_for, limits_for
 from localtc.autofly.stall import StallSample, StallState, monitor as monitor_stall, recovery_command
 from localtc.autofly.upset import UpsetConfig, UpsetKind, UpsetSample, UpsetState, compute_upset_command, monitor_upset
 from localtc.sim_api.geo import angle_diff, bearing_deg, haversine_nm, unit
@@ -150,6 +150,9 @@ class FixedWingState:
     carb_heat_on: bool = False
     anti_ice_on: bool = False
     pitot_ice_on: bool = False
+    ice_warned: bool = False
+    imc_since: float = 0.0
+    ifr_pickup_sent: bool = False
     cowl_open: float = -1.0
     mixture_leaned: bool = False
     mixture_setting: float = 1.0
@@ -2339,15 +2342,25 @@ class FixedWingFlight:
             self.state.icing_on = icing
         engines = int(getattr(ctx.systems, "engine_count", 0) or 1) if ctx.systems is not None else 1
         kind = int(getattr(ctx.systems, "engine_type", -1) or -1) if ctx.systems is not None else -1
-        piston = kind == 0
-        carb = piston and self._piston_carb_heat_wanted(ctx)
+        kit = ice_kit_for(ctx.identity, kind if kind >= 0 else None)
+        carb = kit.carb_heat and self._piston_carb_heat_wanted(ctx)
         if carb != self.state.carb_heat_on:
             self.state.carb_heat_on = carb
-        target = self.state.icing_on or carb
+        engine_ice = self.state.icing_on and (kit.engine_inlet or kit.inertial_separator)
+        target = engine_ice or carb
         if target != self.state.anti_ice_on:
             self.state.anti_ice_on = target
-            await self.director.anti_ice(target, engines)
-        if self.state.icing_on and not self.state.pitot_ice_on:
+            await self.director.anti_ice(target, engines, structural=kit.airframe_deice, prop=kit.prop_deice)
+        ice = float(getattr(ctx.systems, "ice_pct", 0.0) or 0.0) if ctx.systems is not None else 0.0
+        warn_at = 40.0 if kit.known_ice else 25.0
+        if ice >= warn_at and not self.state.ice_warned:
+            self.state.ice_warned = True
+            note = "" if kit.known_ice else " on an aircraft not certified for known icing"
+            self.state.detail = f"ice accreting{note}: leave this altitude"
+            log.warning("Autonomous ice accreting%s (%.0f%%)", note, ice)
+        elif ice < 10.0:
+            self.state.ice_warned = False
+        if self.state.icing_on and not self.state.pitot_ice_on and kit.pitot:
             self.state.pitot_ice_on = True
             await self.director.pitot_heat(True)
         elif clear and self.state.pitot_ice_on:
@@ -2534,6 +2547,31 @@ class FixedWingFlight:
         self.state.procedure_index = 0
         self.state.weather_go_arounds = 0
         self.state.weather_divert_sent = False
+        self.state.imc_since = 0.0
+        self.state.ifr_pickup_sent = False
+
+    def _watch_ifr_pickup(self, ctx: FlightContext, t: float) -> None:
+        """A sustained VFR-in-cloud leg picks up IFR: the controller it is with gets the pop-up request."""
+        engine = ctx.engine
+        if engine is None or not callable(ctx.want) or self.state.ifr_pickup_sent:
+            return
+        flight = self._flight(ctx)
+        rules = (getattr(flight, "rules", "") or "").upper() if flight is not None else ""
+        airborne_phase = self.state.phase in (AutonomousPhase.CLIMB, AutonomousPhase.CRUISE, AutonomousPhase.DESCENT)
+        if rules != "VFR" or not airborne_phase or ctx.own.on_ground:
+            self.state.imc_since = 0.0
+            return
+        if not ctx.own.in_cloud:
+            self.state.imc_since = 0.0
+            return
+        if not self.state.imc_since:
+            self.state.imc_since = t
+            return
+        if t - self.state.imc_since < 25.0:
+            return
+        self.state.ifr_pickup_sent = True
+        ctx.want("ifr", t)
+        self.state.detail = "in cloud on a VFR leg: picking up IFR"
 
     def _field_weather(self, ctx: FlightContext, icao: str):
         """The destination's own surface weather as ATC knows it: the aircraft's sample there, else its METAR."""
@@ -2717,6 +2755,7 @@ class FixedWingFlight:
         dt = 0.0 if self._last_t is None else max(0.0, min(1.0, t - self._last_t))
         self._last_t = t
         self._sync_destination(ctx)
+        self._watch_ifr_pickup(ctx, t)
         if ctx.systems is not None:
             self.state.engines_seen = max(self.state.engines_seen, int(ctx.systems.engines_running or 0))
         await self._manage_icing(ctx)

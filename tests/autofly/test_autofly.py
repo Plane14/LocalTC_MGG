@@ -1099,3 +1099,53 @@ def test_second_weather_missed_approach_requests_a_diversion_once():
         await flight._go_around(ctx, 2.0, 0.1)
         assert wants == ["divert"]
     asyncio.run(run())
+
+
+def test_ice_protection_uses_only_the_types_actual_kit():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        jet = AircraftSystems(t=1.0, engine_count=2, engine_type=1, engines_running=2)
+        cold = own(t=1.0, engine_running=True, on_ground=False, temperature_c=-2.0, in_cloud=True)
+        ctx = FlightContext(own=cold, systems=jet, identity=SimpleNamespace(atc_model="A320", title="Airbus"), engine=None)
+        await flight._manage_icing(ctx)
+        writes = [c for c in sent.commands if isinstance(c, SetSimVar)]
+        assert any(c.name == "GENERAL ENG ANTI ICE POSITION:1" and c.value == 1.0 for c in writes)
+        assert not any(c.name.startswith("PROP DEICE SWITCH") and c.value == 1.0 for c in writes)
+        assert not any(c.name == "STRUCTURAL DEICE SWITCH" and c.value == 1.0 for c in writes)
+
+        sent.commands.clear()
+        flight2 = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        piston = AircraftSystems(t=1.0, engine_count=1, engine_type=0, engines_running=1)
+        ctx = FlightContext(own=cold, systems=piston, identity=SimpleNamespace(atc_model="C172", title="Skyhawk"), engine=None)
+        await flight2._manage_icing(ctx)
+        writes = [c for c in sent.commands if isinstance(c, SetSimVar)]
+        assert any(c.name == "GENERAL ENG ANTI ICE POSITION:1" for c in writes)
+        assert not any(c.name == "STRUCTURAL DEICE SWITCH" and c.value == 1.0 for c in writes)
+    asyncio.run(run())
+
+
+def test_sustained_vfr_imc_requests_an_ifr_pickup_once():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    wants = []
+    engine = SimpleNamespace(state=SimpleNamespace(flight=SimpleNamespace(rules="VFR", destination="KSEA")))
+    flight.state.phase = AutonomousPhase.CRUISE
+    ctx = FlightContext(own=own(t=1.0, on_ground=False, in_cloud=True), systems=None, identity=None,
+                        engine=engine, want=lambda name, t: wants.append(name))
+    flight._watch_ifr_pickup(ctx, 1.0)
+    flight._watch_ifr_pickup(ctx, 27.0)
+    assert wants == ["ifr"]
+    flight._watch_ifr_pickup(ctx, 60.0)
+    assert wants == ["ifr"]
+
+
+def test_brief_imc_does_not_trigger_ifr_pickup():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    wants = []
+    engine = SimpleNamespace(state=SimpleNamespace(flight=SimpleNamespace(rules="VFR", destination="KSEA")))
+    flight.state.phase = AutonomousPhase.CRUISE
+    ctx = FlightContext(own=own(t=1.0, on_ground=False, in_cloud=True), systems=None, identity=None,
+                        engine=engine, want=lambda name, t: wants.append(name))
+    flight._watch_ifr_pickup(ctx, 1.0)
+    flight._watch_ifr_pickup(ctx, 10.0)
+    assert wants == []

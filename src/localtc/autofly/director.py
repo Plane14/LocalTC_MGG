@@ -247,15 +247,15 @@ class FlightDirector:
         await self.send("YAW_DAMPER_SET", 1 if on else 0)
 
     async def anti_ice(self, on: bool, engines: int = 1, *, structural: bool = True, prop: bool = True) -> None:
-        """The generic icing-kit variables: each model wires the subset it actually has."""
-        value = 1.0 if on else 0.0
+        """The generic icing-kit variables, each only where the type actually carries it."""
+        engine_value = 1.0 if on else 0.0
+        airframe_value = 1.0 if on and structural else 0.0
+        prop_value = 1.0 if on and prop else 0.0
         for index in range(1, max(1, engines) + 1):
-            await self.write(f"GENERAL ENG ANTI ICE POSITION:{index}", value)
-            if prop:
-                await self.write(f"PROP DEICE SWITCH:{index}", value)
-        if structural:
-            await self.write("STRUCTURAL DEICE SWITCH", value)
-            await self.write("WINDSHIELD DEICE SWITCH:1", value)
+            await self.write(f"GENERAL ENG ANTI ICE POSITION:{index}", engine_value)
+            await self.write(f"PROP DEICE SWITCH:{index}", prop_value)
+        await self.write("STRUCTURAL DEICE SWITCH", airframe_value)
+        await self.write("WINDSHIELD DEICE SWITCH:1", airframe_value)
 
     async def parking_brake(self, on: bool) -> None:
         if not await self.aircraft_action("parking_brake", "on" if on else "off", t=time.monotonic()):
