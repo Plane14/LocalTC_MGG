@@ -1599,3 +1599,23 @@ def test_manual_vector_procedure_leg_does_not_invent_a_time_termination():
     assert flight._procedure_target(ctx, end)[3] is vm
     ctx.own = own(t=400.0)
     assert flight._procedure_target(ctx, end)[3] is vm
+
+
+def test_aborted_turbine_motoring_secures_ignition_and_fuel_for_the_starter_rest():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        identity = SimpleNamespace(atc_model="B738", title="Boeing 737-800")
+        systems = AircraftSystems(t=1.0, engine_count=2, engine_type=1, engines_running=0,
+                                  engine_n1_pct=(0.0, 0.0), engine_n2_pct=(0.0, 0.0))
+        ctx = FlightContext(own=own(t=1.0, engine_running=False), systems=systems, identity=identity, engine=None)
+        assert await flight._run_engine_start(ctx, 1.0)
+        sent.commands.clear()
+        ctx.own = own(t=37.0, engine_running=False)
+        assert await flight._run_engine_start(ctx, 37.0)
+        writes = [(c.name, c.value) for c in sent.commands if isinstance(c, SendSimEvent)]
+        assert ("TURBINE_IGNITION_SWITCH_SET1", 0) in writes
+        assert ("SET_FUEL_VALVE_ENG1", 0) in writes
+        assert flight.state.start_rest_until >= 97.0
+
+    asyncio.run(run())

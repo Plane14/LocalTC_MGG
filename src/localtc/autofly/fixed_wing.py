@@ -687,11 +687,12 @@ class FixedWingFlight:
                 # A piston has no N1/N2 gate: crank until the combustion count changes, with a starter duty cycle.
                 introduce = True
             elif kind == 5:
-                introduce = fan >= 12.0 if fan else elapsed >= 10.0
+                introduce = fan >= 12.0 if systems.engine_n1_pct else elapsed >= 10.0
             else:
                 fuel_at, _starter_cut = self._jet_start_profile(ctx.identity)
                 motoring = max(core, fan * 0.8)
-                introduce = (fuel_at <= 0.0 or motoring >= fuel_at) if (core or fan) else elapsed >= max(1.0, fuel_at * 0.6)
+                spool_known = bool(systems.engine_n1_pct or systems.engine_n2_pct)
+                introduce = (fuel_at <= 0.0 or motoring >= fuel_at) if spool_known else elapsed >= max(1.0, fuel_at * 0.6)
             if lit and kind != 0:
                 await self.director.starter(engine, False)
                 self.state.start_stage = "stabilize"
@@ -734,6 +735,12 @@ class FixedWingFlight:
                     await self.director.avionics(True)
                     self._transition(AutonomousPhase.ERROR, t, "the starter could not motor the engine")
                     return True
+                if kind == 5:
+                    await self.director.turbine_ignition(engine, False)
+                    await self.director.condition_engine(engine, 0.0)
+                elif kind == 1:
+                    await self.director.turbine_ignition(engine, False)
+                    await self.director.fuel_valve(engine, False)
                 self.state.start_stage = "prepare"
                 self.state.start_rest_until = t + 60.0  # the ordinary 30 s on / 60 s off starter duty cycle
             return True
