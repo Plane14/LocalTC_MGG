@@ -2688,7 +2688,9 @@ class FixedWingFlight:
             return False
         moisture = bool(own.precip or own.in_cloud or (own.visibility_m is not None and own.visibility_m < 1600.0))
         in_window = -4.0 <= temperature <= 30.0 and moisture
-        low_power = self.director.last_throttle_position < 0.35
+        positions = tuple(getattr(ctx.systems, "engine_throttle_pct", ()) or ()) if ctx.systems is not None else ()
+        lever = max(positions) / 100.0 if positions else self.director.last_throttle_position
+        low_power = lever < 0.35
         return bool(in_window or low_power)
 
     async def _manage_icing(self, ctx: FlightContext) -> None:

@@ -1652,3 +1652,15 @@ def test_xplane_rotor_start_controls_translate_to_switches():
     governor = translate(SendSimEvent(name="ROTOR_GOV_SWITCH_SET", value=1), engine_count=2)
     assert [w.index for w in governor] == [0, 1]
     assert all(w.dataref == "sim/cockpit2/engine/actuators/governor_on" and w.value == 1 for w in governor)
+
+
+def test_carb_heat_low_power_reads_the_actual_lever_not_the_last_command():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    systems = AircraftSystems(t=1.0, engine_type=0, engine_count=1, engine_throttle_pct=(20.0,))
+    ctx = FlightContext(own=own(engine_running=True, temperature_c=20.0, visibility_m=10000.0),
+                        systems=systems, identity=None, engine=None)
+    flight.director.last_throttle_position = 1.0
+    assert flight._piston_carb_heat_wanted(ctx)
+    systems = AircraftSystems(t=1.0, engine_type=0, engine_count=1, engine_throttle_pct=(80.0,))
+    ctx.systems = systems
+    assert not flight._piston_carb_heat_wanted(ctx)
