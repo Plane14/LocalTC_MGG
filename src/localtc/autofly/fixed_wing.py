@@ -588,6 +588,22 @@ class FixedWingFlight:
         numbered = re.search(r"\b(?:engine|eng|starter|ignition|fuel)\s*#?\s*([1-4])\b", text.lower())
         return int(numbered.group(1)) if numbered else 1
 
+    def _card_start_spool(self, ctx: FlightContext, engine: int) -> str:
+        """"n1" or "n2" when the aircraft's start card says which spool its thresholds are written in."""
+        for phase, lines in (ctx.checklist_cards or {}).values():
+            if phase not in ("before_start", "engine_start", "after_start") and "start" not in phase:
+                continue
+            for line in lines or ():
+                text = f"{line.get('challenge', '')} {line.get('response', '')}"
+                low = text.lower()
+                if not percent_thresholds(text) or self._card_engine(text) != engine:
+                    continue
+                if re.search(r"\bn\s*1\b|\bn1\b", low):
+                    return "n1"
+                if re.search(r"\bn\s*2\b|\bn2\b|\bng\b", low):
+                    return "n2"
+        return ""
+
     def _card_motoring_requirement(self, ctx: FlightContext, engine: int) -> tuple[float, float]:
         """(spool percent, seconds) when the aircraft's card requires dry motoring before fuel."""
         for phase, lines in (ctx.checklist_cards or {}).values():
@@ -796,7 +812,10 @@ class FixedWingFlight:
             elif kind == 5:
                 card_fuel_at, _card_cut = self._card_start_thresholds(ctx, engine)
                 fuel_at = card_fuel_at or 12.0
-                introduce = fan >= fuel_at if systems.engine_n1_pct else elapsed >= max(1.0, fuel_at * 0.8)
+                spool = self._card_start_spool(ctx, engine)
+                measured = fan if spool != "n2" else core
+                have_spool = bool(systems.engine_n1_pct if spool != "n2" else systems.engine_n2_pct)
+                introduce = measured >= fuel_at if have_spool else elapsed >= max(1.0, fuel_at * 0.8)
             else:
                 fuel_at, _starter_cut = self._jet_start_profile(ctx.identity)
                 card_fuel_at, _card_cut = self._card_start_thresholds(ctx, engine)

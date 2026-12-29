@@ -1830,3 +1830,12 @@ def test_checklist_dry_motoring_time_delays_fuel_until_it_has_expired():
         assert any(isinstance(c, SendSimEvent) and c.name == "SET_FUEL_VALVE_ENG1" and c.value == 1 for c in sent.commands)
 
     asyncio.run(run())
+
+
+def test_checklist_spool_name_selects_the_turboprop_threshold_measurement():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    cards = {"engine_start": ("engine_start", (
+        {"challenge": "ENGINE ONE CONDITION LEVER", "response": "LOW IDLE AT TWELVE PERCENT N2"},
+    ))}
+    ctx = FlightContext(own=own(), systems=None, identity=None, engine=None, checklist_cards=cards)
+    assert flight._card_start_spool(ctx, 1) == "n2"
