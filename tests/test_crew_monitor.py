@@ -692,3 +692,20 @@ def test_auto_checklist_physically_sweeps_the_flight_controls():
                                           "sim/operation/override/override_joystick_heading"}
     assert all(o.value == 0.0 for o in releases)
     assert pm.monitor.progress is None
+
+
+def test_auto_checklist_waits_for_positive_climb_before_gear_up():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="After takeoff", phase="after_takeoff",
+                     lines=(Line("LANDING GEAR", "UP"),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    pm.observe(own(1.0))
+    pm.observe(IntercomHeard(t=2, text="after takeoff checklist"))
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    assert pm.monitor.progress.procedure_hold
+
+    airborne = own(3.0, on_ground=False, alt_agl_ft=100.0, vs_fpm=600.0, ias_kt=140.0, gs_kt=140.0)
+    fly(pm, [airborne, airborne])
+    assert pm.monitor.progress is not None and not pm.monitor.progress.procedure_hold

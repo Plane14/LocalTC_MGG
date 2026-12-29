@@ -1807,11 +1807,39 @@ the card reached the line, so an authored copilot action waits for the engine it
                 break
         return amount or (60.0 if "cool" in text else 0.0)
 
+
+    def _phase_pending(self, line, checklist_phase: str) -> bool:
+        """A positive-action line whose own procedure time has not arrived yet.
+
+        Takeoff cards write "gear up" for positive climb and "autopilot on" for the initial climb. Until then the
+        correct state is deliberately false, so ordinary verification must neither call it wrong nor command it early.
+        """
+        own = self.c.own
+        if own is None:
+            return False
+        text = f"{line.challenge} {line.response}".lower()
+        on_ground = bool(own.on_ground)
+        agl = float(own.alt_agl_ft or 0.0)
+        vs = float(own.vs_fpm or 0.0)
+        if re.search(r"\b(?:landing\s+)?gear\b", text) and re.search(r"\b(?:up|retract(?:ed)?)\b", text):
+            return on_ground or (vs < 100.0 and agl < 50.0)
+        if checklist_phase in ("line_up", "after_takeoff") and re.search(r"\bflaps?\b", text) \
+                and re.search(r"\b(?:up|retract(?:ed)?|clean)\b", text):
+            return on_ground or agl < 400.0
+        if checklist_phase in ("line_up", "after_takeoff") and "autopilot" in text \
+                and re.search(r"\b(?:on|engag(?:e|ed)|set)\b", text):
+            written = re.search(r"\b(\d{3,4})\s*(?:ft|feet)\b", text)
+            ap_agl = float(written.group(1)) if written else 300.0
+            return on_ground or agl < ap_agl
+        return False
+
     def _procedure_pending(self, line, pr: Progress, t: float) -> bool:
         """Whether this line's own procedure time is still ahead: a start threshold or a shutdown cooldown."""
         if pr.index in pr.procedure_done:
             return False
         if line.action is not None and self._start_threshold_pending(line):
+            return True
+        if self._phase_pending(line, pr.checklist.phase):
             return True
         dwell = self._cooldown_seconds(line)
         if dwell and pr.checklist.phase in ("parking", "securing"):
@@ -1873,7 +1901,8 @@ the card reached the line, so an authored copilot action waits for the engine it
                         self._checklist_event(t, "held")
                         break
                 if self._procedure_pending(line, pr, t):
-                    what = "engine-start threshold" if line.action is not None and self._start_threshold_pending(line) else "cooldown time"
+                    what = ("engine-start threshold" if line.action is not None and self._start_threshold_pending(line)
+                            else "cooldown time" if self._cooldown_seconds(line) else "procedure time")
                     lines.append(f"{run._speakable(line.challenge)}, waiting for the {what}.")
                     pr.held, pr.procedure_hold = True, True
                     pr.asked_t = pr.asked_t if self._cooldown_seconds(line) else t
