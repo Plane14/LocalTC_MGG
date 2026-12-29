@@ -1301,3 +1301,40 @@ def test_go_around_flies_the_published_missed_until_vectored():
     state.assignments.heading = 270
     asyncio.run(flight._go_around(ctx, 21.0, 0.1))
     assert seen["values"][2] == pytest.approx(270.0)  # ATC's vector supersedes the published track
+
+
+def test_missed_before_the_map_continues_the_final_before_turning():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    end = SimpleNamespace(ident="09", heading_true=90.0,
+                          runway=SimpleNamespace(runway=SimpleNamespace(elev_ft=400.0), center=(0.0, 0.0),
+                                                 half_length=1500.0))
+    flight.state.approach_end = end
+    missed_fix = SimpleNamespace(ident="MISPT", lat=47.1, lon=-122.0, leg_type=4, course_deg=0.0,
+                                 course_true=True, altitude="at_or_above", alt1_ft=3000, fly_over=False,
+                                 route_distance_m=0.0, route_minutes=False, turn_direction=0,
+                                 arc_center_lat=None, arc_center_lon=None, speed_kt=0, vertical_angle_deg=0.0)
+    route = SimpleNamespace(kind="ils", runway="09", suffix="", missed=(missed_fix,))
+    state = SimpleNamespace(flight=SimpleNamespace(origin="KSEA", destination="KPDX"),
+                            assignments=SimpleNamespace(approach="ILS RWY 09", altitude_ft=None, heading=None))
+
+    class Geo:
+        airport = SimpleNamespace(magvar=0.0)
+
+        @staticmethod
+        def xy(lat, lon):
+            return (lon + 122.0) * 10000.0, (lat - 47.0) * 10000.0
+
+    geo = Geo()
+    engine = SimpleNamespace(state=state, _approach_routes={"KPDX": (route,)}, geometry=lambda icao: geo)
+    ctx = FlightContext(own=own(lat=47.0, lon=-122.5, on_ground=False, alt_agl_ft=500.0, alt_indicated_ft=900.0,
+                                alt_msl_ft=900.0, vs_fpm=500.0, ias_kt=120.0, gs_kt=120.0),
+                        systems=None, identity=None, engine=engine)
+    seen = {}
+
+    async def manual(ctx0, t0, dt0, altitude, speed, heading, **kw):
+        seen["heading"] = heading
+
+    flight._manual_enroute = manual
+    asyncio.run(flight._go_around(ctx, 20.0, 0.1))
+    assert 70.0 < seen["heading"] < 110.0  # still the instrument final east, not the charted turn north
+    assert flight.state.detail == "continuing to the missed-approach point"

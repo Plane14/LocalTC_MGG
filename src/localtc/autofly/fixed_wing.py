@@ -2352,21 +2352,36 @@ class FixedWingFlight:
             published = max((float(getattr(point[3], "alt1_ft", 0.0) or 0.0) for point in missed if len(point) > 3), default=0.0)
             self.state.missed_altitude_ft = max(published, own.alt_indicated_ft + 800.0, runway_elev + 2500.0)
         altitude = float(a.altitude_ft or self.state.missed_altitude_ft) if a is not None else self.state.missed_altitude_ft
+        target = None
+        before_map = False
         if a is not None and a.heading is not None:
             heading = float(a.heading)  # radar vectors after the miss supersede the published track
-        elif own.alt_agl_ft >= 400.0 and end is not None and missed:
-            target = self._procedure_target(ctx, end, missed=True)
-            if target is not None:
-                flight = self._flight(ctx)
-                geo = self._geometry(ctx, flight.destination if flight is not None else None)
-                magvar = float(getattr(getattr(geo, "airport", None), "magvar", 0.0) or 0.0) if geo is not None else 0.0
-                heading = self._procedure_heading(ctx, target, magvar)
-                self.state.detail = f"flying the published missed approach to {target[2]}"
+        elif end is not None and missed:
+            flight = self._flight(ctx)
+            geo = self._geometry(ctx, flight.destination if flight is not None else None)
+            if geo is not None and not self.state.circle_active:
+                along, across = end_along_across(end, geo.xy(own.lat, own.lon))
+                # AIM 5-4-21: a missed started before the MAP continues the instrument final to that point while
+                # climbing; the charted missed-approach turn is not made early merely because 400 ft has passed.
+                before_map = along < -end.runway.half_length + 100.0
+                if before_map:
+                    heading = (end.heading_true - clamp(across * 0.02, -20.0, 20.0)) % 360.0
+                    self.state.detail = "continuing to the missed-approach point"
+            if own.alt_agl_ft >= 400.0 and not before_map:
+                target = self._procedure_target(ctx, end, missed=True)
+                if target is not None:
+                    magvar = float(getattr(getattr(geo, "airport", None), "magvar", 0.0) or 0.0) if geo is not None else 0.0
+                    heading = self._procedure_heading(ctx, target, magvar)
+                    self.state.detail = f"flying the published missed approach to {target[2]}"
+            elif missed and not before_map:
+                self.state.detail = "climbing runway heading on the published missed approach"
         elif missed:
             self.state.detail = "climbing runway heading on the published missed approach"
         await self._manual_enroute(ctx, t, dt, altitude,
                                    self.perf.goaround_kt or self.perf.climb_kt, heading)
-        if own.alt_agl_ft > 1200.0 and t - self.state.phase_t > 20.0:
+        published_done = bool(missed) and own.alt_agl_ft >= 400.0 and not before_map and target is None
+        vectored = a is not None and a.heading is not None
+        if own.alt_agl_ft > 1200.0 and t - self.state.phase_t > 20.0 and (not missed or published_done or vectored):
             self.state.configured = ""
             self.state.missed_altitude_ft = 0.0
             self.state.circle_active = False

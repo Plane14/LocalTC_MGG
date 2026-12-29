@@ -34,8 +34,8 @@ a new minor version adds features, a patch fixes them.
   and simplified HF/PI course reversals that sequence only after rejoining inbound;
   an ILS tunes NAV1, verifies the frequency before trusting the needles, keeps the
   vectored altitude until the localizer is established, couples approach or localizer modes only for the procedure
-  actually assigned, never reverse-senses a back course, and flies the published missed-approach legs from MSFS or
-  X-Plane navdata until ATC vectors supersede them. Circling approaches manoeuvre at their minima on the
+  actually assigned, never reverse-senses a back course, continues to the missed-approach point before turning,
+  then flies the published missed-approach legs from MSFS or X-Plane navdata until ATC vectors supersede them. Circling approaches manoeuvre at their minima on the
   cleared side and rejoin the landing final instead of flying the instrument runway into the ground. The aircraft
   goes around when the runway environment is not visible at the approach minima, holds a non-precision MDA until
   visual reference, flies circling patterns at their category radius without re-entering after a missed approach and
