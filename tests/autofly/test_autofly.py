@@ -1568,3 +1568,18 @@ def test_terrain_closure_gate_needs_sustained_excess_over_the_descent():
     assert not flight._terrain_closing_fast(ctx, 13.0, 3000.0)
     ctx.own = own(on_ground=False, alt_agl_ft=706.0, vs_fpm=-700.0)
     assert flight._terrain_closing_fast(ctx, 14.2, 3000.0)  # rising terrain, sustained
+
+
+def test_cf_course_line_is_anchored_at_its_terminating_fix():
+    from localtc.sim_api import ApproachFix
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    cf = ApproachFix(ident="CFIX", lat=47.0, lon=-122.0, leg_type=4, course_deg=10.0, course_true=True)
+    tf = ApproachFix(ident="PREV", lat=46.9, lon=-122.1, leg_type=18)
+    flight.state.procedure_points = [(46.9, -122.1, "PREV", tf), (47.0, -122.0, "CFIX", cf)]
+    flight.state.procedure_index = 1
+    # East (right) of the due-north line through CFIX: correct left, even though the previous-fix line is offset west.
+    ctx = FlightContext(own=own(lat=46.98, lon=-121.99, hdg_true=0.0), systems=None, identity=None, engine=None)
+    heading = flight._procedure_heading(ctx, flight.state.procedure_points[1])
+    correction = ((heading - 10.0 + 540.0) % 360.0) - 180.0
+    assert -35.0 < correction < 0.0

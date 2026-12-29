@@ -1969,7 +1969,19 @@ class FixedWingFlight:
             course = float(fix.course_deg) + (0.0 if getattr(fix, "course_true", False) else magvar)
         else:
             course = bearing_deg(previous[0], previous[1], procedure[0], procedure[1])
-        # Cross-track in nautical miles, positive right of the published leg.
+        if fix is not None and getattr(fix, "leg_type", 0) == 4 and getattr(fix, "course_deg", 0.0):
+            # CF's course line is anchored at the terminating fix. Measuring cross-track from the previous fix
+            # instead flies a parallel line whenever the two fixes are not already exactly on the published course.
+            east = ((own.lon - procedure[1] + 540.0) % 360.0 - 180.0) * 60.0 * math.cos(math.radians(procedure[0]))
+            north = (own.lat - procedure[0]) * 60.0
+            ux, uy = math.sin(math.radians(course)), math.cos(math.radians(course))
+            along = east * ux + north * uy  # negative before the fix on the published course
+            cross = east * uy - north * ux  # positive right of it
+            if along > 1.0:
+                return direct  # past the fix but not yet sequenced: do not steer backward onto the line
+            correction = clamp(-cross * 8.0, -35.0, 35.0)
+            return (course + correction) % 360.0
+        # Cross-track in nautical miles, positive right of the track between this leg's endpoint fixes.
         leg_len = max(0.1, haversine_nm(previous[0], previous[1], procedure[0], procedure[1]))
         along_prev = haversine_nm(previous[0], previous[1], own.lat, own.lon)
         bearing_prev = bearing_deg(previous[0], previous[1], own.lat, own.lon)
