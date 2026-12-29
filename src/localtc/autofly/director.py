@@ -11,7 +11,7 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 
-from localtc.crew.actions import Cockpit, Plan, plan
+from localtc.crew.actions import Cockpit, Plan, plan, _write
 from localtc.crew.commands import Command
 from localtc.crew.profiles import Profile
 from localtc.sim_api import SendSimEvent, SetSimVar, SimCommand
@@ -303,6 +303,12 @@ class FlightDirector:
     async def starter(self, engine: int, on: bool) -> None:
         """One engine's starter, held where the sim separates held and instantaneous starter control."""
         engine = max(1, min(4, int(engine)))
+        key = f"starter{engine}_{'on' if on else 'off'}"
+        if key in self.profile.actions:
+            writes = _write(self.profile, key, SendSimEvent(name=f"STARTER{engine}_SET", value=int(on)), on=on)
+            for write in (writes if isinstance(writes, tuple) else (writes,)):
+                await self.send_command(write)
+            return
         await self.send(f"SET_STARTER{engine}_HELD", 1 if on else 0, force=True)
         if not on:
             # MSFS documents the turbine held starter as releasing only above 50%; the immediate event is the cut.

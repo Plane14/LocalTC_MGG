@@ -788,3 +788,55 @@ def test_circle_joins_at_a_vertex_already_ahead_not_back_at_zero():
     circle = Approach(kind="RNAV", runway="09", circle_to="27", circle_pattern="left")
     points = flight._build_circle(ctx, geo, end, circle)
     assert len(points) >= 4
+
+
+def test_hold_entries_follow_their_faa_sectors():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    hold = SimpleNamespace(fix="TEST", lat=47.0, lon=-122.0, inbound_true=90.0, turn="right", leg_min=1.0,
+                           altitude_ft=5000, tas_kt=180.0, state="holding")
+
+    ctx = FlightContext(own=own(lat=47.0, lon=-122.0, hdg_true=230.0, track_true_deg=230.0), systems=None,
+                        identity=None, engine=None)
+    assert flight._hold_heading(ctx, hold, 10.0) == pytest.approx(240.0)
+    assert flight.state.hold_segment == "teardrop_out"
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    ctx = FlightContext(own=own(lat=47.0, lon=-122.0, hdg_true=10.0, track_true_deg=10.0), systems=None,
+                        identity=None, engine=None)
+    assert flight._hold_heading(ctx, hold, 10.0) == pytest.approx(270.0)
+    assert flight.state.hold_segment == "parallel_out"
+
+    hold.turn = "left"
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    ctx = FlightContext(own=own(lat=47.0, lon=-122.0, hdg_true=310.0, track_true_deg=310.0), systems=None,
+                        identity=None, engine=None)
+    assert flight._hold_heading(ctx, hold, 10.0) == pytest.approx(300.0)
+    assert flight.state.hold_segment == "teardrop_out"
+
+
+def test_profile_custom_starter_cut_replaces_the_stock_event():
+    from localtc.crew.profiles import Profile, Write
+
+    async def run():
+        sent = Recorder()
+        director = FlightDirector(sent.send)
+        director.profile = Profile(name="test", actions={"starter1_off": Write(event="laminar/B738/knob/starter1_up")})
+        await director.starter(1, False)
+        assert [c.name for c in sent.commands if isinstance(c, SendSimEvent)] == ["laminar/B738/knob/starter1_up"]
+    asyncio.run(run())
+
+
+def test_low_approach_headwind_shear_goes_around():
+    async def run():
+        flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+        flight.state.phase = flight.state.phase.APPROACH
+        calls = []
+        for i, wind in enumerate((20.0, 20.0, 19.0, 4.0)):
+            ctx = FlightContext(own=own(t=100.0 + i, on_ground=False, alt_agl_ft=700.0, wind_z_kt=wind),
+                                systems=None, identity=None, engine=None, want=lambda why, t: calls.append((why, t)))
+            result = await flight._weather_shear(ctx, 100.0 + i)
+        assert result
+        assert flight.state.phase == flight.state.phase.GO_AROUND
+        assert flight.state.detail == "windshear"
+        assert calls and calls[-1][0] == "go_around"
+    asyncio.run(run())

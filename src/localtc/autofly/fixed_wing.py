@@ -95,6 +95,7 @@ class FixedWingState:
     route_amended: bool = False
     hold_segment: str = ""
     hold_segment_t: float = 0.0
+    hold_entry: str = ""
     procedure_key: str = ""
     intercept_altitude_ft: float = 0.0
     procedure_points: list[tuple[float, float, str]] = field(default_factory=list)
@@ -109,6 +110,8 @@ class FixedWingState:
     circle_index: int = 0
     circle_segment_t: float = 0.0
     upset: UpsetState = field(default_factory=UpsetState)
+    wind_z_hist: list[tuple[float, float]] = field(default_factory=list)
+    windshear_since: float = 0.0
     ap_tried_t: float = 0.0
     manual_flight: bool = False
     rotate_at: float = 0.0
@@ -1462,7 +1465,7 @@ class FixedWingFlight:
             key = (round(fix.lat, 5), round(fix.lon, 5), fix.ident)
             if key not in seen:
                 seen.add(key)
-                out.append((fix.lat, fix.lon, fix.ident))
+                out.append((fix.lat, fix.lon, fix.ident, fix))
         return out
 
     def _procedure_target(self, ctx: FlightContext, end: RunwayEndGeometry) -> tuple[float, float, str] | None:
@@ -1480,16 +1483,40 @@ class FixedWingFlight:
                     key=lambda i: haversine_nm(ctx.own.lat, ctx.own.lon, *self.state.procedure_points[i][:2]))
         points = self.state.procedure_points
         while self.state.procedure_index < len(points) - 1:
-            lat, lon, _ident = points[self.state.procedure_index]
+            lat, lon, _ident = points[self.state.procedure_index][:3]
             if haversine_nm(ctx.own.lat, ctx.own.lon, lat, lon) > 1.2:
                 break
             self.state.procedure_index += 1
         if self.state.procedure_index >= len(points):
             return None
-        lat, lon, ident = points[self.state.procedure_index]
+        lat, lon, ident = points[self.state.procedure_index][:3]
         # The final legs end at the runway/missed-approach point. Once there the centreline controller owns the aircraft.
         dist_final = haversine_nm(ctx.own.lat, ctx.own.lon, lat, lon)
-        return (lat, lon, ident) if dist_final > 0.25 else None
+        return points[self.state.procedure_index] if dist_final > 0.25 else None
+
+    def _procedure_heading(self, ctx: FlightContext, procedure) -> float:
+        """Steer the active published leg rather than merely pointing at its end fix.
+
+        Procedure transitions and finals can pass beside one another, so progress is monotonic in
+        ``_procedure_target``. Within a leg this closes cross-track error onto the previous-fix-to-end-fix course;
+        fly-by turn anticipation is deliberately modest because excessive cutting can leave protected airspace.
+        """
+        own = ctx.own
+        direct = bearing_deg(own.lat, own.lon, procedure[0], procedure[1])
+        idx = self.state.procedure_index
+        if idx <= 0 or idx >= len(self.state.procedure_points):
+            return direct
+        previous = self.state.procedure_points[idx - 1]
+        course = bearing_deg(previous[0], previous[1], procedure[0], procedure[1])
+        # Cross-track in nautical miles, positive right of the published leg.
+        leg_len = max(0.1, haversine_nm(previous[0], previous[1], procedure[0], procedure[1]))
+        along_prev = haversine_nm(previous[0], previous[1], own.lat, own.lon)
+        bearing_prev = bearing_deg(previous[0], previous[1], own.lat, own.lon)
+        cross = along_prev * math.sin(math.radians(signed_diff(bearing_prev, course)))
+        if along_prev > leg_len + 2.0:
+            return direct  # already past the end fix but not yet sequenced: don't steer backward onto the line
+        correction = clamp(-cross * 8.0, -35.0, 35.0)
+        return (course + correction) % 360.0
 
     def _final_geometry(self, geo: AirportGeometry, end: RunwayEndGeometry, own) -> tuple[float, float]:
         xy = geo.xy(own.lat, own.lon)
@@ -1588,6 +1615,17 @@ class FixedWingFlight:
             key = (approach.minima or approach.kind).upper()
             minima = MINIMA.get(key) or MINIMA.get(approach.kind.upper()) or MINIMA["ILS"]
         return float(minima.height_ft), float(minima.visibility_sm)
+
+    @staticmethod
+    def _approach_has_glidepath(ctx: FlightContext) -> bool:
+        from localtc.atc_core.values import Approach
+
+        a = ctx.engine.state.assignments if ctx.engine is not None else None
+        approach = Approach.parse((a.approach or "") if a is not None else "")
+        if approach is None:
+            return True
+        key = (approach.minima or approach.kind).upper()
+        return key in ("ILS", "RNP", "LPV", "LNAV/VNAV")
 
     @staticmethod
     def _runway_environment_visible(ctx: FlightContext, visibility_sm: float) -> bool:
@@ -1706,7 +1744,7 @@ class FixedWingFlight:
                 self.state.circle_done = True
                 self.state.circle_points = []
         elif procedure is not None and (along < -intercept_m * 0.75 or abs(across) > 1500.0):
-            heading = bearing_deg(own.lat, own.lon, procedure[0], procedure[1])
+            heading = self._procedure_heading(ctx, procedure)
             self.state.detail = f"flying the procedure to {procedure[2]}"
         elif along < -intercept_m * 1.15 or abs(across) > 5000.0:
             ux, uy = unit(end.heading_true)
@@ -1720,7 +1758,10 @@ class FixedWingFlight:
             drift = clamp(signed_diff(heading, own.track_true_deg) * 0.65, -20.0, 20.0)
             heading = (own.hdg_true + drift) % 360.0
         runway_elev = end.runway.runway.elev_ft or geo.airport.elev_ft
-        path_alt = runway_elev + dist_m / 1852.0 * 318.0 + 50.0
+        early_minima_h, early_minima_vis = self._approach_minima(ctx)
+        glide_deg = next((float(p[3].vertical_angle_deg) for p in reversed(self.state.procedure_points)
+                          if len(p) > 3 and getattr(p[3], "vertical_angle_deg", 0.0) > 0.5), 3.0)
+        path_alt = runway_elev + dist_m / 1852.0 * 6076.12 * math.tan(math.radians(glide_deg)) + 50.0
         a = self._assignments(ctx)
         cleared_alt = float(a.altitude_ft or 0) if a is not None else 0.0
         altitude = max(path_alt, cleared_alt) if cleared_alt and along < -intercept_m else path_alt
@@ -1739,8 +1780,30 @@ class FixedWingFlight:
         if self.state.circle_active:
             # A circle is visual manoeuvring at its MDA, not a continued descent on the instrument final.
             altitude = max(altitude, runway_elev0 + circle_minima_h)
+        elif early_minima_h and not self._approach_has_glidepath(ctx) and dist_m < 4.0 * 1852.0                     and not self._runway_environment_visible(ctx, early_minima_vis):
+            # A non-precision MDA is a floor until the runway environment is actually in sight. The missed-approach
+            # decision below still goes around at it; this prevents the computed three-degree line from dipping
+            # underneath the MDA in the mile before that decision.
+            altitude = max(altitude, runway_elev + early_minima_h)
+        if procedure is not None and len(procedure) > 3:
+            fix = procedure[3]
+            fix_dist_m = haversine_nm(own.lat, own.lon, procedure[0], procedure[1]) * 1852.0
+            if getattr(fix, "altitude", "") and getattr(fix, "alt1_ft", 0):
+                kind = fix.altitude
+                if kind in ("at", "at_or_above"):
+                    altitude = max(altitude, float(fix.alt1_ft))
+                elif kind == "between":
+                    # CIFP/MSFS normalize the first value high and the second low; stay inside that window where
+                    # the geometric path already fits, and never below the floor to make the shallow path early.
+                    altitude = max(altitude, float(fix.alt2_ft or fix.alt1_ft))
+                    if fix_dist_m < 8.0 * 1852.0:
+                        altitude = min(altitude, float(fix.alt1_ft))
+                elif kind == "at_or_below" and fix_dist_m < 8.0 * 1852.0:
+                    altitude = min(altitude, float(fix.alt1_ft) + 100.0)
         vapp = self.perf.touchdown_kt or self.perf.approach_kt
         speed = vapp + (15.0 if dist_m > 5.0 * 1852.0 else 5.0)
+        if procedure is not None and len(procedure) > 3 and getattr(procedure[3], "speed_kt", 0):
+            speed = min(speed, float(procedure[3].speed_kt))
         if dist_m < 10 * 1852.0 and self.perf.flap_max_kt:
             # The aircraft's published flap-extension ceiling is a hard limit, not a target to notice after the fact.
             speed = max(vapp, min(speed, self.perf.flap_max_kt - 5.0))
@@ -2127,6 +2190,41 @@ class FixedWingFlight:
         self.state.detail = names.get(active, "upset recovery")
         return True
 
+    async def _weather_shear(self, ctx: FlightContext, t: float) -> bool:
+        """Performance/weather windshear detection low on approach or departure; True when it initiated a go-around.
+
+        The evidence is the aircraft-axis wind the sim publishes: fifteen knots of longitudinal shear across a few
+        seconds, or a strong vertical gust very low. Meridian treats the first as an approach go-around and the
+        departure case as max-power/configuration-held escape guidance; the same pilot logic is kept here.
+        """
+        own = ctx.own
+        approaching = self.state.phase is AutonomousPhase.APPROACH
+        departing = self.state.phase in (AutonomousPhase.TAKEOFF, AutonomousPhase.CLIMB)
+        if own.on_ground or not (0.0 < own.alt_agl_ft < 1500.0 and (approaching or departing)):
+            self.state.wind_z_hist.clear()
+            return False
+        hist = self.state.wind_z_hist
+        if hist and t - hist[-1][0] > 2.5:
+            hist.clear()
+        hist.append((t, own.wind_z_kt))
+        del hist[:-8]
+        swing = max(x for _, x in hist) - min(x for _, x in hist) if len(hist) >= 4 else 0.0
+        vertical = abs(own.wind_y_kt)
+        shear = swing >= 15.0 or (vertical >= 10.0 and own.alt_agl_ft < 500.0)
+        if not shear or t - self.state.windshear_since <= 20.0:
+            return False
+        self.state.windshear_since = t
+        hist.clear()
+        if approaching:
+            self.state.go_arounds += 1
+            if callable(ctx.want):
+                ctx.want("go_around", t)
+            self._transition(AutonomousPhase.GO_AROUND, t, "windshear")
+            return True
+        await self.director.throttle(1.0)
+        self.state.detail = "windshear escape: max power, configuration held"
+        return False
+
     async def tick(self, ctx: FlightContext) -> None:
         t = ctx.own.t
         dt = 0.0 if self._last_t is None else max(0.0, min(1.0, t - self._last_t))
@@ -2140,6 +2238,8 @@ class FixedWingFlight:
         if self.state.phase is AutonomousPhase.INIT:
             self._transition(AutonomousPhase.PREFLIGHT, t, "preflight")
         if await self._manage_upset(ctx, t):
+            return
+        if await self._weather_shear(ctx, t):
             return
         try:
             if self.state.phase is AutonomousPhase.PREFLIGHT:

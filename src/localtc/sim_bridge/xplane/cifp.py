@@ -199,7 +199,14 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
             if not fix:
                 continue
             pos = nav.position(fix, region, icao) if nav is not None else None
-            point = ApproachFix(ident=fix, lat=pos[0] if pos else None, lon=pos[1] if pos else None)
+            alt_kind = ALTITUDES.get(f[22], "at") if f[23] or f[24] else ""
+            a1, a2 = _alt(f[23]), _alt(f[24])
+            if alt_kind == "between":
+                a1, a2 = max(a1, a2), min(a1, a2)
+            speed = int(f[27]) if len(f) > 27 and f[27].isdigit() else 0
+            point = ApproachFix(ident=fix, lat=pos[0] if pos else None, lon=pos[1] if pos else None,
+                                altitude={"above": "at_or_above", "below": "at_or_below"}.get(alt_kind, alt_kind),
+                                alt1_ft=a1, alt2_ft=a2 if alt_kind == "between" else 0, speed_kt=speed)
             if route == "A":
                 a["transitions"].setdefault(transition, []).append(point)
             elif not (a["final"] and a["final"][-1].ident.startswith("RW")):  # (the missed approach after it isn't)

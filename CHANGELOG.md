@@ -24,13 +24,16 @@ a new minor version adds features, a patch fixes them.
   checklists automatically and study-level switch work goes through the same aircraft profiles as the crew. Engine
   starts follow the engine class rather than one automatic-start shortcut: piston magneto/mixture/starter control,
   turboprop motoring before low-idle fuel, jet core motoring before the fuel valve, a starter cut when it lights,
-  duty-cycle rest after a failed start, and only then the simulator's automatic start as a compatibility fallback.
-  Enroute holds are flown as timed standard-rate racetracks. Published approach transitions and final legs are used
-  where the sim's navdata has them; an ILS tunes NAV1, verifies the frequency before trusting the needles, keeps the
+  duty-cycle rest after a failed start, the stock X-Plane 737's own spring-loaded starter-cut knobs, and only then
+  the simulator's automatic start as a compatibility fallback. Enroute holds are entered direct, teardrop or parallel
+  by their FAA sectors and then flown as timed standard-rate racetracks. Published approach transitions and final
+  legs are used where the sim's navdata has them, with their speed/altitude constraints and published vertical angle;
+  an ILS tunes NAV1, verifies the frequency before trusting the needles, keeps the
   vectored altitude until the localizer is established, couples approach or localizer modes only for the procedure
   actually assigned, and never reverse-senses a back course. Circling approaches manoeuvre at their minima on the
   cleared side and rejoin the landing final instead of flying the instrument runway into the ground. The aircraft
-  goes around when the runway environment is not visible at the approach minima, observes density-altitude takeoff
+  goes around when the runway environment is not visible at the approach minima, holds a non-precision MDA until
+  visual reference, goes around or escapes with max power in low-level windshear, observes density-altitude takeoff
   performance, slows for turbulence, follows approved weather deviations, and recovers nose-low/nose-high, excess-bank,
   excess-sink, overspeed and autopilot-dropout upsets power-roll-pitch in the right order.
 - **Chained autonomous flights:** the header's **Chained** switch turns the aircraft around at the stand and starts

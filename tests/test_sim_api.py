@@ -123,3 +123,26 @@ def test_msfs_navaid_facility_payload_decode():
     assert nav.localizer_true == 269.5
     assert nav.glide_slope_deg == 3.0
     assert nav.runway == "06L"
+
+
+def test_msfs_approach_leg_constraint_payload_decode():
+    import struct
+
+    from localtc.sim_bridge.approaches import ApproachAssembler, LEG
+    from localtc.sim_bridge.protocol import FacilityData
+
+    payload = struct.pack(
+        LEG.format, 18, b"FAF\0\0\0\0\0", 47.02, -122.10, 0, 1, 0, 269.5, 0.0, 2, 2000.0, 0.0, 170.0, 3.0)
+    assembler = ApproachAssembler("KTEST")
+    msg = FacilityData(request_id=1, unique_id=10, parent_id=2, type=8, item_index=0, list_size=1,
+                       payload=payload, payload_bool8=payload, item_index_bool8=0, list_size_bool8=1)
+    assembler.nodes[2] = type("Node", (), {"kind": "approach", "parent": 1, "approach": ("ils", "06L", "Z"), "order": 0})()
+    assembler.add(msg)
+    data = assembler.build(1.0)
+    fix = data.approaches[0].final[0]
+    assert fix.ident == "FAF"
+    assert fix.leg_type == 18
+    assert fix.altitude == "at_or_above"
+    assert fix.alt1_ft == 6562
+    assert fix.speed_kt == 170
+    assert fix.vertical_angle_deg == 3.0

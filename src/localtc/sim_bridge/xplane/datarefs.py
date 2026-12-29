@@ -4,6 +4,7 @@
 Every name here was checked against X-Plane 12.4's own list (``Resources/plugins/DataRefs.txt``) and the running sim.
 """
 
+import math
 from typing import Any
 
 from localtc.sim_api.events import AircraftIdentity, AircraftSystems, OwnshipState, TrafficTarget
@@ -52,6 +53,7 @@ OWNSHIP = {
     "engine_type": "sim/aircraft/prop/acf_en_type",
     "wind_dir": "sim/weather/aircraft/wind_now_direction_degt",
     "wind_ms": "sim/weather/aircraft/wind_now_speed_msc",
+    "wind_y_ms": "sim/weather/aircraft/wind_now_y_msc",
     "magvar": "sim/flightmodel/position/magnetic_variation",
     "oat_c": "sim/weather/aircraft/temperature_ambient_deg_c",
     "vis_sm": "sim/weather/aircraft/visibility_reported_sm",

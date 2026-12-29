@@ -55,6 +55,8 @@ class OwnshipState(Event, tag="ownship_state"):
     on_runway: bool = False
     wind_dir_true: float = 0.0
     wind_kt: float = 0.0
+    wind_y_kt: float = 0.0  # vertical air movement at the aircraft, up positive where the sim publishes it
+    wind_z_kt: float = 0.0  # longitudinal wind component in the aircraft axis (sign is the sim's; swings are used)
     magvar: float = 0.0
     altimeter_setting_inhg: float = 0.0
     # Added in Phase 4 (ATIS and weather); None where a recording predates them.
@@ -480,6 +482,16 @@ class ApproachFix(msgspec.Struct, frozen=True, kw_only=True):
     ident: str
     lat: float | None = None
     lon: float | None = None
+    leg_type: int = 0  # ARINC leg type where the sim publishes it (TF/CF/RF/HF/PI/...)
+    course_deg: float = 0.0
+    route_distance_m: float = 0.0
+    altitude: str = ""  # "", "at", "at_or_above", "at_or_below", "between"
+    alt1_ft: int = 0
+    alt2_ft: int = 0
+    speed_kt: int = 0
+    vertical_angle_deg: float = 0.0
+    fly_over: bool = False
+    turn_direction: int = 0  # 1 left, 2 right, 3 either
 
 
 class ApproachRoute(msgspec.Struct, frozen=True, kw_only=True):

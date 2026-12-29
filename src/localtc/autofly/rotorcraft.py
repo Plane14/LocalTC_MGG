@@ -49,6 +49,7 @@ class RotorcraftState:
     icing_on: bool = False
     hold_segment: str = ""
     hold_segment_t: float = 0.0
+    hold_entry: str = ""
 
 
 class RotorcraftFlight:
