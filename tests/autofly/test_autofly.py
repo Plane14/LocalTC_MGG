@@ -1,3 +1,4 @@
+import math
 import asyncio
 import random
 
@@ -1685,3 +1686,21 @@ def test_thunderstorm_at_the_exact_field_holds_departure_before_start():
         assert flight.state.phase is AutonomousPhase.ERROR
 
     asyncio.run(run())
+
+
+def test_track_from_fix_distance_leg_does_not_steer_back_to_its_own_origin():
+    from localtc.sim_api import ApproachFix
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    end = SimpleNamespace(ident="09")
+    fc = ApproachFix(ident="START", lat=47.0, lon=-122.0, leg_type=9, course_deg=90.0, course_true=True,
+                     route_distance_m=1852.0)
+    tf = ApproachFix(ident="NEXT", lat=47.1, lon=-122.0, leg_type=18)
+    flight.state.procedure_key = "|09"
+    flight.state.procedure_points = [(47.0, -122.0, "START", fc), (47.1, -122.0, "NEXT", tf)]
+    flight.state.procedure_index = 0
+    ctx = FlightContext(own=own(t=10.0, lat=47.0, lon=-122.0, hdg_true=90.0), systems=None, identity=None, engine=None)
+    target = flight._procedure_target(ctx, end)
+    assert target[3] is fc and flight._procedure_heading(ctx, target) == pytest.approx(90.0)
+    ctx.own = own(t=20.0, lat=47.0, lon=-122.0 + 1.0 / (60.0 * math.cos(math.radians(47.0))), hdg_true=90.0)
+    assert flight._procedure_target(ctx, end)[3] is tf
