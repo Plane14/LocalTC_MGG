@@ -1149,3 +1149,20 @@ def test_brief_imc_does_not_trigger_ifr_pickup():
     flight._watch_ifr_pickup(ctx, 1.0)
     flight._watch_ifr_pickup(ctx, 10.0)
     assert wants == []
+
+
+def test_course_to_altitude_leg_is_not_dropped_or_flown_as_a_point():
+    from localtc.sim_api import ApproachFix
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    ca = ApproachFix(ident="", leg_type=2, course_deg=270.0, alt1_ft=5000, course_true=True)
+    faf = ApproachFix(ident="FAF", lat=47.0, lon=-121.9, leg_type=18)
+    flight.state.procedure_key = "|09"
+    flight.state.procedure_points = [(None, None, "", ca), (faf.lat, faf.lon, faf.ident, faf)]
+    flight.state.procedure_index = 0
+    ctx = FlightContext(own=own(alt_indicated_ft=4300.0), systems=None, identity=None, engine=None)
+    target = flight._procedure_target(ctx, SimpleNamespace(ident="09"))
+    assert target is not None and target[0] is None
+    assert flight._procedure_heading(ctx, target) == pytest.approx(270.0)
+    ctx.own = own(alt_indicated_ft=4980.0)
+    assert flight._procedure_target(ctx, SimpleNamespace(ident="09"))[2] == "FAF"

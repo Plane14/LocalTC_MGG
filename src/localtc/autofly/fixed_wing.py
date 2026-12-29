@@ -1525,13 +1525,14 @@ class FixedWingFlight:
         best: list = []
         best_score = math.inf
         for transition in route.transitions:
-            points = [f for f in transition if f.lat is not None and f.lon is not None]
-            if not points:
+            points = list(transition)
+            positioned = [f for f in points if f.lat is not None and f.lon is not None]
+            if not positioned:
                 continue
-            score = haversine_nm(own.lat, own.lon, points[0].lat, points[0].lon)
+            score = haversine_nm(own.lat, own.lon, positioned[0].lat, positioned[0].lon)
             if score < best_score:
                 best, best_score = points, score
-        final = [f for f in route.final if f.lat is not None and f.lon is not None]
+        final = list(route.final)
         chosen = list(best) if best and best_score < 45.0 else []
         if final and (not chosen or chosen[-1].ident != final[0].ident):
             chosen.extend(final)
@@ -1539,7 +1540,7 @@ class FixedWingFlight:
             chosen.extend(final[1:])
         out, seen = [], set()
         for fix in chosen:
-            key = (round(fix.lat, 5), round(fix.lon, 5), fix.ident)
+            key = (round(fix.lat or 0.0, 5), round(fix.lon or 0.0, 5), fix.ident, getattr(fix, "leg_type", 0))
             if key not in seen:
                 seen.add(key)
                 out.append((fix.lat, fix.lon, fix.ident, fix))
@@ -1566,15 +1567,26 @@ class FixedWingFlight:
             self.state.reversal_t = 0.0
             if self.state.procedure_points:
                 # Join at the nearest point still useful rather than unconditionally backtracking to the IAF.
+                positioned = [i for i, p in enumerate(self.state.procedure_points) if p[0] is not None and p[1] is not None]
                 self.state.procedure_index = min(
-                    range(len(self.state.procedure_points)),
-                    key=lambda i: haversine_nm(ctx.own.lat, ctx.own.lon, *self.state.procedure_points[i][:2]))
+                    positioned or range(len(self.state.procedure_points)),
+                    key=lambda i: haversine_nm(ctx.own.lat, ctx.own.lon, *self.state.procedure_points[i][:2])
+                    if self.state.procedure_points[i][0] is not None else math.inf)
         points = self.state.procedure_points
         while self.state.procedure_index < len(points) - 1:
             point = points[self.state.procedure_index]
-            dist = haversine_nm(ctx.own.lat, ctx.own.lon, point[0], point[1])
             fix = point[3] if len(point) > 3 else None
-            reversal = fix is not None and getattr(fix, "leg_type", 0) in (13, 16)
+            leg_type = getattr(fix, "leg_type", 0) if fix is not None else 0
+            if leg_type in (2, 19):  # CA/VA: a course/heading leg ends at its altitude, not at a point on the map
+                target_alt = float(getattr(fix, "alt1_ft", 0) or 0.0)
+                if target_alt and abs(ctx.own.alt_indicated_ft - target_alt) < 150.0:
+                    self.state.procedure_index += 1
+                    continue
+                break
+            if point[0] is None or point[1] is None:
+                break
+            dist = haversine_nm(ctx.own.lat, ctx.own.lon, point[0], point[1])
+            reversal = leg_type in (13, 16)
             if reversal and self.state.reversal_stage != "done":
                 break
             if not self._procedure_fix_crossed(ctx, point, dist):
@@ -1583,6 +1595,8 @@ class FixedWingFlight:
         if self.state.procedure_index >= len(points):
             return None
         lat, lon, ident = points[self.state.procedure_index][:3]
+        if lat is None or lon is None:
+            return points[self.state.procedure_index]
         # The final legs end at the runway/missed-approach point. Once there the centreline controller owns the aircraft.
         dist_final = haversine_nm(ctx.own.lat, ctx.own.lon, lat, lon)
         if self.state.procedure_index < len(points) - 1:
@@ -1710,7 +1724,7 @@ class FixedWingFlight:
         fly-by turn anticipation is deliberately modest because excessive cutting can leave protected airspace.
         """
         own = ctx.own
-        direct = bearing_deg(own.lat, own.lon, procedure[0], procedure[1])
+        direct = bearing_deg(own.lat, own.lon, procedure[0], procedure[1]) if procedure[0] is not None and procedure[1] is not None else own.hdg_true
         reversal = self._procedure_reversal_heading(ctx, procedure, direct, magvar)
         if reversal is not None:
             return reversal
@@ -1718,10 +1732,13 @@ class FixedWingFlight:
         if rf is not None:
             return rf
         idx = self.state.procedure_index
-        if idx <= 0 or idx >= len(self.state.procedure_points):
+        fix = procedure[3] if len(procedure) > 3 else None
+        if fix is not None and getattr(fix, "leg_type", 0) in (2, 19) and getattr(fix, "course_deg", 0.0):
+            course = float(fix.course_deg) + (0.0 if getattr(fix, "course_true", False) else magvar)
+            return course % 360.0
+        if procedure[0] is None or procedure[1] is None or idx <= 0 or idx >= len(self.state.procedure_points):
             return direct
         previous = self.state.procedure_points[idx - 1]
-        fix = procedure[3] if len(procedure) > 3 else None
         if fix is not None and getattr(fix, "leg_type", 0) == 4 and getattr(fix, "course_deg", 0.0):
             # CF is a published course to the fix, not necessarily the great-circle line implied by rounded fix positions.
             course = float(fix.course_deg) + (0.0 if getattr(fix, "course_true", False) else magvar)
@@ -2030,16 +2047,29 @@ class FixedWingFlight:
             fix_dist_m = haversine_nm(own.lat, own.lon, procedure[0], procedure[1]) * 1852.0
             if getattr(fix, "altitude", "") and getattr(fix, "alt1_ft", 0):
                 kind = fix.altitude
+                # Constraints belong at their fix, not twenty miles before it. Project a three-degree line back
+                # from the fix constraint: far out the aircraft may continue descending, and at the fix the floor/
+                # ceiling tightens exactly to the published value. This keeps stepdowns continuous instead of the
+                # old level-off-then-dive shape.
+                slope_ft = fix_dist_m / 1852.0 * 318.0
+                floor_at_fix = float(fix.alt1_ft)
+                ceiling_at_fix = 0.0
                 if kind in ("at", "at_or_above"):
-                    altitude = max(altitude, float(fix.alt1_ft))
+                    floor_at_fix = float(fix.alt1_ft)
                 elif kind == "between":
-                    # CIFP/MSFS normalize the first value high and the second low; stay inside that window where
-                    # the geometric path already fits, and never below the floor to make the shallow path early.
-                    altitude = max(altitude, float(fix.alt2_ft or fix.alt1_ft))
-                    if fix_dist_m < 8.0 * 1852.0:
-                        altitude = min(altitude, float(fix.alt1_ft))
-                elif kind == "at_or_below" and fix_dist_m < 8.0 * 1852.0:
-                    altitude = min(altitude, float(fix.alt1_ft) + 100.0)
+                    floor_at_fix = float(fix.alt2_ft or fix.alt1_ft)
+                    ceiling_at_fix = float(fix.alt1_ft)
+                elif kind == "at_or_below":
+                    ceiling_at_fix = float(fix.alt1_ft)
+                if kind == "at":
+                    constrained = float(fix.alt1_ft) + slope_ft
+                    altitude = max(altitude, constrained - 100.0)
+                    altitude = min(altitude, constrained + 100.0)
+                else:
+                    if floor_at_fix and kind in ("at_or_above", "between"):
+                        altitude = max(altitude, floor_at_fix + slope_ft)
+                    if ceiling_at_fix:
+                        altitude = min(altitude, ceiling_at_fix + slope_ft + 100.0)
         vapp = self._vapp(ctx)
         speed = vapp + (15.0 if dist_m > 5.0 * 1852.0 else 5.0)
         if procedure is not None and len(procedure) > 3 and getattr(procedure[3], "speed_kt", 0):
