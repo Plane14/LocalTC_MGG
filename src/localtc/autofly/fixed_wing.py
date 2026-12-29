@@ -169,6 +169,9 @@ class FixedWingState:
     fuel_selector_switch_t: dict[int, float] = field(default_factory=dict)
     takeoff_power_t: float = -1e9
     configured: str = ""
+    terrain_agl_ft: float = 0.0
+    terrain_agl_t: float = -1e9
+    terrain_close_since: float = -1e9
     go_arounds: int = 0
     weather_go_arounds: int = 0
     weather_divert_sent: bool = False
@@ -2375,7 +2378,8 @@ class FixedWingFlight:
         unstable = self._unstable_approach(own, across, path_alt, vapp)
         runway_traffic = self._runway_traffic(ctx, geo, end) if dist_m < 2.5 * 1852.0 and own.alt_agl_ft < 800.0 else None
         no_clearance = dist_m < 3.0 * 1852.0 and not clearance_ok(ctx.engine, "landing")
-        if unstable or no_clearance or runway_traffic is not None or no_visual:
+        terrain = self._terrain_closing_fast(ctx, t, dist_m)
+        if unstable or no_clearance or runway_traffic is not None or no_visual or terrain:
             self.state.go_arounds += 1
             if no_visual:
                 self.state.weather_go_arounds += 1
@@ -2384,7 +2388,8 @@ class FixedWingFlight:
             self._transition(AutonomousPhase.GO_AROUND, t,
                              "runway occupied" if runway_traffic is not None
                              else "no landing clearance" if no_clearance
-                             else "no visual reference at minima" if no_visual else "approach not stable")
+                             else "no visual reference at minima" if no_visual
+                             else "terrain closing faster than the descent" if terrain else "approach not stable")
             return
         if own.alt_agl_ft < 80.0 or (ctx.systems is not None and 0.0 < ctx.systems.radio_height_ft < 70.0):
             self._transition(AutonomousPhase.LANDING, t, "flare")
@@ -2400,6 +2405,33 @@ class FixedWingFlight:
         speed_limit = 15.0 if own.alt_agl_ft < 500.0 else 25.0
         return (abs(across_m) > lateral_limit or abs(own.alt_indicated_ft - path_alt_ft) > path_limit
                 or own.ias_kt > vapp_kt + speed_limit or own.vs_fpm < -sink_limit or abs(own.bank_deg) > bank_limit)
+
+    def _terrain_closing_fast(self, ctx: FlightContext, t: float, dist_m: float) -> bool:
+        """Rising terrain on a non-visual final: ground closure persistently faster than the aircraft's descent."""
+        own = ctx.own
+        visual = self.state.circle_active or self.state.circle_done
+        if visual or own.on_ground or own.alt_agl_ft <= 0.0 or own.alt_agl_ft >= 1000.0 or dist_m > 5.0 * 1852.0:
+            self.state.terrain_close_since = -1e9
+            self.state.terrain_agl_t = -1e9
+            return False
+        previous_t = self.state.terrain_agl_t
+        previous_agl = self.state.terrain_agl_ft
+        self.state.terrain_agl_t = t
+        self.state.terrain_agl_ft = own.alt_agl_ft
+        if previous_t < -1e8:
+            return False
+        dt = t - previous_t
+        if not 0.3 <= dt <= 5.0 or own.alt_agl_ft > previous_agl:
+            self.state.terrain_close_since = -1e9
+            return False
+        closure_fpm = (previous_agl - own.alt_agl_ft) / dt * 60.0
+        descent_fpm = max(0.0, -own.vs_fpm)
+        if closure_fpm - descent_fpm > 350.0:
+            if self.state.terrain_close_since < -1e8:
+                self.state.terrain_close_since = t
+            return t - self.state.terrain_close_since >= 2.0
+        self.state.terrain_close_since = -1e9
+        return False
 
     async def _go_around(self, ctx: FlightContext, t: float, dt: float) -> None:
         own = ctx.own

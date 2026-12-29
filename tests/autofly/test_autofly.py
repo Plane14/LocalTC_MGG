@@ -1554,3 +1554,17 @@ def test_stabilized_approach_gate_includes_sink_bank_and_tight_low_limits():
     assert flight._unstable_approach(steep, 100.0, 900.0, 90.0)
     high = own(on_ground=False, alt_agl_ft=900.0, alt_indicated_ft=1400.0, ias_kt=100.0, vs_fpm=-700.0, bank_deg=18.0)
     assert not flight._unstable_approach(high, 100.0, 1400.0, 90.0)
+
+
+def test_terrain_closure_gate_needs_sustained_excess_over_the_descent():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    ctx = FlightContext(own=own(on_ground=False, alt_agl_ft=800.0, vs_fpm=-700.0), systems=None, identity=None, engine=None)
+    assert not flight._terrain_closing_fast(ctx, 10.0, 3000.0)
+    ctx.own = own(on_ground=False, alt_agl_ft=790.0, vs_fpm=-700.0)
+    assert not flight._terrain_closing_fast(ctx, 11.0, 3000.0)  # flat ground closes no faster than the descent
+    ctx.own = own(on_ground=False, alt_agl_ft=760.0, vs_fpm=-700.0)
+    assert not flight._terrain_closing_fast(ctx, 12.0, 3000.0)
+    ctx.own = own(on_ground=False, alt_agl_ft=730.0, vs_fpm=-700.0)
+    assert not flight._terrain_closing_fast(ctx, 13.0, 3000.0)
+    ctx.own = own(on_ground=False, alt_agl_ft=706.0, vs_fpm=-700.0)
+    assert flight._terrain_closing_fast(ctx, 14.2, 3000.0)  # rising terrain, sustained
