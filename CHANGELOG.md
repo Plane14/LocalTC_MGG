@@ -29,7 +29,7 @@ a new minor version adds features, a patch fixes them.
   King Air C90B and Vision Jet use their own starter switches/buttons where XLua requires them. Enroute holds are entered direct, teardrop or parallel
   by their FAA sectors and then flown as wind-corrected timed standard-rate racetracks. Published approach transitions and final
   legs are used where the sim's navdata has them, with their path type, fly-over termination, speed/altitude
-  constraints and published vertical angle, constant-radius RF arc steering where navdata publishes the arc centre,
+  constraints and published vertical angle, constant-radius RF arc steering where navdata publishes the arc centre, published magnetic/true courses honoured,
   and simplified HF/PI course reversals that sequence only after rejoining inbound;
   an ILS tunes NAV1, verifies the frequency before trusting the needles, keeps the
   vectored altitude until the localizer is established, couples approach or localizer modes only for the procedure

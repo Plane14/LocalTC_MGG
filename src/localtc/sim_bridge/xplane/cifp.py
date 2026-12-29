@@ -215,7 +215,7 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
                 center_pos = nav.position(f[31], f[32], icao)
             point = ApproachFix(ident=fix, lat=pos[0] if pos else None, lon=pos[1] if pos else None,
                                 leg_type=LEG_TYPES.get(f[11], 0), course_deg=_course(f[20]),
-                                route_distance_m=_route_distance(f[21]),
+                                route_distance_m=_route_distance(f[21]), course_true=f[9].upper().startswith("T"),
                                 altitude={"above": "at_or_above", "below": "at_or_below"}.get(alt_kind, alt_kind),
                                 alt1_ft=a1, alt2_ft=a2 if alt_kind == "between" else 0, speed_kt=speed,
                                 vertical_angle_deg=_vertical_angle(f[28]) if len(f) > 28 else 0.0,

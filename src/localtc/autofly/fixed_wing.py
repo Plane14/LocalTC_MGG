@@ -1552,7 +1552,7 @@ class FixedWingFlight:
         correction = clamp(math.degrees(math.atan2(radial_error, 1.0)), -30.0, 30.0)
         return (tangent + (correction if right else -correction)) % 360.0
 
-    def _procedure_reversal_heading(self, ctx: FlightContext, procedure, direct: float) -> float | None:
+    def _procedure_reversal_heading(self, ctx: FlightContext, procedure, direct: float, magvar: float = 0.0) -> float | None:
         """A simplified HF/PI course reversal: cross the fix, fly the published outbound minute, then rejoin inbound.
 
         Navdata gives the reversal leg but not the drawn protected shape. The deterministic core is what the
@@ -1570,6 +1570,8 @@ class FixedWingFlight:
             inbound = bearing_deg(procedure[0], procedure[1], nxt[0], nxt[1])
         else:
             inbound = float(getattr(fix, "course_deg", 0.0) or direct)
+            if getattr(fix, "course_deg", 0.0) and not getattr(fix, "course_true", False):
+                inbound += magvar
         track = own.track_true_deg or own.hdg_true
         aligned = abs(signed_diff(track, inbound)) < 70.0
         stage = self.state.reversal_stage
@@ -1592,7 +1594,9 @@ class FixedWingFlight:
             # Route distance is the published leg length where present; otherwise one minute, as a light-aircraft
             # procedure turn/holding course reversal is flown. Clamp improbable database values to a useful pattern.
             speed = max(70.0, own.gs_kt or own.tas_kt or self.perf.approach_kt)
-            if getattr(fix, "route_distance_m", 0.0) > 500.0:
+            if getattr(fix, "route_minutes", False) and getattr(fix, "route_distance_m", 0.0) > 0.0:
+                duration = clamp(fix.route_distance_m * 60.0, 35.0, 120.0)
+            elif getattr(fix, "route_distance_m", 0.0) > 500.0:
                 duration = clamp(fix.route_distance_m / 1852.0 / speed * 3600.0, 35.0, 120.0)
             else:
                 duration = 60.0
@@ -1635,7 +1639,7 @@ class FixedWingFlight:
             return heading
         return direct
 
-    def _procedure_heading(self, ctx: FlightContext, procedure) -> float:
+    def _procedure_heading(self, ctx: FlightContext, procedure, magvar: float = 0.0) -> float:
         """Steer the active published leg rather than merely pointing at its end fix.
 
         Procedure transitions and finals can pass beside one another, so progress is monotonic in
@@ -1644,7 +1648,7 @@ class FixedWingFlight:
         """
         own = ctx.own
         direct = bearing_deg(own.lat, own.lon, procedure[0], procedure[1])
-        reversal = self._procedure_reversal_heading(ctx, procedure, direct)
+        reversal = self._procedure_reversal_heading(ctx, procedure, direct, magvar)
         if reversal is not None:
             return reversal
         rf = self._rf_arc_heading(ctx, procedure)
@@ -1654,7 +1658,12 @@ class FixedWingFlight:
         if idx <= 0 or idx >= len(self.state.procedure_points):
             return direct
         previous = self.state.procedure_points[idx - 1]
-        course = bearing_deg(previous[0], previous[1], procedure[0], procedure[1])
+        fix = procedure[3] if len(procedure) > 3 else None
+        if fix is not None and getattr(fix, "leg_type", 0) == 4 and getattr(fix, "course_deg", 0.0):
+            # CF is a published course to the fix, not necessarily the great-circle line implied by rounded fix positions.
+            course = float(fix.course_deg) + (0.0 if getattr(fix, "course_true", False) else magvar)
+        else:
+            course = bearing_deg(previous[0], previous[1], procedure[0], procedure[1])
         # Cross-track in nautical miles, positive right of the published leg.
         leg_len = max(0.1, haversine_nm(previous[0], previous[1], procedure[0], procedure[1]))
         along_prev = haversine_nm(previous[0], previous[1], own.lat, own.lon)
@@ -1905,7 +1914,7 @@ class FixedWingFlight:
                 self.state.circle_done = True
                 self.state.circle_points = []
         elif procedure is not None and (along < -intercept_m * 0.75 or abs(across) > 1500.0):
-            heading = self._procedure_heading(ctx, procedure)
+            heading = self._procedure_heading(ctx, procedure, float(getattr(geo.airport, "magvar", 0.0) or 0.0))
             self.state.detail = f"flying the procedure to {procedure[2]}"
         elif along < -intercept_m * 1.15 or abs(across) > 5000.0:
             ux, uy = unit(end.heading_true)

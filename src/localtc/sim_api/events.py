@@ -485,6 +485,8 @@ class ApproachFix(msgspec.Struct, frozen=True, kw_only=True):
     leg_type: int = 0  # ARINC leg type where the sim publishes it (TF/CF/RF/HF/PI/...)
     course_deg: float = 0.0
     route_distance_m: float = 0.0
+    route_minutes: bool = False  # the route distance is minutes, not metres (holding/course-reversal legs)
+    course_true: bool = False
     altitude: str = ""  # "", "at", "at_or_above", "at_or_below", "between"
     alt1_ft: int = 0
     alt2_ft: int = 0
