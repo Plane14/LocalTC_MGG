@@ -1744,3 +1744,19 @@ def test_track_from_fix_leg_without_altitude_still_sequences_on_distance():
     assert flight._procedure_target(ctx, end)[3] is fa
     ctx.own = own(t=20.0, lat=47.0, lon=-122.0 + 1.0 / (60.0 * math.cos(math.radians(47.0))))
     assert flight._procedure_target(ctx, end)[3] is tf
+
+
+def test_hold_outbound_clock_waits_for_abeam_when_wings_level_comes_first():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    hold = SimpleNamespace(fix="TEST", lat=47.0, lon=-122.0, inbound_true=90.0, turn="right", leg_min=1.0)
+    flight.state.hold_segment = "outbound_rollout"
+    flight.state.hold_segment_t = 10.0
+    east_of_fix = -122.0 + 0.3 / (60.0 * math.cos(math.radians(47.0)))
+    ctx = FlightContext(own=own(lat=47.0, lon=east_of_fix, hdg_true=270.0, track_true_deg=270.0),
+                        systems=None, identity=None, engine=None)
+    flight._hold_heading(ctx, hold, 11.0)
+    assert flight.state.hold_segment == "outbound_rollout"
+    west_of_fix = -122.0 - 0.3 / (60.0 * math.cos(math.radians(47.0)))
+    ctx.own = own(lat=47.0, lon=west_of_fix, hdg_true=270.0, track_true_deg=270.0)
+    flight._hold_heading(ctx, hold, 12.0)
+    assert flight.state.hold_segment == "outbound"

@@ -142,7 +142,8 @@ def timed_hold_heading(state, own, hold, t: float, wind_correct: bool = True) ->
         # transition starts it inside the turn whenever wind, inertia or a lazy autopilot leaves the nose behind.
         track = float(getattr(own, "track_true_deg", 0.0) or getattr(own, "hdg_true", 0.0) or reciprocal)
         aligned = abs(((track - reciprocal + 540.0) % 360.0) - 180.0) < 30.0
-        if aligned or elapsed >= holding_turn_seconds(own) + 20.0:
+        abeam = along <= 0.05
+        if (aligned and abeam) or elapsed >= holding_turn_seconds(own) + 20.0:
             state.hold_segment = "outbound"
             state.hold_segment_t = t
         return wch(reciprocal, own)
