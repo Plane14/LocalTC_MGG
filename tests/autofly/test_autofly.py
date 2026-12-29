@@ -1484,6 +1484,7 @@ def test_rotorcraft_shutdown_cools_at_flat_pitch_and_secures_only_when_stopped()
         systems = AircraftSystems(t=127.0, rotor_rpm_pct=35.0)
         ctx = FlightContext(own=own(t=127.0, engine_running=False), systems=systems, identity=None, engine=None)
         await flight._shutdown(ctx, 127.0)
+        assert any(getattr(c, "name", "") == "ROTOR_BRAKE_ON" for c in sent.commands)
         assert flight.state.phase != AutonomousPhase.COMPLETE
         systems = AircraftSystems(t=128.0, rotor_rpm_pct=0.0)
         ctx = FlightContext(own=own(t=128.0, engine_running=False), systems=systems, identity=None, engine=None)

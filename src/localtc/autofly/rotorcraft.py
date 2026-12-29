@@ -46,6 +46,7 @@ class RotorcraftState:
     rotor_governor_sent: bool = False
     clutch_sent: bool = False
     clutch_retry_t: float = -1e9
+    rotor_brake_apply_sent: bool = False
     route_index: int = 0
     route_destination: str = ""
     route_amended: bool = False
@@ -243,6 +244,7 @@ class RotorcraftFlight:
                 await self.director.send("ROTOR_BRAKE_OFF", 0, force=True)
                 await self.director.send("ROTOR_BRAKE", 0, force=True)
                 self.state.rotor_brake_release_sent = True
+                self.state.rotor_brake_apply_sent = False
             if not self.state.rotor_governor_sent:
                 await self.director.send("ROTOR_GOV_SWITCH_SET", 1, force=True)
                 self.state.rotor_governor_sent = True
@@ -554,6 +556,11 @@ class RotorcraftFlight:
             return
         # Positive stopped evidence is preferred. Where a model publishes no rotor speed at all, forty-five seconds
         # after the stop command is the conservative timeout before securing the electrics.
+        if 1.0 < rotor < 40.0 and not self.state.rotor_brake_apply_sent:
+            # Rotor brake use is a low-Nr shutdown step where fitted, never a substitute for the cooldown above.
+            self.state.rotor_brake_apply_sent = True
+            await self.director.send("ROTOR_BRAKE_ON", 0, force=True)
+            await self.director.send("ROTOR_BRAKE", 1, force=True)
         rotor_stopped = rotor <= 1.0
         timeout_stopped = self.state.engine_stop_t >= 0 and t - self.state.engine_stop_t >= 45.0
         if not (rotor_stopped or timeout_stopped):
