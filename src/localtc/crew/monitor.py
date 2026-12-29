@@ -270,6 +270,7 @@ class Monitor(WatchMixin):
         self.prev: OwnshipState | None = None
         self.prev_sys: AircraftSystems | None = None
         self.title = ""
+        self.aircraft_model = ""
         self.busy_until = 0.0
         self.ptt_down = False
         self.last_said = -1e9
@@ -309,6 +310,7 @@ class Monitor(WatchMixin):
         self.flap_step_t = -1e9
         self.atis_seen: dict[str, str] = {}
         self.atis_runway: dict[str, str] = {}  # the runway last told of an airport's ATIS
+        self._turbine_idle_since: float | None = None
         self._init_watches(alternate, repeat_atc)
 
     # --- in ----------------------------------------------------------------------------------------------------
@@ -375,6 +377,7 @@ class Monitor(WatchMixin):
             self._on_phase(ev.previous, ev.phase, t)
         elif isinstance(ev, AircraftIdentity):
             self.title = ev.title or ev.atc_model
+            self.aircraft_model = ev.atc_model
         elif isinstance(ev, AircraftVars):
             self.vars.update(ev.values)
         elif isinstance(ev, AtcAlert) and ev.kind == "joined" and self.engine is not None \
@@ -435,6 +438,7 @@ class Monitor(WatchMixin):
             self._watch_arrival(ev)
         elif isinstance(ev, AircraftSystems):
             self._systems(ev, t)
+            self._turbine_idle_clock(t)
             self.prev_sys = ev
         elif isinstance(ev, OwnshipState):
             self._own(ev, t)
@@ -770,8 +774,19 @@ class Monitor(WatchMixin):
         if s.engines_running == 0 and was.engines_running > 0 and own.on_ground and self.f.landing_t is not None:
             self._parked(t)
 
+
+    def _turbine_idle_clock(self, t: float) -> None:
+        """The continuous low-power clock whose taxi time counts toward the cutoff stabilization interval."""
+        systems = self.c.systems
+        if systems is None or int(systems.engine_type if systems.engine_type is not None else -1) not in (1, 5)                 or systems.engines_running <= 0 or not self._turbine_power_low(systems):
+            self._turbine_idle_since = None
+            return
+        if self._turbine_idle_since is None:
+            self._turbine_idle_since = t
+
     def _own(self, own: OwnshipState, t: float) -> None:  # noqa: C901 - one rule per block
         prev = self.prev
+        self._turbine_idle_clock(t)
         self._preflight(own, t)
         if prev is None:
             return
@@ -1863,6 +1878,56 @@ the card reached the line, so an authored copilot action waits for the engine it
                 return True
         return False
 
+    @staticmethod
+    def _turbine_power_low(systems: AircraftSystems) -> bool:
+        """Every reported throttle at or below the cooling threshold; unavailable evidence is not idle power."""
+        count = max(1, min(4, int(systems.engine_count or 1)))
+        values = tuple(systems.engine_throttle_pct or ())
+        if len(values) < count:
+            return False
+        return all(float(values[i]) <= 20.0 for i in range(count))
+
+    @staticmethod
+    def _turbine_cooldown_s(systems: AircraftSystems, title: str = "", model: str = "") -> float:
+        """The class's published low-power stabilization time before turbine fuel cutoff.
+
+        PT6 turboprop normal procedures call for a minute at minimum ITT. Airbus/Boeing transport FCOMs call for
+        three minutes at or near idle after reverse/high thrust, with taxi time counting; business-jet cards publish
+        stabilization rather than one universal number, so two minutes is the conservative middle value.
+        """
+        if int(systems.engine_type if systems.engine_type is not None else -1) == 5:
+            return 60.0
+        label = f"{title} {model}".upper()
+        transport = any(label.startswith(prefix) for prefix in ("AIRBUS A3", "BOEING 7", "EMBRAER E", "BOMBARDIER CRJ", "MCDONNELL")) \
+            or bool(re.match(r"\b(?:A3\d\d|B7\d\d|E1[79]\d|CRJ\d+)\b", label))
+        return 180.0 if transport else 120.0
+
+    def _turbine_cutoff_pending(self, line, checklist_phase: str, t: float) -> bool:
+        """A fixed-wing turbine cutoff line reached before its idle/cooling time."""
+        systems = self.c.systems
+        if systems is None or int(systems.engine_type if systems.engine_type is not None else -1) not in (1, 5) \
+                or checklist_phase not in ("parking", "securing"):
+            return False
+        text = f"{line.challenge} {line.response}".lower()
+        cutoff = bool(re.search(r"\b(?:fuel|condition|mixture|engine)\b", text)
+                      and re.search(r"\b(?:cut\s*off|cutoff|off|closed|shutdown|shut\s*down)\b", text))
+        if line.action is not None:
+            event = str(line.action[0]).upper()
+            try:
+                value = float(line.action[1])
+            except (TypeError, ValueError):
+                value = 1.0
+            if re.search(r"(?:MIXTURE|CONDITION|FUEL)", event) and value <= 0.2:
+                cutoff = True
+        if not cutoff:
+            return False
+        if systems.engines_running <= 0:
+            return False
+        if not self._turbine_power_low(systems):
+            return True
+        since = self._turbine_idle_since if self._turbine_idle_since is not None else t
+        return t - since < self._turbine_cooldown_s(systems, self.title, self.aircraft_model)
+
     def _procedure_pending(self, line, pr: Progress, t: float) -> bool:
         """Whether this line's own procedure time is still ahead: a start threshold or a shutdown cooldown."""
         if pr.index in pr.procedure_done:
@@ -1872,6 +1937,8 @@ the card reached the line, so an authored copilot action waits for the engine it
         if self._phase_pending(line, pr.checklist.phase):
             return True
         if self.checklist_mode != "challenge" and self._reference_pending(line):
+            return True
+        if self._turbine_cutoff_pending(line, pr.checklist.phase, t):
             return True
         dwell = self._cooldown_seconds(line)
         if dwell and pr.checklist.phase in ("parking", "securing"):
@@ -1965,6 +2032,7 @@ the card reached the line, so an authored copilot action waits for the engine it
                         break
                 if self._procedure_pending(line, pr, t):
                     what = ("engine-start threshold" if line.action is not None and self._start_threshold_pending(line)
+                            else "turbine cooling time" if self._turbine_cutoff_pending(line, pr.checklist.phase, t)
                             else "cooldown time" if self._cooldown_seconds(line)
                             else "clearance" if self.checklist_mode != "challenge" and self._reference_pending(line)
                             else "procedure time")

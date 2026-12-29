@@ -783,3 +783,33 @@ def test_written_and_combined_turbine_start_percentages_are_the_lines_thresholds
     combined = "FUEL AT TWENTY PERCENT, STARTER CUTOUT AT FIFTY ONE PERCENT"
     assert Monitor._percent_threshold(combined) == 20.0
     assert Monitor._percent_threshold(combined, completion=True) == 51.0
+
+
+def test_turbine_cutoff_waits_for_low_power_stabilization_without_written_dwell():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Test", phase="parking", lines=(Line("CONDITION LEVERS", "CUTOFF"),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    pm.observe(systems(1.0, engine_type=5, engine_count=1, engines_running=1, engine_throttle_pct=(80.0,)))
+    pm.observe(systems(1.5, engine_type=5, engine_count=1, engines_running=1, engine_throttle_pct=(0.0,)))
+    out = pm.observe(IntercomHeard(t=2, text="parking checklist"))
+    assert pm.monitor.progress is not None and pm.monitor.progress.held and pm.monitor.progress.procedure_hold
+    assert any("turbine cooling" in w.lower() for w in said(out))
+    out = fly(pm, [own(30.0), own(61.0)])
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    out = fly(pm, [own(63.0), own(64.0)])
+    assert pm.monitor.progress is None
+
+
+def test_turbine_cutoff_is_immediate_once_the_cooling_time_has_elapsed():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Test", phase="parking", lines=(Line("CONDITION LEVERS", "CUTOFF"),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    low = systems(1.0, engine_type=5, engine_count=1, engines_running=1, engine_throttle_pct=(0.0,))
+    pm.observe(low)
+    fly(pm, [own(1.0), own(62.0)])
+    pm.observe(IntercomHeard(t=63, text="parking checklist"))
+    assert pm.monitor.progress is None

@@ -127,6 +127,7 @@ SYSTEMS = {
     "prop_design_rpm": "sim/aircraft/prop/acf_des_rpm_prp",
     "condition_ratio": "sim/cockpit2/engine/actuators/mixture_ratio",
     "fuel_tank_kg": "sim/flightmodel/weight/m_fuel",
+    "throttle_ratio": "sim/cockpit2/engine/actuators/throttle_ratio",
     "fuel_selector": "sim/cockpit2/fuel/fuel_tank_selector",
     "fuel_selector_left": "sim/cockpit2/fuel/fuel_tank_selector_left",
     "fuel_selector_right": "sim/cockpit2/fuel/fuel_tank_selector_right",
@@ -334,6 +335,7 @@ def systems(v: dict[str, Any], t: float) -> AircraftSystems:
         rudder_trim_pct=round(_num(v, "rudder_trim") * 100.0, 1),
         engine_count=count, engine_type=kind,
         engine_condition_ratio=tuple(round(float(x), 2) for x in (v.get("condition_ratio") or [])[:4]),
+        engine_throttle_pct=tuple(round(float(x) * 100.0, 1) for x in (v.get("throttle_ratio") or [])[:4]),
         fuel_left_gal=round(float((v.get("fuel_tank_kg") or [0.0])[0] if isinstance(v.get("fuel_tank_kg"), list) else 0.0)
                             * LB_PER_KG / (6.7 if kind in (1, 3, 5) else 6.0), 1),
         fuel_right_gal=round(float((v.get("fuel_tank_kg") or [0.0, 0.0])[1]

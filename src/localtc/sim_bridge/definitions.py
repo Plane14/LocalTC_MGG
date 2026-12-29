@@ -152,6 +152,10 @@ AIRCRAFT: tuple[Datum, ...] = (
     Datum("mixpos2", "GENERAL ENG MIXTURE LEVER POSITION:2", "percent"),
     Datum("mixpos3", "GENERAL ENG MIXTURE LEVER POSITION:3", "percent"),
     Datum("mixpos4", "GENERAL ENG MIXTURE LEVER POSITION:4", "percent"),
+    Datum("throt1", "GENERAL ENG THROTTLE LEVER POSITION:1", "percent"),
+    Datum("throt2", "GENERAL ENG THROTTLE LEVER POSITION:2", "percent"),
+    Datum("throt3", "GENERAL ENG THROTTLE LEVER POSITION:3", "percent"),
+    Datum("throt4", "GENERAL ENG THROTTLE LEVER POSITION:4", "percent"),
 )
 
 # Asked for separately from AIRCRAFT: an add-on (or a sim version) that doesn't know one of these names fails only
@@ -407,6 +411,7 @@ def systems_from_raw(raw: dict[str, Any], t: float, extra: dict[str, Any] | None
             round((float(raw.get(f"cond{i}", 0.0)) / 2.0) if raw.get(f"cond{i}", 0.0)
                   else (float(raw.get(f"mixpos{i}", 0.0)) / 100.0), 2)
             for i in range(1, 5)),
+        engine_throttle_pct=tuple(round(float(raw.get(f"throt{i}", 0.0)), 1) for i in range(1, 5)),
         max_rated_rpm=float(round(raw.get("max_rpm", 0.0))),
         mach=round(raw["mach"], 2),
         **_extra(extra or {}),
