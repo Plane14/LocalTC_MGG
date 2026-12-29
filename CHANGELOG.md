@@ -17,6 +17,8 @@ a new minor version adds features, a patch fixes them.
   accelerate-stop decision point, occupied-runway and traffic deviations, go-arounds and emergency diversion calls
   rather than departing or continuing blindly. At a field with no tower it chooses the into-wind runway and announces
   rather than waiting forever for a controller who does not exist; runway length and wind limits are still respected.
+  Helicopters wait for real rotor speed where the sim publishes it, hold short of uncleared runway crossings in the
+  hover, and hold high on final rather than landing without clearance.
 - **Chained autonomous flights:** the header's **Chained** switch turns the aircraft around at the stand and starts
   another leg within its fuel and range. Passengers deboard and board with the ramp services where GSX is present,
   the fuel truck is asked for the leg's fuel before a direct tank-write fallback, the turnaround timeline and ATC

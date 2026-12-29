@@ -173,6 +173,7 @@ class AircraftSystems(Event, tag="aircraft_systems"):
     fuel_tank_capacities_gal: tuple[float, ...] = ()
     # MSFS 2024's [FUEL_SYSTEM] capacities, in tank-index order, where published (legacy tanks are above).
     fuel_system_capacities_gal: tuple[float, ...] = ()
+    rotor_rpm_pct: float = 0.0  # main-rotor Nr where the sim publishes or composes it (0 unavailable/not turning)
 
 
 class AircraftIdentity(Event, tag="aircraft_identity"):

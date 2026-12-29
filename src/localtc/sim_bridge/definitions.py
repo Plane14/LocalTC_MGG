@@ -166,6 +166,7 @@ AIRCRAFT_MORE: tuple[Datum, ...] = (
     Datum("ap_altitude_sel_3", "AUTOPILOT ALTITUDE LOCK VAR:3", "feet"),
     Datum("seatbelt", "CABIN SEATBELTS ALERT SWITCH", "Bool", I32),
     Datum("apu_pct", "APU PCT RPM", "percent over 100"),
+    Datum("rotor_rpm_pct", "ROTOR_RPM_PCT", "percent"),
 )
 
 # The legacy tank layout, centre tanks first as a fueller services them. Capacities are read so the turnaround can
@@ -394,6 +395,7 @@ def _more(raw: dict[str, Any]) -> dict[str, Any]:
         "piston": int(raw["engine_type"]) == 0,
         "seatbelt": bool(raw.get("seatbelt", 0)),
         "apu_pct": round(max(0.0, min(1.0, raw.get("apu_pct", 0.0))), 2),
+        "rotor_rpm_pct": float(round(max(0.0, raw.get("rotor_rpm_pct", 0.0)), 1)),
         "elevator_trim_pct": float(round(raw.get("elevator_trim_pct", 0.0), 1)),
         "aileron_trim_pct": float(round(raw.get("aileron_trim_pct", 0.0), 1)),
         "rudder_trim_pct": float(round(raw.get("rudder_trim_pct", 0.0), 1)),

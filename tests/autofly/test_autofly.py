@@ -3,7 +3,8 @@ import random
 from types import SimpleNamespace
 
 from localtc.autofly.director import FlightDirector, axis_value
-from localtc.autofly.fixed_wing import FixedWingFlight, FlightContext, aircraft_type_code, choose_chain_destination, clearance_ok
+from localtc.atc_core.engine import AtcEngine, EngineConfig
+from localtc.autofly.fixed_wing import ChainPlan, FixedWingFlight, FlightContext, aircraft_type_code, choose_chain_destination, clearance_ok
 from localtc.autofly.performance import LIGHT, classify
 from localtc.sim_api import AircraftSystems, OwnshipState, SendSimEvent, SetSimVar
 from localtc.sim_bridge.xplane.controls import Press, Write, translate
@@ -570,3 +571,35 @@ def test_runway_traffic_is_detected_on_the_strip():
     assert flight._runway_traffic(ctx, geo, end) is target
     ctx.traffic = ()
     assert flight._runway_traffic(ctx, geo, end) is None
+
+
+def test_xplane_main_rotor_nr_excludes_tail_rotors():
+    from localtc.sim_bridge.xplane.datarefs import rotor_rpm_pct
+
+    values = {
+        "prop_type": [3, 5],
+        "prop_rpm": [313.0, 1200.0],
+        "prop_design_rpm": [313.0, 1500.0],
+    }
+    assert rotor_rpm_pct(values, 2) == 100.0
+    values["prop_type"] = [5, 3]
+    values["prop_rpm"] = [1200.0, 313.0]
+    values["prop_design_rpm"] = [1500.0, 313.0]
+    assert rotor_rpm_pct(values, 2) == 100.0
+    assert rotor_rpm_pct({}, 1) == 0.0
+
+
+def test_chain_engine_reset_preserves_identity_and_live_connections():
+    from localtc.autofly.chain import reset_engine_for_chain
+
+    engine = AtcEngine(EngineConfig(origin="LEMD", destination="LEBL", cruise_ft=33000))
+    marker = object()
+    engine.managed_traffic = marker
+    before = engine
+    plan = ChainPlan(origin="LEBL", destination="LEMD", cruise_ft=31000, distance_nm=250.0)
+    assert reset_engine_for_chain(engine, plan)
+    assert engine is before
+    assert engine.cfg.origin == "LEBL" and engine.cfg.destination == "LEMD"
+    assert engine.state.flight.destination == "LEMD"
+    assert engine.managed_traffic is marker
+    assert not engine.state.clearances

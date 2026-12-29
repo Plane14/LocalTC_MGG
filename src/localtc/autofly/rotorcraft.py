@@ -167,6 +167,11 @@ class RotorcraftFlight:
         height_error = altitude_ft - own.alt_msl_ft
         want_vs = clamp(height_error * 2.2, -self.perf.descend_fpm, self.perf.climb_fpm)
         collective = self.collective_pid.update(want_vs - own.vs_fpm, dt, measurement=own.vs_fpm)
+        rotor_pct = float(getattr(ctx.systems, "rotor_rpm_pct", 0.0) or 0.0) if ctx.systems is not None else 0.0
+        if rotor_pct > 1.0 and rotor_pct < 80.0 and not own.on_ground:
+            # Nr is the limit a vertical-speed loop is not allowed to buy with collective: low rotor speed is
+            # recovered with pitch first, and exactly zero is treated as absent telemetry rather than a stopped rotor.
+            collective = min(collective, 0.45 if rotor_pct >= 70.0 else 0.22)
         await self.director.collective(collective)
         return dist_m
 
@@ -232,9 +237,10 @@ class RotorcraftFlight:
             self.state.detail = "starting the rotor"
             return
         spin_s = t - (self.state.engine_start_t or self.state.phase_t)
-        if spin_s < 25.0:
-            # Combustion is not rotor speed: a helicopter that lifts in the first seconds of the start only slides
-            # sideways on half-turning blades. Without rotor-RPM telemetry the conservative constant is the safe gate.
+        rotor_pct = float(getattr(ctx.systems, "rotor_rpm_pct", 0.0) or 0.0) if ctx.systems is not None else 0.0
+        if rotor_pct < 80.0 and spin_s < 35.0:
+            # Combustion is not rotor speed. Nr is the real gate where the sim publishes it; without that telemetry
+            # the conservative constant keeps the machine on the deck instead of lifting on half-turning blades.
             self.state.detail = "rotor spinning up"
             return
         self._transition(AutonomousPhase.TAXI_OUT, t, "ready to lift")
@@ -276,11 +282,43 @@ class RotorcraftFlight:
         geo = self._geometry(ctx, flight.origin if out else flight.destination)
         return geo.airport.elev_ft if geo is not None else ctx.own.alt_msl_ft - ctx.own.alt_agl_ft
 
+    def _uncleared_crossing(self, ctx: FlightContext, geo: AirportGeometry | None) -> str:
+        """A runway on ATC's taxi route close ahead and not yet cleared across ("" none)."""
+        engine = ctx.engine
+        if engine is None or geo is None:
+            return ""
+        planned = list(getattr(engine, "_crossings", ()) or ())
+        cleared = set(getattr(engine, "_crossed", ()) or ())
+        conditions = getattr(engine, "conditions", None)
+        todo = []
+        for name in planned:
+            taken_back = conditions is not None and conditions.active("cross_after", name) is not None
+            if name not in cleared or taken_back:
+                todo.append(name)
+        if not todo:
+            return ""
+        xy = geo.xy(ctx.own.lat, ctx.own.lon)
+        for strip in geo.runways:
+            if strip.name not in todo:
+                continue
+            if strip.contains(xy, 2.0):
+                return ""  # already on it: hovering there is worse than finishing the crossing
+            if strip.distance_to(xy) < 70.0:
+                return strip.name
+        return ""
+
     async def _taxi_out(self, ctx: FlightContext, t: float, dt: float) -> None:
         if not clearance_ok(ctx.engine, "taxi"):
             self.state.detail = "waiting for the taxi clearance readback"
             return
         if not self._prepare_route(ctx, out=True):
+            return
+        flight = self._flight(ctx)
+        geo = self._geometry(ctx, flight.origin if flight is not None else None)
+        if crossing := self._uncleared_crossing(ctx, geo):
+            height = self._field_elevation(ctx, out=True) + 16.0
+            await self._fly_toward(ctx, None, height, 0.0, dt)
+            self.state.detail = f"holding short of runway {crossing}, waiting to cross"
             return
         done = await self._hover_taxi(ctx, t, dt, out=True)
         if done:
@@ -371,10 +409,17 @@ class RotorcraftFlight:
         dist_m = haversine_nm(ctx.own.lat, ctx.own.lon, *threshold) * 1852.0
         path_alt = (end.runway.runway.elev_ft or geo.airport.elev_ft) + dist_m / 1852.0 * 318.0 + 40.0
         speed = clamp(dist_m / 140.0, 12.0, self.perf.approach_kt)
+        no_clearance = dist_m < 3.0 * 1852.0 and not clearance_ok(ctx.engine, "landing")
+        if no_clearance and (dist_m < 350.0 or ctx.own.alt_agl_ft < 160.0):
+            # A helicopter need not go around at fixed-wing speed: it stops high on final and holds position while
+            # the tower answers, rather than drifting onto a runway it is not cleared to use.
+            await self._fly_toward(ctx, (ctx.own.lat, ctx.own.lon), max(ctx.own.alt_msl_ft, path_alt), 0.0, dt,
+                                   heading=end.heading_true)
+            self.state.detail = "holding short of the runway, waiting for landing clearance"
+            return
         await self._fly_toward(ctx, threshold, path_alt, speed, dt, heading=end.heading_true)
-        if dist_m < 3.0 * 1852.0 and not clearance_ok(ctx.engine, "landing"):
+        if no_clearance:
             self.state.detail = "waiting for landing clearance"
-            # A helicopter need not go around at fixed-wing speed: it slows high on final while the tower answers.
             return
         if dist_m < 180.0 and ctx.own.alt_agl_ft < 90.0:
             self._transition(AutonomousPhase.LANDING, t, "landing")
@@ -413,6 +458,13 @@ class RotorcraftFlight:
             self.state.detail = "waiting for the taxi-in clearance"
             return
         if not self._prepare_route(ctx, out=False):
+            return
+        flight = self._flight(ctx)
+        geo = self._geometry(ctx, flight.destination if flight is not None else None)
+        if crossing := self._uncleared_crossing(ctx, geo):
+            height = self._field_elevation(ctx, out=False) + 16.0
+            await self._fly_toward(ctx, None, height, 0.0, dt)
+            self.state.detail = f"holding short of runway {crossing}, waiting to cross"
             return
         done = await self._hover_taxi(ctx, t, dt, out=False)
         if done:

@@ -606,7 +606,8 @@ $("#sw-autofly").onclick = async () => {
 };
 $("#sw-chain").onclick = async () => {
   const chained = !S.state.chain;
-  const on = !!(S.state.autofly && S.state.autofly.active);
+  // Chaining is autofly flying leg after leg; never turn autofly off as a side effect of the chain switch.
+  const on = chained || !!(S.state.autofly && S.state.autofly.active);
   try { await api("flight/autofly", { on, chained }); } catch (e) { fail(e); }
 };
 

@@ -98,6 +98,7 @@ class FixedWingState:
     flaps_takeoff: bool = False
     engine_start_sent: bool = False
     engine_start_t: float = 0.0
+    shutdown_t: float = 0.0
     engine_start_retries: int = 0
     engines_seen: int = 0
     fuel_checked: bool = False
@@ -474,6 +475,10 @@ class FixedWingFlight:
                 if not self.state.preflight_shutdown_sent:
                     await self.director.engine_shutdown()
                     self.state.preflight_shutdown_sent = True
+                    self.state.shutdown_t = t
+                elif t - self.state.shutdown_t > 30.0:
+                    self._transition(AutonomousPhase.ERROR, t, "the engines did not shut down for pushback")
+                    return
                 self.state.detail = "shutting down for pushback"
                 return
             self._transition(AutonomousPhase.PUSHBACK, t, "ready for pushback")
@@ -1013,10 +1018,6 @@ class FixedWingFlight:
             elev = max(elev, 0.08)
         elevator_cmd = clamp(elev, -0.35, 0.45)
         await self.director.elevator(elevator_cmd, t)
-        if systems is not None and dt > 0.0 and abs(elevator_cmd) > 0.06:
-            # Trim carries the steady pressure on long manual segments; the elevator stays the fast control.
-            trim_now = clamp(systems.elevator_trim_pct / 100.0, -1.0, 1.0)
-            await self.director.trim_elevator(clamp(trim_now + elevator_cmd * 0.07 * dt, -0.75, 0.75))
         await self.director.throttle(lever)
 
     async def _fly_enroute(self, ctx: FlightContext, t: float, dt: float, phase: AutonomousPhase) -> None:

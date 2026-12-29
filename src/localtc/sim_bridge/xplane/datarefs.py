@@ -109,6 +109,9 @@ SYSTEMS = {
     "fuel_capacity_kg": "sim/aircraft/weight/acf_m_fuel_tot",
     "fuel_tank_ratios": "sim/aircraft/overflow/acf_tank_rat",
     "steer_deg": "sim/aircraft/overflow/acf_nw_steerdeg1",
+    "prop_type": "sim/aircraft/prop/acf_prop_type",
+    "prop_rpm": "sim/cockpit2/engine/indicators/prop_speed_rpm",
+    "prop_design_rpm": "sim/aircraft/prop/acf_des_rpm_prp",
 }
 IDENTITY = {
     "icao": "sim/aircraft/view/acf_ICAO",
@@ -160,6 +163,26 @@ def flaps_index(handle: float, detents: float) -> int:
     n = int(detents)
     return int(round(max(0.0, min(1.0, handle)) * n)) if n > 0 else (1 if handle > 0.05 else 0)
 
+
+
+def rotor_rpm_pct(v: dict[str, Any], engine_count: int) -> float:
+    """Main-rotor Nr from the rotor prop's own speed/design ratio; never free-turbine N2 or a tail rotor."""
+    types = v.get("prop_type") or []
+    rpms = v.get("prop_rpm") or []
+    designs = v.get("prop_design_rpm") or []
+    if not isinstance(types, list):
+        types = [types]
+    count = max(1, min(len(rpms) if isinstance(rpms, list) else 1, engine_count or 1))
+    indices = [i for i in range(min(count, len(types))) if int(round(float(types[i] or 0))) == 3]
+    if not indices:
+        indices = [i for i in range(min(count, len(types))) if int(round(float(types[i] or 0))) != 5]
+    index = indices[0] if indices else 0
+    try:
+        rpm = float(rpms[index] if isinstance(rpms, list) else rpms)
+        design = float(designs[index] if isinstance(designs, list) else designs)
+    except (TypeError, ValueError, IndexError):
+        return 0.0
+    return round(rpm / design * 100.0, 1) if design > 1.0 else 0.0
 
 def ownship(v: dict[str, Any], t: float) -> OwnshipState | None:
     if v.get("lat") is None or v.get("lon") is None:
@@ -262,6 +285,7 @@ def systems(v: dict[str, Any], t: float) -> AircraftSystems:
             round(_num(v, "fuel_capacity_kg") * LB_PER_KG * max(0.0, float(x))
                   / (6.7 if kind in (1, 3, 5) else 6.0), 2)
             for x in (v.get("fuel_tank_ratios") or [])[:9]),
+        rotor_rpm_pct=rotor_rpm_pct(v, count),
     )
 
 

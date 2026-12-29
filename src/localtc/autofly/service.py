@@ -63,6 +63,7 @@ class AutonomousService:
         self._chain_service_stage = 0
         self._chain_gsx_fuel = False
         self._chain_direct_refuel = False
+        self._chain_service_asked_t: dict[str, float] = {}
         self._handoff_ap_was_on = False
         self._emergency_declared = ""
 
@@ -232,7 +233,7 @@ class AutonomousService:
         ground = self.ground_getter() if self.ground_getter is not None else None
         return getattr(ground, "adapter", None) if ground is not None else None
 
-    async def _service_turnaround(self, needs_fuel: bool) -> bool:
+    async def _service_turnaround(self, needs_fuel: bool, t: float = 0.0) -> bool:
         """Advance the ramp's real turnaround where MSFS/GSX offers one; True when a fuel truck accepted the first call.
 
         The dependencies are the physical ones: passengers off before the cabin is cleaned and catered, the cabin ready
@@ -250,7 +251,12 @@ class AutonomousService:
             # not blocking because it cannot be done here at all.
             return service is None or service.state in ("completed", "unavailable", "bypassed")
 
-        async def ask(name: str) -> bool:
+        async def ask(name: str, *, retry: bool = False) -> bool:
+            if retry and finished(name):
+                return False
+            if retry and t - self._chain_service_asked_t.get(name, -1e9) < 10.0:
+                return False
+            self._chain_service_asked_t[name] = t
             try:
                 return bool((await adapter.trigger(name)).ok)
             except Exception:  # noqa: BLE001 - a missing ramp service must never stop the chain
@@ -260,32 +266,36 @@ class AutonomousService:
         fuel_ok = False
         if self._chain_service_stage == 0:
             self._chain_service_stage = 1
+        if self._chain_service_stage >= 1:
             # Doors/stand equipment is deliberately not toggled blindly: in the sim's fallback those are toggle
             # events, so a second call can reconnect what the arrival crew just removed. Service vehicles with real
-            # request semantics are safe to ask for.
-            for name in ("GPU", "Deboarding"):
-                await ask(name)
+            # request semantics are safe to ask for, and safe to retry: a trigger swallowed while GSX's menu is busy
+            # must not leave the turnaround waiting forever on a truck nobody called.
+            await ask("GPU", retry=True)
+            await ask("Deboarding", retry=True)
             if needs_fuel:
                 ground = self.ground_getter() if self.ground_getter is not None else None
                 crew = getattr(ground, "crew", None)
                 capacity = float(getattr(self._systems, "fuel_capacity_lb", 0.0) or 0.0) if self._systems is not None else 0.0
                 if crew is not None and capacity > 0.0 and hasattr(crew, "note_fuel_level"):
                     crew.note_fuel_level(self._chain_fuel_target_lb / capacity * 100.0)
-                fuel_ok = await ask("Refueling")
+                fuel_ok = await ask("Refueling", retry=True) or fuel_ok
                 if getattr(adapter, "name", "") == "standalone":
                     # MSFS's stock fuel-truck event roleplays a truck but gives no machine-readable quantity dialogue.
                     # It must not suppress the verified tank-write fallback for five minutes.
                     fuel_ok = False
         if self._chain_service_stage == 1 and finished("Deboarding"):
             self._chain_service_stage = 2
-            await ask("Cleaning")
-            await ask("Catering")
-        if self._chain_service_stage == 2 and finished("Cleaning") and finished("Catering"):
-            self._chain_service_stage = 3
+        if self._chain_service_stage == 2:
+            await ask("Cleaning", retry=True)
+            await ask("Catering", retry=True)
+            if finished("Cleaning") and finished("Catering"):
+                self._chain_service_stage = 3
+        if self._chain_service_stage == 3:
             # Do not ask for GSX's "Departure" service here: in the sim's own fallback vocabulary that event is the
             # pushback toggle, which would send the tug before the new leg's crew is ready. Baggage remains modelled
             # by the turnaround clock rather than physically triggered.
-            await ask("Boarding")
+            await ask("Boarding", retry=True)
         return fuel_ok
 
     def _ground_service_busy(self) -> bool:
@@ -327,7 +337,7 @@ class AutonomousService:
             needs_fuel = bool(self._chain_fuel_target_lb and own.fuel_lb < self._chain_fuel_target_lb - 100.0)
             if not self._chain_ground_requested:
                 self._chain_ground_requested = True
-                self._chain_gsx_fuel = await self._service_turnaround(needs_fuel)
+                self._chain_gsx_fuel = await self._service_turnaround(needs_fuel, own.t)
             if needs_fuel and not self._chain_gsx_fuel:
                 await self.director.refuel(self._chain_fuel_target_lb, self._systems)
                 self._chain_direct_refuel = True
@@ -342,7 +352,7 @@ class AutonomousService:
                 and own.t - self._chain_wait_started >= 300.0:
             await self.director.refuel(self._chain_fuel_target_lb, self._systems)
             self._chain_direct_refuel = True
-        self._chain_gsx_fuel = (await self._service_turnaround(fuel_short)) or self._chain_gsx_fuel
+        self._chain_gsx_fuel = (await self._service_turnaround(fuel_short, own.t)) or self._chain_gsx_fuel
         busy = self._ground_service_busy()
         if own.t - self._chain_wait_started < self.cfg.chain_turnaround_s or busy:
             remain = max(0, int(self.cfg.chain_turnaround_s - (own.t - self._chain_wait_started)))
@@ -372,6 +382,7 @@ class AutonomousService:
         self._chain_service_stage = 0
         self._chain_gsx_fuel = False
         self._chain_direct_refuel = False
+        self._chain_service_asked_t.clear()
         # The radio copilot, the monitoring pilot and every queued flight-deck item treat the chained leg as the new
         # flight it is; the sim itself has not been reloaded, so the event is published here rather than by a bridge.
         self.bus.publish(SimLifecycle(t=own.t, kind="flight_loaded", detail=f"chained leg to {plan.destination}"))
