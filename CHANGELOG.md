@@ -26,7 +26,7 @@ a new minor version adds features, a patch fixes them.
   turboprop motoring before low-idle fuel, jet core motoring before the fuel valve, a starter cut when it lights,
   duty-cycle rest after a failed start, the stock X-Plane 737's own spring-loaded starter-cut knobs, and only then
   the simulator's automatic start as a compatibility fallback; the stock X-Plane Citation X, 747-400, MD-82,
-  King Air C90B and Vision Jet use their own starter switches/buttons where XLua requires them. Enroute holds are entered direct, teardrop or parallel
+  King Air C90B and Vision Jet use their own starter switches/buttons where XLua requires them, with timed starter-button renewal rather than repeated toggles. Piston starts open the fuel selector and electric pump, crack the throttle, and honour a cranking/resting starter duty cycle; turbine ignition is sequenced around the start. Enroute holds are entered direct, teardrop or parallel
   by their FAA sectors and then flown as wind-corrected timed standard-rate racetracks. Published approach transitions and final
   legs are used where the sim's navdata has them, with their path type, fly-over termination, speed/altitude
   constraints and published vertical angle, constant-radius RF arc steering where navdata publishes the arc centre, published magnetic/true courses honoured,
