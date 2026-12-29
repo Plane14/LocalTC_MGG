@@ -136,6 +136,7 @@ class FixedWingState:
     engine_start_retries: int = 0
     engines_seen: int = 0
     start_engine: int = 0
+    started_engines: set[int] = field(default_factory=set)
     start_stage: str = ""
     start_stage_t: float = 0.0
     start_baseline_count: int = 0
@@ -525,6 +526,45 @@ class FixedWingFlight:
         i = max(0, min(len(values) - 1, engine - 1))
         return float(values[i] or 0.0)
 
+    @staticmethod
+    def _jet_start_profile(identity) -> tuple[float, float]:
+        """(fuel-introduction N2, starter-cut N2) for the airframe's published jet procedure."""
+        code = aircraft_type_code(identity).upper()
+        title = str(getattr(identity, "title", "") or "").lower()
+        if code.startswith(("A3", "A2")) or "airbus" in title or "toliss" in title or "inibuilds" in title:
+            return 0.0, 50.0
+        if code.startswith(("B46", "RJ")) or "bae 146" in title or "avro" in title:
+            return 10.0, 45.0
+        if code.startswith(("B73", "B38", "B39")) or "737" in title:
+            return 25.0, 56.0
+        if code.startswith(("B744", "B747", "B748")) or "747" in title:
+            return 20.0, 50.0
+        if code.startswith("SF50") or "vision sf50" in title or "vision jet" in title:
+            return 20.0, 54.0
+        if code.startswith(("CL", "BD")) or "challenger" in title or "global" in title:
+            return 0.0, 45.0
+        return 20.0, 40.0
+
+    @classmethod
+    def _engine_start_order(cls, count: int, kind: int, identity) -> list[int]:
+        """The first engine by the type's procedure; transport twins commonly start the right side first."""
+        code = aircraft_type_code(identity).upper()
+        title = str(getattr(identity, "title", "") or "").lower()
+        ascending = kind == 0 or (kind == 1 and (code.startswith(("B73", "B38", "B39")) or "737" in title))
+        return list(range(1, count + 1)) if ascending else list(range(count, 0, -1))
+
+    @staticmethod
+    def _engine_appears_running(systems, engine: int) -> bool:
+        """Per-engine evidence that an engine is already alive, where the model publishes it."""
+        index = max(0, min(15, engine - 1))
+        if systems.engine_rpm and index < len(systems.engine_rpm) and systems.engine_rpm[index] > 300.0:
+            return True
+        if systems.engine_n1_pct and index < len(systems.engine_n1_pct) and systems.engine_n1_pct[index] >= 40.0:
+            return True
+        if systems.engine_n2_pct and index < len(systems.engine_n2_pct) and systems.engine_n2_pct[index] >= 40.0:
+            return True
+        return False
+
     async def _run_engine_start(self, ctx: FlightContext, t: float) -> bool:
         """Crank one engine at a time, introduce fuel at its spool-up gate and cut the starter when it lights.
 
@@ -553,7 +593,19 @@ class FixedWingFlight:
             self.state.detail = "resting the starter"
             return True
         if self.state.start_engine <= 0:
-            self.state.start_engine = min(count, running + 1)
+            order = self._engine_start_order(count, kind, ctx.identity)
+            remaining = [idx for idx in order if idx not in self.state.started_engines]
+            if len(self.state.started_engines) < running:
+                # Joined with part of the start already done: per-engine telemetry says which ones, where it can.
+                for idx in order:
+                    if len(self.state.started_engines) >= running:
+                        break
+                    if self._engine_appears_running(systems, idx) or len(order) == count == 1:
+                        self.state.started_engines.add(idx)
+                remaining = [idx for idx in order if idx not in self.state.started_engines]
+            if not remaining:
+                return False
+            self.state.start_engine = remaining[0]
             self.state.start_stage = "prepare"
             self.state.start_stage_t = t
             self.state.start_baseline_count = running
@@ -562,7 +614,16 @@ class FixedWingFlight:
         elapsed = t - self.state.start_stage_t
         core = self._engine_spool(systems, engine, core=True)
         fan = self._engine_spool(systems, engine, core=False)
-        lit = running > self.state.start_baseline_count or (count == 1 and ctx.own.engine_running)
+        index = max(0, min(15, engine - 1))
+        if kind == 0:
+            measured_light = bool(systems.engine_rpm and index < len(systems.engine_rpm)
+                                  and systems.engine_rpm[index] > 300.0)
+        else:
+            # N2 motoring is not combustion. Where the combustion flag/count is weak, the fan reaching forty
+            # per cent is the turbine light-off evidence; the gas producer alone is still only the starter's work.
+            measured_light = bool(systems.engine_n1_pct and index < len(systems.engine_n1_pct)
+                                  and systems.engine_n1_pct[index] >= 40.0)
+        lit = running > self.state.start_baseline_count or (count == 1 and ctx.own.engine_running) or measured_light
         if stage == "prepare":
             # C172-style cold start: avionics protected while the starter loads the bus, throttle cracked, mixture
             # initially idle cut-off, then a short pump-on prime. On types without a pump/primer the writes are inert
@@ -619,7 +680,9 @@ class FixedWingFlight:
             elif kind == 5:
                 introduce = fan >= 12.0 if fan else elapsed >= 10.0
             else:
-                introduce = core >= 20.0 if core else (fan >= 8.0 if fan else elapsed >= 12.0)
+                fuel_at, _starter_cut = self._jet_start_profile(ctx.identity)
+                motoring = max(core, fan * 0.8)
+                introduce = (fuel_at <= 0.0 or motoring >= fuel_at) if (core or fan) else elapsed >= max(1.0, fuel_at * 0.6)
             if lit and kind != 0:
                 await self.director.starter(engine, False)
                 self.state.start_stage = "stabilize"
@@ -674,13 +737,15 @@ class FixedWingFlight:
             if elapsed >= 1.0:
                 await self.director.avionics(True)
             if elapsed >= 3.0:
+                self.state.started_engines.add(engine)
                 self.state.start_engine = 0
                 self.state.start_stage = ""
                 self.state.engine_start_retries = 0
             return True
         if stage == "fuel":
             cut_spool = core if kind == 1 and core else fan
-            if lit or cut_spool >= 50.0 or elapsed >= 25.0:
+            starter_cut = self._jet_start_profile(ctx.identity)[1] if kind == 1 else 50.0
+            if lit or cut_spool >= starter_cut or elapsed >= 25.0:
                 await self.director.starter(engine, False)
                 self.state.start_stage = "stabilize"
                 self.state.start_stage_t = t
@@ -692,6 +757,7 @@ class FixedWingFlight:
                     if kind in (1, 5):
                         await self.director.turbine_ignition(engine, False)
                     await self.director.avionics(True)
+                    self.state.started_engines.add(engine)
                     self.state.start_engine = 0
                     self.state.start_stage = ""
                     self.state.engine_start_retries = 0
@@ -720,6 +786,7 @@ class FixedWingFlight:
                 else:
                     # Spooled but the combustion flag is unreliable in this model; treat stabilized rpm as the start.
                     await self.director.avionics(True)
+                    self.state.started_engines.add(engine)
                     self.state.start_engine = 0
                     self.state.start_stage = ""
                     self.state.engine_start_retries = 0
@@ -728,6 +795,7 @@ class FixedWingFlight:
             if lit:
                 await self.director.starter(engine, False)
                 await self.director.avionics(True)
+                self.state.started_engines.add(engine)
                 self.state.start_engine = 0
                 self.state.start_stage = ""
                 self.state.engine_start_retries = 0

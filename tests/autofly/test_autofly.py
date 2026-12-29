@@ -708,15 +708,16 @@ def test_detailed_jet_start_motors_introduces_fuel_and_cuts_the_starter():
         flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
         systems = AircraftSystems(t=1.0, engine_count=2, engine_type=1, engines_running=0,
                                   engine_n1_pct=(0.0, 0.0), engine_n2_pct=(0.0, 0.0))
-        ctx = FlightContext(own=own(t=1.0, engine_running=False), systems=systems, identity=None, engine=None)
+        identity = SimpleNamespace(atc_model="B738", title="Boeing 737-800")
+        ctx = FlightContext(own=own(t=1.0, engine_running=False), systems=systems, identity=identity, engine=None)
         assert await flight._run_engine_start(ctx, 1.0)
         names = [c.name for c in sent.commands if isinstance(c, SendSimEvent)]
         assert "SET_STARTER1_HELD" in names and "SET_FUEL_VALVE_ENG1" in names
 
         sent.commands.clear()
         systems = AircraftSystems(t=2.0, engine_count=2, engine_type=1, engines_running=0,
-                                  engine_n1_pct=(12.0, 0.0), engine_n2_pct=(22.0, 0.0))
-        ctx = FlightContext(own=own(t=2.0, engine_running=False), systems=systems, identity=None, engine=None)
+                                  engine_n1_pct=(12.0, 0.0), engine_n2_pct=(26.0, 0.0))
+        ctx = FlightContext(own=own(t=2.0, engine_running=False), systems=systems, identity=identity, engine=None)
         assert await flight._run_engine_start(ctx, 2.0)
         fuel = [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name == "SET_FUEL_VALVE_ENG1"]
         assert fuel and fuel[-1].value == 1
@@ -724,7 +725,7 @@ def test_detailed_jet_start_motors_introduces_fuel_and_cuts_the_starter():
         sent.commands.clear()
         systems = AircraftSystems(t=3.0, engine_count=2, engine_type=1, engines_running=1,
                                   engine_n1_pct=(35.0, 0.0), engine_n2_pct=(55.0, 0.0))
-        ctx = FlightContext(own=own(t=3.0, engine_running=True), systems=systems, identity=None, engine=None)
+        ctx = FlightContext(own=own(t=3.0, engine_running=True), systems=systems, identity=identity, engine=None)
         assert await flight._run_engine_start(ctx, 3.0)
         names = [(c.name, c.value) for c in sent.commands if isinstance(c, SendSimEvent)]
         assert ("SET_STARTER1_HELD", 0) in names and ("STARTER1_SET", 0) in names
@@ -1219,3 +1220,33 @@ def test_start_crack_moves_only_the_engine_being_started():
     ops = translate(SendSimEvent(name="THROTTLE2_SET", value=4096), engine_count=2)
     assert Write("sim/cockpit2/engine/actuators/throttle_ratio", round(4096 / 16383.0, 4), 1) in ops
     assert not any(isinstance(o, Write) and o.index == 0 and o.dataref.endswith("throttle_ratio") for o in ops)
+
+
+def test_jet_start_profiles_follow_the_airframe_and_start_order():
+    assert FixedWingFlight._jet_start_profile(SimpleNamespace(atc_model="B738", title="737")) == (25.0, 56.0)
+    assert FixedWingFlight._jet_start_profile(SimpleNamespace(atc_model="A320", title="Airbus")) == (0.0, 50.0)
+    assert FixedWingFlight._jet_start_profile(SimpleNamespace(atc_model="B462", title="BAe 146")) == (10.0, 45.0)
+    assert FixedWingFlight._engine_start_order(2, 1, SimpleNamespace(atc_model="B738", title="737")) == [1, 2]
+    assert FixedWingFlight._engine_start_order(2, 1, SimpleNamespace(atc_model="A320", title="Airbus")) == [2, 1]
+    assert FixedWingFlight._engine_start_order(2, 5, SimpleNamespace(atc_model="BE9L", title="King Air")) == [2, 1]
+
+
+def test_right_first_jet_start_proceeds_to_the_other_engine():
+    async def run():
+        flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+        identity = SimpleNamespace(atc_model="A320", title="Airbus A320")
+        systems = AircraftSystems(t=1.0, engine_count=2, engine_type=1, engines_running=0,
+                                  engine_n1_pct=(0.0, 0.0), engine_n2_pct=(0.0, 0.0))
+        ctx = FlightContext(own=own(t=1.0, engine_running=False), systems=systems, identity=identity, engine=None)
+        assert await flight._run_engine_start(ctx, 1.0)
+        assert flight.state.start_engine == 2
+        systems = AircraftSystems(t=2.0, engine_count=2, engine_type=1, engines_running=1,
+                                  engine_n1_pct=(0.0, 45.0), engine_n2_pct=(0.0, 58.0))
+        ctx = FlightContext(own=own(t=2.0, engine_running=True), systems=systems, identity=identity, engine=None)
+        assert await flight._run_engine_start(ctx, 2.0)
+        assert flight.state.start_stage == "stabilize"
+        assert await flight._run_engine_start(ctx, 3.0)
+        assert 2 in flight.state.started_engines
+        assert await flight._run_engine_start(ctx, 4.0)
+        assert flight.state.start_engine == 1
+    asyncio.run(run())
