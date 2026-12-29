@@ -1839,3 +1839,27 @@ def test_checklist_spool_name_selects_the_turboprop_threshold_measurement():
     ))}
     ctx = FlightContext(own=own(), systems=None, identity=None, engine=None, checklist_cards=cards)
     assert flight._card_start_spool(ctx, 1) == "n2"
+
+
+def test_jet_start_threshold_written_in_n1_uses_the_fan_spool():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        identity = SimpleNamespace(atc_model="B738", title="Boeing 737-800")
+        cards = {"engine_start": ("engine_start", (
+            {"challenge": "ENGINE ONE START LEVER", "response": "IDLE AT TWENTY FIVE PERCENT N1"},
+        ))}
+        systems = AircraftSystems(t=1.0, engine_count=2, engine_type=1, engines_running=0,
+                                  engine_n1_pct=(0.0, 0.0), engine_n2_pct=(0.0, 0.0))
+        ctx = FlightContext(own=own(t=1.0, engine_running=False), systems=systems, identity=identity, engine=None,
+                            checklist_cards=cards)
+        assert await flight._run_engine_start(ctx, 1.0)
+        sent.commands.clear()
+        systems = AircraftSystems(t=2.0, engine_count=2, engine_type=1, engines_running=0,
+                                  engine_n1_pct=(30.0, 0.0), engine_n2_pct=(0.0, 0.0))
+        ctx.systems = systems
+        ctx.own = own(t=2.0, engine_running=False)
+        assert await flight._run_engine_start(ctx, 2.0)
+        assert any(isinstance(c, SendSimEvent) and c.name == "SET_FUEL_VALVE_ENG1" and c.value == 1 for c in sent.commands)
+
+    asyncio.run(run())

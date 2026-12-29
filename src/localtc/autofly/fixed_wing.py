@@ -820,8 +820,16 @@ class FixedWingFlight:
                 fuel_at, _starter_cut = self._jet_start_profile(ctx.identity)
                 card_fuel_at, _card_cut = self._card_start_thresholds(ctx, engine)
                 fuel_at = card_fuel_at or fuel_at
-                motoring = max(core, fan * 0.8)
-                spool_known = bool(systems.engine_n1_pct or systems.engine_n2_pct)
+                spool = self._card_start_spool(ctx, engine)
+                if spool == "n1":
+                    motoring = fan
+                    spool_known = bool(systems.engine_n1_pct)
+                elif spool == "n2":
+                    motoring = core
+                    spool_known = bool(systems.engine_n2_pct)
+                else:
+                    motoring = max(core, fan * 0.8)
+                    spool_known = bool(systems.engine_n1_pct or systems.engine_n2_pct)
                 introduce = (fuel_at <= 0.0 or motoring >= fuel_at) if spool_known else elapsed >= max(1.0, fuel_at * 0.6)
             if kind in (1, 5):
                 motor_at, motor_seconds = self._card_motoring_requirement(ctx, engine)
@@ -902,7 +910,13 @@ class FixedWingFlight:
                 self.state.engine_start_retries = 0
             return True
         if stage == "fuel":
-            cut_spool = core if kind == 1 and core else fan
+            spool = self._card_start_spool(ctx, engine)
+            if kind == 1 and spool == "n1":
+                cut_spool = fan
+            elif spool == "n2":
+                cut_spool = core
+            else:
+                cut_spool = core if kind == 1 and core else fan
             _card_fuel, card_cut = self._card_start_thresholds(ctx, engine)
             starter_cut = card_cut or (self._jet_start_profile(ctx.identity)[1] if kind == 1 else 50.0)
             if lit or cut_spool >= starter_cut or elapsed >= 25.0:
