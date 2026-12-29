@@ -167,6 +167,7 @@ class FixedWingState:
     start_baseline_count: int = 0
     start_rest_until: float = 0.0
     start_crank_cmd_t: float = -1e9
+    start_motor_ready_t: float = -1e9
     fuel_checked: bool = False
     fuel_request_t: float = 0.0
     xpdr_alt_t: float = -1e9
@@ -587,6 +588,28 @@ class FixedWingFlight:
         numbered = re.search(r"\b(?:engine|eng|starter|ignition|fuel)\s*#?\s*([1-4])\b", text.lower())
         return int(numbered.group(1)) if numbered else 1
 
+    def _card_motoring_requirement(self, ctx: FlightContext, engine: int) -> tuple[float, float]:
+        """(spool percent, seconds) when the aircraft's card requires dry motoring before fuel."""
+        for phase, lines in (ctx.checklist_cards or {}).values():
+            if phase not in ("before_start", "engine_start", "after_start") and "start" not in phase:
+                continue
+            for line in lines or ():
+                text = f"{line.get('challenge', '')} {line.get('response', '')}"
+                low = text.lower()
+                if "motor" not in low or self._card_engine(text) != engine:
+                    continue
+                percents = percent_thresholds(text)
+                seconds = 0.0
+                match = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:second|sec)s?\b", low)
+                if match:
+                    seconds = float(match.group(1))
+                else:
+                    words = re.search(r"\b(five|ten|fifteen|twenty|thirty|sixty)\s*(?:second|sec)s?\b", low)
+                    if words:
+                        seconds = {"five": 5.0, "ten": 10.0, "fifteen": 15.0, "twenty": 20.0, "thirty": 30.0, "sixty": 60.0}[words.group(1)]
+                return (percents[0] if percents else 0.0), seconds
+        return 0.0, 0.0
+
     def _card_start_thresholds(self, ctx: FlightContext, engine: int) -> tuple[float, float]:
         """(fuel-introduction, starter-cut) percentages written in the aircraft's rendered start checklist.
 
@@ -740,6 +763,7 @@ class FixedWingFlight:
                 await self.director.fuel_valve(engine, False)
             await self.director.starter(engine, True)
             self.state.start_crank_cmd_t = t
+            self.state.start_motor_ready_t = -1.0
             self.state.start_stage = "crank"
             self.state.start_stage_t = t
             return True
@@ -780,6 +804,19 @@ class FixedWingFlight:
                 motoring = max(core, fan * 0.8)
                 spool_known = bool(systems.engine_n1_pct or systems.engine_n2_pct)
                 introduce = (fuel_at <= 0.0 or motoring >= fuel_at) if spool_known else elapsed >= max(1.0, fuel_at * 0.6)
+            if kind in (1, 5):
+                motor_at, motor_seconds = self._card_motoring_requirement(ctx, engine)
+                if motor_seconds:
+                    measured = max(core, fan * 0.8)
+                    if not motor_at:
+                        motored_for = elapsed
+                    elif measured >= motor_at:
+                        if self.state.start_motor_ready_t < 0.0:
+                            self.state.start_motor_ready_t = t
+                        motored_for = t - self.state.start_motor_ready_t
+                    else:
+                        motored_for = 0.0
+                    introduce = introduce and motored_for >= motor_seconds
             if lit and kind != 0:
                 await self.director.starter(engine, False)
                 self.state.start_stage = "stabilize"

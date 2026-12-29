@@ -1798,3 +1798,35 @@ def test_checklist_first_numbered_engine_overrides_the_type_start_order():
     assert flight._start_order(ctx, 2, 1) == [1, 2]
     ctx.checklist_cards = {}
     assert flight._start_order(ctx, 2, 1) == [2, 1]
+
+
+def test_checklist_dry_motoring_time_delays_fuel_until_it_has_expired():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        identity = SimpleNamespace(atc_model="A320", title="Airbus A320")
+        cards = {"engine_start": ("engine_start", (
+            {"challenge": "ENGINE ONE", "response": "MOTOR AT TEN PERCENT N2 FOR FIVE SECONDS"},
+            {"challenge": "ENGINE ONE START LEVER", "response": "IDLE AT TWENTY PERCENT N2"},
+        ))}
+        systems = AircraftSystems(t=1.0, engine_count=2, engine_type=1, engines_running=0,
+                                  engine_n1_pct=(0.0, 0.0), engine_n2_pct=(0.0, 0.0))
+        ctx = FlightContext(own=own(t=1.0, engine_running=False), systems=systems, identity=identity, engine=None,
+                            checklist_cards=cards)
+        assert flight._card_motoring_requirement(ctx, 1) == (10.0, 5.0)
+        assert await flight._run_engine_start(ctx, 1.0)
+        sent.commands.clear()
+        systems = AircraftSystems(t=2.0, engine_count=2, engine_type=1, engines_running=0,
+                                  engine_n1_pct=(7.0, 0.0), engine_n2_pct=(22.0, 0.0))
+        ctx.systems = systems
+        ctx.own = own(t=2.0, engine_running=False)
+        assert await flight._run_engine_start(ctx, 2.0)
+        assert not any(isinstance(c, SendSimEvent) and c.name == "SET_FUEL_VALVE_ENG1" and c.value == 1 for c in sent.commands)
+        systems = AircraftSystems(t=7.2, engine_count=2, engine_type=1, engines_running=0,
+                                  engine_n1_pct=(7.0, 0.0), engine_n2_pct=(22.0, 0.0))
+        ctx.systems = systems
+        ctx.own = own(t=7.2, engine_running=False)
+        assert await flight._run_engine_start(ctx, 7.2)
+        assert any(isinstance(c, SendSimEvent) and c.name == "SET_FUEL_VALVE_ENG1" and c.value == 1 for c in sent.commands)
+
+    asyncio.run(run())
