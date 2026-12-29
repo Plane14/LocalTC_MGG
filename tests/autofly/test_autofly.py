@@ -1760,3 +1760,29 @@ def test_hold_outbound_clock_waits_for_abeam_when_wings_level_comes_first():
     ctx.own = own(lat=47.0, lon=west_of_fix, hdg_true=270.0, track_true_deg=270.0)
     flight._hold_heading(ctx, hold, 12.0)
     assert flight.state.hold_segment == "outbound"
+
+
+def test_aircraft_card_start_thresholds_override_the_type_fallback():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        identity = SimpleNamespace(atc_model="B738", title="Boeing 737-800")
+        cards = {"before_start": ("before_start", (
+            {"challenge": "ENGINE ONE START LEVER", "response": "IDLE AT TWENTY PERCENT N2"},
+            {"challenge": "ENGINE ONE START SWITCH", "response": "CUTOUT AT FIFTY PERCENT N2"},
+        ))}
+        systems = AircraftSystems(t=1.0, engine_count=2, engine_type=1, engines_running=0,
+                                  engine_n1_pct=(0.0, 0.0), engine_n2_pct=(0.0, 0.0))
+        ctx = FlightContext(own=own(t=1.0, engine_running=False), systems=systems, identity=identity, engine=None,
+                            checklist_cards=cards)
+        assert flight._card_start_thresholds(ctx, 1) == (20.0, 50.0)
+        assert await flight._run_engine_start(ctx, 1.0)
+        sent.commands.clear()
+        systems = AircraftSystems(t=2.0, engine_count=2, engine_type=1, engines_running=0,
+                                  engine_n1_pct=(11.0, 0.0), engine_n2_pct=(22.0, 0.0))
+        ctx.systems = systems
+        ctx.own = own(t=2.0, engine_running=False)
+        assert await flight._run_engine_start(ctx, 2.0)
+        assert any(isinstance(c, SendSimEvent) and c.name == "SET_FUEL_VALVE_ENG1" and c.value == 1 for c in sent.commands)
+
+    asyncio.run(run())

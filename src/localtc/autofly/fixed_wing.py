@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import math
 import random
+import re
 from dataclasses import dataclass, field
 from enum import StrEnum
 from types import SimpleNamespace
@@ -26,6 +27,26 @@ from localtc.autofly.powerplant import cooling_for, ice_kit_for, limits_for
 from localtc.autofly.stall import StallSample, StallState, monitor as monitor_stall, recovery_command
 from localtc.autofly.upset import UpsetConfig, UpsetKind, UpsetSample, UpsetState, compute_upset_command, monitor_upset
 from localtc.sim_api.geo import angle_diff, bearing_deg, haversine_nm, unit
+
+def percent_thresholds(text: str) -> list[float]:
+    """Numeric or written turbine-percent thresholds in one checklist line, in their written order."""
+    low = text.lower()
+    found = []
+    for match in re.finditer(r"(\d+(?:\.\d+)?)(?:\s*[-–]\s*\d+(?:\.\d+)?)?\s*(?:%|percent)", low):
+        found.append((match.start(), float(match.group(1))))
+    normalized = re.sub(r"[^a-z0-9%]+", " ", low.replace("-", " "))
+    words = {
+        "ten": 10.0, "twelve": 12.0, "thirteen": 13.0, "fifteen": 15.0, "twenty": 20.0,
+        "twenty five": 25.0, "forty": 40.0, "forty five": 45.0, "fifty": 50.0,
+        "fifty one": 51.0, "fifty two": 52.0, "fifty six": 56.0, "sixty": 60.0,
+        "sixty three": 63.0, "sixty five": 65.0,
+    }
+    phrases = sorted(words, key=len, reverse=True)
+    pattern = r"\b(" + "|".join(re.escape(x) for x in phrases) + r")\s*(?:percent|%)\b"
+    for match in re.finditer(pattern, normalized):
+        found.append((match.start(), words[match.group(1)]))
+    return [value for _pos, value in sorted(found)]
+
 
 log = logging.getLogger(__name__)
 
@@ -67,6 +88,7 @@ class FlightContext:
     want: object | None = None  # flight-deck radio want callback: want(name, sim_time)
     navaids: dict | None = None  # (ident, runway) -> NavaidData, fetched through the sim bridge
     checklists: dict[str, str] | None = None  # checklist phase -> latest copilot checklist status
+    checklist_cards: dict[str, tuple[str, tuple[dict, ...]]] | None = None  # checklist id -> phase and rendered lines
 
 
 @dataclass
@@ -556,6 +578,41 @@ class FixedWingFlight:
             return 0.0, 45.0
         return 20.0, 40.0
 
+    @staticmethod
+    def _card_engine(text: str) -> int:
+        words = re.search(r"\bengine\s+(one|two|three|four|1|2|3|4)\b", text.lower())
+        if words:
+            value = words.group(1)
+            return int(value) if value.isdigit() else {"one": 1, "two": 2, "three": 3, "four": 4}[value]
+        numbered = re.search(r"\b(?:engine|eng|starter|ignition|fuel)\s*#?\s*([1-4])\b", text.lower())
+        return int(numbered.group(1)) if numbered else 1
+
+    def _card_start_thresholds(self, ctx: FlightContext, engine: int) -> tuple[float, float]:
+        """(fuel-introduction, starter-cut) percentages written in the aircraft's rendered start checklist.
+
+        The normal fallback remains the type table. Only lines that explicitly belong to the start procedure and to
+        this engine override it; a generic percentage elsewhere in a before-start card must never retime the engine.
+        """
+        introduce = cut = 0.0
+        for phase, lines in (ctx.checklist_cards or {}).values():
+            if phase not in ("before_start", "engine_start", "after_start") and "start" not in phase:
+                continue
+            for line in lines or ():
+                text = f"{line.get('challenge', '')} {line.get('response', '')}"
+                low = text.lower()
+                values = percent_thresholds(text)
+                if not values or not re.search(
+                        r"start|starter|ignition|condition lever|fuel (?:lever|control|flow)|engine master|start lever|hp cock", low):
+                    continue
+                if self._card_engine(text) != engine:
+                    continue
+                completion = bool(re.search(r"\b(?:cutout|cut\s*off|cutoff|off|release(?:d)?|extinguished|disengaged?)\b", low))
+                if completion:
+                    cut = values[-1]
+                elif not introduce:
+                    introduce = values[0]
+        return introduce, cut
+
     @classmethod
     def _engine_start_order(cls, count: int, kind: int, identity) -> list[int]:
         """The first engine by the type's procedure; transport twins commonly start the right side first."""
@@ -689,9 +746,13 @@ class FixedWingFlight:
                 # A piston has no N1/N2 gate: crank until the combustion count changes, with a starter duty cycle.
                 introduce = True
             elif kind == 5:
-                introduce = fan >= 12.0 if systems.engine_n1_pct else elapsed >= 10.0
+                card_fuel_at, _card_cut = self._card_start_thresholds(ctx, engine)
+                fuel_at = card_fuel_at or 12.0
+                introduce = fan >= fuel_at if systems.engine_n1_pct else elapsed >= max(1.0, fuel_at * 0.8)
             else:
                 fuel_at, _starter_cut = self._jet_start_profile(ctx.identity)
+                card_fuel_at, _card_cut = self._card_start_thresholds(ctx, engine)
+                fuel_at = card_fuel_at or fuel_at
                 motoring = max(core, fan * 0.8)
                 spool_known = bool(systems.engine_n1_pct or systems.engine_n2_pct)
                 introduce = (fuel_at <= 0.0 or motoring >= fuel_at) if spool_known else elapsed >= max(1.0, fuel_at * 0.6)
@@ -762,7 +823,8 @@ class FixedWingFlight:
             return True
         if stage == "fuel":
             cut_spool = core if kind == 1 and core else fan
-            starter_cut = self._jet_start_profile(ctx.identity)[1] if kind == 1 else 50.0
+            _card_fuel, card_cut = self._card_start_thresholds(ctx, engine)
+            starter_cut = card_cut or (self._jet_start_profile(ctx.identity)[1] if kind == 1 else 50.0)
             if lit or cut_spool >= starter_cut or elapsed >= 25.0:
                 await self.director.starter(engine, False)
                 self.state.start_stage = "stabilize"

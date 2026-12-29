@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Callable
 
@@ -57,6 +58,7 @@ class AutonomousService:
         self._traffic: tuple = ()
         self._navaids: dict[tuple[str, str], NavaidData] = {}
         self._checklists: dict[str, str] = {}
+        self._checklist_cards: dict[str, tuple[str, tuple[dict, ...]]] = {}
         self._controller: FixedWingFlight | RotorcraftFlight | None = None
         self._kind = ""
         self._last_status: tuple | None = None
@@ -103,6 +105,13 @@ class AutonomousService:
             elif isinstance(event, ChecklistState):
                 if event.phase:
                     self._checklists[event.phase] = event.status
+                try:
+                    data = json.loads(event.data) if event.data else {}
+                    lines = tuple(data.get("lines", ()) or ())
+                    if lines:
+                        self._checklist_cards[event.checklist] = (event.phase, lines)
+                except (TypeError, ValueError):
+                    pass
             elif isinstance(event, NavaidData):
                 if event.freq_mhz:
                     self._navaids[(event.ident.upper(), event.runway.upper())] = event
@@ -174,7 +183,7 @@ class AutonomousService:
             traffic=self._traffic, control=self.cfg.control, use_autopilot=self.cfg.control == "managed",
             ground=self.ground_getter() if self.ground_getter is not None else None,
             want=self.emergency_want,
-            navaids=self._navaids, checklists=self._checklists,
+            navaids=self._navaids, checklists=self._checklists, checklist_cards=self._checklist_cards,
         )
         await controller.tick(ctx)
         self._publish_status(True, controller.state.phase, controller.state.detail)
