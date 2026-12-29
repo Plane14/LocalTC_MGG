@@ -991,7 +991,7 @@ class FixedWingFlight:
             return False
         from localtc.autofly.vmc import vmc_at
 
-        return not vmc_at(ctx.engine, origin)
+        return not vmc_at(ctx.engine, origin, ctx.own.t)
 
     def _convective_at_origin(self, ctx: FlightContext) -> bool:
         flight = self._flight(ctx)
@@ -1000,7 +1000,7 @@ class FixedWingFlight:
             return False
         from localtc.autofly.vmc import convective_at
 
-        return convective_at(ctx.engine, origin)
+        return convective_at(ctx.engine, origin, ctx.own.t)
 
     async def _preflight(self, ctx: FlightContext, t: float) -> None:
         own = ctx.own

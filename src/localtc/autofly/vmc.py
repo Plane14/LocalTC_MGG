@@ -7,8 +7,8 @@ light aircraft VFR into a non-reporting field on borrowed weather would be paper
 from __future__ import annotations
 
 
-def exact_surface(engine, icao: str):
-    """The exact airport's surface weather, or None when there is no exact observation."""
+def exact_surface(engine, icao: str, now: float | None = None):
+    """The exact airport's surface weather, or None when there is no exact current observation."""
     if engine is None or not icao:
         return None
     tracker = getattr(engine, "weather", None)
@@ -16,14 +16,17 @@ def exact_surface(engine, icao: str):
         return None
     try:
         airports = engine.tracker.context_builder.airports
-        return tracker.surface(icao, airports, report_first=True)
+        weather = tracker.surface(icao, airports, report_first=True)
+        if now is not None and weather is not None and weather.t and now - weather.t > 3600.0:
+            return None  # a METAR is stale after an hour; it is no longer the weather being filed or launched into
+        return weather
     except Exception:  # noqa: BLE001 - filing evidence is advisory; aircraft control must not fail with it
         return None
 
 
-def vmc_at(engine, icao: str) -> bool:
+def vmc_at(engine, icao: str, now: float | None = None) -> bool:
     """The exact field against its region's control-zone VMC floor; unknown weather is not evidence against VFR."""
-    weather = exact_surface(engine, icao)
+    weather = exact_surface(engine, icao, now)
     if weather is None:
         return True
     from localtc.atc_core.region import region_for
@@ -39,9 +42,9 @@ def vmc_at(engine, icao: str) -> bool:
     return visibility is None or visibility >= visibility_floor_sm
 
 
-def convective_at(engine, icao: str) -> bool:
+def convective_at(engine, icao: str, now: float | None = None) -> bool:
     """Thunderstorm or hail evidence in the exact field's own report; unknown weather is not convective evidence."""
-    weather = exact_surface(engine, icao)
+    weather = exact_surface(engine, icao, now)
     if weather is None:
         return False
     for phenomenon in weather.phenomena:
