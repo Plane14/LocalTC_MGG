@@ -36,6 +36,7 @@ from localtc.sim_api import (
     RequestApproaches,
     RequestDepartures,
     RequestArrival,
+    RequestNavaid,
     SendSimEvent,
     SetInputEvent,
     TurnKnob,
@@ -66,10 +67,11 @@ from localtc.sim_api import (
     SimFrameRate,
     SimLifecycle,
     TrafficSnapshot,
+    NavaidData,
     TrafficTarget,
 )
 from localtc.sim_bridge import definitions as defs
-from localtc.sim_bridge import approaches, arrivals, departures, facilities
+from localtc.sim_bridge import approaches, arrivals, departures, facilities, navaids
 from localtc.sim_bridge.knob import KnobTurn
 from localtc.sim_bridge.traffic_speed import TrafficSpeeds
 from localtc.sim_bridge.motion import Track
@@ -108,8 +110,10 @@ log = logging.getLogger(__name__)
 
 DEF_OWNSHIP, DEF_IDENTITY, DEF_TRAFFIC, DEF_AIRCRAFT, DEF_AIRCRAFT_EXTRA, DEF_FACILITY_AIRPORT = 1, 2, 3, 4, 5, 10
 DEF_AIRCRAFT_MORE, DEF_FACILITY_ARRIVALS = 6, 11
-DEF_FACILITY_DEPARTURES = 12
-DEF_FACILITY_APPROACHES = 13
+DEF_FACILITY_DEPARTURES = 30
+DEF_FACILITY_APPROACHES = 31
+DEF_FACILITY_NAVAID = 32
+DEF_FACILITY_NDB = 33
 REQ_OWNSHIP, REQ_IDENTITY, REQ_TRAFFIC, REQ_AIRPORT_LIST, REQ_AIRCRAFT, REQ_AIRCRAFT_EXTRA = 1, 2, 3, 4, 5, 6
 REQ_AIRCRAFT_MORE = 7
 REQ_INPUT_EVENTS = 8
@@ -249,6 +253,7 @@ class SimConnectSource:
         self._arrival_assemblers: dict[int, arrivals.ArrivalAssembler] = {}
         self._departure_assemblers: dict[int, departures.DepartureAssembler] = {}
         self._approach_assemblers: dict[int, approaches.ApproachAssembler] = {}
+        self._navaid_assemblers: dict[int, navaids.NavaidAssembler] = {}
         self._copilot_events: dict[str, int] = {}  # key event name -> client event id, this connection
         self._tx_choice: int | None = None  # the COM picked in the app's radio bar (SelectRadio)
         self._tx_sim: tuple[bool, bool] | None = None  # ... and the aircraft's own selector since
@@ -460,6 +465,14 @@ class SimConnectSource:
         except SimConnectError as exc:
             self._approaches_ok = False
             log.warning("Approach transitions not available from this sim: %s", exc)
+        try:
+            for line in navaids.definition_lines("vor"):
+                dll.add_to_facility_definition(handle, DEF_FACILITY_NAVAID, line)
+            for line in navaids.definition_lines("ndb"):
+                dll.add_to_facility_definition(handle, DEF_FACILITY_NDB, line)
+        except SimConnectError as exc:
+            log.warning("Navaid data not available from this sim: %s", exc)
+        self._navaid_assemblers.clear()
         self._approach_assemblers.clear()
         self._departure_assemblers.clear()
         self._arrival_assemblers.clear()
@@ -616,6 +629,8 @@ class SimConnectSource:
                 leaving.add(msg)
             elif (coming := self._approach_assemblers.get(msg.request_id)) is not None:
                 coming.add(msg)
+            elif (navaid := self._navaid_assemblers.get(msg.request_id)) is not None:
+                navaid.add(msg)
         elif isinstance(msg, FacilityDataEnd):
             if (arrival := self._arrival_assemblers.pop(msg.request_id, None)) is not None:
                 data = arrival.build(t)
@@ -629,6 +644,10 @@ class SimConnectSource:
                 data = coming.build(t)
                 log.info("Approaches at %s: %d, %d with transitions", coming.icao, len(data.approaches),
                          sum(1 for a in data.approaches if a.transitions))
+                self._emit(data)
+            elif (navaid := self._navaid_assemblers.pop(msg.request_id, None)) is not None:
+                data = navaid.build(t)
+                log.info("Navaid %s: %.3f MHz", navaid.ident, data.freq_mhz)
                 self._emit(data)
             else:
                 self._on_facility_end(msg, t)
@@ -679,6 +698,8 @@ class SimConnectSource:
                 self._request_arrival(dll, handle, command.icao.upper(), command.name.upper())
             elif isinstance(command, RequestApproaches):
                 self._request_approaches(dll, handle, command.icao.upper())
+            elif isinstance(command, RequestNavaid):
+                self._request_navaid(dll, handle, command)
             elif isinstance(command, RequestDepartures):
                 self._request_departures(dll, handle, command.icao.upper())
             elif isinstance(command, SetComFrequency):
@@ -1223,6 +1244,21 @@ class SimConnectSource:
             self._approach_assemblers.pop(request_id, None)
             log.warning("Couldn't ask for the approaches at %s: %s", icao, exc)
 
+    def _request_navaid(self, dll: SimConnectApi, handle: int, command: RequestNavaid) -> None:
+        ident = (command.ident or "").upper()
+        if not ident or len(ident) > 5:
+            return
+        request_id = self._next_facility_request
+        self._next_facility_request += 1
+        self._navaid_assemblers[request_id] = navaids.NavaidAssembler(
+            ident, (command.region or "").upper(), command.kind or "vor", command.runway or "", started_t=time.monotonic())
+        try:
+            define_id = DEF_FACILITY_NDB if (command.kind or "").lower() == "ndb" else DEF_FACILITY_NAVAID
+            dll.request_facility_data(handle, define_id, request_id, ident, command.region or "")
+        except SimConnectError as exc:
+            self._navaid_assemblers.pop(request_id, None)
+            log.warning("Couldn't ask for navaid %s: %s", ident, exc)
+
     def _request_arrival(self, dll: SimConnectApi, handle: int, icao: str, name: str) -> None:
         if not getattr(self, "_arrivals_ok", False) or not facilities.plausible_ident(icao) or not name:
             return
@@ -1286,6 +1322,10 @@ class SimConnectSource:
             if now - coming.started_t > FACILITY_TIMEOUT_S:
                 log.warning("Timed out waiting for the approaches at %s", coming.icao)
                 del self._approach_assemblers[request_id]
+        for request_id, navaid in list(self._navaid_assemblers.items()):
+            if now - navaid.started_t > FACILITY_TIMEOUT_S:
+                log.warning("Timed out waiting for navaid %s", navaid.ident)
+                del self._navaid_assemblers[request_id]
         for request_id, arrival in list(self._arrival_assemblers.items()):
             if now - arrival.started_t > FACILITY_TIMEOUT_S:
                 log.warning("Timed out waiting for arrival %s at %s", arrival.name, arrival.icao)

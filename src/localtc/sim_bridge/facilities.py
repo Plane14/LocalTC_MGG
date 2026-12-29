@@ -56,6 +56,7 @@ RUNWAY = FacilityItem("RUNWAY", _fields(
     ("LATITUDE", "d"), ("LONGITUDE", "d"), ("ALTITUDE", "d"), ("HEADING", "f"), ("LENGTH", "f"), ("WIDTH", "f"),
     ("PATTERN_ALTITUDE", "f"), ("SURFACE", "i"), ("PRIMARY_NUMBER", "i"), ("PRIMARY_DESIGNATOR", "i"),
     ("SECONDARY_NUMBER", "i"), ("SECONDARY_DESIGNATOR", "i"), ("PRIMARY_ILS_ICAO", "8s"), ("SECONDARY_ILS_ICAO", "8s"),
+    ("PRIMARY_ILS_REGION", "8s"), ("SECONDARY_ILS_REGION", "8s"),
 ), 1)
 
 FREQUENCY = FacilityItem("FREQUENCY", _fields(("TYPE", "i"), ("FREQUENCY", "i"), ("NAME", "64s")), 3)
@@ -276,7 +277,9 @@ def _runway_ident(number: int, designator: int) -> str:
 def _runway(r: dict[str, Any]) -> Runway:
     def end(number_key: str, designator_key: str, ils_key: str) -> RunwayEnd:
         number = r[number_key] if 1 <= r[number_key] <= 36 else 0
-        return RunwayEnd(number=number, designator=RUNWAY_DESIGNATORS.get(r[designator_key], ""), ils_ident=r[ils_key])
+        region_key = ils_key.replace("ICAO", "REGION")
+        return RunwayEnd(number=number, designator=RUNWAY_DESIGNATORS.get(r[designator_key], ""), ils_ident=r[ils_key],
+                         ils_region=r.get(region_key, ""))
 
     return Runway(
         lat=r["LATITUDE"],

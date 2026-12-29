@@ -18,7 +18,21 @@ a new minor version adds features, a patch fixes them.
   rather than departing or continuing blindly. At a field with no tower it chooses the into-wind runway and announces
   rather than waiting forever for a controller who does not exist; runway length and wind limits are still respected.
   Helicopters wait for real rotor speed where the sim publishes it, hold short of uncleared runway crossings in the
-  hover, and hold high on final rather than landing without clearance.
+  hover, hold high on final rather than landing without clearance, and fly the same timed holding pattern as a
+  fixed-wing aircraft.
+- **Autonomous procedures and upset recovery:** with autofly on, the monitoring pilot runs the aircraft's real
+  checklists automatically and study-level switch work goes through the same aircraft profiles as the crew. Engine
+  starts follow the engine class rather than one automatic-start shortcut: piston magneto/mixture/starter control,
+  turboprop motoring before low-idle fuel, jet core motoring before the fuel valve, a starter cut when it lights,
+  duty-cycle rest after a failed start, and only then the simulator's automatic start as a compatibility fallback.
+  Enroute holds are flown as timed standard-rate racetracks. Published approach transitions and final legs are used
+  where the sim's navdata has them; an ILS tunes NAV1, verifies the frequency before trusting the needles, keeps the
+  vectored altitude until the localizer is established, couples approach or localizer modes only for the procedure
+  actually assigned, and never reverse-senses a back course. Circling approaches manoeuvre at their minima on the
+  cleared side and rejoin the landing final instead of flying the instrument runway into the ground. The aircraft
+  goes around when the runway environment is not visible at the approach minima, observes density-altitude takeoff
+  performance, slows for turbulence, follows approved weather deviations, and recovers nose-low/nose-high, excess-bank,
+  excess-sink, overspeed and autopilot-dropout upsets power-roll-pitch in the right order.
 - **Chained autonomous flights:** the header's **Chained** switch turns the aircraft around at the stand and starts
   another leg within its fuel and range. Passengers deboard and board with the ramp services where GSX is present,
   the fuel truck is asked for the leg's fuel before a direct tank-write fallback, the turnaround timeline and ATC

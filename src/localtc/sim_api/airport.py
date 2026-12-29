@@ -17,6 +17,7 @@ class RunwayEnd(msgspec.Struct, frozen=True, kw_only=True):
     number: int  # 1-36; 0 when the end has no number
     designator: str = ""  # "", "L", "R", "C", "W"
     ils_ident: str = ""
+    ils_region: str = ""
 
     @property
     def ident(self) -> str:

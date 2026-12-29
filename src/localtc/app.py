@@ -858,9 +858,21 @@ async def run_session(
                         cabin.ground_call = ground.crew.called_by_cabin
                         cabin.ground_hurry = ground.crew.hurry_by_cabin
                     consumers.append(asyncio.create_task(ground.run()))
+            from localtc.crew.profiles import load_all
+
+            aircraft_profiles = load_all(data_dir() / "profiles", sim="xplane" if is_xplane(session) else "msfs")
+            if cfg.autofly.enabled and session.source_kind == "live":
+                # Full autonomous flight is a two-pilot operation: the autonomous first officer is pilot flying,
+                # while the monitoring pilot runs the aircraft's real checklists automatically and does the PM-side
+                # switch work through the aircraft profile. Runtime settings only: the user's saved preferences stay
+                # untouched for hand-flown flights.
+                cfg.crew.enabled = True
+                cfg.crew.checklists = "run"
+                cfg.crew.checklist_mode = "auto"
+                if cfg.crew.hands == "calls":
+                    cfg.crew.hands = "pm"
             if cfg.crew.enabled:  # the copilot on the intercom: hears the pilot, works the aircraft
                 from localtc.crew.pm import PilotMonitoring
-                from localtc.crew.profiles import load_all
                 from localtc.crew.service import CrewService
 
                 from localtc.crew.model import CrewModel
@@ -882,8 +894,7 @@ async def run_session(
                     log.info("Copilot's language model: %s, %s", "the cloud" if getattr(crew_backend, "rich", False)
                              else crew_backend.model, crew_model.mode.replace("_", " "))
                 service = atc_service
-                pm = PilotMonitoring(engine, profiles=load_all(data_dir() / "profiles",
-                                                               sim="xplane" if is_xplane(session) else "msfs"),
+                pm = PilotMonitoring(engine, profiles=aircraft_profiles,
                                      model=crew_model,
                                      checklists=checklist_library(), checklist_setting=cfg.crew.checklists,
                                      checklist_mode=cfg.crew.checklist_mode, callouts=cfg.crew.callouts,
@@ -923,7 +934,7 @@ async def run_session(
 
             autofly = AutonomousService(bus, source, cfg.autofly, lambda: engine, chain_reset=prepare_chain,
                                         emergency_want=deck.want, ground_getter=lambda: ground,
-                                        aircraft_config_loader=msfs_aircraft_config)
+                                        aircraft_config_loader=msfs_aircraft_config, profiles=aircraft_profiles)
             consumers.append(asyncio.create_task(autofly.run()))
             if cfg.autofly.enabled:
                 log.info("Autonomous first officer: on%s", " with chained flights" if cfg.autofly.chained else "", extra=CONSOLE)

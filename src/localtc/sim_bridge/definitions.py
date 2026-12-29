@@ -123,12 +123,17 @@ AIRCRAFT: tuple[Datum, ...] = (
     Datum("ap_speed_sel", "AUTOPILOT AIRSPEED HOLD VAR", "knots"),
     Datum("ap_vs_sel", "AUTOPILOT VERTICAL HOLD VAR", "feet per minute"),
     Datum("com1_standby_mhz", "COM STANDBY FREQUENCY:1", "MHz"),
+    Datum("nav1_mhz", "NAV ACTIVE FREQUENCY:1", "MHz"),
     Datum("radio_height_ft", "RADIO HEIGHT", "feet"),
     Datum("battery", "ELECTRICAL MASTER BATTERY", "Bool", I32),
     Datum("eng1", "GENERAL ENG COMBUSTION:1", "Bool", I32),
     Datum("eng2", "GENERAL ENG COMBUSTION:2", "Bool", I32),
     Datum("eng3", "GENERAL ENG COMBUSTION:3", "Bool", I32),
     Datum("eng4", "GENERAL ENG COMBUSTION:4", "Bool", I32),
+    Datum("n1_1", "ENG N1 RPM:1", "percent"), Datum("n1_2", "ENG N1 RPM:2", "percent"),
+    Datum("n1_3", "ENG N1 RPM:3", "percent"), Datum("n1_4", "ENG N1 RPM:4", "percent"),
+    Datum("n2_1", "ENG N2 RPM:1", "percent"), Datum("n2_2", "ENG N2 RPM:2", "percent"),
+    Datum("n2_3", "ENG N2 RPM:3", "percent"), Datum("n2_4", "ENG N2 RPM:4", "percent"),
     Datum("mach", "AIRSPEED MACH", "mach"),
 )
 
@@ -359,10 +364,13 @@ def systems_from_raw(raw: dict[str, Any], t: float, extra: dict[str, Any] | None
         flaps_positions=int(raw["flaps_positions"]), spoilers_pct=round(raw["spoilers_pct"], 1),
         ap_heading_sel=round(raw["ap_heading_sel"] % 360, 1), ap_altitude_sel=round(raw["ap_altitude_sel"]),
         ap_speed_sel=round(raw["ap_speed_sel"]), ap_vs_sel=round(raw["ap_vs_sel"]),
-        com1_standby_mhz=round_mhz(raw["com1_standby_mhz"]),
+        com1_standby_mhz=round_mhz(raw["com1_standby_mhz"]), nav1_mhz=round_mhz(raw.get("nav1_mhz", 0.0)),
         # To 10 ft where callouts use it, and no higher than 2,500 ft: above that it changes with every hill and wave.
         radio_height_ft=float(round(min(raw["radio_height_ft"], RADIO_HEIGHT_TOP_FT), -1)),
-        engines_running=sum(bool(raw[f"eng{i}"]) for i in range(1, 5)), mach=round(raw["mach"], 2),
+        engines_running=sum(bool(raw[f"eng{i}"]) for i in range(1, 5)),
+        engine_n1_pct=tuple(round(float(raw.get(f"n1_{i}", 0.0)), 1) for i in range(1, 5)),
+        engine_n2_pct=tuple(round(float(raw.get(f"n2_{i}", 0.0)), 1) for i in range(1, 5)),
+        mach=round(raw["mach"], 2),
         **_extra(extra or {}),
         **_more(more or {}),
     )

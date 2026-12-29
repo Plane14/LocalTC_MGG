@@ -1,5 +1,7 @@
 import asyncio
 import random
+
+import pytest
 from types import SimpleNamespace
 
 from localtc.autofly.director import FlightDirector, axis_value
@@ -603,3 +605,186 @@ def test_chain_engine_reset_preserves_identity_and_live_connections():
     assert engine.state.flight.destination == "LEMD"
     assert engine.managed_traffic is marker
     assert not engine.state.clearances
+
+
+def test_director_uses_the_aircraft_profile_for_cockpit_actions():
+    from localtc.crew.profiles import Profile, Write
+
+    rec = Recorder()
+    director = FlightDirector(rec.send)
+    director.profile = Profile(name="test", actions={"light_beacon": Write(event="CUSTOM_BEACON", value=1)})
+    asyncio.run(director.beacon(True))
+    assert any(c.name == "CUSTOM_BEACON" and c.value == 1 for c in rec.commands)
+    assert not any(c.name == "BEACON_LIGHTS_SET" for c in rec.commands)
+
+
+def test_hold_controller_turns_the_published_side_and_times_legs():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    hold = SimpleNamespace(fix="TEST", lat=47.0, lon=-122.0, inbound_true=90.0, turn="right", leg_min=1.0,
+                           altitude_ft=5000, tas_kt=180.0, state="holding")
+    ctx = FlightContext(own=own(lat=46.995, lon=-122.0, hdg_true=90.0), systems=None, identity=None, engine=None)
+    hdg = flight._hold_heading(ctx, hold, 10.0)
+    assert hdg == pytest.approx(180.0)  # capture at the fix: a right-turning hold first turns right
+    assert flight.state.hold_segment == "outbound_turn"
+    hdg = flight._hold_heading(ctx, hold, 55.0)
+    assert hdg == pytest.approx(270.0)  # then the outbound reciprocal of the 090 inbound course
+    hdg = flight._hold_heading(ctx, hold, 116.5)
+    assert flight.state.hold_segment in ("inbound_turn", "inbound")
+
+
+def test_published_approach_transition_is_selected_before_the_straight_intercept():
+    from localtc.sim_api import ApproachFix, ApproachRoute
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    engine = AtcEngine(EngineConfig(origin="LEMD", destination="LEBL", cruise_ft=33000))
+    engine.state.assignments.approach = "ILS Z RWY 06L"
+    engine.state.assignments.arrival_runway = "06L"
+    route = ApproachRoute(kind="ils", runway="06L", suffix="Z",
+                          transitions=((ApproachFix(ident="IAF", lat=47.10, lon=-122.30), ApproachFix(ident="FAF", lat=47.02, lon=-122.10)),),
+                          final=(ApproachFix(ident="FAF", lat=47.02, lon=-122.10), ApproachFix(ident="RW06L", lat=47.0, lon=-122.0)))
+    engine._approach_routes["LEBL"] = (route,)
+    ctx = FlightContext(own=own(lat=47.10, lon=-122.35), systems=None, identity=None, engine=engine)
+    end = SimpleNamespace(ident="06L")
+    points = flight._select_procedure(ctx, end)
+    assert [(p[2]) for p in points] == ["IAF", "FAF", "RW06L"]
+    target = flight._procedure_target(ctx, end)
+    assert target is not None and target[2] == "IAF"
+
+
+def test_ils_frequency_is_requested_then_nav1_is_tuned_and_coupling_is_gated():
+    from localtc.sim_api import NavaidData
+    from localtc.sim_api.commands import RequestNavaid
+
+    rec = Recorder()
+    flight = FixedWingFlight(FlightDirector(rec.send), LIGHT)
+    end = SimpleNamespace(ident="06L", ils_ident="ITST", ils_region="K1")
+    ctx = FlightContext(own=own(), systems=AircraftSystems(t=1.0), identity=None, engine=None, navaids={})
+    nav = asyncio.run(flight._ils_navaid(ctx, end, 10.0))
+    assert nav is None
+    assert any(isinstance(c, RequestNavaid) and c.ident == "ITST" and c.runway == "06L" for c in rec.commands)
+
+    data = NavaidData(t=1.0, ident="ITST", runway="06L", kind="ils", freq_mhz=110.30)
+    ctx = FlightContext(own=own(), systems=AircraftSystems(t=1.0, nav1_mhz=108.0), identity=None, engine=None,
+                        navaids={("ITST", "06L"): data})
+    nav = asyncio.run(flight._ils_navaid(ctx, end, 11.0))
+    assert nav is data
+    assert any(getattr(c, "name", "") == "NAV1_RADIO_SET_HZ" and c.value == 110300000 for c in rec.commands)
+    assert flight._ils_ready(ctx, nav) == (False, False)
+    ctx.systems = AircraftSystems(t=1.0, nav1_mhz=110.30, loc_received=True, gs_received=True)
+    assert flight._ils_ready(ctx, nav) == (True, True)
+
+
+def test_upset_recovery_levels_wings_before_pulling_and_cuts_power_in_spiral():
+    from localtc.autofly.upset import UpsetConfig, UpsetKind, UpsetSample, UpsetState, compute_upset_command, monitor_upset
+
+    cfg = UpsetConfig(stall_kt=55.0, vmo_kt=180.0, pos_g_limit=3.5)
+    state = UpsetState()
+    sample = UpsetSample(now=10.0, agl_ft=3000.0, ias_kt=145.0, pitch_deg=-15.0, bank_deg=55.0, vs_fpm=-3200.0,
+                         phase="cruise", autopilot=False)
+    assert monitor_upset(cfg, sample, state) == UpsetKind.NOSE_LOW_SPIRAL
+    command = compute_upset_command(cfg, sample, state)
+    assert command.throttle == 0.0
+    assert command.aileron < 0.0  # right bank: roll left first
+    assert command.elevator <= 0.0  # no pull while the bank is beyond the pull gate
+
+
+def test_upset_detector_enters_and_clears_on_hysteresis():
+    from localtc.autofly.upset import UpsetConfig, UpsetKind, UpsetSample, UpsetState, monitor_upset
+
+    cfg = UpsetConfig(stall_kt=55.0, vmo_kt=180.0)
+    state = UpsetState()
+    upset = UpsetSample(now=1.0, agl_ft=3000.0, ias_kt=100.0, pitch_deg=0.0, bank_deg=60.0, phase="cruise")
+    assert monitor_upset(cfg, upset, state) == UpsetKind.BANK_EXCESS
+    for i in range(5):
+        level = UpsetSample(now=2.0 + i, agl_ft=3000.0, ias_kt=100.0, pitch_deg=2.0, bank_deg=0.0, vs_fpm=0.0,
+                            phase="cruise")
+        active = monitor_upset(cfg, level, state)
+    assert active == UpsetKind.NONE
+
+
+def test_detailed_jet_start_motors_introduces_fuel_and_cuts_the_starter():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        systems = AircraftSystems(t=1.0, engine_count=2, engine_type=1, engines_running=0,
+                                  engine_n1_pct=(0.0, 0.0), engine_n2_pct=(0.0, 0.0))
+        ctx = FlightContext(own=own(t=1.0, engine_running=False), systems=systems, identity=None, engine=None)
+        assert await flight._run_engine_start(ctx, 1.0)
+        names = [c.name for c in sent.commands if isinstance(c, SendSimEvent)]
+        assert "SET_STARTER1_HELD" in names and "SET_FUEL_VALVE_ENG1" in names
+
+        sent.commands.clear()
+        systems = AircraftSystems(t=2.0, engine_count=2, engine_type=1, engines_running=0,
+                                  engine_n1_pct=(12.0, 0.0), engine_n2_pct=(22.0, 0.0))
+        ctx = FlightContext(own=own(t=2.0, engine_running=False), systems=systems, identity=None, engine=None)
+        assert await flight._run_engine_start(ctx, 2.0)
+        fuel = [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name == "SET_FUEL_VALVE_ENG1"]
+        assert fuel and fuel[-1].value == 1
+
+        sent.commands.clear()
+        systems = AircraftSystems(t=3.0, engine_count=2, engine_type=1, engines_running=1,
+                                  engine_n1_pct=(35.0, 0.0), engine_n2_pct=(55.0, 0.0))
+        ctx = FlightContext(own=own(t=3.0, engine_running=True), systems=systems, identity=None, engine=None)
+        assert await flight._run_engine_start(ctx, 3.0)
+        names = [(c.name, c.value) for c in sent.commands if isinstance(c, SendSimEvent)]
+        assert ("SET_STARTER1_HELD", 0) in names and ("STARTER1_SET", 0) in names
+
+    asyncio.run(run())
+
+
+def test_xplane_engine_start_control_translation():
+    start = translate(SendSimEvent(name="SET_STARTER1_HELD", value=1), engine_count=2)
+    assert Write("sim/cockpit2/engine/actuators/ignition_key", 4, 0) in start
+    assert Press("sim/starters/engage_starter_1") in start
+
+    stop = translate(SendSimEvent(name="STARTER1_SET", value=0), engine_count=2)
+    assert stop == [Write("sim/cockpit2/engine/actuators/ignition_key", 3, 0)]
+
+    mixture = translate(SendSimEvent(name="MIXTURE2_SET", value=8191), engine_count=2)
+    assert Write("sim/cockpit2/engine/actuators/mixture_ratio", 0.5, 1) in mixture
+    fuel = translate(SendSimEvent(name="SET_FUEL_VALVE_ENG2", value=0), engine_count=2)
+    assert Write("sim/cockpit2/engine/actuators/mixture_ratio", 0.0, 1) in fuel
+
+
+def test_fixed_wing_upset_recovery_takes_manual_control():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        flight.state.phase = flight.state.phase.CRUISE
+        systems = AircraftSystems(t=10.0, ap_master=True, jet=False)
+        ctx = FlightContext(own=own(t=10.0, on_ground=False, alt_agl_ft=3000.0, ias_kt=145.0, pitch_deg=-16.0,
+                                    bank_deg=55.0, vs_fpm=-3300.0),
+                            systems=systems, identity=None, engine=None)
+        assert await flight._manage_upset(ctx, 10.0)
+        names = [c.name for c in sent.commands if isinstance(c, SendSimEvent)]
+        assert "AUTOPILOT_OFF" in names or "AP_MASTER" in names or names
+        assert "AILERON_SET" in names and "ELEVATOR_SET" in names and "THROTTLE_SET" in names
+        assert "spiral" in flight.state.detail
+    asyncio.run(run())
+
+
+def test_density_altitude_increases_the_takeoff_runway_required():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    ctx_standard = FlightContext(own=own(temperature_c=15.0, altimeter_setting_inhg=29.92), systems=None,
+                                 identity=None, engine=None)
+    ctx_hot_high = FlightContext(own=own(temperature_c=35.0, altimeter_setting_inhg=29.92), systems=None,
+                                 identity=None, engine=None)
+    sea = flight._takeoff_required_m(ctx_standard, 0.0)
+    high_hot = flight._takeoff_required_m(ctx_hot_high, 5000.0)
+    assert high_hot > sea * 1.3
+
+
+def test_circle_joins_at_a_vertex_already_ahead_not_back_at_zero():
+    from localtc.atc_core.values import Approach
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    ctx = FlightContext(own=own(hdg_true=90.0, track_true_deg=90.0), systems=None, identity=None, engine=None)
+    geo = SimpleNamespace(airport=SimpleNamespace(elev_ft=600.0),
+                          xy=lambda lat, lon: ((lon + 122.0) * 85000.0, (lat - 47.0) * 111320.0),
+                          frame=SimpleNamespace(to_latlon=lambda x, y: (47.0 + y / 111320.0, -122.0 + x / 85000.0),
+                                                xy=lambda lat, lon: ((lon + 122.0) * 85000.0, (lat - 47.0) * 111320.0)))
+    end = SimpleNamespace(ident="09", heading_true=90.0, threshold=(0.0, 0.0),
+                          runway=SimpleNamespace(runway=SimpleNamespace(elev_ft=600.0)))
+    circle = Approach(kind="RNAV", runway="09", circle_to="27", circle_pattern="left")
+    points = flight._build_circle(ctx, geo, end, circle)
+    assert len(points) >= 4

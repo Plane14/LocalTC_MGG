@@ -26,6 +26,7 @@ from localtc.sim_api import (
     DeparturesData,
     NearbyAirport,
     NearbyAirports,
+    NavaidData,
     SessionClock,
     SessionInfo,
     SimFrameRate,
@@ -37,6 +38,7 @@ from localtc.sim_api.commands import (
     RequestApproaches,
     RequestDepartures,
     RequestArrival,
+    RequestNavaid,
     SendSimEvent,
     SimCommand,
     WatchVars,
@@ -344,6 +346,14 @@ class XPlaneSource:
         if isinstance(command, RequestApproaches):
             p = await self._procs(command.icao.upper())
             self._emit(ApproachesData(t=t, airport=command.icao.upper(), approaches=tuple(p.approaches)))
+            return
+        if isinstance(command, RequestNavaid):
+            nav = self._nav.navaid(command.ident) if self._nav is not None else None
+            if nav is not None:
+                lat, lon, mhz, kind, course = nav
+                self._emit(NavaidData(t=t, ident=command.ident.upper(), region=command.region, kind=kind,
+                                      lat=lat, lon=lon, freq_mhz=round(mhz, 3), localizer_true=round(course, 1),
+                                      runway=command.runway))
             return
         if isinstance(command, RequestDepartures):
             p = await self._procs(command.icao.upper())

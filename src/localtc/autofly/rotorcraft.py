@@ -47,6 +47,8 @@ class RotorcraftState:
     xpdr_code_t: float = -1e9
     altimeter_t: float = -1e9
     icing_on: bool = False
+    hold_segment: str = ""
+    hold_segment_t: float = 0.0
 
 
 class RotorcraftFlight:
@@ -361,6 +363,16 @@ class RotorcraftFlight:
         speed = speed or {AutonomousPhase.TAKEOFF: self.perf.climb_kt, AutonomousPhase.CLIMB: self.perf.climb_kt,
                           AutonomousPhase.DESCENT: min(self.perf.cruise_kt, 80.0)}.get(phase, self.perf.cruise_kt)
         heading = float(a.heading) if a is not None and a.heading is not None else None
+        hold = getattr(ctx.engine, "hold", None) if ctx.engine is not None else None
+        holding_active = hold is not None and getattr(hold, "state", "") in ("cleared", "entering", "holding")
+        if holding_active:
+            from localtc.autofly.holds import timed_hold_heading
+            heading = timed_hold_heading(self.state, ctx.own, hold, t)
+            altitude = float(hold.altitude_ft or altitude)
+            speed = min(speed, float(getattr(hold, "tas_kt", 0.0) or speed))
+            self.state.detail = f"holding at {hold.fix}"
+        elif self.state.hold_segment:
+            self.state.hold_segment = ""
         avoid_hdg, avoid_speed, avoid_why = self._traffic_avoidance(ctx)
         if avoid_hdg or avoid_speed:
             heading = ((heading if heading is not None else
@@ -368,6 +380,12 @@ class RotorcraftFlight:
                        + avoid_hdg) % 360.0
             speed = max(35.0, speed + avoid_speed)
             self.state.detail = avoid_why
+        if holding_active and heading is not None:
+            # Helicopter control is position-based; give the pattern heading a distant point so the cyclic does
+            # not keep pulling back toward the fix on the outbound and turning legs.
+            hdg_rad = math.radians(heading)
+            target = (ctx.own.lat + math.cos(hdg_rad) * 5.0 / 60.0,
+                      ctx.own.lon + math.sin(hdg_rad) * 5.0 / (60.0 * max(0.2, math.cos(math.radians(ctx.own.lat)))))
         await self._fly_toward(ctx, target, altitude, speed, dt, heading=heading)
 
     def _destination_distance(self, ctx: FlightContext) -> float:

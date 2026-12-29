@@ -47,6 +47,7 @@ class NavData:
         self._lock = threading.Lock()
         self._fixes: dict[tuple[str, str], tuple[float, float]] | None = None
         self.localizers: dict[tuple[str, str], str] = {}  # (airport, runway) -> its ILS/LOC ident
+        self.navaids: dict[str, tuple[float, float, float, str, float]] = {}  # ident -> lat, lon, MHz, kind, course
         self._vors: dict[tuple[int, int], list[tuple[float, float, float]]] = {}  # by degree: lat, lon, variation
 
     def _load(self) -> dict[tuple[str, str], tuple[float, float]]:
@@ -84,10 +85,24 @@ class NavData:
                         except ValueError:
                             pass
                 elif kind in (4, 5) and len(p) >= 11:  # an ILS's localizer, or a localizer alone
-                    self.localizers.setdefault((p[8], p[10]), p[7])
+                    self.localizers.setdefault((p[8], p[9]), p[7])
+                    try:
+                        # Version 1150 adds a true-bearing column after the magnetic one; version 810 has only the
+                        # magnetic bearing. Pick the column before the identifier rather than freezing one row layout.
+                        freq = float(p[4]) / 100.0
+                        ident = next((x for x in (p[7], p[8]) if x and not x.replace(".", "", 1).isdigit()), p[7])
+                        course = float(p[7] if ident == p[8] else p[6])
+                        self.navaids.setdefault(ident, (latlon[0], latlon[1], freq, "ils" if kind == 4 else "loc", course))
+                    except (ValueError, IndexError):
+                        pass
             self._fixes = fixes
             log.info("X-Plane: %d fixes and navaids", len(fixes))
             return fixes
+
+    def navaid(self, ident: str) -> tuple[float, float, float, str, float] | None:
+        """A VHF localizer/ILS by ident: lat, lon, MHz, kind and true course, where earth_nav.dat has it."""
+        self._load()
+        return self.navaids.get((ident or "").upper())
 
     def variation(self, lat: float, lon: float) -> float | None:
         """The magnetic variation round (lat, lon), east positive: the nearest VOR's within a few degrees."""

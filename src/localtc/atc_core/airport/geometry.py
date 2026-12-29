@@ -28,6 +28,7 @@ class RunwayEndGeometry:
     heading_true: float
     threshold: tuple[float, float]  # local east/north meters
     ils_ident: str
+    ils_region: str
     runway: "RunwayGeometry"
 
     @property
@@ -44,14 +45,16 @@ class RunwayGeometry:
         # Runway.heading_true is the primary end's direction.
         primary_heading = runway.heading_true % 360
         self.ends = (
-            self._end(runway.primary.ident, primary_heading, runway.primary.ils_ident),
-            self._end(runway.secondary.ident, (primary_heading + 180) % 360, runway.secondary.ils_ident),
+            self._end(runway.primary.ident, primary_heading, runway.primary.ils_ident, runway.primary.ils_region),
+            self._end(runway.secondary.ident, (primary_heading + 180) % 360, runway.secondary.ils_ident,
+                      runway.secondary.ils_region),
         )
 
-    def _end(self, ident: str, heading: float, ils: str) -> RunwayEndGeometry:
+    def _end(self, ident: str, heading: float, ils: str, region: str = "") -> RunwayEndGeometry:
         ux, uy = unit(heading)
         threshold = (self.center[0] - ux * self.half_length, self.center[1] - uy * self.half_length)
-        return RunwayEndGeometry(ident=ident, heading_true=heading, threshold=threshold, ils_ident=ils, runway=self)
+        return RunwayEndGeometry(ident=ident, heading_true=heading, threshold=threshold, ils_ident=ils,
+                                 ils_region=region, runway=self)
 
     @property
     def name(self) -> str:

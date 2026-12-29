@@ -22,6 +22,7 @@ from localtc.atc_core.route import TOD_NM_PER_1000FT
 from localtc.autofly.control import Pid
 from localtc.autofly.gains import fixed_wing_gains
 from localtc.autofly.performance import Performance
+from localtc.autofly.upset import UpsetConfig, UpsetKind, UpsetSample, UpsetState, compute_upset_command, monitor_upset
 from localtc.sim_api.geo import angle_diff, bearing_deg, haversine_nm, unit
 
 log = logging.getLogger(__name__)
@@ -62,6 +63,7 @@ class FlightContext:
     use_autopilot: bool = True
     ground: object | None = None
     want: object | None = None  # flight-deck radio want callback: want(name, sim_time)
+    navaids: dict | None = None  # (ident, runway) -> NavaidData, fetched through the sim bridge
 
 
 @dataclass
@@ -91,16 +93,41 @@ class FixedWingState:
     route_index: int = 0
     route_destination: str = ""
     route_amended: bool = False
+    hold_segment: str = ""
+    hold_segment_t: float = 0.0
+    procedure_key: str = ""
+    intercept_altitude_ft: float = 0.0
+    procedure_points: list[tuple[float, float, str]] = field(default_factory=list)
+    procedure_index: int = 0
+    navaid_requested: dict[tuple[str, str], float] = field(default_factory=dict)
+    nav_tuned: str = ""
+    nav_tune_t: float = -1e9
+    apr_pressed: bool = False
+    circle_active: bool = False
+    circle_done: bool = False
+    circle_points: list[tuple[float, float]] = field(default_factory=list)
+    circle_index: int = 0
+    circle_segment_t: float = 0.0
+    upset: UpsetState = field(default_factory=UpsetState)
     ap_tried_t: float = 0.0
     manual_flight: bool = False
     rotate_at: float = 0.0
     gear_up: bool = False
     flaps_takeoff: bool = False
     engine_start_sent: bool = False
+    engine_prepare_sent: bool = False
+    apu_start_sent: bool = False
+    apu_start_t: float = 0.0
+    apu_bleed_sent: bool = False
     engine_start_t: float = 0.0
     shutdown_t: float = 0.0
     engine_start_retries: int = 0
     engines_seen: int = 0
+    start_engine: int = 0
+    start_stage: str = ""
+    start_stage_t: float = 0.0
+    start_baseline_count: int = 0
+    start_rest_until: float = 0.0
     fuel_checked: bool = False
     fuel_request_t: float = 0.0
     xpdr_alt_t: float = -1e9
@@ -266,7 +293,7 @@ class FixedWingFlight:
             has_control = True
         if has_control or not geo.ends:
             return None, ""
-        required = self.perf.takeoff_m * 1.15 if self.perf.takeoff_m else 0.0
+        required = self._takeoff_required_m(ctx, getattr(getattr(geo, "airport", None), "elev_ft", 0.0))
         candidates = [end for end in geo.ends
                       if not required or getattr(end.runway.runway, "length_m", 0.0) >= required]
         if not candidates:
@@ -446,6 +473,177 @@ class FixedWingFlight:
         self._transition(AutonomousPhase.ERROR, t, "not enough fuel for the flight")
         return False
 
+    async def _prepare_engine_start(self, ctx: FlightContext) -> None:
+        """The lever positions a pilot sets before the starter, by the aircraft's engine class."""
+        if self.state.engine_prepare_sent:
+            return
+        kind = int(getattr(ctx.systems, "engine_type", -1) or -1) if ctx.systems is not None else -1
+        if kind in (0, 5):  # piston, or the turboprop whose condition lever rides the mixture channel
+            await self.director.mixture(1.0)
+            await self.director.prop_pitch(1.0)
+        await self.director.throttle(0.08 if kind == 0 else 0.0)
+        self.state.engine_prepare_sent = True
+
+    @staticmethod
+    def _engine_spool(systems, engine: int, *, core: bool) -> float:
+        values = systems.engine_n2_pct if core else systems.engine_n1_pct
+        if not values:
+            return 0.0
+        i = max(0, min(len(values) - 1, engine - 1))
+        return float(values[i] or 0.0)
+
+    async def _run_engine_start(self, ctx: FlightContext, t: float) -> bool:
+        """Crank one engine at a time, introduce fuel at its spool-up gate and cut the starter when it lights.
+
+        This is the aircraft-class procedure Meridian carries in its autonomous start state machine, adapted to the
+        controls LocalTC can move in either simulator. A piston uses mixture-rich/magnetos/starter; a turboprop uses
+        its condition lever at low idle after motoring; a jet opens the fuel valve only once the core is turning.
+        Where the sim does not publish N1/N2, conservative elapsed-time gates are the fallback rather than another
+        blind AUTO_START toggle. True while a start is still in progress.
+        """
+        systems = ctx.systems
+        if systems is None:
+            return False
+        count = max(1, int(systems.engine_count or 1))
+        running = int(systems.engines_running or 0)
+        if running >= count or (count == 1 and ctx.own.engine_running):
+            if self.state.start_engine:
+                await self.director.starter(self.state.start_engine, False)
+            self.state.start_engine = 0
+            self.state.start_stage = ""
+            return False
+        kind = int(systems.engine_type if systems.engine_type is not None else -1)
+        if kind not in (0, 1, 5):
+            return False  # helicopters, electrics and unknown engine models keep the simulator's automatic start
+        if t < self.state.start_rest_until:
+            self.state.detail = "resting the starter"
+            return True
+        if self.state.start_engine <= 0:
+            self.state.start_engine = min(count, running + 1)
+            self.state.start_stage = "prepare"
+            self.state.start_stage_t = t
+            self.state.start_baseline_count = running
+        engine = self.state.start_engine
+        stage = self.state.start_stage
+        elapsed = t - self.state.start_stage_t
+        core = self._engine_spool(systems, engine, core=True)
+        fan = self._engine_spool(systems, engine, core=False)
+        lit = running > self.state.start_baseline_count or (count == 1 and ctx.own.engine_running)
+        if stage == "prepare":
+            await self.director.throttle(0.0)
+            if kind == 0:
+                await self.director.magnetos(True)
+                await self.director.mixture_engine(engine, 1.0)
+            elif kind == 5:
+                await self.director.prop_pitch(1.0)
+                await self.director.mixture_engine(engine, 0.0)  # X-Plane's condition/cutoff channel
+            else:
+                await self.director.fuel_valve(engine, False)
+            await self.director.starter(engine, True)
+            self.state.start_stage = "crank"
+            self.state.start_stage_t = t
+            return True
+        if stage == "crank":
+            if kind == 0:
+                # A piston has no N1/N2 gate: crank until the combustion count changes, with a starter duty cycle.
+                introduce = True
+            elif kind == 5:
+                introduce = fan >= 12.0 if fan else elapsed >= 10.0
+            else:
+                introduce = core >= 20.0 if core else (fan >= 8.0 if fan else elapsed >= 12.0)
+            if lit:
+                await self.director.starter(engine, False)
+                self.state.start_stage = "stabilize"
+                self.state.start_stage_t = t
+                return True
+            if introduce:
+                if kind == 0:
+                    pass  # rich already; the ignition key is its fuel/ignition path in the simulators
+                elif kind == 5:
+                    await self.director.mixture_engine(engine, 0.5)  # condition lever low idle
+                else:
+                    await self.director.fuel_valve(engine, True)
+                self.state.start_stage = "fuel"
+                self.state.start_stage_t = t
+                return True
+            if elapsed > 35.0:
+                await self.director.starter(engine, False)
+                self.state.engine_start_retries += 1
+                if self.state.engine_start_retries >= 3:
+                    self._transition(AutonomousPhase.ERROR, t, "the starter could not motor the engine")
+                    return True
+                self.state.start_stage = "prepare"
+                self.state.start_rest_until = t + 60.0  # the ordinary 30 s on / 60 s off starter duty cycle
+            return True
+        if stage == "fuel":
+            if kind == 0:
+                if lit:
+                    await self.director.starter(engine, False)
+                self.state.start_stage = "stabilize"
+                self.state.start_stage_t = t
+                return True
+            cut_spool = core if kind == 1 and core else fan
+            if lit or cut_spool >= 50.0 or elapsed >= 25.0:
+                await self.director.starter(engine, False)
+                self.state.start_stage = "stabilize"
+                self.state.start_stage_t = t
+            return True
+        if stage == "stabilize":
+            if lit or elapsed >= 8.0:
+                if lit:
+                    await self.director.starter(engine, False)
+                    self.state.start_engine = 0
+                    self.state.start_stage = ""
+                    self.state.engine_start_retries = 0
+                    return True  # the next tick starts the next engine
+                if fan < 20.0 and core < 20.0 and elapsed >= 8.0:
+                    self.state.engine_start_retries += 1
+                    if self.state.engine_start_retries >= 3:
+                        # Some airline aircraft do not map their start levers to the stock fuel-valve events at all.
+                        # After the real procedure has honestly failed, the sim's automatic start is the compatibility
+                        # fallback; it is not the first choice because it hides fuel/starter timing and is a toggle in
+                        # several models.
+                        await self.director.engine_start()
+                        self.state.start_stage = "auto"
+                        self.state.start_stage_t = t
+                        return True
+                    if kind == 5:
+                        await self.director.mixture_engine(engine, 0.0)
+                    elif kind == 1:
+                        await self.director.fuel_valve(engine, False)
+                    self.state.start_stage = "prepare"
+                    self.state.start_rest_until = t + 60.0
+                    self.state.start_stage_t = t
+                else:
+                    # Spooled but the combustion flag is unreliable in this model; treat stabilized rpm as the start.
+                    self.state.start_engine = 0
+                    self.state.start_stage = ""
+                    self.state.engine_start_retries = 0
+            return True
+        if stage == "auto":
+            if lit:
+                await self.director.starter(engine, False)
+                self.state.start_engine = 0
+                self.state.start_stage = ""
+                self.state.engine_start_retries = 0
+            elif elapsed > 35.0:
+                self._transition(AutonomousPhase.ERROR, t, "an engine failed to start")
+            return True
+        return True
+
+    async def _manage_apu_start(self, ctx: FlightContext, t: float) -> None:
+        """An airliner's APU and bleed before engine start, through the aircraft profile where it has its own buttons."""
+        systems = ctx.systems
+        if systems is None or not systems.jet:
+            return
+        if not self.state.apu_start_sent:
+            await self.director.apu_start()
+            self.state.apu_start_sent = True
+            self.state.apu_start_t = t
+        if not self.state.apu_bleed_sent and (systems.apu_pct >= 0.95 or t - self.state.apu_start_t > 18.0):
+            await self.director.apu_bleed(True)
+            self.state.apu_bleed_sent = True
+
     async def _preflight(self, ctx: FlightContext, t: float) -> None:
         own = ctx.own
         if not own.on_ground:
@@ -462,6 +660,7 @@ class FixedWingFlight:
         await self.director.pitot_heat(True)
         await self.director.yaw_damper(True)
         await self.director.parking_brake(True)
+        await self._manage_apu_start(ctx, t)
         if not await self._fuel_for_departure(ctx, t):
             return
         pushback = self._needs_pushback(ctx)
@@ -479,24 +678,35 @@ class FixedWingFlight:
                 elif t - self.state.shutdown_t > 30.0:
                     self._transition(AutonomousPhase.ERROR, t, "the engines did not shut down for pushback")
                     return
+                elif t - self.state.shutdown_t > 8.0:
+                    kind = int(getattr(systems, "engine_type", -1) or -1) if systems is not None else -1
+                    if kind in (0, 5):
+                        await self.director.throttle(0.0)
+                        await self.director.mixture(0.0)
                 self.state.detail = "shutting down for pushback"
                 return
             self._transition(AutonomousPhase.PUSHBACK, t, "ready for pushback")
             return
         if not own.engine_running:
             if t - self.state.phase_t > 2.0 and not self.state.engine_start_sent:
-                await self.director.engine_start()
+                await self._prepare_engine_start(ctx)
+                if not await self._run_engine_start(ctx, t):
+                    await self.director.engine_start()
                 self.state.engine_start_sent = True
                 self.state.engine_start_t = t
-            elif self.state.engine_start_sent and t - self.state.engine_start_t > 25.0:
-                # The first command can be swallowed by a model still loading its electrical system. Try sparingly;
-                # repeated AUTO_STARTs are a toggle on some aircraft, not a held starter.
-                if self.state.engine_start_retries >= 2:
-                    self._transition(AutonomousPhase.ERROR, t, "the engines did not start")
+            elif self.state.engine_start_sent:
+                if await self._run_engine_start(ctx, t):
+                    self.state.detail = "starting the engines"
                     return
-                self.state.engine_start_retries += 1
-                self.state.engine_start_sent = False
-                self.state.engine_start_t = t
+                if t - self.state.engine_start_t > 35.0:
+                    # The first command can be swallowed by a model still loading its electrical system. Try sparingly;
+                    # repeated AUTO_STARTs are a toggle on some aircraft, not a held starter.
+                    if self.state.engine_start_retries >= 2:
+                        self._transition(AutonomousPhase.ERROR, t, "the engines did not start")
+                        return
+                    self.state.engine_start_retries += 1
+                    self.state.engine_start_sent = False
+                    self.state.engine_start_t = t
             self.state.detail = "starting the engines"
             return
         await self.director.throttle(0.0)
@@ -686,10 +896,15 @@ class FixedWingFlight:
             await self.director.throttle(0.0)
             await self.director.parking_brake(True)
             if not self.state.engine_start_sent:
-                await self.director.engine_start()
+                await self._prepare_engine_start(ctx)
+                if not await self._run_engine_start(ctx, t):
+                    await self.director.engine_start()
                 self.state.engine_start_sent = True
                 self.state.engine_start_t = t
-            elif t - self.state.engine_start_t > 25.0:
+            elif await self._run_engine_start(ctx, t):
+                self.state.detail = "starting the engines after pushback"
+                return
+            elif t - self.state.engine_start_t > 35.0:
                 if self.state.engine_start_retries >= 2:
                     self._transition(AutonomousPhase.ERROR, t, "the engines did not start after pushback")
                     return
@@ -873,6 +1088,18 @@ class FixedWingFlight:
                 await self.director.elevator(0.0, t)
                 self._transition(AutonomousPhase.CLIMB, t, "positive climb")
 
+    def _takeoff_required_m(self, ctx: FlightContext, elevation_ft: float = 0.0) -> float:
+        """The type's takeoff roll corrected for density altitude, with the same 15% planning margin throughout."""
+        base = self.perf.takeoff_m * 1.15 if self.perf.takeoff_m else 0.0
+        if not base:
+            return 0.0
+        own = ctx.own
+        pressure_ft = elevation_ft + max(-1000.0, (29.92 - (own.altimeter_setting_inhg or own.altimeter_inhg or 29.92)) * 1000.0)
+        isa_c = 15.0 - 0.001981 * pressure_ft
+        oat = own.temperature_c if own.temperature_c is not None else isa_c
+        density_ft = pressure_ft + 120.0 * (oat - isa_c)
+        return base * max(1.0, 1.0 + max(0.0, density_ft) * 0.00008)
+
     def _route_target(self, ctx: FlightContext) -> tuple[float, float, str, int] | None:
         flight = self._flight(ctx)
         if flight is None or not flight.destination:
@@ -896,6 +1123,11 @@ class FixedWingFlight:
             return geo.airport.lat, geo.airport.lon, flight.destination, 0
         return None
 
+    def _hold_heading(self, ctx: FlightContext, hold, t: float) -> float:
+        """The next holding-pattern heading, shared with rotorcraft so both fly the same timed racetrack."""
+        from localtc.autofly.holds import timed_hold_heading
+        return timed_hold_heading(self.state, ctx.own, hold, t)
+
     def _targets(self, ctx: FlightContext, phase: AutonomousPhase) -> tuple[float, float, float, tuple[float, float, str, int] | None]:
         a = self._assignments(ctx)
         cruise = self._cruise(ctx)
@@ -905,7 +1137,7 @@ class FixedWingFlight:
             # levelling at the cruise altitude until the last minute. ATC's lower assignment wins the moment it exists.
             flight = self._flight(ctx)
             geo = self._geometry(ctx, flight.destination if flight is not None else None)
-            field_elev = geo.airport.elev_ft if geo is not None else 0.0
+            field_elev = getattr(getattr(geo, "airport", None), "elev_ft", 0.0)
             profile = field_elev + max(3000.0, self._destination_distance(ctx) / TOD_NM_PER_1000FT * 1000.0)
             altitude = min(cruise, profile)
         speed = float(a.speed_kt or 0) if a is not None else 0.0
@@ -913,6 +1145,11 @@ class FixedWingFlight:
             speed = {AutonomousPhase.CLIMB: self.perf.climb_kt, AutonomousPhase.CRUISE: self.perf.cruise_kt,
                      AutonomousPhase.DESCENT: min(self.perf.cruise_kt, 240.0),
                      AutonomousPhase.APPROACH: self.perf.approach_kt}.get(phase, self.perf.cruise_kt)
+        systems = ctx.systems
+        if systems is not None and phase in (AutonomousPhase.CLIMB, AutonomousPhase.CRUISE, AutonomousPhase.DESCENT):
+            # Turbulence penetration is a speed reduction before the airframe's G envelope becomes the problem.
+            if systems.g_force < 0.65 or systems.g_force > 1.35:
+                speed = min(speed, max(self.perf.approach_kt + 20.0, self.perf.cruise_kt * 0.75))
         target = self._route_target(ctx)
         if target is not None and target[3] > 0 and not (a is not None and a.altitude_ft):
             # The filed SID/STAR/profile altitude is the autonomous vertical path unless the controller clears
@@ -921,7 +1158,34 @@ class FixedWingFlight:
         heading = float(a.heading) if a is not None and a.heading is not None else -1.0
         if heading < 0.0 and target is not None:
             heading = bearing_deg(ctx.own.lat, ctx.own.lon, target[0], target[1])
+            heading = self._weather_deviation_heading(ctx, heading, target)
         return altitude, speed, heading, target
+
+    def _weather_deviation_heading(self, ctx: FlightContext, heading: float, target) -> float:
+        """An approved weather deviation, as a parallel offset from the direct-to-fix course.
+
+        ATC's amendment carries the side and angle and the fix to rejoin at. Inside the last fifteen miles the
+        deviation is spent and the direct course is flown; a controller's explicit vector always overrides it.
+        """
+        if target is None or ctx.engine is None or (self._assignments(ctx) is not None and self._assignments(ctx).heading is not None):
+            return heading
+        amendments = getattr(ctx.engine, "amendments", ())
+        deviation = next((a for a in reversed(amendments)
+                          if getattr(a, "kind", "") == "deviation" and getattr(a, "state", "") == "active"), None)
+        if deviation is None:
+            return heading
+        if deviation.fix and target[2].upper() != deviation.fix.upper() and haversine_nm(ctx.own.lat, ctx.own.lon, target[0], target[1]) < 20.0:
+            return heading
+        if haversine_nm(ctx.own.lat, ctx.own.lon, target[0], target[1]) < 15.0:
+            return heading
+        degrees = float(deviation.degrees or 20)
+        if deviation.side == "left":
+            return (heading - degrees) % 360.0
+        if deviation.side == "either":
+            # The approval is either side. Without a hazard polygon in the aircraft controller, right is the
+            # consistent procedural deviation rather than a random side changing with noise.
+            return (heading + degrees) % 360.0
+        return (heading + degrees) % 360.0
 
     def _traffic_avoidance(self, ctx: FlightContext) -> tuple[float, float, str]:
         """A small see-and-avoid deviation: (heading offset, speed offset, what for).
@@ -1024,12 +1288,21 @@ class FixedWingFlight:
         own = ctx.own
         altitude, speed, heading, _target = self._targets(ctx, phase)
         a = self._assignments(ctx)
+        hold = getattr(ctx.engine, "hold", None) if ctx.engine is not None else None
+        holding_active = hold is not None and getattr(hold, "state", "") in ("cleared", "entering", "holding")
+        if holding_active:
+            heading = self._hold_heading(ctx, hold, t)
+            altitude = float(hold.altitude_ft or altitude)
+            speed = min(speed, float(getattr(hold, "tas_kt", 0.0) or speed))
+            self.state.detail = f"holding at {hold.fix}"
+        elif self.state.hold_segment:
+            self.state.hold_segment = ""
         avoid_hdg, avoid_speed, avoid_why = self._traffic_avoidance(ctx)
         if avoid_hdg or avoid_speed:
             heading = (heading + avoid_hdg) % 360.0
             speed = max(self.perf.approach_kt, speed + avoid_speed)
             self.state.detail = avoid_why
-        elif (not (a is not None and a.heading is not None)) and own.gs_kt > 40.0 and own.track_true_deg:
+        elif not holding_active and (not (a is not None and a.heading is not None)) and own.gs_kt > 40.0 and own.track_true_deg:
             # Route legs are courses, not headings. Correct for drift a little at a time; a vector assigned by ATC
             # remains a heading exactly as the controller means it. A collision deviation is a heading, not a course.
             drift = clamp(signed_diff(heading, own.track_true_deg) * 0.65, -25.0, 25.0)
@@ -1121,7 +1394,7 @@ class FixedWingFlight:
         a = self._assignments(ctx)
         ident = a.arrival_runway if a is not None else None
         end = geo.end(ident) if ident else None
-        required = self.perf.takeoff_m * 0.85 if self.perf.takeoff_m else 0.0
+        required = self._takeoff_required_m(ctx, geo.airport.elev_ft if geo is not None else 0.0) * 0.75
         if end is not None and required and getattr(end.runway.runway, "length_m", 0.0) < required:
             # A clearance onto pavement the aircraft cannot use is not a safer answer than refusing the approach.
             self.state.detail = f"runway {end.ident} is too short for this aircraft"
@@ -1134,6 +1407,90 @@ class FixedWingFlight:
         self.state.approach_end = end
         return end
 
+    def _select_procedure(self, ctx: FlightContext, end: RunwayEndGeometry) -> list[tuple[float, float, str]]:
+        """The cleared instrument procedure's transition/final fixes from the sim's navdata, or none.
+
+        The airport cache carries which procedures exist; ``ApproachesData`` carries where their fixes actually are.
+        A visual clearance deliberately has no procedure here. When the navdata has no transition for the aircraft's
+        position, the final legs still beat an invented straight line drawn without reference to the published path.
+        """
+        a = self._assignments(ctx)
+        display = (a.approach or "") if a is not None else ""
+        if not display or "VISUAL" in display.upper():
+            return []
+        from localtc.atc_core.values import Approach
+
+        wanted = Approach.parse(display)
+        if wanted is None or wanted.circling and not wanted.runway:
+            return []
+        flight = self._flight(ctx)
+        routes = getattr(ctx.engine, "_approach_routes", {}).get((flight.destination or "").upper(), ())             if ctx.engine is not None and flight is not None else ()
+        if not routes:
+            return []
+        families = {
+            "ILS": ("ils",), "LOC": ("localizer",), "LOC/DME": ("localizer",), "LDA": ("lda",), "SDF": ("sdf",),
+            "LOC BC": ("backcourse",), "RNAV": ("rnav", "gps"), "RNP": ("rnav",), "VOR": ("vor", "vordme"),
+            "VOR/DME": ("vordme", "vor"), "NDB": ("ndb", "ndbdme"), "NDB/DME": ("ndbdme", "ndb"),
+        }
+        family = families.get(wanted.kind.upper(), (wanted.kind.lower(),))
+        runway = (wanted.runway or end.ident).upper()
+        matches = [r for r in routes if r.kind in family and (not r.runway or r.runway.upper() == runway)]
+        if wanted.suffix:
+            exact = [r for r in matches if not r.suffix or r.suffix.upper() == wanted.suffix.upper()]
+            matches = exact or matches
+        if not matches:
+            return []
+        route = matches[0]
+        own = ctx.own
+        best: list = []
+        best_score = math.inf
+        for transition in route.transitions:
+            points = [f for f in transition if f.lat is not None and f.lon is not None]
+            if not points:
+                continue
+            score = haversine_nm(own.lat, own.lon, points[0].lat, points[0].lon)
+            if score < best_score:
+                best, best_score = points, score
+        final = [f for f in route.final if f.lat is not None and f.lon is not None]
+        chosen = list(best) if best and best_score < 45.0 else []
+        if final and (not chosen or chosen[-1].ident != final[0].ident):
+            chosen.extend(final)
+        elif final:
+            chosen.extend(final[1:])
+        out, seen = [], set()
+        for fix in chosen:
+            key = (round(fix.lat, 5), round(fix.lon, 5), fix.ident)
+            if key not in seen:
+                seen.add(key)
+                out.append((fix.lat, fix.lon, fix.ident))
+        return out
+
+    def _procedure_target(self, ctx: FlightContext, end: RunwayEndGeometry) -> tuple[float, float, str] | None:
+        """The next unpublished-shape fix of the cleared procedure, advanced as the aircraft reaches it."""
+        a = self._assignments(ctx)
+        key = "|".join(((a.approach or "") if a is not None else "", end.ident))
+        if key != self.state.procedure_key:
+            self.state.procedure_key = key
+            self.state.procedure_points = self._select_procedure(ctx, end)
+            self.state.procedure_index = 0
+            if self.state.procedure_points:
+                # Join at the nearest point still useful rather than unconditionally backtracking to the IAF.
+                self.state.procedure_index = min(
+                    range(len(self.state.procedure_points)),
+                    key=lambda i: haversine_nm(ctx.own.lat, ctx.own.lon, *self.state.procedure_points[i][:2]))
+        points = self.state.procedure_points
+        while self.state.procedure_index < len(points) - 1:
+            lat, lon, _ident = points[self.state.procedure_index]
+            if haversine_nm(ctx.own.lat, ctx.own.lon, lat, lon) > 1.2:
+                break
+            self.state.procedure_index += 1
+        if self.state.procedure_index >= len(points):
+            return None
+        lat, lon, ident = points[self.state.procedure_index]
+        # The final legs end at the runway/missed-approach point. Once there the centreline controller owns the aircraft.
+        dist_final = haversine_nm(ctx.own.lat, ctx.own.lon, lat, lon)
+        return (lat, lon, ident) if dist_final > 0.25 else None
+
     def _final_geometry(self, geo: AirportGeometry, end: RunwayEndGeometry, own) -> tuple[float, float]:
         xy = geo.xy(own.lat, own.lon)
         ux, uy = unit(end.heading_true)
@@ -1141,6 +1498,153 @@ class FixedWingFlight:
         along = dx * ux + dy * uy  # negative before the threshold, meters
         across = dx * uy - dy * ux  # right of the final, meters
         return along, across
+
+    @staticmethod
+    def _circle_clearance(ctx: FlightContext):
+        from localtc.atc_core.values import Approach
+
+        a = ctx.engine.state.assignments if ctx.engine is not None else None
+        approach = Approach.parse((a.approach or "") if a is not None else "")
+        return approach if approach is not None and approach.circling else None
+
+    def _build_circle(self, ctx: FlightContext, geo: AirportGeometry, end: RunwayEndGeometry,
+                      approach) -> list[tuple[float, float]]:
+        """A protected visual rectangle to the landing runway, as lat/lon vertices.
+
+        Simulator navdata does not carry the charted visual manoeuvring area. This is the generic circling circuit:
+        the side ATC restricted (or the side the aircraft is already on), downwind inside the category area, a
+        shallow base-to-final intercept, then the landing runway centreline.
+        """
+        ux, uy = unit(end.heading_true)
+        rx, ry = uy, -ux  # right of the landing direction in the local east/north frame
+        tx, ty = end.threshold
+        own_xy = geo.xy(ctx.own.lat, ctx.own.lon)
+        dx, dy = own_xy[0] - tx, own_xy[1] - ty
+        across = dx * uy - dy * ux
+        side_sign = 1.0 if across >= 0.0 else -1.0
+        if approach.circle_pattern == "left":
+            side_sign = -1.0
+        elif approach.circle_pattern == "right":
+            side_sign = 1.0
+        bearing = {"north": 0.0, "east": 90.0, "south": 180.0, "west": 270.0}.get(approach.circle_side)
+        if bearing is not None:
+            side_sign = 1.0 if math.sin(math.radians(bearing - end.heading_true)) > 0.0 else -1.0
+        vat = self.perf.touchdown_kt or self.perf.approach_kt
+        radius_nm = 1.3 if vat <= 90.0 else 1.7 if vat <= 120.0 else 2.7 if vat <= 140.0 else 3.6
+        offset_m = min(1.0 * 1852.0, radius_nm * 0.7 * 1852.0)
+        base_out_m = min(3.0 * 1852.0, max(2.2 * 1852.0, (radius_nm + 0.9) * 1852.0))
+        downwind_m = min(2.5 * 1852.0, max(1.0 * 1852.0, (radius_nm - 0.2) * 1852.0))
+
+        def point(along_m: float, side_m: float) -> tuple[float, float]:
+            # Positive along is beyond the threshold in the landing direction; negative is out on final.
+            xy = (tx + ux * along_m + rx * side_m, ty + uy * along_m + ry * side_m)
+            return geo.frame.to_latlon(*xy)
+
+        return [point(downwind_m, side_sign * offset_m),
+                point(-base_out_m - 2.0 * 1852.0, side_sign * offset_m * 0.5),
+                point(-base_out_m, 0.0),
+                point(0.0, 0.0)]
+
+    def _circle_target(self, ctx: FlightContext, t: float) -> tuple[float, float] | None:
+        """The active circling vertex; sequence it when reached, passed abeam, or clearly inside the turn circle."""
+        path = self.state.circle_points
+        if not path:
+            return None
+        idx = min(self.state.circle_index, len(path) - 1)
+        target = path[idx]
+        dist = haversine_nm(ctx.own.lat, ctx.own.lon, *target)
+        if idx != getattr(self, "_last_circle_index", None):
+            self._last_circle_index = idx
+            self.state.circle_segment_t = t
+        elapsed = t - self.state.circle_segment_t
+        if elapsed > 12.0 and dist < 0.45:
+            idx += 1
+        elif elapsed > 12.0 and dist < 1.4:
+            bearing = bearing_deg(ctx.own.lat, ctx.own.lon, *target)
+            if abs(signed_diff(bearing, ctx.own.track_true_deg or ctx.own.hdg_true)) > 100.0:
+                idx += 1
+        elif elapsed > 110.0:
+            idx += 1
+        if idx != self.state.circle_index:
+            self.state.circle_index = min(idx, len(path) - 1)
+            self.state.circle_segment_t = t
+        return path[self.state.circle_index]
+
+    def _approach_minima(self, ctx: FlightContext) -> tuple[float, float]:
+        """Height above touchdown and required visibility for the cleared approach, as ATC's own minima tables define them."""
+        from localtc.atc_core.airport.approaches import CIRCLING, MINIMA
+        from localtc.atc_core.values import Approach
+
+        a = self._assignments(ctx)
+        display = (a.approach or "") if a is not None else ""
+        approach = Approach.parse(display)
+        if approach is None or approach.kind == "VISUAL":
+            return 0.0, 0.0
+        if approach.circling:
+            vat = self.perf.touchdown_kt or self.perf.approach_kt
+            cat = "A" if vat <= 90.0 else "B" if vat <= 120.0 else "C" if vat <= 140.0 else "D"
+            minima = CIRCLING[cat]
+        else:
+            key = (approach.minima or approach.kind).upper()
+            minima = MINIMA.get(key) or MINIMA.get(approach.kind.upper()) or MINIMA["ILS"]
+        return float(minima.height_ft), float(minima.visibility_sm)
+
+    @staticmethod
+    def _runway_environment_visible(ctx: FlightContext, visibility_sm: float) -> bool:
+        """Whether the aircraft's own weather sample can plausibly be visual reference at minima.
+
+        There is no machine-readable "runway in sight". In cloud at the decision point is never it; visibility is
+        measured at the aircraft and unknown visibility is treated as adequate, as the rest of LocalTC's weather logic does.
+        """
+        own = ctx.own
+        if own.in_cloud:
+            return False
+        if visibility_sm and own.visibility_m is not None and own.visibility_m / 1609.344 < visibility_sm:
+            return False
+        return True
+
+    async def _ils_navaid(self, ctx: FlightContext, end: RunwayEndGeometry, t: float) -> object | None:
+        """The runway's localizer facility, fetched from navdata and tuned on NAV1 once.
+
+        Geometric final guidance remains the fallback. The autopilot's own APR/LOC modes are used only when the
+        radio readback proves NAV1 is on this runway's facility; otherwise a stale frequency's needles would be
+        more dangerous than no needles at all.
+        """
+        if not end.ils_ident:
+            return None
+        a = self._assignments(ctx)
+        display = (a.approach or "") if a is not None else ""
+        if display and not any(word in display.upper() for word in ("ILS", "LOC", "LDA", "SDF")):
+            return None
+        key = (end.ils_ident.upper(), end.ident.upper())
+        navaids = ctx.navaids or {}
+        nav = navaids.get(key) or navaids.get((end.ils_ident.upper(), ""))
+        if nav is not None and nav.freq_mhz:
+            tuned = float(getattr(ctx.systems, "nav1_mhz", 0.0) or 0.0) if ctx.systems is not None else 0.0
+            if abs(tuned - nav.freq_mhz) > 0.005 and t - self.state.nav_tune_t >= 10.0:
+                await self.director.nav1(nav.freq_mhz)
+                self.state.nav_tune_t = t
+                self.state.nav_tuned = key[0] + key[1]
+            return nav
+        if t - self.state.navaid_requested.get(key, -1e9) >= 10.0:
+            self.state.navaid_requested[key] = t
+            from localtc.sim_api.commands import RequestNavaid
+
+            await self.director.send_command(RequestNavaid(ident=end.ils_ident.upper(), region=end.ils_region,
+                                                           kind="vor", runway=end.ident))
+        return None
+
+    @staticmethod
+    def _ils_ready(ctx: FlightContext, nav: object | None) -> tuple[bool, bool]:
+        """(localizer, glideslope) trustworthy on the tuned station."""
+        if nav is None or ctx.systems is None or not nav.freq_mhz:
+            return False, False
+        tuned = float(getattr(ctx.systems, "nav1_mhz", 0.0) or 0.0)
+        if not tuned or abs(tuned - nav.freq_mhz) > 0.005:
+            return False, False
+        loc = bool(ctx.systems.loc_received)
+        gs = bool(ctx.systems.gs_received)
+        return loc, gs
 
     async def _approach(self, ctx: FlightContext, t: float, dt: float) -> None:
         own = ctx.own
@@ -1150,11 +1654,61 @@ class FixedWingFlight:
         if geo is None or end is None:
             self.state.detail = "waiting for destination runway data"
             return
-        along, across = self._final_geometry(geo, end, own)
+        circle = self._circle_clearance(ctx)
+        guidance_end = end
+        if circle is not None and not self.state.circle_done and circle.runway:
+            guidance_end = geo.end(circle.runway) or end
+        along, across = self._final_geometry(geo, guidance_end, own)
         dist_m = max(100.0, -along)
-        # Join a 7 nm final. Outside it, fly to the intercept; inside it, track the centreline.
+        runway_elev0 = end.runway.runway.elev_ft or geo.airport.elev_ft
+        circle_minima_h, _circle_minima_vis = self._approach_minima(ctx)
+        if circle is not None and not self.state.circle_active and not self.state.circle_done:
+            height0 = own.alt_indicated_ft - runway_elev0
+            near_circle = dist_m < 3.0 * 1852.0 and height0 <= circle_minima_h + 100.0
+            if near_circle or dist_m < 1.5 * 1852.0:
+                self.state.circle_active = True
+                self.state.circle_points = self._build_circle(ctx, geo, end, circle)
+                self.state.circle_index = 0
+                # The rectangle is charted in the landing runway's frame, but the aeroplane reaches the manoeuvre
+                # where it reaches it. Join at the latest vertex still broadly ahead rather than flying back to
+                # vertex zero and making a fifteen-mile rectangle out of a visual circle.
+                track0 = own.track_true_deg or own.hdg_true
+                best = 0
+                for i in range(1, max(1, len(self.state.circle_points) - 1)):
+                    bearing = bearing_deg(own.lat, own.lon, *self.state.circle_points[i])
+                    if abs(signed_diff(bearing, track0)) <= 120.0:
+                        best = i
+                self.state.circle_index = max(0, best - 1)
+                self.state.circle_segment_t = t
+        navaid = await self._ils_navaid(ctx, guidance_end, t)
+        loc_live, gs_live = self._ils_ready(ctx, navaid)
+        a0 = self._assignments(ctx)
+        approach_name = ((a0.approach or "") if a0 is not None else "").upper()
+        back_course = "BC" in approach_name or "BACK" in approach_name
+        localizer_approach = not back_course and (any(word in approach_name for word in ("ILS", "LOC", "LDA", "SDF"))
+                                                  or not approach_name)
+        precision_ils = "ILS" in approach_name or (navaid is not None and getattr(navaid, "kind", "") == "ils")
+        coupled_ils = precision_ils and loc_live and gs_live and localizer_approach
+        coupled_loc = (not coupled_ils) and loc_live and localizer_approach
+        # Join a 7 nm final. A published transition/final in navdata is flown first; outside it, fly to the
+        # intercept; inside it, track the centreline.
         intercept_m = 7.0 * 1852.0
-        if along < -intercept_m * 1.15 or abs(across) > 5000.0:
+        procedure = self._procedure_target(ctx, guidance_end)
+        circle_target = self._circle_target(ctx, t) if self.state.circle_active else None
+        if circle_target is not None:
+            heading = bearing_deg(own.lat, own.lon, *circle_target)
+            self.state.detail = "circling to land"
+            # Once the base-to-final vertex is reached and the landing final is genuinely joined, the normal
+            # centreline/path controller sees the landing runway home. Merely crossing the line while turning is not final.
+            land_along, land_across = self._final_geometry(geo, end, own)
+            if self.state.circle_index >= len(self.state.circle_points) - 2 and land_along < -500.0                     and abs(land_across) < 1500.0                     and abs(signed_diff(end.heading_true, own.track_true_deg or own.hdg_true)) < 45.0                     and abs(own.bank_deg) < 15.0:
+                self.state.circle_active = False
+                self.state.circle_done = True
+                self.state.circle_points = []
+        elif procedure is not None and (along < -intercept_m * 0.75 or abs(across) > 1500.0):
+            heading = bearing_deg(own.lat, own.lon, procedure[0], procedure[1])
+            self.state.detail = f"flying the procedure to {procedure[2]}"
+        elif along < -intercept_m * 1.15 or abs(across) > 5000.0:
             ux, uy = unit(end.heading_true)
             point = (end.threshold[0] - ux * intercept_m, end.threshold[1] - uy * intercept_m)
             lat, lon = geo.frame.to_latlon(*point)
@@ -1170,17 +1724,43 @@ class FixedWingFlight:
         a = self._assignments(ctx)
         cleared_alt = float(a.altitude_ft or 0) if a is not None else 0.0
         altitude = max(path_alt, cleared_alt) if cleared_alt and along < -intercept_m else path_alt
+        loc_dev = abs(ctx.systems.loc_deviation) if ctx.systems is not None else 127
+        track = own.track_true_deg or own.hdg_true
+        established = (loc_live and loc_dev <= 45) or (loc_live and abs(across) < 1500.0
+                                                          and abs(signed_diff(end.heading_true, track)) < 35.0)
+        vectored = a is not None and a.heading is not None
+        if vectored and localizer_approach and not established and along < -1.0:
+            # On a vectored ILS the cleared altitude is kept until the localizer is actually established; only then
+            # does the glideslope/path become the vertical reference. This is the difference between an ILS intercept
+            # and simply descending on a computed line whenever final is ahead.
+            if not self.state.intercept_altitude_ft:
+                self.state.intercept_altitude_ft = max(cleared_alt, own.alt_indicated_ft)
+            altitude = max(altitude, self.state.intercept_altitude_ft)
+        if self.state.circle_active:
+            # A circle is visual manoeuvring at its MDA, not a continued descent on the instrument final.
+            altitude = max(altitude, runway_elev0 + circle_minima_h)
         vapp = self.perf.touchdown_kt or self.perf.approach_kt
         speed = vapp + (15.0 if dist_m > 5.0 * 1852.0 else 5.0)
         if dist_m < 10 * 1852.0 and self.perf.flap_max_kt:
             # The aircraft's published flap-extension ceiling is a hard limit, not a target to notice after the fact.
             speed = max(vapp, min(speed, self.perf.flap_max_kt - 5.0))
         if ctx.use_autopilot and not self.state.manual_flight:
-            await self.director.heading(heading)
-            await self.director.altitude(max(runway_elev + 400.0, altitude))
+            if coupled_ils:
+                # True ILS execution: the tuned localizer/glideslope owns lateral and vertical guidance. Speed is
+                # still ours; rewriting heading or vertical speed here would fight the mode the needles are flying.
+                await self.director.approach_mode()
+                self.state.detail = "coupled to the ILS"
+            elif coupled_loc:
+                # A localizer/LDA/SDF has no safe vertical needle: LOC/NAV laterally, the computed path vertically.
+                await self.director.nav_mode()
+                self.state.detail = "coupled to the localizer"
+            else:
+                await self.director.heading(heading)
             await self.director.speed(speed)
-            want_vs = clamp((altitude - own.alt_indicated_ft) * 4.0, -1300.0, 500.0)
-            await self.director.vertical_speed(want_vs)
+            if not coupled_ils:
+                await self.director.altitude(max(runway_elev + 400.0, altitude))
+                want_vs = clamp((altitude - own.alt_indicated_ft) * 4.0, -1300.0, 500.0)
+                await self.director.vertical_speed(want_vs)
             if ctx.systems is not None and not ctx.systems.athr_armed:
                 lever = self.throttle_pid.update(speed - own.ias_kt, dt, measurement=own.ias_kt)
                 await self.director.throttle(lever)
@@ -1212,17 +1792,22 @@ class FixedWingFlight:
             await self.director.landing_lights(True)
             self.state.configured = "landing"
 
+        minima_h, minima_vis = self._approach_minima(ctx)
+        height_above_runway = own.alt_indicated_ft - runway_elev
+        at_minima = minima_h and dist_m < 2.8 * 1852.0 and height_above_runway <= minima_h + 25.0
+        no_visual = at_minima and not self._runway_environment_visible(ctx, minima_vis)
         unstable = own.alt_agl_ft < 1000.0 and (
             abs(across) > 260.0 or abs(own.alt_indicated_ft - path_alt) > 350.0 or own.ias_kt > vapp + 25.0)
         runway_traffic = self._runway_traffic(ctx, geo, end) if dist_m < 2.5 * 1852.0 and own.alt_agl_ft < 800.0 else None
         no_clearance = dist_m < 3.0 * 1852.0 and not clearance_ok(ctx.engine, "landing")
-        if unstable or no_clearance or runway_traffic is not None:
+        if unstable or no_clearance or runway_traffic is not None or no_visual:
             self.state.go_arounds += 1
             if callable(ctx.want):
                 ctx.want("go_around", t)
             self._transition(AutonomousPhase.GO_AROUND, t,
                              "runway occupied" if runway_traffic is not None
-                             else "no landing clearance" if no_clearance else "approach not stable")
+                             else "no landing clearance" if no_clearance
+                             else "no visual reference at minima" if no_visual else "approach not stable")
             return
         if own.alt_agl_ft < 80.0 or (ctx.systems is not None and 0.0 < ctx.systems.radio_height_ft < 70.0):
             self._transition(AutonomousPhase.LANDING, t, "flare")
@@ -1245,6 +1830,11 @@ class FixedWingFlight:
         if own.alt_agl_ft > 1200.0 and t - self.state.phase_t > 20.0:
             self.state.configured = ""
             self.state.missed_altitude_ft = 0.0
+            self.state.circle_active = False
+            self.state.circle_done = False
+            self.state.circle_points = []
+            self.state.circle_index = 0
+            self.state.intercept_altitude_ft = 0.0
             self._transition(AutonomousPhase.DESCENT, t, "going around for another approach")
 
     async def _landing(self, ctx: FlightContext, t: float, dt: float) -> None:
@@ -1368,6 +1958,15 @@ class FixedWingFlight:
             await self.director.engine_shutdown()
             self.state.shutdown_sent = True
         if ctx.own.engine_running:
+            kind = int(getattr(ctx.systems, "engine_type", -1) or -1) if ctx.systems is not None else -1
+            if t - self.state.phase_t > 8.0 and kind in (0, 5):
+                # Piston mixture and turboprop condition levers are the physical cutoff when a model's auto-shutdown
+                # command only moves the cockpit control without starving the engine.
+                await self.director.throttle(0.0)
+                await self.director.mixture(0.0)
+            if t - self.state.phase_t > 35.0:
+                self._transition(AutonomousPhase.ERROR, t, "the engines did not shut down")
+                return
             self.state.detail = "engines shutting down"
             return
         engines = int(getattr(ctx.systems, "engine_count", 0) or 1) if ctx.systems is not None else 1
@@ -1464,6 +2063,69 @@ class FixedWingFlight:
         self.state.approach_end = None
         self.state.configured = ""
         self.state.missed_altitude_ft = 0.0
+        self.state.procedure_key = ""
+        self.state.intercept_altitude_ft = 0.0
+        self.state.procedure_points = []
+        self.state.procedure_index = 0
+
+    async def _manage_upset(self, ctx: FlightContext, t: float) -> bool:
+        """Detect and fly an unusual-attitude/energy recovery; True while it owns the aircraft.
+
+        Normal phase logic resumes only after the detector's stabilization hysteresis clears. The controller writes
+        axes directly because a spiral or autopilot dropout is exactly the case where mode logic cannot be trusted.
+        """
+        own = ctx.own
+        systems = ctx.systems
+        if own.on_ground or self.state.phase in (AutonomousPhase.PREFLIGHT, AutonomousPhase.PUSHBACK,
+                                                 AutonomousPhase.TAXI_OUT, AutonomousPhase.HOLDING_SHORT,
+                                                 AutonomousPhase.LINE_UP, AutonomousPhase.TAKEOFF,
+                                                 AutonomousPhase.LANDING, AutonomousPhase.TAXI_IN,
+                                                 AutonomousPhase.PARKED, AutonomousPhase.SHUTDOWN,
+                                                 AutonomousPhase.COMPLETE, AutonomousPhase.ERROR):
+            self.state.upset.reset()
+            return False
+        stall = float(getattr(systems, "vs1_kt", 0.0) or 0.0) if systems is not None else 0.0
+        vmo = float(getattr(systems, "vmo_kt", 0.0) or 0.0) if systems is not None else 0.0
+        cfg = UpsetConfig(
+            is_jet=bool(getattr(systems, "jet", False)) if systems is not None else self.perf.jet,
+            stall_kt=stall or max(45.0, self.perf.approach_kt - 25.0),
+            vmo_kt=vmo or self.perf.cruise_kt * 1.2,
+            pos_g_limit=self.perf.pos_g or 3.5,
+            climb_pitch_deg=10.0,
+        )
+        sample = UpsetSample(
+            now=t, on_ground=own.on_ground, agl_ft=own.alt_agl_ft, ias_kt=own.ias_kt,
+            pitch_deg=own.pitch_deg, bank_deg=own.bank_deg, vs_fpm=own.vs_fpm,
+            phase=str(self.state.phase), autopilot=bool(systems and systems.ap_master),
+            ap_expected=ctx.use_autopilot and not self.state.manual_flight,
+            stall_warning=bool(systems and systems.stall_warning),
+            load_factor_g=(float(systems.g_force) if systems is not None else None),
+        )
+        active = monitor_upset(cfg, sample, self.state.upset)
+        if active is UpsetKind.NONE:
+            return False
+        if systems is not None and systems.ap_master:
+            await self.director.autopilot(False)
+        command = compute_upset_command(cfg, sample, self.state.upset)
+        await self.director.aileron(command.aileron, t)
+        await self.director.elevator(command.elevator, t)
+        await self.director.rudder(command.rudder, t)
+        if command.throttle is not None:
+            await self.director.throttle(command.throttle)
+        if command.spoilers:
+            await self.director.spoilers(True)
+        if command.retry_ap:
+            await self.director.autopilot(True)
+        names = {
+            UpsetKind.AP_DROPOUT: "autopilot dropped out; stabilizing",
+            UpsetKind.BANK_EXCESS: "recovering from excessive bank",
+            UpsetKind.NOSE_LOW_SPIRAL: "recovering from a nose-low spiral",
+            UpsetKind.NOSE_HIGH: "recovering from a nose-high upset",
+            UpsetKind.EXCESS_SINK: "recovering from excessive sink",
+            UpsetKind.OVERSPEED_DIVE: "recovering from an overspeed dive",
+        }
+        self.state.detail = names.get(active, "upset recovery")
+        return True
 
     async def tick(self, ctx: FlightContext) -> None:
         t = ctx.own.t
@@ -1477,6 +2139,8 @@ class FixedWingFlight:
         await self._manage_transponder(ctx, t)
         if self.state.phase is AutonomousPhase.INIT:
             self._transition(AutonomousPhase.PREFLIGHT, t, "preflight")
+        if await self._manage_upset(ctx, t):
+            return
         try:
             if self.state.phase is AutonomousPhase.PREFLIGHT:
                 await self._preflight(ctx, t)

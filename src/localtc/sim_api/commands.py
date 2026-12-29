@@ -35,6 +35,15 @@ class RequestArrival(SimCommand, tag="request_arrival"):
     name: str
 
 
+class RequestNavaid(SimCommand, tag="request_navaid"):
+    """Fetch a VOR/ILS/LOC or NDB's position, frequency and beam; answered with ``NavaidData``."""
+
+    ident: str
+    region: str = ""
+    kind: str = "vor"  # "vor" for a VHF navaid/localizer, "ndb" for an NDB
+    runway: str = ""  # a terminal localizer's runway, where the same airport has several
+
+
 class SetComFrequency(SimCommand, tag="set_com_frequency"):
     """Tune a COM radio's active frequency (the copilot changing frequencies)."""
 
@@ -232,6 +241,6 @@ class GroundMarks(SimCommand, tag="ground_marks"):
     marks: tuple[tuple[str, str, float, float, float], ...] = ()
 
 
-AnySimCommand = Union[RequestAirportData, RequestArrival, RequestApproaches, SetComFrequency, SelectRadio, SendSimEvent, SetSimVar, SetInputEvent, TurnKnob, NudgeVar, SetAiVar,
+AnySimCommand = Union[RequestAirportData, RequestArrival, RequestApproaches, RequestNavaid, SetComFrequency, SelectRadio, SendSimEvent, SetSimVar, SetInputEvent, TurnKnob, NudgeVar, SetAiVar,
                       ClickSequence, WatchVars, AiTrack, AiLights,
                       SpawnAiAircraft, SpawnVehicle, RemoveAiAircraft, EnumerateModels, GroundMarks]

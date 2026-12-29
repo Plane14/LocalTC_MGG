@@ -355,3 +355,29 @@ def test_x_plane_is_reached_on_127_0_0_1_never_localhost():
 
     assert api.XPlaneApi().host == "127.0.0.1" and api.HOST == "127.0.0.1"
     assert "localhost" not in inspect.getsource(api.running_here)
+
+
+def test_xplane_localizer_navaid_frequency_and_course(tmp_path):
+    from localtc.sim_bridge.xplane.cifp import NavData
+
+    data = tmp_path / "Custom Data"
+    data.mkdir()
+    (data / "earth_nav.dat").write_text(
+        "I\n1200 Version\n\n"
+        "4 47.100000 -122.200000 500 11030 25 269.500 ITST KTST 06L ILS-cat-I\n"
+        "99\n", encoding="utf-8")
+    nav = NavData(tmp_path)
+    assert nav.navaid("ITST") == (47.1, -122.2, 110.3, "ils", 269.5)
+
+
+def test_xplane_localizer_navaid_reads_version_1150_true_course(tmp_path):
+    from localtc.sim_bridge.xplane.cifp import NavData
+
+    data = tmp_path / "Custom Data"
+    data.mkdir()
+    (data / "earth_nav.dat").write_text(
+        "I\n1200 Version\n\n"
+        "4 47.100000 -122.200000 500 11030 25 268.000 269.500 ITST KTST 06L ILS-cat-I\n"
+        "99\n", encoding="utf-8")
+    nav = NavData(tmp_path)
+    assert nav.navaid("ITST") == (47.1, -122.2, 110.3, "ils", 269.5)

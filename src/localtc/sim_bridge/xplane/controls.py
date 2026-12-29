@@ -194,6 +194,66 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
             for write in (Write(ACT + "throttle_ratio", round(ratio, 4), i),
                           Write(ENGINE_USE, round(ratio, 4), i))
         ]
+    if name == "MIXTURE_SET":
+        ratio = max(0.0, min(1.0, value / 16383.0))
+        count = max(1, min(16, engine_count or 1))
+        return [Write(OVR + "override_mixture", 1)] + [
+            Write(ACT + "mixture_ratio", round(ratio, 4), i) for i in range(count)
+        ]
+    if name == "PROP_PITCH_SET":
+        ratio = max(0.0, min(1.0, value / 16383.0))
+        count = max(1, min(16, engine_count or 1))
+        # On a fixed-wing propeller this is the prop lever into X-Plane's governor. Helicopters never receive this
+        # event from the fixed-wing engine-start path; their collective uses the separate collective events below.
+        return [Write(OVR + "override_prop_pitch", 1)] + [
+            Write(ACT + "prop_ratio", round(ratio, 4), i) for i in range(count)
+        ]
+    if name.startswith("MIXTURE") and name.endswith("_SET") and name != "MIXTURE_SET":
+        try:
+            engine = int(name[len("MIXTURE"):-len("_SET")])
+        except ValueError:
+            return []
+        if not 1 <= engine <= 16:
+            return []
+        ratio = max(0.0, min(1.0, value / 16383.0))
+        return [Write(OVR + "override_mixture", 1), Write(ACT + "mixture_ratio", round(ratio, 4), engine - 1)]
+    if name.startswith("SET_FUEL_VALVE_ENG"):
+        try:
+            engine = int(name[len("SET_FUEL_VALVE_ENG"):])
+        except ValueError:
+            return []
+        if not 1 <= engine <= 16:
+            return []
+        # X-Plane's mixture/condition channel is the fuel shutoff as well as the piston mixture.
+        return [Write(OVR + "override_mixture", 1), Write(ACT + "mixture_ratio", 1.0 if value else 0.0, engine - 1)]
+    if name in ("MAGNETO_BOTH", "MAGNETO_OFF"):
+        count = max(1, min(16, engine_count or 1))
+        position = 3 if name == "MAGNETO_BOTH" else 0
+        return [Write(ACT + "ignition_key", position, i) for i in range(count)]
+    if (name.startswith("STARTER") and name.endswith("_SET")) or (name.startswith("SET_STARTER") and name.endswith("_HELD")):
+        try:
+            engine = int(name[len("STARTER"):-len("_SET")] if name.startswith("STARTER")
+                         else name[len("SET_STARTER"):-len("_HELD")])
+        except ValueError:
+            return []
+        if not 1 <= engine <= 16:
+            return []
+        index = engine - 1
+        if value:
+            # The ignition key is spring-loaded at 4 (start); the numbered engage command covers the first crank.
+            writes = [Write(ACT + "ignition_key", 4, index)]
+            if engine <= 8:
+                writes.append(Press(f"sim/starters/engage_starter_{engine}"))
+            return writes
+        return [Write(ACT + "ignition_key", 3, index)]
+    if name in ("STARTER_SET", "TOGGLE_ALL_STARTERS"):
+        count = max(1, min(16, engine_count or 1))
+        if name == "TOGGLE_ALL_STARTERS" or value:
+            return [Write(ACT + "ignition_key", 4, i) for i in range(count)] + [Press("sim/engines/engage_starters")]
+        return [Write(ACT + "ignition_key", 3, i) for i in range(count)]
+    if name == "NAV1_RADIO_SET_HZ":
+        # X-Plane's nav actuator is MHz times 100 (11030 is 110.30 MHz).
+        return [Write("sim/cockpit2/radios/actuators/nav1_frequency_hz", int(round(value / 10000.0)))]
     if name == "AXIS_COLLECTIVE_SET":
         # The axis form is signed joystick travel; the named forms below are documented unipolar lever travel.
         ratio = max(0.0, min(1.0, (value + 16383.0) / 32766.0))

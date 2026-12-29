@@ -59,7 +59,7 @@ def test_event_tags_are_stable():
     assert sorted(t.__struct_config__.tag for t in BUS_EVENT_TYPES) == [
         "ai_ground", "ai_object_assigned", "ai_parked_by_sim", "aircraft_identity", "aircraft_input_events", "aircraft_systems", "aircraft_vars", "airport_data", "approaches_data", "arrival_data", "atc_alert", "atc_decision", "atc_operations", "atc_thinking",
         "atc_transmission", "atis_broadcast", "atis_report", "autonomous_status", "cabin_incident", "cabin_sound", "cabin_speech", "checklist_state", "connection_status", "copilot_event", "crew_action", "crew_speech", "departures_data", "flight_arrived", "ground_status",
-        "intercom_heard", "intercom_pressed", "intercom_released", "llm_exchange", "local_traffic_flights", "model_list", "nearby_airports", "notices_report",
+        "intercom_heard", "intercom_pressed", "intercom_released", "llm_exchange", "local_traffic_flights", "model_list", "navaid_data", "nearby_airports", "notices_report",
         "online_atc", "ops_snapshot",
         "ownship_state", "phase_changed", "pilot_reports", "ptt_pressed", "ptt_released", "radio_chatter", "radio_tuned", "ramp_speech", "readback_evaluated",
         "sim_frame_rate", "sim_lifecycle", "terrain_grid", "traffic_control_status", "traffic_details", "traffic_identity", "traffic_snapshot", "transcript", "turnaround_state", "weather_report",
@@ -106,3 +106,20 @@ def test_clocks():
     stream.advance(5.0)
     stream.advance(3.0)
     assert stream.now() == 5.0
+
+
+def test_msfs_navaid_facility_payload_decode():
+    import struct
+
+    from localtc.sim_bridge.navaids import NavaidAssembler
+    from localtc.sim_bridge.protocol import FacilityData
+
+    payload = struct.pack("<ddIiff", 47.1, -122.2, 110300000, 6, 269.5, 3.0)
+    assembler = NavaidAssembler("ITST", "K1", "vor", "06L")
+    assembler.add(FacilityData(request_id=1, unique_id=0, parent_id=0, type=0, item_index=0, list_size=1, payload=payload, payload_bool8=payload, item_index_bool8=0, list_size_bool8=1))
+    nav = assembler.build(5.0)
+    assert nav.kind == "ils"
+    assert nav.freq_mhz == 110.3
+    assert nav.localizer_true == 269.5
+    assert nav.glide_slope_deg == 3.0
+    assert nav.runway == "06L"

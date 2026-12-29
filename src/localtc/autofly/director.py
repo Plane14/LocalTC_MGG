@@ -11,6 +11,9 @@ import logging
 import time
 from collections.abc import Awaitable, Callable
 
+from localtc.crew.actions import Cockpit, Plan, plan
+from localtc.crew.commands import Command
+from localtc.crew.profiles import Profile
 from localtc.sim_api import SendSimEvent, SetSimVar, SimCommand
 
 log = logging.getLogger(__name__)
@@ -43,6 +46,39 @@ class FlightDirector:
         self._sent: dict[tuple[str, int], int] = {}
         self._var_sent: dict[str, float] = {}
         self._mode_sent_t: dict[str, float] = {}
+        self.profile = Profile()
+        self.aircraft_vars: dict[str, float] = {}
+        self.own = None
+        self.systems = None
+        self._profile_action_t: dict[tuple[str, str, str], float] = {}
+
+    async def send_command(self, command: SimCommand) -> None:
+        """A bridge command that is not one of the director's standard key events (a profile's clickspots or knobs)."""
+        await self._send_command(command)
+
+    def observe(self, own, systems) -> None:
+        """The state a profile-aware action is planned against this tick."""
+        self.own = own
+        self.systems = systems
+
+    async def aircraft_action(self, action: str, value: str = "", target: str = "", t: float = 0.0) -> bool:
+        """Do one cockpit action through the aircraft's profile when it names a different control.
+
+        The crew profile layer already knows the study-level aircraft's input events, L:vars, encoders and clickspots;
+        the autonomous first officer uses that rather than maintaining a second, diverging table. False means the
+        profile has nothing special (or cannot express the action), so the caller sends the ordinary cross-sim event.
+        """
+        key = (action, target, value)
+        if t and t - self._profile_action_t.get(key, -1e9) < 5.0:
+            return True
+        cockpit = Cockpit(own=self.own, systems=self.systems, profile=self.profile, vars=self.aircraft_vars)
+        planned = plan(Command(action, value, target), cockpit)
+        if not isinstance(planned, Plan) or not planned.writes:
+            return False
+        self._profile_action_t[key] = t
+        for write in planned.writes:
+            await self.send_command(write)
+        return True
 
     async def send(self, name: str, value: int = 0, *, index: int = 0, force: bool = False) -> None:
         key = (name, index)
@@ -102,6 +138,14 @@ class FlightDirector:
         position = max(0.0, min(1.0, position))
         value = int(round(position * 16383.0))
         await self.send("THROTTLE_SET", value)
+
+    async def mixture(self, position: float) -> None:
+        """All mixture/condition levers, 0 cutoff/lean .. 1 rich."""
+        await self.send("MIXTURE_SET", int(round(max(0.0, min(1.0, position)) * 16383.0)))
+
+    async def prop_pitch(self, position: float) -> None:
+        """All fixed-wing propeller levers, 0 feather/low .. 1 full fine/high RPM."""
+        await self.send("PROP_PITCH_SET", int(round(max(0.0, min(1.0, position)) * 16383.0)))
 
     async def brakes(self, position: float) -> None:
         """Both wheel brakes, 0 off .. 1 full."""
@@ -163,22 +207,28 @@ class FlightDirector:
         await self.send("AVIONICS_MASTER_SET", 1 if on else 0)
 
     async def beacon(self, on: bool) -> None:
-        await self.send("BEACON_LIGHTS_SET", 1 if on else 0)
+        if not await self.aircraft_action("light", "on" if on else "off", "beacon", time.monotonic()):
+            await self.send("BEACON_LIGHTS_SET", 1 if on else 0)
 
     async def nav_lights(self, on: bool) -> None:
-        await self.send("NAV_LIGHTS_SET", 1 if on else 0)
+        if not await self.aircraft_action("light", "on" if on else "off", "nav", time.monotonic()):
+            await self.send("NAV_LIGHTS_SET", 1 if on else 0)
 
     async def strobe(self, on: bool) -> None:
-        await self.send("STROBES_SET", 1 if on else 0)
+        if not await self.aircraft_action("light", "on" if on else "off", "strobe", time.monotonic()):
+            await self.send("STROBES_SET", 1 if on else 0)
 
     async def taxi_light(self, on: bool) -> None:
-        await self.send("TAXI_LIGHTS_SET", 1 if on else 0)
+        if not await self.aircraft_action("light", "on" if on else "off", "taxi", time.monotonic()):
+            await self.send("TAXI_LIGHTS_SET", 1 if on else 0)
 
     async def landing_lights(self, on: bool) -> None:
-        await self.send("LANDING_LIGHTS_SET", 1 if on else 0)
+        if not await self.aircraft_action("light", "on" if on else "off", "landing", time.monotonic()):
+            await self.send("LANDING_LIGHTS_SET", 1 if on else 0)
 
     async def seatbelt(self, on: bool) -> None:
-        await self.send("CABIN_SEATBELTS_ALERT_SWITCH", 1 if on else 0)
+        if not await self.aircraft_action("seatbelt", "on" if on else "off", t=time.monotonic()):
+            await self.send("CABIN_SEATBELTS_ALERT_SWITCH", 1 if on else 0)
 
     async def pitot_heat(self, on: bool) -> None:
         await self.send("PITOT_HEAT_SET", 1 if on else 0)
@@ -198,20 +248,33 @@ class FlightDirector:
             await self.write("WINDSHIELD DEICE SWITCH:1", value)
 
     async def parking_brake(self, on: bool) -> None:
-        await self.send("PARKING_BRAKE_SET", 1 if on else 0)
+        if not await self.aircraft_action("parking_brake", "on" if on else "off", t=time.monotonic()):
+            await self.send("PARKING_BRAKE_SET", 1 if on else 0)
 
     async def altimeter(self, inhg: float) -> None:
-        """Both primary altimeters, inches of mercury, in the simulators' millibars-times-sixteen event value."""
-        value = int(round(max(26.0, min(32.0, inhg)) * 33.8639 * 16.0))
-        await self.send("KOHLSMAN_SET", value, index=1)
-        await self.send("KOHLSMAN_SET", value, index=2)
+        """Both primary altimeters, through the aircraft's baro controls where its profile names them."""
+        inhg = max(26.0, min(32.0, inhg))
+        if not await self.aircraft_action("altimeter", f"{inhg:.2f}", t=time.monotonic()):
+            value = int(round(inhg * 33.8639 * 16.0))
+            await self.send("KOHLSMAN_SET", value, index=1)
+            await self.send("KOHLSMAN_SET", value, index=2)
 
     async def gear(self, down: bool) -> None:
-        await self.send("GEAR_DOWN" if down else "GEAR_UP", 0)
+        if not await self.aircraft_action("gear", "down" if down else "up", t=time.monotonic()):
+            await self.send("GEAR_DOWN" if down else "GEAR_UP", 0)
 
     async def flaps(self, position: float) -> None:
-        """Flap handle ratio, 0 up .. 1 full."""
-        await self.send("FLAPS_SET", int(round(max(0.0, min(1.0, position)) * 16383.0)))
+        """Flap handle ratio, 0 up .. 1 full, through the aircraft's own detents where its profile names them."""
+        position = max(0.0, min(1.0, position))
+        positions = int(getattr(self.systems, "flaps_positions", 0) or 0) if self.systems is not None else 0
+        if not positions and self.profile.detents:
+            positions = len(self.profile.detents) - 1
+        if positions:
+            index = int(round(position * positions))
+            name = self.profile.detent_name(index, positions)
+            if await self.aircraft_action("flaps", name, t=time.monotonic()):
+                return
+        await self.send("FLAPS_SET", int(round(position * 16383.0)))
 
     async def spoilers_armed(self, armed: bool) -> None:
         await self.send("SPOILERS_ARM_ON" if armed else "SPOILERS_ARM_OFF", 0, force=True)
@@ -226,8 +289,35 @@ class FlightDirector:
         """Reverse thrust is a toggle in both simulators; callers compare the aircraft state before sending it."""
         await self.send("THROTTLE_REVERSE_THRUST_TOGGLE", 0, force=True)
 
+    async def apu_start(self) -> None:
+        if not await self.aircraft_action("apu", "start", t=time.monotonic()):
+            await self.send("APU_STARTER", 0)
+
+    async def apu_bleed(self, on: bool) -> None:
+        if not await self.aircraft_action("apu_bleed", "on" if on else "off", t=time.monotonic()):
+            await self.write("APU BLEED AIR VALVE", 1.0 if on else 0.0)
+
     async def engine_start(self) -> None:
         await self.send("ENGINE_AUTO_START", 0, force=True)
+
+    async def starter(self, engine: int, on: bool) -> None:
+        """One engine's starter, held where the sim separates held and instantaneous starter control."""
+        engine = max(1, min(4, int(engine)))
+        await self.send(f"SET_STARTER{engine}_HELD", 1 if on else 0, force=True)
+        if not on:
+            # MSFS documents the turbine held starter as releasing only above 50%; the immediate event is the cut.
+            await self.send(f"STARTER{engine}_SET", 0, force=True)
+
+    async def fuel_valve(self, engine: int, on: bool) -> None:
+        engine = max(1, min(4, int(engine)))
+        await self.send(f"SET_FUEL_VALVE_ENG{engine}", 1 if on else 0, force=True)
+
+    async def mixture_engine(self, engine: int, position: float) -> None:
+        engine = max(1, min(4, int(engine)))
+        await self.send(f"MIXTURE{engine}_SET", int(round(max(0.0, min(1.0, position)) * 16383.0)), force=True)
+
+    async def magnetos(self, on: bool) -> None:
+        await self.send("MAGNETO_BOTH" if on else "MAGNETO_OFF", 0, force=True)
 
     async def engine_shutdown(self) -> None:
         await self.send("ENGINE_AUTO_SHUTDOWN", 0, force=True)
@@ -317,22 +407,30 @@ class FlightDirector:
             await self.send(name, 0, force=True)
 
     async def heading(self, degrees: float, *, engage: bool = True) -> None:
-        await self.send("HEADING_BUG_SET", int(round(degrees % 360.0)))
+        degrees = degrees % 360.0
+        if not await self.aircraft_action("heading", str(int(round(degrees))), t=time.monotonic()):
+            await self.send("HEADING_BUG_SET", int(round(degrees)))
         if engage:
             await self._mode("AP_HDG_HOLD_ON")
 
     async def altitude(self, feet: float) -> None:
-        await self.send("AP_ALT_VAR_SET_ENGLISH", int(round(feet)))
+        feet = int(round(feet))
+        if not await self.aircraft_action("altitude", str(feet), t=time.monotonic()):
+            await self.send("AP_ALT_VAR_SET_ENGLISH", feet)
 
     async def vertical_speed(self, fpm: float, *, engage: bool = True) -> None:
         # A real selector moves in hundred-fpm steps. Continuous few-fpm rewrites make X-Plane's stock autopilots
         # chase a moving target (MeridianATC's C172 oscillated and eventually disconnected).
-        await self.send("AP_VS_VAR_SET_ENGLISH", int(round(fpm / 100.0) * 100))
+        fpm = int(round(fpm / 100.0) * 100)
+        if not await self.aircraft_action("vs", str(fpm), t=time.monotonic()):
+            await self.send("AP_VS_VAR_SET_ENGLISH", fpm)
         if engage:
             await self._mode("AP_VS_ON")
 
     async def speed(self, knots: float, *, arm: bool = True) -> None:
-        await self.send("AP_SPD_VAR_SET", int(round(knots)))
+        knots = int(round(knots))
+        if not await self.aircraft_action("speed", str(knots), t=time.monotonic()):
+            await self.send("AP_SPD_VAR_SET", knots)
         if arm:
             await self._mode("AUTO_THROTTLE_ARM")
 
@@ -342,12 +440,20 @@ class FlightDirector:
     async def level_change(self) -> None:
         await self._mode("FLIGHT_LEVEL_CHANGE_ON")
 
+    async def nav_mode(self) -> None:
+        await self._mode("AP_NAV1_HOLD_ON")
+
     async def approach_mode(self) -> None:
         await self._mode("AP_APR_HOLD_ON")
+
+    async def nav1(self, mhz: float) -> None:
+        """Tune NAV1's active frequency in MHz."""
+        await self.send("NAV1_RADIO_SET_HZ", int(round(mhz * 1_000_000.0)))
 
     def reset(self) -> None:
         self._axis_target.clear()
         self._axis_value.clear()
+        self._profile_action_t.clear()
         self._axis_t.clear()
         self._sent.clear()
         self._var_sent.clear()

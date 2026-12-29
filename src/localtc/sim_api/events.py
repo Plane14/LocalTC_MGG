@@ -132,9 +132,12 @@ class AircraftSystems(Event, tag="aircraft_systems"):
     ap_speed_sel: float = 0.0  # knots
     ap_vs_sel: float = 0.0  # feet per minute
     com1_standby_mhz: float = 0.0
+    nav1_mhz: float = 0.0
     radio_height_ft: float = 0.0
     battery: bool = False
     engines_running: int = 0  # how many
+    engine_n1_pct: tuple[float, ...] = ()  # fan/producer speed by engine, percent (Ng on a turboprop where published there)
+    engine_n2_pct: tuple[float, ...] = ()  # core speed by engine, percent
     mach: float = 0.0
     # The aircraft's own numbers and warnings, for the copilot's callouts (a separate request: 0 / False where the sim
     # or an add-on doesn't give them).
@@ -488,6 +491,20 @@ class ApproachRoute(msgspec.Struct, frozen=True, kw_only=True):
     suffix: str = ""
     transitions: tuple[tuple[ApproachFix, ...], ...] = ()
     final: tuple[ApproachFix, ...] = ()
+
+
+class NavaidData(Event, tag="navaid_data"):
+    """A radio navaid's frequency and beam geometry, from the sim's navdata."""
+
+    ident: str
+    region: str = ""
+    kind: str = "vor"
+    lat: float = 0.0
+    lon: float = 0.0
+    freq_mhz: float = 0.0  # NDBs are reported in MHz too (0.351 for 351 kHz)
+    localizer_true: float = 0.0
+    glide_slope_deg: float = 0.0
+    runway: str = ""
 
 
 class ApproachesData(Event, tag="approaches_data"):
@@ -917,7 +934,7 @@ class TrafficControlStatus(Event, tag="traffic_control_status"):
 
 
 SimEvent = Union[OwnshipState, AircraftIdentity, TrafficSnapshot, TrafficDetails, SimLifecycle, ConnectionStatus, AirportData,
-                 NearbyAirports, AircraftSystems, ArrivalData, DeparturesData, ApproachesData, TrafficIdentity, AiObjectAssigned, AiParkedBySim, AiGround, ModelList,
+                 NearbyAirports, AircraftSystems, ArrivalData, DeparturesData, ApproachesData, NavaidData, TrafficIdentity, AiObjectAssigned, AiParkedBySim, AiGround, ModelList,
                  TrafficControlStatus, LocalTrafficFlights, AircraftInputEvents, WeatherReport, PilotReports, AtisReport, AircraftVars, NoticesReport,
                  OpsSnapshot, TerrainGrid, SimFrameRate, OnlineAtc]
 RadioEvent = Union[PttPressed, PttReleased, Transcript, AtcTransmission]
