@@ -1435,6 +1435,9 @@ def test_chained_leg_rules_follow_operation_weather_and_night():
     icao_plan = ChainPlan("EBBR", "EBAW", 6000)
     night = own(lat=51.0, lon=4.5, zulu_s=23 * 3600)
     assert service._chain_rules(icao_plan, controller, night) == "IFR"
+    assert service._vfr_level(6000, controller) == 6500
+    low_ceiling = SimpleNamespace(perf=SimpleNamespace(ceiling_ft=6200))
+    assert service._vfr_level(6000, low_ceiling) == 5500
 
 
 def test_after_push_start_still_waits_for_the_before_start_checklist():

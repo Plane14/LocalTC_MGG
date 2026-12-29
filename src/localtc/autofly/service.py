@@ -276,6 +276,23 @@ class AutonomousService:
             return False
         return visibility is None or visibility >= visibility_floor_sm
 
+    @staticmethod
+    def _vfr_level(level: int, controller) -> int:
+        """A VFR cruising level: the hemispheric thousand plus five hundred, within the aircraft's ceiling.
+
+        Chain selection first proposes a round IFR thousand. VFR hemispheric levels are the same direction's
+        thousand plus 500 (FAA/ICAO practice above 3,000 ft), never an IFR level with a VFR flight plan.
+        """
+        level = int(level or 3000)
+        if level <= 3000 or level >= 18000:
+            return level
+        ceiling = int(getattr(controller.perf, "ceiling_ft", 0) or 0)
+        high = level + 500
+        if not ceiling or high <= ceiling:
+            return high
+        low = level - 500
+        return low if low > 3000 else level
+
     def _chain_rules(self, plan: ChainPlan, controller, own: OwnshipState) -> str:
         """How the chained leg is filed: transports IFR, light aircraft VFR only in releasable VMC/day VFR rules."""
         systems = self._systems
@@ -404,6 +421,8 @@ class AutonomousService:
                 self._publish_status(False, "complete", "no chained destination within range")
                 return
             self._chain_plan.rules = self._chain_rules(self._chain_plan, controller, own)
+            if self._chain_plan.rules == "VFR":
+                self._chain_plan.cruise_ft = self._vfr_level(self._chain_plan.cruise_ft, controller)
             self._chain_fuel_target_lb = self._fuel_target_lb(self._chain_plan, type_code)
             needs_fuel = bool(self._chain_fuel_target_lb and own.fuel_lb < self._chain_fuel_target_lb - 100.0)
             if not self._chain_ground_requested:
@@ -442,6 +461,8 @@ class AutonomousService:
                 self._publish_status(False, "complete", "the aircraft could not be fuelled for another leg")
                 return
             fallback.rules = self._chain_rules(fallback, controller, own)
+            if fallback.rules == "VFR":
+                fallback.cruise_ft = self._vfr_level(fallback.cruise_ft, controller)
             log.info("Chained destination %s needs %.0f lb; the aircraft has %.0f lb, using %s instead",
                      plan.destination, self._chain_fuel_target_lb, own.fuel_lb, fallback.destination)
             plan = fallback

@@ -7,7 +7,7 @@ a new minor version adds features, a patch fixes them.
 ## [0.6.4] - Upcoming
 
 ### Added
-- Chained autonomous legs now carry their flight rules through the ATC reset; light aircraft file VFR only when the exact fields' reported weather is VMC and night-VFR rules allow it, with VFR piston fuel planned without the IFR alternate and with its shorter reserve.
+- Chained autonomous legs now carry their flight rules through the ATC reset; light aircraft file VFR only when the exact fields' reported weather is VMC and night-VFR rules allow it, with VFR piston fuel planned without the IFR alternate and with its shorter reserve, and VFR legs using hemispheric plus-500 cruising levels within the aircraft's ceiling.
 - **The autonomous first officer (experimental):** the header's **Autofly** switch flies the loaded aircraft gate to
   gate in MSFS 2020/2024 and X-Plane 12. It asks for and reads back the IFR, pushback, taxi, departure, approach and
   taxi-in clearances through the ordinary copilot, pushes with the ground crew/GSX where they are connected (the sim's
