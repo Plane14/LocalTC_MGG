@@ -1681,6 +1681,8 @@ class Monitor(WatchMixin):
                 out["squawk"] = a.squawk
             if a.altitude_ft:
                 out["altitude"] = speech.altitude_display(a.altitude_ft)
+            if a.heading is not None:
+                out["heading"] = str(round(float(a.heading)))
             runway = a.departure_runway if before_takeoff else a.arrival_runway
             if runway:
                 out["runway"] = runway
@@ -1833,6 +1835,14 @@ the card reached the line, so an authored copilot action waits for the engine it
             return on_ground or agl < ap_agl
         return False
 
+    def _reference_pending(self, line) -> bool:
+        """A clearance-derived target not yet issued: pending information, not a wrong cockpit setting."""
+        values = self.values()
+        for key in ("altitude", "heading", "runway", "squawk"):
+            if re.search(r"\{" + key + r"\}", f"{line.challenge} {line.response}", flags=re.I) and not values.get(key):
+                return True
+        return False
+
     def _procedure_pending(self, line, pr: Progress, t: float) -> bool:
         """Whether this line's own procedure time is still ahead: a start threshold or a shutdown cooldown."""
         if pr.index in pr.procedure_done:
@@ -1840,6 +1850,8 @@ the card reached the line, so an authored copilot action waits for the engine it
         if line.action is not None and self._start_threshold_pending(line):
             return True
         if self._phase_pending(line, pr.checklist.phase):
+            return True
+        if self.checklist_mode != "challenge" and self._reference_pending(line):
             return True
         dwell = self._cooldown_seconds(line)
         if dwell and pr.checklist.phase in ("parking", "securing"):
@@ -1902,7 +1914,9 @@ the card reached the line, so an authored copilot action waits for the engine it
                         break
                 if self._procedure_pending(line, pr, t):
                     what = ("engine-start threshold" if line.action is not None and self._start_threshold_pending(line)
-                            else "cooldown time" if self._cooldown_seconds(line) else "procedure time")
+                            else "cooldown time" if self._cooldown_seconds(line)
+                            else "clearance" if self.checklist_mode != "challenge" and self._reference_pending(line)
+                            else "procedure time")
                     lines.append(f"{run._speakable(line.challenge)}, waiting for the {what}.")
                     pr.held, pr.procedure_hold = True, True
                     pr.asked_t = pr.asked_t if self._cooldown_seconds(line) else t

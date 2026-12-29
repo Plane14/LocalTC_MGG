@@ -709,3 +709,20 @@ def test_auto_checklist_waits_for_positive_climb_before_gear_up():
     airborne = own(3.0, on_ground=False, alt_agl_ft=100.0, vs_fpm=600.0, ias_kt=140.0, gs_kt=140.0)
     fly(pm, [airborne, airborne])
     assert pm.monitor.progress is not None and not pm.monitor.progress.procedure_hold
+
+
+def test_auto_checklist_waits_for_a_clearance_derived_target():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Before takeoff", phase="line_up",
+                     lines=(Line("MCP ALTITUDE", "{altitude} SET"),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    pm.observe(own(1.0))
+    pm.observe(IntercomHeard(t=2, text="before takeoff checklist"))
+    assert pm.monitor.progress is not None and pm.monitor.progress.procedure_hold
+
+    pm.engine.state.assignments.altitude_ft = 5000
+    out = fly(pm, [own(3.0), own(4.0)])
+    assert any("5,000" in str(getattr(o, "text", "")) for o in out)
+    assert pm.monitor.progress is None
