@@ -131,12 +131,21 @@ def timed_hold_heading(state, own, hold, t: float, wind_correct: bool = True) ->
     if state.hold_segment == "outbound_turn":
         half_turn = holding_turn_seconds(own)
         if elapsed >= half_turn:
-            state.hold_segment = "outbound"
+            state.hold_segment = "outbound_rollout"
             state.hold_segment_t = t
             return reciprocal
         # The intermediate ninety-degree line makes the assigned turn side explicit: a 180-degree autopilot
         # heading change has no shortest side and otherwise chooses it at random.
         return wch((inbound + 90.0 * turn_sign) % 360.0 if elapsed < half_turn / 2.0 else reciprocal, own)
+    if state.hold_segment == "outbound_rollout":
+        # The published leg is timed from wings level outbound (abeam the fix where that is later). A clock-only
+        # transition starts it inside the turn whenever wind, inertia or a lazy autopilot leaves the nose behind.
+        track = float(getattr(own, "track_true_deg", 0.0) or getattr(own, "hdg_true", 0.0) or reciprocal)
+        aligned = abs(((track - reciprocal + 540.0) % 360.0) - 180.0) < 30.0
+        if aligned or elapsed >= holding_turn_seconds(own) + 20.0:
+            state.hold_segment = "outbound"
+            state.hold_segment_t = t
+        return wch(reciprocal, own)
     if state.hold_segment == "outbound":
         if elapsed >= outbound_seconds(hold, own):
             state.hold_segment = "inbound_turn"

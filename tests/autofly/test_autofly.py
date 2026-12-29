@@ -631,9 +631,12 @@ def test_hold_controller_turns_the_published_side_and_times_legs():
     assert flight.state.hold_segment == "outbound_turn"
     hdg = flight._hold_heading(ctx, hold, 55.0)
     assert hdg == pytest.approx(270.0)  # then the outbound reciprocal of the 090 inbound course
-    hdg = flight._hold_heading(ctx, hold, 75.0)  # the standard-rate half-turn has finished
+    ctx.own = own(lat=46.995, lon=-122.0, hdg_true=270.0, track_true_deg=270.0)
+    hdg = flight._hold_heading(ctx, hold, 75.0)  # wings level outbound: only now does the leg clock start
+    assert flight.state.hold_segment == "outbound_rollout"
+    hdg = flight._hold_heading(ctx, hold, 76.0)
     assert flight.state.hold_segment == "outbound"
-    hdg = flight._hold_heading(ctx, hold, 136.0)
+    hdg = flight._hold_heading(ctx, hold, 137.0)
     assert flight.state.hold_segment in ("inbound_turn", "inbound")
 
 
