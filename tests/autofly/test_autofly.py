@@ -1542,3 +1542,15 @@ def test_time_and_distance_terminated_procedure_legs_sequence_without_coordinate
     assert flight._procedure_target(ctx, end)[3] is vm
     ctx.own = own(t=71.0)
     assert flight._procedure_target(ctx, end)[3] is tf
+
+
+def test_stabilized_approach_gate_includes_sink_bank_and_tight_low_limits():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    stable = own(on_ground=False, alt_agl_ft=900.0, alt_indicated_ft=1400.0, ias_kt=100.0, vs_fpm=-700.0, bank_deg=10.0)
+    assert not flight._unstable_approach(stable, 100.0, 1400.0, 90.0)
+    sinking = own(on_ground=False, alt_agl_ft=900.0, alt_indicated_ft=1400.0, ias_kt=100.0, vs_fpm=-1100.0, bank_deg=10.0)
+    assert flight._unstable_approach(sinking, 100.0, 1400.0, 90.0)
+    steep = own(on_ground=False, alt_agl_ft=400.0, alt_indicated_ft=900.0, ias_kt=100.0, vs_fpm=-700.0, bank_deg=18.0)
+    assert flight._unstable_approach(steep, 100.0, 900.0, 90.0)
+    high = own(on_ground=False, alt_agl_ft=900.0, alt_indicated_ft=1400.0, ias_kt=100.0, vs_fpm=-700.0, bank_deg=18.0)
+    assert not flight._unstable_approach(high, 100.0, 1400.0, 90.0)

@@ -2372,8 +2372,7 @@ class FixedWingFlight:
         height_above_runway = own.alt_indicated_ft - runway_elev
         at_minima = minima_h and dist_m < 2.8 * 1852.0 and height_above_runway <= minima_h + 25.0
         no_visual = at_minima and (not self._runway_environment_visible(ctx, minima_vis) or self._weather_below_minima(ctx))
-        unstable = own.alt_agl_ft < 1000.0 and (
-            abs(across) > 260.0 or abs(own.alt_indicated_ft - path_alt) > 350.0 or own.ias_kt > vapp + 25.0)
+        unstable = self._unstable_approach(own, across, path_alt, vapp)
         runway_traffic = self._runway_traffic(ctx, geo, end) if dist_m < 2.5 * 1852.0 and own.alt_agl_ft < 800.0 else None
         no_clearance = dist_m < 3.0 * 1852.0 and not clearance_ok(ctx.engine, "landing")
         if unstable or no_clearance or runway_traffic is not None or no_visual:
@@ -2389,6 +2388,18 @@ class FixedWingFlight:
             return
         if own.alt_agl_ft < 80.0 or (ctx.systems is not None and 0.0 < ctx.systems.radio_height_ft < 70.0):
             self._transition(AutonomousPhase.LANDING, t, "flare")
+
+    def _unstable_approach(self, own, across_m: float, path_alt_ft: float, vapp_kt: float) -> bool:
+        """The stabilized-approach gate below a thousand feet: position, energy, sink and bank together."""
+        if own.alt_agl_ft >= 1000.0:
+            return False
+        sink_limit = 1000.0 if self.perf.rotate_kt < 130.0 else 1200.0
+        bank_limit = 15.0 if own.alt_agl_ft < 500.0 else 25.0
+        lateral_limit = 150.0 if own.alt_agl_ft < 500.0 else 260.0
+        path_limit = 150.0 if own.alt_agl_ft < 500.0 else 350.0
+        speed_limit = 15.0 if own.alt_agl_ft < 500.0 else 25.0
+        return (abs(across_m) > lateral_limit or abs(own.alt_indicated_ft - path_alt_ft) > path_limit
+                or own.ias_kt > vapp_kt + speed_limit or own.vs_fpm < -sink_limit or abs(own.bank_deg) > bank_limit)
 
     async def _go_around(self, ctx: FlightContext, t: float, dt: float) -> None:
         own = ctx.own
