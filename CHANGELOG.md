@@ -31,7 +31,7 @@ a new minor version adds features, a patch fixes them.
   by their FAA sectors, with parallel entries turned the correct way on the non-holding side and returned in the
   pattern direction, then flown as wind-corrected timed standard-rate racetracks whose outbound clock starts only once the aircraft is wings level outbound. Circle-to-land now keeps the instrument final and the landing runway separate instead of steering the wrong centreline, and autopilot-dropout detection uses the actual flight phase. Published approach transitions and final
   legs are used where the sim's navdata has them, with their path type, fly-over termination, speed/altitude
-  constraints and published vertical angle, constant-radius RF arc steering where navdata publishes the arc centre, published magnetic/true courses honoured, course-to-altitude legs retained and terminated at their published altitude, altitude constraints projected back on a continuous three-degree path rather than imposed miles early,
+  constraints and published vertical angle, constant-radius RF arc steering where navdata publishes the arc centre, published magnetic/true courses honoured, course/heading legs to altitude retained and terminated at their published altitude, with time/distance-terminated no-coordinate legs sequenced on their own terminators instead of trapping the procedure, altitude constraints projected back on a continuous three-degree path rather than imposed miles early,
   and simplified HF/PI course reversals that sequence only after rejoining inbound;
   an ILS tunes NAV1, verifies the frequency before trusting the needles, keeps the
   vectored altitude until the localizer is established, couples approach or localizer modes only for the procedure

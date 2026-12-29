@@ -104,6 +104,8 @@ class FixedWingState:
     intercept_altitude_ft: float = 0.0
     procedure_points: list[tuple[float, float, str]] = field(default_factory=list)
     procedure_index: int = 0
+    procedure_leg_t: float = -1e9
+    procedure_leg_start: tuple[float, float] | None = None
     reversal_stage: str = ""
     reversal_t: float = 0.0
     navaid_requested: dict[tuple[str, str], float] = field(default_factory=dict)
@@ -1751,6 +1753,8 @@ class FixedWingFlight:
             self.state.procedure_key = key
             self.state.procedure_points = self._select_procedure(ctx, end)
             self.state.procedure_index = 0
+            self.state.procedure_leg_t = -1e9
+            self.state.procedure_leg_start = None
             self.state.reversal_stage = ""
             self.state.reversal_t = 0.0
             if self.state.procedure_points:
@@ -1765,13 +1769,41 @@ class FixedWingFlight:
             point = points[self.state.procedure_index]
             fix = point[3] if len(point) > 3 else None
             leg_type = getattr(fix, "leg_type", 0) if fix is not None else 0
-            if leg_type in (2, 19):  # CA/VA: a course/heading leg ends at its altitude, not at a point on the map
+            if leg_type in (2, 8, 19):  # CA/FA/VA: a course/heading leg ends at its altitude, not at a point
                 target_alt = float(getattr(fix, "alt1_ft", 0) or 0.0)
                 if target_alt and abs(ctx.own.alt_indicated_ft - target_alt) < 150.0:
                     self.state.procedure_index += 1
+                    self.state.procedure_leg_t = ctx.own.t
+                    self.state.procedure_leg_start = (ctx.own.lat, ctx.own.lon)
                     continue
                 break
             if point[0] is None or point[1] is None:
+                # Time/distance terminators common in missed approaches have no endpoint to steer at. They are still
+                # real procedure legs: fly their published course (below) and sequence only when their own terminator
+                # has expired. Radial/intercept terminators need the navaid geometry the procedure cache does not yet
+                # carry; those keep a conservative one-minute fallback rather than trapping the aircraft forever.
+                if self.state.procedure_leg_t < 0 or self.state.procedure_leg_start is None:
+                    self.state.procedure_leg_t = ctx.own.t
+                    self.state.procedure_leg_start = (ctx.own.lat, ctx.own.lon)
+                elapsed = ctx.own.t - self.state.procedure_leg_t
+                done = False
+                if leg_type in (11, 22):  # FM/VM: time-terminated
+                    minutes = float(getattr(fix, "route_distance_m", 0.0) or 1.0) if getattr(fix, "route_minutes", False) else 1.0
+                    done = elapsed >= max(20.0, minutes * 60.0)
+                elif leg_type in (3, 9, 10, 20):  # CD/FC/FD/VD: distance-terminated
+                    metres = float(getattr(fix, "route_distance_m", 0.0) or 0.0)
+                    start = self.state.procedure_leg_start
+                    if metres and start is not None:
+                        done = haversine_nm(start[0], start[1], ctx.own.lat, ctx.own.lon) * 1852.0 >= metres
+                    else:
+                        done = elapsed >= 60.0
+                else:
+                    done = elapsed >= 60.0
+                if done:
+                    self.state.procedure_index += 1
+                    self.state.procedure_leg_t = ctx.own.t
+                    self.state.procedure_leg_start = (ctx.own.lat, ctx.own.lon)
+                    continue
                 break
             dist = haversine_nm(ctx.own.lat, ctx.own.lon, point[0], point[1])
             reversal = leg_type in (13, 16)
@@ -1780,6 +1812,8 @@ class FixedWingFlight:
             if not self._procedure_fix_crossed(ctx, point, dist):
                 break
             self.state.procedure_index += 1
+            self.state.procedure_leg_t = ctx.own.t
+            self.state.procedure_leg_start = (ctx.own.lat, ctx.own.lon)
         if self.state.procedure_index >= len(points):
             return None
         lat, lon, ident = points[self.state.procedure_index][:3]
@@ -1921,7 +1955,7 @@ class FixedWingFlight:
             return rf
         idx = self.state.procedure_index
         fix = procedure[3] if len(procedure) > 3 else None
-        if fix is not None and getattr(fix, "leg_type", 0) in (2, 19) and getattr(fix, "course_deg", 0.0):
+        if fix is not None and getattr(fix, "leg_type", 0) in (2, 3, 9, 10, 11, 19, 20, 22)                 and getattr(fix, "course_deg", 0.0):
             course = float(fix.course_deg) + (0.0 if getattr(fix, "course_true", False) else magvar)
             return course % 360.0
         if procedure[0] is None or procedure[1] is None or idx <= 0 or idx >= len(self.state.procedure_points):
@@ -2379,6 +2413,8 @@ class FixedWingFlight:
                 self.state.procedure_key = key
                 self.state.procedure_points = self._select_missed(ctx, end)
                 self.state.procedure_index = 0
+                self.state.procedure_leg_t = -1e9
+                self.state.procedure_leg_start = None
                 self.state.reversal_stage = ""
                 self.state.reversal_t = 0.0
             missed = self.state.procedure_points

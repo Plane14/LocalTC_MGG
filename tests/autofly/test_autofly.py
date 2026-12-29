@@ -1523,3 +1523,22 @@ def test_vfr_departure_below_control_zone_vmc_picks_up_ifr_before_moving():
         await transport._preflight(ctx, 11.0)
         assert calls == [("ifr", 11.0)]
     asyncio.run(run())
+
+
+def test_time_and_distance_terminated_procedure_legs_sequence_without_coordinates():
+    from localtc.sim_api import ApproachFix
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    end = SimpleNamespace(ident="09")
+    vm = ApproachFix(ident="", leg_type=22, course_deg=270.0, course_true=True, route_distance_m=1.0, route_minutes=True)
+    tf = ApproachFix(ident="NEXT", lat=47.1, lon=-122.2, leg_type=18)
+    flight.state.procedure_key = "|09"
+    flight.state.procedure_points = [(None, None, "", vm), (47.1, -122.2, "NEXT", tf)]
+    flight.state.procedure_index = 0
+    ctx = FlightContext(own=own(t=10.0), systems=None, identity=None, engine=None)
+    target = flight._procedure_target(ctx, end)
+    assert target[3] is vm
+    assert flight._procedure_heading(ctx, target) == pytest.approx(270.0)
+    assert flight._procedure_target(ctx, end)[3] is vm
+    ctx.own = own(t=71.0)
+    assert flight._procedure_target(ctx, end)[3] is tf
