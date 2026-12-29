@@ -28,6 +28,11 @@ APPROACH_KINDS = {"I": "ils", "L": "localizer", "B": "backcourse", "R": "rnav", 
                   "S": "vor", "D": "vordme", "N": "ndb", "Q": "ndbdme", "X": "lda", "U": "sdf", "J": "gps", "G": "ils"}
 ALTITUDES = {"+": "above", "-": "below", "B": "between", "@": "at", " ": "at", "": "at", "J": "above", "H": "above",
              "V": "above", "X": "at", "G": "at", "I": "at", "C": "above"}
+# ARINC path/termination letters as the enum SimConnect's facilities expose. The numbers are LocalTC's shared
+# encoding, not X-Plane's; keeping them identical lets autofly consume either sim's procedures uniformly.
+LEG_TYPES = {"AF": 1, "CA": 2, "CD": 3, "CF": 4, "CI": 5, "CR": 6, "DF": 7, "FA": 8, "FC": 9, "FD": 10,
+             "FM": 11, "HA": 12, "HF": 13, "HM": 14, "IF": 15, "PI": 16, "RF": 17, "TF": 18, "VA": 19,
+             "VD": 20, "VI": 21, "VM": 22, "VR": 23}
 SID_RUNWAY_TYPES, SID_ENROUTE_TYPES = {"1", "4", "F", "T"}, {"3", "6", "S", "V"}
 STAR_ENROUTE_TYPES, STAR_RUNWAY_TYPES = {"1", "4", "7", "F"}, {"3", "6", "9", "S"}
 
@@ -205,8 +210,12 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
                 a1, a2 = max(a1, a2), min(a1, a2)
             speed = int(f[27]) if len(f) > 27 and f[27].isdigit() else 0
             point = ApproachFix(ident=fix, lat=pos[0] if pos else None, lon=pos[1] if pos else None,
+                                leg_type=LEG_TYPES.get(f[11], 0), course_deg=_course(f[20]),
+                                route_distance_m=_route_distance(f[21]),
                                 altitude={"above": "at_or_above", "below": "at_or_below"}.get(alt_kind, alt_kind),
-                                alt1_ft=a1, alt2_ft=a2 if alt_kind == "between" else 0, speed_kt=speed)
+                                alt1_ft=a1, alt2_ft=a2 if alt_kind == "between" else 0, speed_kt=speed,
+                                vertical_angle_deg=_vertical_angle(f[28]) if len(f) > 28 else 0.0,
+                                turn_direction={"L": 1, "R": 2}.get(f[12], 0))
             if route == "A":
                 a["transitions"].setdefault(transition, []).append(point)
             elif not (a["final"] and a["final"][-1].ident.startswith("RW")):  # (the missed approach after it isn't)
@@ -230,6 +239,33 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
         out.published.append(ApproachProcedure(kind=kind, runway=runway, suffix=suffix, rnp_ar=name.startswith("H"),
                                                faf=a["faf"], faf_alt_ft=a["faf_alt"]))
     return out
+
+
+def _course(value: str) -> float:
+    """ARINC's four-character magnetic course in tenths (or a plain decimal in abbreviated rows)."""
+    value = value.strip()
+    if not value or not value.replace(".", "", 1).isdigit():
+        return 0.0
+    try:
+        return float(value) / 10.0 if len(value) == 4 and "." not in value else float(value)
+    except ValueError:
+        return 0.0
+
+
+def _route_distance(value: str) -> float:
+    """ARINC route/holding distance in tenths of a nautical mile, returned in metres (blank/time encodings: zero)."""
+    value = value.strip()
+    if len(value) != 4 or not value.isdigit():
+        return 0.0
+    return int(value) * 0.1 * 1852.0
+
+
+def _vertical_angle(value: str) -> float:
+    """ARINC vertical angle in hundredths of a degree, signed."""
+    value = value.strip()
+    if not value or not value.lstrip("+-").isdigit():
+        return 0.0
+    return float(value) / 100.0
 
 
 def _alt(value: str) -> int:

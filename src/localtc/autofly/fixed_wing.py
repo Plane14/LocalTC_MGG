@@ -112,6 +112,7 @@ class FixedWingState:
     upset: UpsetState = field(default_factory=UpsetState)
     wind_z_hist: list[tuple[float, float]] = field(default_factory=list)
     windshear_since: float = 0.0
+    upset_spoilers: bool = False
     ap_tried_t: float = 0.0
     manual_flight: bool = False
     rotate_at: float = 0.0
@@ -139,6 +140,7 @@ class FixedWingState:
     icing_on: bool = False
     configured: str = ""
     go_arounds: int = 0
+    go_around_started_t: float = -1e9
     missed_altitude_ft: float = 0.0
     reversed: bool = False
     stopped_since: float = 0.0
@@ -253,6 +255,8 @@ class FixedWingFlight:
         self.state.phase = phase
         self.state.phase_t = t
         self.state.detail = detail
+        if phase is AutonomousPhase.GO_AROUND:
+            self.state.go_around_started_t = t
 
     def _geometry(self, ctx: FlightContext, icao: str | None) -> AirportGeometry | None:
         if not icao or ctx.engine is None:
@@ -1468,6 +1472,15 @@ class FixedWingFlight:
                 out.append((fix.lat, fix.lon, fix.ident, fix))
         return out
 
+    def _procedure_fix_crossed(self, ctx: FlightContext, point, dist: float) -> bool:
+        """Whether the active procedure fix may sequence: fly-by early enough to turn, fly-over only once crossed/passed."""
+        fix = point[3] if len(point) > 3 else None
+        if fix is None or not getattr(fix, "fly_over", False):
+            return dist < 1.2
+        bearing = bearing_deg(ctx.own.lat, ctx.own.lon, point[0], point[1])
+        passed = abs(signed_diff(bearing, ctx.own.track_true_deg or ctx.own.hdg_true)) > 105.0 and dist < 2.0
+        return dist < 0.25 or passed
+
     def _procedure_target(self, ctx: FlightContext, end: RunwayEndGeometry) -> tuple[float, float, str] | None:
         """The next unpublished-shape fix of the cleared procedure, advanced as the aircraft reaches it."""
         a = self._assignments(ctx)
@@ -1483,8 +1496,9 @@ class FixedWingFlight:
                     key=lambda i: haversine_nm(ctx.own.lat, ctx.own.lon, *self.state.procedure_points[i][:2]))
         points = self.state.procedure_points
         while self.state.procedure_index < len(points) - 1:
-            lat, lon, _ident = points[self.state.procedure_index][:3]
-            if haversine_nm(ctx.own.lat, ctx.own.lon, lat, lon) > 1.2:
+            point = points[self.state.procedure_index]
+            dist = haversine_nm(ctx.own.lat, ctx.own.lon, point[0], point[1])
+            if not self._procedure_fix_crossed(ctx, point, dist):
                 break
             self.state.procedure_index += 1
         if self.state.procedure_index >= len(points):
@@ -1556,8 +1570,11 @@ class FixedWingFlight:
         bearing = {"north": 0.0, "east": 90.0, "south": 180.0, "west": 270.0}.get(approach.circle_side)
         if bearing is not None:
             side_sign = 1.0 if math.sin(math.radians(bearing - end.heading_true)) > 0.0 else -1.0
+        from localtc.atc_core.airport.approaches import CIRCLING_RADIUS_NM
+
         vat = self.perf.touchdown_kt or self.perf.approach_kt
-        radius_nm = 1.3 if vat <= 90.0 else 1.7 if vat <= 120.0 else 2.7 if vat <= 140.0 else 3.6
+        cat = "A" if vat <= 90.0 else "B" if vat <= 120.0 else "C" if vat <= 140.0 else "D"
+        radius_nm = CIRCLING_RADIUS_NM[cat]
         offset_m = min(1.0 * 1852.0, radius_nm * 0.7 * 1852.0)
         base_out_m = min(3.0 * 1852.0, max(2.2 * 1852.0, (radius_nm + 0.9) * 1852.0))
         downwind_m = min(2.5 * 1852.0, max(1.0 * 1852.0, (radius_nm - 0.2) * 1852.0))
@@ -1703,7 +1720,7 @@ class FixedWingFlight:
         if circle is not None and not self.state.circle_active and not self.state.circle_done:
             height0 = own.alt_indicated_ft - runway_elev0
             near_circle = dist_m < 3.0 * 1852.0 and height0 <= circle_minima_h + 100.0
-            if near_circle or dist_m < 1.5 * 1852.0:
+            if (near_circle or dist_m < 1.5 * 1852.0) and t - self.state.go_around_started_t >= 180.0:
                 self.state.circle_active = True
                 self.state.circle_points = self._build_circle(ctx, geo, end, circle)
                 self.state.circle_index = 0
@@ -1734,12 +1751,20 @@ class FixedWingFlight:
         procedure = self._procedure_target(ctx, guidance_end)
         circle_target = self._circle_target(ctx, t) if self.state.circle_active else None
         if circle_target is not None:
-            heading = bearing_deg(own.lat, own.lon, *circle_target)
+            land_along0, land_across0 = self._final_geometry(geo, end, own)
+            on_circle_final = self.state.circle_index >= len(self.state.circle_points) - 1
+            if on_circle_final:
+                # The last leg is the runway centreline, not pursuit of a point at/near the threshold that sits inside
+                # the turn circle. Correct displacement continuously and let the final gate take over when aligned.
+                correction = math.degrees(math.atan2(-land_across0, 750.0))
+                heading = (end.heading_true + clamp(correction, -30.0, 30.0)) % 360.0
+            else:
+                heading = bearing_deg(own.lat, own.lon, *circle_target)
             self.state.detail = "circling to land"
             # Once the base-to-final vertex is reached and the landing final is genuinely joined, the normal
             # centreline/path controller sees the landing runway home. Merely crossing the line while turning is not final.
             land_along, land_across = self._final_geometry(geo, end, own)
-            if self.state.circle_index >= len(self.state.circle_points) - 2 and land_along < -500.0                     and abs(land_across) < 1500.0                     and abs(signed_diff(end.heading_true, own.track_true_deg or own.hdg_true)) < 45.0                     and abs(own.bank_deg) < 15.0:
+            if self.state.circle_index >= len(self.state.circle_points) - 1 and land_along < -500.0                     and abs(land_across) < 1500.0                     and abs(signed_diff(end.heading_true, own.track_true_deg or own.hdg_true)) < 45.0                     and abs(own.bank_deg) < 15.0:
                 self.state.circle_active = False
                 self.state.circle_done = True
                 self.state.circle_points = []
@@ -1778,8 +1803,10 @@ class FixedWingFlight:
                 self.state.intercept_altitude_ft = max(cleared_alt, own.alt_indicated_ft)
             altitude = max(altitude, self.state.intercept_altitude_ft)
         if self.state.circle_active:
-            # A circle is visual manoeuvring at its MDA, not a continued descent on the instrument final.
-            altitude = max(altitude, runway_elev0 + circle_minima_h)
+            # The rectangle is visual manoeuvring at its MDA. Once the final vertex has been sequenced the runway
+            # is in sight and the descent resumes on the ordinary path; holding the MDA then crosses the threshold high.
+            if self.state.circle_index < len(self.state.circle_points) - 1:
+                altitude = max(altitude, runway_elev0 + circle_minima_h)
         elif early_minima_h and not self._approach_has_glidepath(ctx) and dist_m < 4.0 * 1852.0                     and not self._runway_environment_visible(ctx, early_minima_vis):
             # A non-precision MDA is a floor until the runway environment is actually in sight. The missed-approach
             # decision below still goes around at it; this prevents the computed three-degree line from dipping
@@ -1834,26 +1861,46 @@ class FixedWingFlight:
             await self._manual_enroute(ctx, t, dt, altitude, speed, heading, allow_low=True)
 
         # Configure by distance and speed, in the order a crew does. A package-published flap ceiling is not crossed
-        # for the schedule: the speed target above comes down first, then the surfaces move.
+        # for the schedule: the speed target above comes down first, then the surfaces move. In a circle the schedule
+        # is the visual pattern's, not the instrument final's: approach flap and gear in the rectangle, landing drag
+        # only once the final is being joined.
         flaps_allowed = not self.perf.flap_max_kt or own.ias_kt <= self.perf.flap_max_kt
-        if dist_m < 10 * 1852.0 and self.state.configured == "" and flaps_allowed:
-            await self.director.flaps(0.35)
-            self.state.configured = "initial"
         gear_allowed = not self.perf.gear_max_kt or own.ias_kt <= self.perf.gear_max_kt
-        if dist_m < 7 * 1852.0 and self.state.configured in ("", "initial") and flaps_allowed:
-            await self.director.flaps(0.65)
-            if gear_allowed:
-                await self.director.gear(True)
-            self.state.configured = "gear"
-        if dist_m < 5 * 1852.0 and self.state.configured in ("", "initial", "gear") and flaps_allowed:
-            await self.director.flaps(self.perf.landing_flaps or 1.0)
+        if self.state.circle_active:
+            if self.state.configured in ("", "initial") and flaps_allowed:
+                await self.director.flaps(0.35)
+                self.state.configured = "circle_initial"
             gear_down = ctx.systems is not None and (ctx.systems.gear_pct >= 99.0 or 0.99 <= ctx.systems.gear_pct <= 1.01)
-            if gear_allowed and not gear_down:
+            if self.state.configured in ("circle_initial", "gear") and gear_allowed and not gear_down:
                 await self.director.gear(True)
-            await self.director.spoilers_armed(True)
-            await self.director.autobrake(2)
-            await self.director.landing_lights(True)
-            self.state.configured = "landing"
+            land_dist_m = haversine_nm(own.lat, own.lon, *geo.frame.to_latlon(*end.threshold)) * 1852.0
+            final_stage = self.state.circle_index >= len(self.state.circle_points) - 1 or                         (self.state.circle_index >= len(self.state.circle_points) - 2 and land_dist_m < 3.0 * 1852.0)
+            if final_stage and self.state.configured != "landing" and flaps_allowed:
+                await self.director.flaps(self.perf.landing_flaps or 1.0)
+                if gear_allowed and not gear_down:
+                    await self.director.gear(True)
+                await self.director.spoilers_armed(True)
+                await self.director.autobrake(2)
+                await self.director.landing_lights(True)
+                self.state.configured = "landing"
+        else:
+            if dist_m < 10 * 1852.0 and self.state.configured == "" and flaps_allowed:
+                await self.director.flaps(0.35)
+                self.state.configured = "initial"
+            if dist_m < 7 * 1852.0 and self.state.configured in ("", "initial") and flaps_allowed:
+                await self.director.flaps(0.65)
+                if gear_allowed:
+                    await self.director.gear(True)
+                self.state.configured = "gear"
+            if dist_m < 5 * 1852.0 and self.state.configured in ("", "initial", "gear") and flaps_allowed:
+                await self.director.flaps(self.perf.landing_flaps or 1.0)
+                gear_down = ctx.systems is not None and (ctx.systems.gear_pct >= 99.0 or 0.99 <= ctx.systems.gear_pct <= 1.01)
+                if gear_allowed and not gear_down:
+                    await self.director.gear(True)
+                await self.director.spoilers_armed(True)
+                await self.director.autobrake(2)
+                await self.director.landing_lights(True)
+                self.state.configured = "landing"
 
         minima_h, minima_vis = self._approach_minima(ctx)
         height_above_runway = own.alt_indicated_ft - runway_elev
@@ -2166,6 +2213,9 @@ class FixedWingFlight:
         )
         active = monitor_upset(cfg, sample, self.state.upset)
         if active is UpsetKind.NONE:
+            if self.state.upset_spoilers:
+                await self.director.spoilers(False)
+                self.state.upset_spoilers = False
             return False
         if systems is not None and systems.ap_master:
             await self.director.autopilot(False)
@@ -2175,8 +2225,9 @@ class FixedWingFlight:
         await self.director.rudder(command.rudder, t)
         if command.throttle is not None:
             await self.director.throttle(command.throttle)
-        if command.spoilers:
-            await self.director.spoilers(True)
+        if command.spoilers != self.state.upset_spoilers:
+            await self.director.spoilers(command.spoilers)
+            self.state.upset_spoilers = command.spoilers
         if command.retry_ap:
             await self.director.autopilot(True)
         names = {

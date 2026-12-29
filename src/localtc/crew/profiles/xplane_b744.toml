@@ -1,0 +1,21 @@
+# X-Plane 12's Laminar Boeing 747-400: the physical engine start switches and pneumatic start valves.
+sim = "xplane"
+match = ["Boeing 747-400", "747-400", "B744"]
+
+[actions.starter1_on]
+event = "laminar/B747/toggle_switch/engine_start1"
+[actions.starter2_on]
+event = "laminar/B747/toggle_switch/engine_start2"
+[actions.starter3_on]
+event = "laminar/B747/toggle_switch/engine_start3"
+[actions.starter4_on]
+event = "laminar/B747/toggle_switch/engine_start4"
+
+[actions.starter1_off]
+event = "laminar/B747/toggle_switch/engine_start1_off"
+[actions.starter2_off]
+event = "laminar/B747/toggle_switch/engine_start2_off"
+[actions.starter3_off]
+event = "laminar/B747/toggle_switch/engine_start3_off"
+[actions.starter4_off]
+event = "laminar/B747/toggle_switch/engine_start4_off"

@@ -1,0 +1,16 @@
+# X-Plane 12's Laminar Cessna Citation X. Its XLua starter buttons must be held long enough to register;
+# the aircraft's script owns the normal 40% N2 automatic cut.
+sim = "xplane"
+match = ["Citation X", "C750", "CITX"]
+
+[actions.starter1_on]
+event = "laminar/CitX/engine/cmd_starter_left@0.3"
+
+[actions.starter2_on]
+event = "laminar/CitX/engine/cmd_starter_right@0.3"
+
+[actions.starter1_off]
+event = "laminar/CitX/engine/cmd_starter_stop@0.2"
+
+[actions.starter2_off]
+event = "laminar/CitX/engine/cmd_starter_stop@0.2"

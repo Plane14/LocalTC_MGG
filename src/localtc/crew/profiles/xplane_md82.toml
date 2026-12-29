@@ -1,0 +1,10 @@
+# X-Plane 12's Laminar MD-82. Its starter must be held continuously, but shorter overlapping holds stop soon
+# after the procedure's cut; the aircraft helper latch would hold it six seconds longer.
+sim = "xplane"
+match = ["MD-82", "MD82", "MD-83", "MD83", "MD-88", "MD88"]
+
+[actions.starter1_on]
+event = "sim/starters/engage_starter_1@2.4"
+
+[actions.starter2_on]
+event = "sim/starters/engage_starter_2@2.4"

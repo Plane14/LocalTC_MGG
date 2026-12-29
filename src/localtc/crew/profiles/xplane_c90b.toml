@@ -1,0 +1,10 @@
+# X-Plane 12's Laminar King Air C90B. Starting remains the stock ignition detent; cutting the combined
+# ignition/start switch has to use the aircraft's own down command or XLua keeps its sustained starter alive.
+sim = "xplane"
+match = ["King Air C90", "C90B", "BE90", "BE9L"]
+
+[actions.starter1_off]
+event = "laminar/c90/powerplant/switch/ign_start_dn_L"
+
+[actions.starter2_off]
+event = "laminar/c90/powerplant/switch/ign_start_dn_R"
