@@ -123,8 +123,10 @@ class AutonomousService:
                     self._profile_watch = self.director.profile.watch
                     if self._profile_watch:
                         await self.source.send(WatchVars(names=self._profile_watch, owner="autofly"))
-                # The aircraft changing means the old control laws and chain are no longer valid.
+                # The aircraft changing means the old control laws, chain and authored checklists are no longer valid.
                 self._controller = None
+                self._checklists.clear()
+                self._checklist_cards.clear()
                 self._emergency_declared = ""
                 self.director.reset()
 
