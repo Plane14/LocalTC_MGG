@@ -1727,3 +1727,20 @@ def test_procedure_hold_flies_racetrack_and_altitude_terminates_it():
     ctx.own = own(t=20.0, lat=47.0, lon=-122.0, alt_indicated_ft=3000.0)
     assert flight._procedure_target(ctx, end)[3] is tf
     assert not flight.state.hold_segment
+
+
+def test_track_from_fix_leg_without_altitude_still_sequences_on_distance():
+    from localtc.sim_api import ApproachFix
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    end = SimpleNamespace(ident="09")
+    fa = ApproachFix(ident="START", lat=47.0, lon=-122.0, leg_type=8, course_deg=90.0, course_true=True,
+                     route_distance_m=1852.0)
+    tf = ApproachFix(ident="NEXT", lat=47.1, lon=-122.0, leg_type=18)
+    flight.state.procedure_key = "|09"
+    flight.state.procedure_points = [(47.0, -122.0, "START", fa), (47.1, -122.0, "NEXT", tf)]
+    flight.state.procedure_index = 0
+    ctx = FlightContext(own=own(t=10.0, lat=47.0, lon=-122.0), systems=None, identity=None, engine=None)
+    assert flight._procedure_target(ctx, end)[3] is fa
+    ctx.own = own(t=20.0, lat=47.0, lon=-122.0 + 1.0 / (60.0 * math.cos(math.radians(47.0))))
+    assert flight._procedure_target(ctx, end)[3] is tf

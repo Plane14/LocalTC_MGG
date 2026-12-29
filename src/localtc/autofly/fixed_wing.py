@@ -1802,8 +1802,8 @@ class FixedWingFlight:
             point = points[self.state.procedure_index]
             fix = point[3] if len(point) > 3 else None
             leg_type = getattr(fix, "leg_type", 0) if fix is not None else 0
-            if leg_type in (2, 8, 19):  # CA/FA/VA: a course/heading leg ends at its altitude, not at a point
-                target_alt = float(getattr(fix, "alt1_ft", 0) or 0.0)
+            target_alt = float(getattr(fix, "alt1_ft", 0) or 0.0)
+            if leg_type in (2, 19) or (leg_type == 8 and target_alt):  # CA/FA/VA: altitude-terminated where coded
                 if target_alt and abs(ctx.own.alt_indicated_ft - target_alt) < 150.0:
                     self.state.procedure_index += 1
                     self.state.procedure_leg_t = ctx.own.t
