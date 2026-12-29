@@ -1364,3 +1364,17 @@ def test_turboprop_condition_levers_follow_the_phase_floor():
     ctx = FlightContext(own=own(on_ground=True, engine_running=True), systems=high, identity=None, engine=None)
     asyncio.run(flight._manage_turboprop_condition(ctx))
     assert not [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name.startswith(("MIXTURE", "AXIS_CONDITION"))]
+
+
+def test_xplane_feeder_transfer_pumps_are_put_in_auto_once_running():
+    sent = Recorder()
+    flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+    systems = AircraftSystems(t=1.0, engine_type=5, engine_count=2, engines_running=2)
+    ctx = FlightContext(own=own(engine_running=True, fuel_lb=1000.0), systems=systems, identity=None, engine=None)
+    asyncio.run(flight._manage_fuel_transfer(ctx, 10.0))
+    writes = [c for c in sent.commands if isinstance(c, SetSimVar) and "transfer_pump" in c.name]
+    assert [(c.name, c.value) for c in writes] == [("sim/cockpit2/fuel/transfer_pump_left", 1.0),
+                                                    ("sim/cockpit2/fuel/transfer_pump_right", 1.0)]
+    sent.commands.clear()
+    asyncio.run(flight._manage_fuel_transfer(ctx, 20.0))
+    assert not sent.commands  # the pump mode is re-asserted only on the gauge's cadence, not every frame

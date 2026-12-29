@@ -162,6 +162,7 @@ class FixedWingState:
     limit_clean_t: float = 0.0
     limit_step_t: float = 0.0
     engine_limit_detail: str = ""
+    fuel_transfer_t: float = -1e9
     takeoff_power_t: float = -1e9
     configured: str = ""
     go_arounds: int = 0
@@ -2739,6 +2740,20 @@ class FixedWingFlight:
             if current < floor:
                 await self.director.condition_engine(engine, want)
 
+
+    async def _manage_fuel_transfer(self, ctx: FlightContext, t: float) -> None:
+        """X-Plane feeder-tank transfer pumps in automatic while fuel is aboard.
+
+        Aircraft such as the King Air draw from small feed tanks refilled by the mains. X-Plane models that plumbing
+        explicitly; with the transfer switches off a start can flame out with nearly full mains. The slashed dataref
+        writes are ignored by MSFS and are X-Plane's documented automatic mode (0 off, 1 auto, 2 override).
+        """
+        if not ctx.own.engine_running or not (ctx.own.fuel_lb or 0.0) or t - self.state.fuel_transfer_t < 20.0:
+            return
+        self.state.fuel_transfer_t = t
+        await self.director.write("sim/cockpit2/fuel/transfer_pump_left", 1.0, force=True)
+        await self.director.write("sim/cockpit2/fuel/transfer_pump_right", 1.0, force=True)
+
     async def _manage_altimeter(self, ctx: FlightContext, t: float) -> None:
         """Standard above the transition, the airport's QNH below it: the autopilot's feet must be ATC's feet."""
         if t - self.state.altimeter_t < 2.0:
@@ -3014,6 +3029,7 @@ class FixedWingFlight:
         self._update_engine_limit_cap(ctx, t)
         await self._manage_piston_engine(ctx)
         await self._manage_turboprop_condition(ctx)
+        await self._manage_fuel_transfer(ctx, t)
         await self._manage_altimeter(ctx, t)
         await self._manage_transponder(ctx, t)
         if self.state.phase is AutonomousPhase.INIT:
