@@ -803,7 +803,9 @@ def test_hold_entries_follow_their_faa_sectors():
     flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
     ctx = FlightContext(own=own(lat=47.0, lon=-122.0, hdg_true=10.0, track_true_deg=10.0), systems=None,
                         identity=None, engine=None)
-    assert flight._hold_heading(ctx, hold, 10.0) == pytest.approx(270.0)
+    # The first line of a parallel entry turns opposite the pattern onto the non-holding side before paralleling
+    # the outbound course.
+    assert flight._hold_heading(ctx, hold, 10.0) == pytest.approx(180.0)
     assert flight.state.hold_segment == "parallel_out"
 
     hold.turn = "left"
@@ -1166,3 +1168,15 @@ def test_course_to_altitude_leg_is_not_dropped_or_flown_as_a_point():
     assert flight._procedure_heading(ctx, target) == pytest.approx(270.0)
     ctx.own = own(alt_indicated_ft=4980.0)
     assert flight._procedure_target(ctx, SimpleNamespace(ident="09"))[2] == "FAF"
+
+
+def test_faa_hold_entry_examples_use_heading_at_the_fix():
+    from localtc.autofly.holds import entry_for
+
+    hold = SimpleNamespace(inbound_true=0.0, turn="right")
+    assert entry_for(hold, 150.0) == "teardrop"
+    assert entry_for(hold, 270.0) == "parallel"
+    assert entry_for(hold, 0.0) == "direct"
+    hold.turn = "left"
+    assert entry_for(hold, 210.0) == "teardrop"
+    assert entry_for(hold, 90.0) == "parallel"

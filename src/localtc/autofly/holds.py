@@ -30,16 +30,16 @@ def entry_for(hold, heading: float) -> str:
     the hundred-and-ten-degree parallel sector is opposite it, reversed for a nonstandard left-turn pattern.
     """
     outbound = (hold.inbound_true + 180.0) % 360.0
-    rel = (outbound - heading + 180.0) % 360.0 - 180.0  # positive: outbound to the right of the nose
+    rel = (heading - outbound + 180.0) % 360.0 - 180.0  # positive: nose clockwise of the reciprocal course
     if hold.turn == "right":
-        if 0.0 <= rel <= 70.0:
-            return "teardrop"
-        if -110.0 <= rel < 0.0:
-            return "parallel"
-    else:
         if -70.0 <= rel <= 0.0:
             return "teardrop"
         if 0.0 < rel <= 110.0:
+            return "parallel"
+    else:
+        if 0.0 <= rel <= 70.0:
+            return "teardrop"
+        if -110.0 <= rel < 0.0:
             return "parallel"
     return "direct"
 
@@ -99,14 +99,22 @@ def timed_hold_heading(state, own, hold, t: float, wind_correct: bool = True) ->
             return wch(inbound, own)
         return wch((reciprocal - 30.0 * turn_sign) % 360.0, own)
     if state.hold_segment == "parallel_out":
-        # Parallel the outbound course on the non-holding side for the published minute.
-        if elapsed >= outbound_seconds(hold, own):
+        # Turn opposite the pattern onto the outbound course on the non-holding side, then parallel it for the
+        # published minute. The first intermediate heading forces the correct side of an otherwise shortest-way
+        # autopilot turn; the extra twenty seconds keep the measured parallel leg from being spent inside that turn.
+        if elapsed < 20.0:
+            return wch((reciprocal - 90.0 * turn_sign) % 360.0, own)
+        if elapsed >= outbound_seconds(hold, own) + 20.0:
             state.hold_segment = "parallel_return"
             state.hold_segment_t = t
         return wch(reciprocal, own)
     if state.hold_segment == "parallel_return":
-        # Then turn through more than 180 degrees back to the fix/intercept. Position closure is deliberately the
-        # test here rather than another fixed-time turn: the wind decides how far the parallel leg drifted.
+        # Then turn in the pattern's direction through more than 180 degrees back to the fix/inbound course. The
+        # first ninety-degree line is forced long enough that an autopilot's shortest-way heading logic cannot turn
+        # back the wrong way; after that, position closure rather than another clock decides the return because
+        # the wind decides how far the parallel leg drifted.
+        if elapsed < 20.0:
+            return wch((reciprocal + 90.0 * turn_sign) % 360.0, own)
         if dist < 0.65 or (dist < 1.5 and along > 0.15) or elapsed > 100.0:
             state.hold_segment = "outbound_turn"
             state.hold_segment_t = t
