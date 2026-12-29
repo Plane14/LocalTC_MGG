@@ -1091,6 +1091,11 @@ class FixedWingFlight:
             # The gate push is made cold; the start comes once the aircraft is stopped and the tug is clear.
             await self.director.throttle(0.0)
             await self.director.parking_brake(True)
+            if not self._before_start_checklist_ready(ctx, t):
+                # The card belongs before the start even when the cold push came first: a gate pushed before the
+                # checklist was ready may not have its engines lit merely because the tug has cleared.
+                self.state.detail = "running the before-start checklist"
+                return
             if not self.state.engine_start_sent:
                 await self._prepare_engine_start(ctx)
                 if not await self._run_engine_start(ctx, t):

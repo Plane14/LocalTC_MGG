@@ -1435,3 +1435,19 @@ def test_chained_leg_rules_follow_operation_weather_and_night():
     icao_plan = ChainPlan("EBBR", "EBAW", 6000)
     night = own(lat=51.0, lon=4.5, zulu_s=23 * 3600)
     assert service._chain_rules(icao_plan, controller, night) == "IFR"
+
+
+def test_after_push_start_still_waits_for_the_before_start_checklist():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        ctx = FlightContext(own=own(engine_running=False), systems=None, identity=None, engine=None,
+                            checklists={"before_start": "held"})
+        await flight._taxi_out(ctx, 10.0, 0.1)
+        assert flight.state.detail == "running the before-start checklist"
+        assert not any(getattr(c, "name", "") == "ENGINE_AUTO_START" for c in sent.commands)
+
+        ctx.checklists["before_start"] = "completed"
+        await flight._taxi_out(ctx, 11.0, 0.1)
+        assert any(getattr(c, "name", "") == "ENGINE_AUTO_START" for c in sent.commands)
+    asyncio.run(run())

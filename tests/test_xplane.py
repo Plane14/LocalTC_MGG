@@ -55,6 +55,9 @@ def test_the_switches_as_aircraft_systems():
     assert s.fuel_right_gal == round(400 * 2.204623 / 6.7, 1)
     assert s.fuel_selectors == ("left", "right")
 
+    v = v | {"throttle_ratio": [0.0, 0.42]}
+    assert dr.systems(v, 1.0).engine_throttle_pct[:2] == (0.0, 42.0)
+
 
 def test_the_callsigns_type_is_the_maker_in_the_aircrafts_name():
     ident = dr.identity({"icao": "B738", "tail": "n816nn", "name": "Boeing 737-800"}, 0.0)
