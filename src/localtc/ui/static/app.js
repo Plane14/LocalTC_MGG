@@ -107,6 +107,13 @@ function setState(st) {
   $("#sw-copilot").classList.toggle("on", st.copilot && st.copilot !== "off");
   $("#sw-copilot").setAttribute("aria-checked", String(!!(st.copilot && st.copilot !== "off")));
   $("#sw-atc").setAttribute("aria-checked", String(!st.muted));
+  const af = st.autofly || { active: false };
+  $("#sw-autofly").classList.toggle("on", !!af.active);
+  $("#sw-autofly").setAttribute("aria-checked", String(!!af.active));
+  $("#sw-autofly").title = af.active ? `Autofly: ${af.phase || "flying"}${af.detail ? ` — ${af.detail}` : ""}` : "The copilot flies the aircraft";
+  $("#sw-chain").classList.toggle("on", !!st.chain);
+  $("#sw-chain").setAttribute("aria-checked", String(!!st.chain));
+  $("#sw-chain").title = st.chain ? "Chained flights on: fuel and fly another leg after parking" : "Fly one leg only";
   const radioMode = st.copilot_mode === "assist" ? "reads back and changes frequencies" : "works the whole radio";
   $("#sw-copilot").title = st.copilot && st.copilot !== "off" ? `Copilot on: ${radioMode}` : `Copilot off: ${radioMode}`;
   $("#sw-atc").classList.toggle("on", !st.muted);
@@ -592,6 +599,15 @@ $("#sw-atc").onclick = async () => {
 $("#sw-copilot").onclick = async () => {
   const on = !(S.state.copilot && S.state.copilot !== "off");
   try { await api("radio/copilot", { on }); } catch (e) { fail(e); }
+};
+$("#sw-autofly").onclick = async () => {
+  const on = !(S.state.autofly && S.state.autofly.active);
+  try { await api("flight/autofly", { on, chained: !!S.state.chain }); } catch (e) { fail(e); }
+};
+$("#sw-chain").onclick = async () => {
+  const chained = !S.state.chain;
+  const on = !!(S.state.autofly && S.state.autofly.active);
+  try { await api("flight/autofly", { on, chained }); } catch (e) { fail(e); }
 };
 
 $("#btn-startstop").onclick = async () => {

@@ -1071,6 +1071,10 @@ class RampCrew:
         self._fuel_wanted = 0
         return [Pick(index, menu.entries[index]), self._speech("fuel_loading", t, percent=str(percent))]
 
+    def note_fuel_level(self, percent: int) -> None:
+        """The fuel level a service already knows it wants (an autonomous turnaround), for GSX's question when it comes."""
+        self._fuel_wanted = max(0, min(100, int(round(percent))))
+
     def _fuel_level(self, percent: int, t: float) -> list[Any]:
         """How much fuel, said on its own: for the question that's up, or for when it comes."""
         menu = self.state.menu

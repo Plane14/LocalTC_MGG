@@ -467,6 +467,21 @@ class MixerConfig(_Section):
         return {name: 0.0 if name in self.muted else float(getattr(self, name)) for name in names}
 
 
+class AutoflyConfig(_Section):
+    """Autonomous flying: the first officer flies the aircraft itself, gate to gate."""
+
+    enabled: bool = False
+    # managed: use the aircraft's own autopilot where it has one, manual axes where it does not; direct: manual axes
+    # for the moments that need them and explicit autopilot targets enroute.
+    control: Literal["managed", "direct"] = "managed"
+    chained: bool = False  # after shutdown at the destination, pick and fly another leg within range
+    chain_legs: int = 0  # 0 = no limit
+    chain_min_nm: int = 30
+    chain_turnaround_s: int = 120
+    range_fraction: float = 0.8  # how much of the aircraft's still-air range a chained leg may use
+    control_hz: float = 8.0
+
+
 class CopilotConfig(_Section):
     mode: Literal["off", "assist", "full"] = "off"  # assist: readbacks + frequency changes; full: every call
     delay_min_s: float = 2.0  # pilot reaction time before speaking
@@ -632,6 +647,7 @@ class Config(_Section):
     ops: OpsConfig = msgspec.field(default_factory=OpsConfig)
     session: SessionConfig = msgspec.field(default_factory=SessionConfig)
     copilot: CopilotConfig = msgspec.field(default_factory=CopilotConfig)
+    autofly: AutoflyConfig = msgspec.field(default_factory=AutoflyConfig)
     crew: CrewConfig = msgspec.field(default_factory=CrewConfig)
     cabin: CabinConfig = msgspec.field(default_factory=CabinConfig)
     ground: GroundConfig = msgspec.field(default_factory=GroundConfig)

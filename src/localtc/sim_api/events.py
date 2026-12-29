@@ -74,6 +74,14 @@ class OwnshipState(Event, tag="ownship_state"):
     # With LocalTC's own radio (own_radio.py: COM1 above is LocalTC's): the aircraft's real radios, the one it transmits
     # on first. The network's client is on those. Empty without it (0.6.4).
     aircraft_mhz: tuple[float, ...] = ()
+    # Attitude and true airspeed for closed-loop autonomous flight (0 where an older recording or sim lacks them).
+    pitch_deg: float = 0.0
+    bank_deg: float = 0.0
+    tas_kt: float = 0.0
+    track_true_deg: float = 0.0  # ground track; 0 or the heading where the sim/recording does not publish it
+    # The simulator's pushback tug, for autonomous departure (False where not reported).
+    pushback_attached: bool = False
+    pushback_wait: bool = False
 
     @property
     def tx_radio(self) -> int:
@@ -152,6 +160,19 @@ class AircraftSystems(Event, tag="aircraft_systems"):
     piston: bool = False  # piston engines (ENGINE TYPE 0): a light aircraft, none of an airliner's routine
     seatbelt: bool = False  # the seatbelt sign's switch
     apu_pct: float = 0.0  # the APU's speed, 0-1 (running: about 1)
+    # Trim and engine counts for autonomous flight and its protections (0 where the sim or an old recording lacks them).
+    elevator_trim_pct: float = 0.0
+    aileron_trim_pct: float = 0.0
+    rudder_trim_pct: float = 0.0
+    engine_count: int = 0
+    engine_type: int = -1
+    fuel_capacity_lb: float = 0.0
+    fuel_tank_ratios: tuple[float, ...] = ()  # X-Plane's tank capacity shares, for direct refuelling writes
+    # MSFS's legacy tank capacities in gallons (centre, centre2/3, mains, auxiliaries, tips, externals); X-Plane's
+    # decoded the same way where its ratios and total capacity are known. Empty where the sim does not publish them.
+    fuel_tank_capacities_gal: tuple[float, ...] = ()
+    # MSFS 2024's [FUEL_SYSTEM] capacities, in tank-index order, where published (legacy tanks are above).
+    fuel_system_capacities_gal: tuple[float, ...] = ()
 
 
 class AircraftIdentity(Event, tag="aircraft_identity"):
@@ -644,6 +665,18 @@ class CopilotEvent(Event, tag="copilot_event"):
     generation: int = 0  # the flight it belongs to (a new flight or a reconnect starts the next)
 
 
+class AutonomousStatus(Event, tag="autonomous_status"):
+    """The autonomous first officer's flight-control state, for the app, the log and replays."""
+
+    active: bool
+    phase: str
+    detail: str = ""
+    aircraft_kind: str = "fixed_wing"
+    origin: str = ""
+    destination: str = ""
+    leg: int = 1
+
+
 class AtcTransmission(Event, tag="atc_transmission"):
     station: str  # spoken station name, e.g. "Paine Tower"
     frequency_mhz: float
@@ -891,7 +924,7 @@ AtcEvent = Union[PhaseChanged, ReadbackEvaluated, AtcAlert, RadioTuned, LlmExcha
                  AtcThinking, AtcDecision, FlightArrived, AtcOperations]
 AppEvent = Union[SessionNote]
 CrewEvent = Union[CabinIncident, TurnaroundState, IntercomPressed, IntercomReleased, IntercomHeard, CrewSpeech, CrewAction, CopilotEvent,
-                  ChecklistState, CabinSpeech, CabinSound, RampSpeech, GroundStatus]
+                  ChecklistState, CabinSpeech, CabinSound, RampSpeech, GroundStatus, AutonomousStatus]
 BusEvent = Union[SimEvent, RadioEvent, AtcEvent, AppEvent, CrewEvent]
 
 SIM_EVENT_TYPES: tuple[type, ...] = get_args(SimEvent)

@@ -7,6 +7,21 @@ a new minor version adds features, a patch fixes them.
 ## [0.6.4] - Upcoming
 
 ### Added
+- **The autonomous first officer (experimental):** the header's **Autofly** switch flies the loaded aircraft gate to
+  gate in MSFS 2020/2024 and X-Plane 12. It asks for and reads back the IFR, pushback, taxi, departure, approach and
+  taxi-in clearances through the ordinary copilot, pushes with the ground crew/GSX where they are connected (the sim's
+  tug elsewhere), taxies along the airport graph with runway crossings and traffic respected, flies the route and a
+  runway approach, lands, vacates and parks. Managed mode uses the aircraft's autopilot where it responds and direct
+  mode flies the control axes; aircraft type and installed MSFS package data refine the speeds, climb, ceiling and
+  range. It handles the transponder, altimeter, anti-ice, wind and fuel limits, rejected takeoffs before the
+  accelerate-stop decision point, occupied-runway and traffic deviations, go-arounds and emergency diversion calls
+  rather than departing or continuing blindly. At a field with no tower it chooses the into-wind runway and announces
+  rather than waiting forever for a controller who does not exist; runway length and wind limits are still respected.
+- **Chained autonomous flights:** the header's **Chained** switch turns the aircraft around at the stand and starts
+  another leg within its fuel and range. Passengers deboard and board with the ramp services where GSX is present,
+  the fuel truck is asked for the leg's fuel before a direct tank-write fallback, the turnaround timeline and ATC
+  session are reset for the new leg, and an emergency flight ends the chain instead of continuing in a damaged or
+  fuel-critical aircraft.
 - **A whole ramp, or a spot on it, asked for:** "taxi to the cargo ramp" (or the FedEx, UPS or DHL ramp) gets you there
   and the spot is yours to pick; "space 84", "spot 12" or "parking 40" gets you that one, even where the scenery
   draws it too small for your aircraft. The gate map gives those too, and says they're small.

@@ -278,19 +278,21 @@ def test_the_bridge_sends_the_copilots_events_and_reads_the_switches():
         await source.send(SendSimEvent(name="GEAR_DOWN"))
         await source.send(SendSimEvent(name="FLAPS_2"))
         await source.send(SendSimEvent(name="GEAR_DOWN"))
+        await source.send(SendSimEvent(name="AILERON_SET", value=8192))
         await source.send(SetSimVar(name="L:ADDON_LDG", value=2.0))
         systems = None
         async for event in source.events():
             if isinstance(event, AircraftSystems):
                 systems = event
-            if systems is not None and len(fake.transmitted) >= 3 and fake.written:
+            if systems is not None and len(fake.transmitted) >= 4 and fake.written:
                 break
         await source.stop()
         return systems
 
     systems = asyncio.run(main())
-    assert [(name, data) for name, data, *_ in fake.transmitted] == [("GEAR_DOWN", 0), ("FLAPS_2", 0), ("GEAR_DOWN", 0)]
-    assert sorted(n for e, n in fake.client_events.items() if e >= 100) == ["FLAPS_2", "GEAR_DOWN"]  # mapped once each
+    assert [(name, data) for name, data, *_ in fake.transmitted] == [("GEAR_DOWN", 0), ("FLAPS_2", 0), ("GEAR_DOWN", 0),
+                                                                      ("AILERON_SET", -8192)]
+    assert sorted(n for e, n in fake.client_events.items() if e >= 100) == ["AILERON_SET", "FLAPS_2", "GEAR_DOWN"]  # mapped once each
     assert fake.written == [("L:ADDON_LDG", struct.pack("<d", 2.0))]
     assert systems.flaps_positions == 4 and systems.light_beacon and not systems.light_landing
 

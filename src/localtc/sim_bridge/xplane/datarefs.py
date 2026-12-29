@@ -22,9 +22,14 @@ OWNSHIP = {
     "qnh_pa": "sim/weather/aircraft/qnh_pas",
     "hdg_mag": "sim/flightmodel/position/mag_psi",
     "hdg_true": "sim/flightmodel/position/true_psi",
+    "track_true": "sim/cockpit2/gauges/indicators/ground_track_true_pilot",
     "ias_kt": "sim/flightmodel/position/indicated_airspeed",
     "gs_ms": "sim/flightmodel/position/groundspeed",
     "vs_fpm": "sim/flightmodel/position/vh_ind_fpm",
+    "pitch_deg": "sim/flightmodel/position/theta",
+    "bank_deg": "sim/flightmodel/position/phi",
+    "tas_kt": "sim/flightmodel/position/true_airspeed",
+    "pushback_attached": "sim/flightmodel2/misc/tow_in_progress",
     "on_ground": "sim/flightmodel/failures/onground_any",
     "squawk": "sim/cockpit2/radios/actuators/transponder_code",
     "xpdr_mode": "sim/cockpit2/radios/actuators/transponder_mode",
@@ -67,6 +72,7 @@ SYSTEMS = {
     "light_beacon": "sim/cockpit2/switches/beacon_on",
     "light_nav": "sim/cockpit2/switches/navigation_lights_on",
     "ap_master": "sim/cockpit2/autopilot/servos_on",
+    "fd_mode": "sim/cockpit2/autopilot/flight_director_mode",
     "ap_heading": "sim/cockpit2/autopilot/heading_status",
     "ap_nav": "sim/cockpit2/autopilot/nav_status",
     "ap_approach": "sim/cockpit2/autopilot/approach_status",
@@ -97,6 +103,12 @@ SYSTEMS = {
     "reversers": "sim/flightmodel2/engines/thrust_reverser_deploy_ratio",
     "seatbelt": "sim/cockpit2/switches/fasten_seat_belts",
     "apu_n1": "sim/cockpit2/electrical/APU_N1_percent",
+    "elevator_trim": "sim/cockpit2/controls/elevator_trim",
+    "aileron_trim": "sim/cockpit2/controls/aileron_trim",
+    "rudder_trim": "sim/cockpit2/controls/rudder_trim",
+    "fuel_capacity_kg": "sim/aircraft/weight/acf_m_fuel_tot",
+    "fuel_tank_ratios": "sim/aircraft/overflow/acf_tank_rat",
+    "steer_deg": "sim/aircraft/overflow/acf_nw_steerdeg1",
 }
 IDENTITY = {
     "icao": "sim/aircraft/view/acf_ICAO",
@@ -120,8 +132,12 @@ ALL = {**OWNSHIP, **SYSTEMS, **IDENTITY, **TRAFFIC}
 
 # X-Plane's transponder modes (off=0, stdby=1, on=2, alt=3, test=4, GND=5, TA only=6, TA/RA=7), as LocalTC names them
 XPDR_MODES = {0: "off", 1: "standby", 2: "on", 3: "alt", 4: "test", 5: "ground", 6: "alt", 7: "alt"}
-JET_TYPES = {2, 4, 5, 7, 8, 9}  # free turbine, low-bypass, single and multi-spool jets, turboprops' turbines
-PISTON_TYPES = {0, 1}
+def simconnect_engine_type(raw: Any) -> int:
+    """X-Plane's ``acf_en_type`` as MSFS's engine-type enum (5 is the turboprop in both simulators' events here)."""
+    try:
+        return {0: 0, 1: 0, 2: 5, 3: 2, 4: 1, 5: 1, 6: 4, 7: 1, 8: 5, 9: 5, 10: 5}.get(int(raw), -1)
+    except (TypeError, ValueError, OverflowError):
+        return -1
 
 
 def _first(value: Any, default: float = 0.0) -> float:
@@ -166,11 +182,13 @@ def ownship(v: dict[str, Any], t: float) -> OwnshipState | None:
         alt_agl_ft=round(_num(v, "agl_m") * FT_PER_M, 1),
         altimeter_inhg=round(_num(v, "baro_set_inhg", 29.92), 2),
         hdg_mag=round(_num(v, "hdg_mag") % 360, 1), hdg_true=round(_num(v, "hdg_true") % 360, 1),
+        track_true_deg=round((_num(v, "track_true") or _num(v, "hdg_true")) % 360, 1),
         ias_kt=round(_num(v, "ias_kt"), 1), gs_kt=round(_num(v, "gs_ms") * KT_PER_MS, 1),
         vs_fpm=round(_num(v, "vs_fpm")),
         on_ground=bool(_num(v, "on_ground")),
         squawk=squawk_of(v.get("squawk", 1200)),
-        xpdr_mode=XPDR_MODES.get(int(_num(v, "xpdr_mode", 3)), "alt"),  # type: ignore[arg-type]
+        # X-Plane's selector order is off/standby/on/alt/test/ground, not SimConnect's enum order.
+        xpdr_mode=XPDR_MODES.get(int(_num(v, "xpdr_mode", 3)), "alt"),
         xpdr_ident=bool(_num(v, "xpdr_ident")),
         com1_mhz=round(_num(v, "com1_khz") / 1000.0, 3), com2_mhz=round(_num(v, "com2_khz") / 1000.0, 3),
         com1_tx=tx == 6, com2_tx=tx == 7, com2_rx=bool(_num(v, "com2_rx")),
@@ -188,6 +206,9 @@ def ownship(v: dict[str, Any], t: float) -> OwnshipState | None:
         fuel_lb=round(_num(v, "fuel_kg") * LB_PER_KG, 1),
         fuel_flow_pph=round(_first(flow) * LB_PER_KG * 3600.0, 1),
         gross_weight_lb=round(_num(v, "weight_kg") * LB_PER_KG, 1),
+        pitch_deg=round(_num(v, "pitch_deg"), 1), bank_deg=round(_num(v, "bank_deg"), 1),
+        tas_kt=round(_num(v, "tas_kt") * KT_PER_MS, 1),
+        pushback_attached=bool(_num(v, "pushback_attached")),
     )
 
 
@@ -195,7 +216,7 @@ def systems(v: dict[str, Any], t: float) -> AircraftSystems:
     brake = _num(v, "speedbrake")
     engines = v.get("engines") or []
     count = int(_num(v, "engine_count", 1)) or 1
-    kind = int(_first(v.get("engine_type"), 0))
+    kind = simconnect_engine_type(_first(v.get("engine_type"), 0))
     reversers = v.get("reversers") or []
     flap_detents = int(_num(v, "flap_detents"))
     return AircraftSystems(
@@ -229,8 +250,18 @@ def systems(v: dict[str, Any], t: float) -> AircraftSystems:
         autobrake=int(_num(v, "autobrake", -1)),
         reverser_pct=float(round(max([0.0] + [float(r) for r in (reversers[:count] if isinstance(reversers, list) else [])])
                                  * 100, -1)),
-        jet=kind in JET_TYPES, piston=kind in PISTON_TYPES,
+        jet=kind == 1, piston=kind == 0,
         seatbelt=bool(_num(v, "seatbelt")), apu_pct=round(max(0.0, min(1.0, _num(v, "apu_n1") / 100.0)), 2),
+        elevator_trim_pct=round(_num(v, "elevator_trim") * 100.0, 1),
+        aileron_trim_pct=round(_num(v, "aileron_trim") * 100.0, 1),
+        rudder_trim_pct=round(_num(v, "rudder_trim") * 100.0, 1),
+        engine_count=count, engine_type=kind,
+        fuel_capacity_lb=round(_num(v, "fuel_capacity_kg") * LB_PER_KG, 1),
+        fuel_tank_ratios=tuple(round(float(x), 4) for x in (v.get("fuel_tank_ratios") or [])[:9]),
+        fuel_tank_capacities_gal=tuple(
+            round(_num(v, "fuel_capacity_kg") * LB_PER_KG * max(0.0, float(x))
+                  / (6.7 if kind in (1, 3, 5) else 6.0), 2)
+            for x in (v.get("fuel_tank_ratios") or [])[:9]),
     )
 
 

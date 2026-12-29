@@ -100,6 +100,7 @@ class FuelPlan:
     block_kg: float
     trip_min: int
     source: str  # "estimate" or "SimBrief"
+    required_kg: float = 0.0  # the unclamped calculation: block_kg is capped at tank capacity for display
 
     def to_json(self) -> dict:
         def both(kg: float) -> dict:
@@ -123,7 +124,7 @@ def fuel_plan(kind: Type, distance_nm: float, *, alternate_nm: float | None = No
     contingency = trip * CONTINGENCY
     block = trip + contingency + alternate + reserve + taxi + extra_kg
     return FuelPlan(trip, contingency, alternate, reserve, taxi, extra_kg, min(block, kind.fuel_max_kg),
-                    int(round(hours * 60)), "estimate")
+                    int(round(hours * 60)), "estimate", required_kg=block)
 
 
 def from_simbrief(perf) -> FuelPlan | None:
@@ -135,7 +136,8 @@ def from_simbrief(perf) -> FuelPlan | None:
     taxi = max(0.0, (perf.block_fuel_lb - perf.takeoff_fuel_lb) * kg)
     reserve = perf.reserve_fuel_lb * kg
     rest = max(0.0, perf.block_fuel_lb * kg - trip - taxi - reserve)
-    return FuelPlan(trip, 0.0, rest, reserve, taxi, 0.0, perf.block_fuel_lb * kg, 0, "SimBrief")
+    return FuelPlan(trip, 0.0, rest, reserve, taxi, 0.0, perf.block_fuel_lb * kg, 0, "SimBrief",
+                    required_kg=perf.block_fuel_lb * kg)
 
 
 def weights(kind: Type, *, pax: int, cargo_kg: float, block_kg: float, trip_kg: float, taxi_kg: float) -> dict:

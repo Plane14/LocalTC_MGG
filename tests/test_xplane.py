@@ -69,7 +69,8 @@ def test_the_copilots_commands_as_x_planes():
     assert translate(SetComFrequency(hz=121_300_000)) == [Write("sim/cockpit2/radios/actuators/com1_frequency_hz_833", 121300)]
     assert translate(SetComFrequency(hz=118_355_000, radio=2)) == [Write("sim/cockpit2/radios/actuators/com2_frequency_hz_833", 118355)]
     assert translate(SendSimEvent(name="XPNDR_SET", value=0x5304)) == [Write("sim/cockpit2/radios/actuators/transponder_code", 5304)]
-    assert translate(SendSimEvent(name="GEAR_UP")) == [Press("sim/flight_controls/landing_gear_up")]
+    assert translate(SendSimEvent(name="GEAR_UP")) == [Write("sim/cockpit2/controls/gear_handle_down", 0),
+                                                       Press("sim/flight_controls/landing_gear_up")]
     assert translate(SendSimEvent(name="FLAPS_2"), flap_detents=8) == [Write("sim/cockpit2/controls/flap_handle_request_ratio", 0.25)]
     assert translate(SendSimEvent(name="LANDING_LIGHTS_SET", value=1)) == [Write("sim/cockpit2/switches/landing_lights_on", 1)]
     assert translate(SendSimEvent(name="KOHLSMAN_SET", value=round(1013 * 16), index=1))[0].value == 29.91

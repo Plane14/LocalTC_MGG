@@ -725,6 +725,9 @@ async def run_session(
     the running session's controls (the app uses them) once everything has started.
     """
     record = cfg.recorder.enabled if record is None else record
+    if cfg.autofly.enabled:
+        # Closed-loop control needs a denser state stream than radio monitoring does.
+        cfg.live.ownship_hz = max(cfg.live.ownship_hz, cfg.autofly.control_hz)
     source = make_source(cfg)
     if cfg.atc.own_radio:
         source = OwnRadio(source)  # LocalTC's radio as COM1; the aircraft's two left to VATSIM's or IVAO's client
@@ -742,6 +745,7 @@ async def run_session(
     traffic = None
     guide = None
     ground = None
+    autofly = None
     engine = atc_service = None
     online_store = None
     pm = None
@@ -785,12 +789,15 @@ async def run_session(
             from localtc.flightdeck import FlightDeck
 
             deck = FlightDeck()  # the radio copilot and the intercom copilot work from the same one
-            if cfg.copilot.mode != "off":
+            radio_mode = cfg.copilot.mode
+            if cfg.autofly.enabled and radio_mode != "full":
+                radio_mode = "full"  # an autonomous aircraft must request, read back and check in as a crew would
+            if radio_mode != "off":
                 from localtc.copilot import Copilot
 
-                copilot = Copilot(engine, mode=cfg.copilot.mode, delay_s=(cfg.copilot.delay_min_s, cfg.copilot.delay_max_s),
+                copilot = Copilot(engine, mode=radio_mode, delay_s=(cfg.copilot.delay_min_s, cfg.copilot.delay_max_s),
                                   deck=deck)
-                log.info("Copilot: %s", "reads back and changes frequencies" if cfg.copilot.mode == "assist"
+                log.info("Copilot: %s", "reads back and changes frequencies" if radio_mode == "assist"
                          else "works the radio for the whole flight", extra=CONSOLE)
             atc_service = AtcService(engine, bus, source, airport_cache(session), copilot=copilot)
             atc_service.deck = deck
@@ -896,6 +903,31 @@ async def run_session(
             traffic = start_traffic(cfg, engine if cfg.atc.enabled else None, source, bus)
             consumers.append(asyncio.create_task(traffic.run()))
         if cfg.atc.enabled and session.source_kind == "live":
+            from localtc.autofly.chain import reset_engine_for_chain
+            from localtc.autofly.service import AutonomousService
+            from localtc.sim_bridge.msfs_config import aircraft_config as msfs_aircraft_config
+
+            def prepare_chain(plan) -> bool:
+                cfg.flight.origin = plan.origin
+                cfg.flight.destination = plan.destination
+                cfg.flight.cruise_ft = plan.cruise_ft
+                cfg.flight.alternate = ""
+                cfg.flight.route = ""
+                cfg.flight.sid = cfg.flight.star = ""
+                cfg.flight.dep_runway = cfg.flight.arr_runway = ""
+                cfg.flight.approach = "auto"
+                cfg.flight.fixes = []
+                cfg.flight.plan_source = ""
+                cfg.flight.perf = type(cfg.flight.perf)()  # leg one's SimBrief fuel, weights and schedule are not leg two's
+                return reset_engine_for_chain(engine, plan)
+
+            autofly = AutonomousService(bus, source, cfg.autofly, lambda: engine, chain_reset=prepare_chain,
+                                        emergency_want=deck.want, ground_getter=lambda: ground,
+                                        aircraft_config_loader=msfs_aircraft_config)
+            consumers.append(asyncio.create_task(autofly.run()))
+            if cfg.autofly.enabled:
+                log.info("Autonomous first officer: on%s", " with chained flights" if cfg.autofly.chained else "", extra=CONSOLE)
+        if cfg.atc.enabled and session.source_kind == "live":
             from localtc.taxi_guidance import TaxiGuidance
 
             guide = TaxiGuidance(engine, source, bus, enabled=cfg.atc.taxi_guide)
@@ -941,7 +973,8 @@ async def run_session(
         if on_ready is not None:
             on_ready(LiveSession(cfg=cfg, bus=bus, source=source, session=session, engine=engine, atc=atc_service,
                                  voice=voice, speaker=speaker, recording=recorder.session_dir if recorder else None,
-                                 crew=pm, traffic=traffic, guide=guide, ground=ground, online_store=online_store))
+                                 crew=pm, traffic=traffic, guide=guide, ground=ground, online_store=online_store,
+                                 autofly=autofly))
         waits = [asyncio.create_task(e.wait()) for e in (stop, arrived) if e is not None]
         await asyncio.wait({pump_task, *waits}, return_when=asyncio.FIRST_COMPLETED)
         for task in waits:
@@ -954,6 +987,9 @@ async def run_session(
             if guide is not None:
                 with suppress(Exception):
                     await asyncio.wait_for(guide.close(), timeout=2.0)
+            if autofly is not None:
+                with suppress(Exception):
+                    await asyncio.wait_for(autofly.close(), timeout=2.0)  # manual control back before disconnecting
             if backend is not None and hasattr(backend, "stop_keeping"):
                 # The flight's over: the model stays loaded as long as the pilot's setting says, not ours.
                 threading.Thread(target=backend.stop_keeping, args=(cfg.llm.keep_alive,), name="llm-release", daemon=True).start()
@@ -1050,6 +1086,7 @@ class LiveSession:
     guide: object | None = None  # taxi_guidance.TaxiGuidance
     ground: object | None = None  # ground.service.GroundService (None when off)
     online_store: object | None = None  # online.OnlineStore: the network's controllers and pilots (None: no network)
+    autofly: object | None = None  # autofly.service.AutonomousService (None in a replay or with ATC off)
 
     def now(self) -> float:
         return self.source.clock.now()

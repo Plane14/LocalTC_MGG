@@ -59,6 +59,7 @@ from localtc.sim_api import (
     AtcThinking,
     AtcTransmission,
     AtisBroadcast,
+    AutonomousStatus,
     BusEvent,
     CabinSpeech,
     CrewSpeech,
@@ -170,6 +171,7 @@ class AppController:
         self.voice_update: dict | None = None  # new voices to ask about at the start (models.voice_update)
         self._notes: str | None = None  # this version's CHANGELOG section, read once for "what's new"
         self.traffic_control: dict | None = None  # EXPERIMENTAL traffic control's last status  # show the one-time account suggestion (after the third flight)
+        self.autofly_state: dict = {"active": False, "phase": "off", "detail": ""}
         self._task: asyncio.Task | None = None
         self._chatgpt_signin: asyncio.Task | None = None
         self._chatgpt_cancel: threading.Event | None = None
@@ -229,6 +231,7 @@ class AppController:
             (post, "radio/tune"): self.api_tune,
             (post, "radio/select"): self.api_select_radio,
             (post, "radio/copilot"): self.api_copilot,
+            (post, "flight/autofly"): self.api_autofly,
             (post, "radio/mute"): self.api_mute,
             (post, "account/prompt"): self.api_account_prompt,
             (post, "models/move"): self.api_model_move,
@@ -422,6 +425,8 @@ class AppController:
             "status": self.status, "detail": self.status_detail,
             "source": self.source_kind, "plan": msgspec.to_builtins(self.plan) if self.plan else None,
             "flight": self.flight, "copilot": self.live.copilot_mode if self.live else self.cfg.copilot.mode,
+            "autofly": self.autofly_state,
+            "chain": self.cfg.autofly.chained,
             "copilot_mode": self.cfg.ui.copilot,
             "muted": self.muted, "dev_mode": self.cfg.ui.dev_mode, "map_mark": self.cfg.ui.map_mark, "voice": self.cfg.voice.enabled, "theme": self.cfg.ui.theme,
             "ptt": {"mode": self.cfg.voice.ptt, "key": self.cfg.voice.ptt_key, "joystick": self.cfg.voice.ptt_joystick,
@@ -982,6 +987,12 @@ class AppController:
                 self._vehicles = vehicles  # on the Live Map with the aircraft (the sim lists aircraft only)
                 self.publish("traffic", self.traffic + self._vehicles)
             return
+        if isinstance(ev, AutonomousStatus):
+            self.autofly_state = {"active": ev.active, "phase": ev.phase, "detail": ev.detail,
+                                  "aircraft_kind": ev.aircraft_kind, "origin": ev.origin, "destination": ev.destination,
+                                  "leg": ev.leg}
+            self._push_state()
+            return
         if isinstance(ev, AtcThinking):
             self.publish("thinking", {"station": ev.station, "mhz": ev.frequency_mhz, "busy": ev.busy})
         if self.cfg.ui.dev_mode and not isinstance(ev, AirportData):
@@ -1396,6 +1407,23 @@ class AppController:
             self.live.set_copilot(mode)
             self.system("Copilot: " + {"off": "off, you work the radio", "assist": "reads back and changes frequencies",
                                        "full": "works the radio"}[mode])
+        self._push_state()
+        return self.state()
+
+    async def api_autofly(self, args: dict) -> dict:
+        """The autonomous first officer on or off in flight; off hands every axis back at once."""
+        on = bool(args.get("on"))
+        self.cfg.autofly.enabled = on
+        if on:
+            self.cfg.live.ownship_hz = max(self.cfg.live.ownship_hz, self.cfg.autofly.control_hz)
+        if "chained" in args:
+            self.cfg.autofly.chained = bool(args.get("chained"))
+        await asyncio.to_thread(save_settings, self.cfg, base=load_config(self.config_path, settings=None))
+        if self.live is not None and self.live.autofly is not None:
+            await self.live.autofly.set_enabled(on)
+            if on:
+                self.live.set_copilot("full")
+            self.system("Autonomous flight: on" if on else "Autonomous flight: off, the aircraft is yours")
         self._push_state()
         return self.state()
 

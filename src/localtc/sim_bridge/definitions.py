@@ -77,6 +77,14 @@ OWNSHIP: tuple[Datum, ...] = (
     Datum("in_smoke", "AMBIENT IN SMOKE", "Bool", I32),
     # The local time where the aircraft is (0.6, last): the cabin crew's "the local time is".
     Datum("local_s", "LOCAL TIME", "seconds"),
+    # Attitude and true airspeed for the autonomous flight controls (last, so an older sim only loses these).
+    Datum("pitch_deg", "PLANE PITCH DEGREES", "degrees"),
+    Datum("bank_deg", "PLANE BANK DEGREES", "degrees"),
+    Datum("tas_kt", "AIRSPEED TRUE", "knots"),
+    Datum("track_true_deg", "GPS GROUND TRUE TRACK", "degrees"),
+    # The stock pushback tug (last, like the attitude additions): autonomous departure waits for it before taxi.
+    Datum("pushback_attached", "PUSHBACK ATTACHED", "Bool", I32),
+    Datum("pushback_wait", "PUSHBACK WAIT", "Bool", I32),
 )
 
 # Requested with PERIOD_SECOND + FLAG_CHANGED, so it only arrives when something changes.
@@ -150,9 +158,35 @@ AIRCRAFT_MORE: tuple[Datum, ...] = (
     Datum("rev1", "TURB ENG REVERSE NOZZLE PERCENT:1", "percent"),
     Datum("rev2", "TURB ENG REVERSE NOZZLE PERCENT:2", "percent"),
     Datum("engine_type", "ENGINE TYPE", "Enum", I32),
+    Datum("engine_count", "NUMBER OF ENGINES", "Number", I32),
+    Datum("fuel_capacity_gal", "FUEL TOTAL CAPACITY", "gallons"),
+    Datum("elevator_trim_pct", "ELEVATOR TRIM PCT", "percent"),
+    Datum("aileron_trim_pct", "AILERON TRIM PCT", "percent"),
+    Datum("rudder_trim_pct", "RUDDER TRIM PCT", "percent"),
     Datum("ap_altitude_sel_3", "AUTOPILOT ALTITUDE LOCK VAR:3", "feet"),
     Datum("seatbelt", "CABIN SEATBELTS ALERT SWITCH", "Bool", I32),
     Datum("apu_pct", "APU PCT RPM", "percent over 100"),
+)
+
+# The legacy tank layout, centre tanks first as a fueller services them. Capacities are read so the turnaround can
+# write each quantity itself on aircraft whose total-fuel variable is computed or read-only.
+MSFS_FUEL_TANKS = (
+    ("center", "CENTER"), ("center2", "CENTER2"), ("center3", "CENTER3"),
+    ("left_main", "LEFT_MAIN"), ("right_main", "RIGHT_MAIN"),
+    ("left_aux", "LEFT_AUX"), ("right_aux", "RIGHT_AUX"),
+    ("left_tip", "LEFT_TIP"), ("right_tip", "RIGHT_TIP"),
+    ("external1", "EXTERNAL1"), ("external2", "EXTERNAL2"),
+)
+AIRCRAFT_MORE += tuple(
+    Datum(f"fuel_{key}_capacity_gal", f"FUEL TANK {name} CAPACITY", "gallons")
+    for key, name in MSFS_FUEL_TANKS
+)
+AIRCRAFT_MORE += (
+    Datum("new_fuel_system", "NEW FUEL SYSTEM", "Bool", I32),
+    Datum("fuel_system_count", "FUELSYSTEM TANK COUNT", "Number", I32),
+) + tuple(
+    Datum(f"fuel_system_{index}_capacity_gal", f"FUELSYSTEM TANK CAPACITY:{index}", "gallons")
+    for index in range(1, 9)
 )
 
 TRAFFIC: tuple[Datum, ...] = (
@@ -302,6 +336,12 @@ def ownship_from_raw(raw: dict[str, Any], t: float) -> OwnshipState:
         precip_rate_mm=round(raw.get("precip_rate_mm", 0.0), 2),
         in_smoke=bool(raw.get("in_smoke", 0)),
         local_s=round(raw["local_s"], 1) if raw.get("local_s") else None,  # (0: a sim that refused it)
+        pitch_deg=round(raw.get("pitch_deg", 0.0), 1),
+        bank_deg=round(raw.get("bank_deg", 0.0), 1),
+        tas_kt=round(raw.get("tas_kt", 0.0), 1),
+        track_true_deg=round(raw.get("track_true_deg", 0.0) or raw.get("hdg_true", 0.0), 1),
+        pushback_attached=bool(raw.get("pushback_attached", 0)),
+        pushback_wait=bool(raw.get("pushback_wait", 0)),
     )
 
 
@@ -354,6 +394,18 @@ def _more(raw: dict[str, Any]) -> dict[str, Any]:
         "piston": int(raw["engine_type"]) == 0,
         "seatbelt": bool(raw.get("seatbelt", 0)),
         "apu_pct": round(max(0.0, min(1.0, raw.get("apu_pct", 0.0))), 2),
+        "elevator_trim_pct": float(round(raw.get("elevator_trim_pct", 0.0), 1)),
+        "aileron_trim_pct": float(round(raw.get("aileron_trim_pct", 0.0), 1)),
+        "rudder_trim_pct": float(round(raw.get("rudder_trim_pct", 0.0), 1)),
+        "engine_count": int(raw.get("engine_count", 0)),
+        "engine_type": int(raw.get("engine_type", -1)),
+        "fuel_capacity_lb": float(round(raw.get("fuel_capacity_gal", 0.0)
+                                        * (6.7 if int(raw.get("engine_type", -1)) in (1, 3, 5) else 6.0), 1)),
+        "fuel_tank_capacities_gal": tuple(round(float(raw.get(f"fuel_{key}_capacity_gal", 0.0)), 2)
+                                          for key, _name in MSFS_FUEL_TANKS),
+        "fuel_system_capacities_gal": tuple(round(float(raw.get(f"fuel_system_{index}_capacity_gal", 0.0)), 2)
+                                            for index in range(1, max(1, int(raw.get("fuel_system_count", 0) or 0)) + 1))
+        if raw.get("new_fuel_system") else (),
     }
 
 

@@ -39,6 +39,7 @@ from localtc.sim_api import (
     GroundStatus,
     OwnshipState,
     PhaseChanged,
+    SimLifecycle,
 )
 
 log = logging.getLogger(__name__)
@@ -240,6 +241,10 @@ class Turnaround:
         """The callsign and the aircraft, once the sim's said."""
         self.facts = _with(facts, gates=self.facts.gates)
         self.profile = profile_for(self.profile_setting, facts.callsign, seats(facts.aircraft))
+
+    def reset(self, facts: Facts) -> None:
+        """A new departure on the same tracker object (a chained autonomous leg): arrival state does not carry over."""
+        self.__init__(facts, mode=self.mode, profile=self.profile_setting)
 
     # --- what happens ------------------------------------------------------------------------------------------------
 
@@ -611,12 +616,16 @@ class TurnaroundService:
 
     def __post_init__(self) -> None:
         self._inputs = self.bus.subscribe(OwnshipState, GroundStatus, AircraftVars, PhaseChanged, AtcTransmission, AirportData,
-                                          FlightArrived, CabinIncident)
+                                          FlightArrived, CabinIncident, SimLifecycle)
 
     async def run(self) -> None:
         from localtc.sim_api import TurnaroundState
 
         async for ev in self._inputs:
+            if isinstance(ev, SimLifecycle) and ev.kind == "flight_loaded" and ev.detail.startswith("chained leg") and self.make is not None:
+                self.tracker.reset(self.make())
+                self.bus.publish(TurnaroundState(t=ev.t, data=self.tracker.snapshot()))
+                continue
             try:
                 self.tracker.observe(ev)
             except Exception:  # noqa: BLE001 - never in the way of the flight

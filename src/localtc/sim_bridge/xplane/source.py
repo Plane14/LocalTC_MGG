@@ -61,6 +61,13 @@ JUMP_NM = 5.0  # moved this far between two readings: a new flight (or the aircr
 BARO_STEPS_MAX, BARO_STEP_S = 300, 0.03  # the altimeter's knob: a hundredth of an inch a click
 PRESS_GAP_S = 1.0  # between a held command let go and the next (a knob turned a step at a time)
 OWN_VARIATION_NM = 150.0  # an airport this near: the aircraft's own magnetic variation is its
+# These are buttons, not set-to-on commands: pressed while their mode is already alive they can switch it back off.
+GUARDED_PRESSES = {
+    "sim/autopilot/servos_on": "ap_master", "sim/autopilot/heading": "ap_heading", "sim/autopilot/NAV": "ap_nav",
+    "sim/autopilot/approach": "ap_approach", "sim/autopilot/altitude_hold": "ap_altitude",
+    "sim/autopilot/vertical_speed_pre_sel": "ap_vs", "sim/autopilot/level_change": "ap_flc",
+    "sim/autopilot/autothrottle_toggle": "athr",
+}
 
 
 class XPlaneSource:
@@ -235,7 +242,6 @@ class XPlaneSource:
                 log.info("X-Plane said no: %s", msg.get("error_message") or msg.get("error_code"))
 
     async def _tick(self, api: XPlaneApi) -> None:
-        own_period = 1.0 / self._cfg.ownship_hz if self._cfg.ownship_hz > 0 else 0.25
         next_systems = next_identity = next_traffic = next_nearby = next_fps = 0.0
         self._last_systems = None
         self._last_identity = None
@@ -244,7 +250,7 @@ class XPlaneSource:
         self._nearest_fetched: str | None = None
         self._watch_sent: dict[str, Any] = {}
         while True:
-            await asyncio.sleep(own_period)
+            await asyncio.sleep(1.0 / self._cfg.ownship_hz if self._cfg.ownship_hz > 0 else 0.25)
             now, t, v = time.monotonic(), self._clock.now(), self._values
             own = dr.ownship(v, t)
             if own is not None:
@@ -303,6 +309,10 @@ class XPlaneSource:
             self._nearest_fetched = None
         self._last_pos = pos
 
+    def airports_near(self, lat: float, lon: float, within_nm: float):
+        """Installed-airport index entries around a position, for autonomous chain planning beyond the telemetry radius."""
+        return [] if self._index is None else [entry for _distance, entry in self._index.near(lat, lon, within_nm)]
+
     async def _nearby(self, own: OwnshipState, t: float) -> None:
         near = await asyncio.to_thread(self._index.near, own.lat, own.lon, NEARBY_NM)
         listed = [e for _, e in near[:NEARBY_AIRPORTS]]
@@ -354,6 +364,7 @@ class XPlaneSource:
                 await self._subscribe_watch(api, new)
             return
         detents = int(dr._num(self._values, "flap_detents"))
+        engine_count = int(dr._num(self._values, "engine_count"))
         if isinstance(command, SendSimEvent) and command.name == "KOHLSMAN_SET" and command.index != 2:
             # The altimeter by its knob, a hundredth at a time from where it is: Laminar's 737 keeps its own setting,
             # and a value written to the sim's goes straight back.
@@ -364,8 +375,17 @@ class XPlaneSource:
                 await api.command("sim/instruments/barometer_up" if steps > 0 else "sim/instruments/barometer_down")
                 await asyncio.sleep(BARO_STEP_S)
             return
-        for op in translate(command, detents):
+        if isinstance(command, SendSimEvent) and command.name == "AUTOPILOT_ON" \
+                and dr._num(self._values, "fd_mode") == 0.0:
+            # X-Plane's servos refuse several mode engagements with the flight-director switch fully off. fdir_on is
+            # a panel toggle, so it is pressed only while the switch's own enum says off.
+            await api.command("sim/autopilot/fdir_on")
+        steer_deg = dr._num(self._values, "steer_deg", 60.0)
+        for op in translate(command, detents, engine_count, steer_deg):
             if isinstance(op, Press):
+                guard = GUARDED_PRESSES.get(op.command)
+                if guard is not None and dr._num(self._values, guard) > 0.0:
+                    continue
                 if not await api.command(op.command, op.duration_s):
                     log.info("X-Plane has no command %s", op.command)
                 elif op.duration_s:

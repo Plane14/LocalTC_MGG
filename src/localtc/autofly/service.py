@@ -1,0 +1,390 @@
+"""The autonomous first officer as a LocalTC event-bus service."""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+
+from localtc.bus import EventBus
+from localtc.config import AutoflyConfig
+from localtc.sim_api import AircraftIdentity, AircraftSystems, CrewSpeech, OwnshipState, SimLifecycle, SimSource, TrafficSnapshot
+
+from .director import FlightDirector
+from .fixed_wing import AutonomousPhase, ChainPlan, FixedWingFlight, FlightContext, aircraft_type_code, choose_chain_destination
+from .performance import apply_msfs_aircraft_config, classify, performance_for
+from .rotorcraft import RotorcraftFlight
+
+log = logging.getLogger(__name__)
+
+
+class AutonomousService:
+    """Consumes simulator state, flies the aircraft through the simulator command layer, publishes its status.
+
+    ``engine_getter`` returns the live AtcEngine (or None before it exists). ``chain_reset`` prepares a chained
+    leg; it is deliberately outside the aircraft controller, because resetting ATC is an application concern.
+    """
+
+    def __init__(
+        self,
+        bus: EventBus,
+        source: SimSource,
+        cfg: AutoflyConfig,
+        engine_getter: Callable[[], object | None],
+        chain_reset: Callable[[ChainPlan], bool] | None = None,
+        emergency_want: Callable[[str, float], None] | None = None,
+        ground_getter: Callable[[], object | None] | None = None,
+        aircraft_config_loader: Callable[[str], object] | None = None,
+    ) -> None:
+        self.bus = bus
+        self.source = source
+        self.cfg = cfg
+        self.engine_getter = engine_getter
+        self.chain_reset = chain_reset
+        self.emergency_want = emergency_want
+        self.ground_getter = ground_getter
+        self.aircraft_config_loader = aircraft_config_loader
+        self.director = FlightDirector(source.send)
+        self.enabled = cfg.enabled
+        # 8 Hz ownship beside once-a-second systems: four slots can drop a systems frame behind a burst of ownship.
+        self._inputs = bus.subscribe(OwnshipState, AircraftSystems, AircraftIdentity, TrafficSnapshot, maxsize=32)
+        self._own: OwnshipState | None = None
+        self._systems: AircraftSystems | None = None
+        self._identity: AircraftIdentity | None = None
+        self._traffic: tuple = ()
+        self._controller: FixedWingFlight | RotorcraftFlight | None = None
+        self._kind = ""
+        self._last_status: tuple | None = None
+        self._chain_wait_started = 0.0
+        self._chain_exclusions: list[str] = []
+        self._chain_leg = 1
+        self._chain_plan: ChainPlan | None = None
+        self._chain_fuel_target_lb = 0.0
+        self._chain_ground_requested = False
+        self._chain_service_stage = 0
+        self._chain_gsx_fuel = False
+        self._chain_direct_refuel = False
+        self._handoff_ap_was_on = False
+        self._emergency_declared = ""
+
+    async def set_enabled(self, enabled: bool) -> None:
+        was_enabled = self.enabled
+        if enabled and not was_enabled:
+            self._handoff_ap_was_on = bool(self._systems and self._systems.ap_master)
+        self.enabled = enabled
+        if not enabled:
+            if was_enabled:
+                if not self._handoff_ap_was_on:
+                    await self.director.autopilot(False)
+                await self.director.release_overrides()
+            self._controller = None
+            self._publish_status(False, "off", "released to the pilot")
+
+    async def close(self) -> None:
+        await self.set_enabled(False)
+
+    async def run(self) -> None:
+        async for event in self._inputs:
+            if isinstance(event, OwnshipState):
+                self._own = event
+                await self._tick()
+            elif isinstance(event, AircraftSystems):
+                self._systems = event
+            elif isinstance(event, TrafficSnapshot):
+                self._traffic = event.targets
+            elif isinstance(event, AircraftIdentity):
+                self._identity = event
+                # The aircraft changing means the old control laws and chain are no longer valid.
+                self._controller = None
+                self._emergency_declared = ""
+                self.director.reset()
+
+    def _publish_status(self, active: bool, phase: str, detail: str) -> None:
+        key = (active, phase, detail, self._kind, self._chain_leg)
+        if key == self._last_status:
+            return
+        self._last_status = key
+        flight = self.engine_getter().state.flight if self.engine_getter() is not None else None
+        from localtc.sim_api.events import AutonomousStatus
+
+        self.bus.publish(AutonomousStatus(
+            active=active, phase=phase, detail=detail, aircraft_kind=self._kind or "fixed_wing",
+            origin=(flight.origin or "") if flight is not None else "",
+            destination=(flight.destination or "") if flight is not None else "",
+            leg=self._chain_leg,
+        ))
+
+    def _make_controller(self) -> FixedWingFlight | RotorcraftFlight | None:
+        if self._identity is None or self._systems is None:
+            return None
+        type_code = aircraft_type_code(self._identity)
+        kind = classify(type_code, f"{self._identity.title} {self._identity.atc_model}")
+        self._kind = kind
+        light = bool(self._systems.vmo_kt and self._systems.vmo_kt < 210.0)
+        perf = performance_for(type_code, f"{self._identity.title} {self._identity.atc_model}",
+                               light=light, systems=self._systems)
+        if type(self.source).__name__ == "SimConnectSource":
+            perf = apply_msfs_aircraft_config(perf, self._identity.title, self.aircraft_config_loader)
+        controller = (RotorcraftFlight(self.director, perf) if kind == "rotorcraft"
+                      # Powered lift is flown as a fixed-wing aircraft in airplane mode; helicopter-mode nacelle work
+                      # is aircraft-specific and belongs in profiles rather than a generic unsafe vertical transition.
+                      else FixedWingFlight(self.director, perf, control=self.cfg.control))
+        controller.state.chain_leg = self._chain_leg
+        controller.state.last_destinations = list(self._chain_exclusions)
+        return controller
+
+    async def _tick(self) -> None:
+        own = self._own
+        if own is None:
+            return
+        if not self.enabled:
+            self._publish_status(False, "off", "")
+            return
+        if self._controller is None:
+            self.director.reset()
+            self._controller = self._make_controller()
+            if self._controller is None:
+                self._publish_status(True, "init", "reading the aircraft")
+                return
+        await self._watch_emergency(own)
+        controller = self._controller
+        ctx = FlightContext(
+            own=own, systems=self._systems, identity=self._identity, engine=self.engine_getter(),
+            traffic=self._traffic, control=self.cfg.control, use_autopilot=self.cfg.control == "managed",
+            ground=self.ground_getter() if self.ground_getter is not None else None,
+            want=self.emergency_want,
+        )
+        await controller.tick(ctx)
+        self._publish_status(True, controller.state.phase, controller.state.detail)
+        if controller.state.phase is AutonomousPhase.COMPLETE:
+            await self._after_complete(own)
+
+    async def _watch_emergency(self, own: OwnshipState) -> None:
+        """Declare what a crew could no longer keep to itself: total engine failure, or fuel inside final reserve.
+
+        The call still goes through the radio copilot, so ATC sees and answers it exactly as a pilot's own mayday.
+        """
+        engine = self.engine_getter()
+        flags = getattr(getattr(engine, "state", None), "flags", ()) if engine is not None else ()
+        if "emergency" in flags:
+            self._emergency_declared = "atc"
+            return
+        word = ""
+        if not own.on_ground and not own.engine_running:
+            word = "mayday"
+        elif not own.on_ground and own.fuel_lb > 0.0:
+            reserve_lb = 0.0
+            type_code = aircraft_type_code(self._identity)
+            if type_code:
+                from localtc.efb.perf import LB_PER_KG, aircraft as efb_aircraft, fuel_plan
+
+                kind = efb_aircraft(type_code)
+                if kind is not None:
+                    reserve_lb = fuel_plan(kind, 0.0).final_reserve_kg * LB_PER_KG
+            if not reserve_lb:
+                capacity = float(getattr(self._systems, "fuel_capacity_lb", 0.0) or 0.0) if self._systems else 0.0
+                reserve_lb = capacity * 0.12
+            if reserve_lb and own.fuel_lb <= reserve_lb:
+                word = "pan"
+        if not word or self._emergency_declared == word:
+            return
+        self._emergency_declared = word
+        if self.emergency_want is not None:
+            self.emergency_want(word, own.t)
+            # The autonomous aircraft also has to act on the emergency: once the declaration is made, ask ATC for
+            # the nearest suitable airport. ATC's diversion flow then changes the destination and vectors the leg.
+            self.emergency_want("divert", own.t)
+        if word == "mayday":
+            await self.director.send("XPNDR_SET", 0x7700, force=True)
+        log.warning("Autonomous aircraft declaring %s", word)
+
+    def _fuel_target_lb(self, plan: ChainPlan, type_code: str) -> float:
+        """The block fuel the chained leg is signed for, pounds (0 where the type table cannot estimate it)."""
+        if not type_code or not plan.distance_nm:
+            return 0.0
+        from localtc.efb.perf import LB_PER_KG, aircraft as efb_aircraft, fuel_plan
+
+        kind = efb_aircraft(type_code)
+        return fuel_plan(kind, plan.distance_nm).block_kg * LB_PER_KG if kind is not None else 0.0
+
+    def _choose_chain(self, own: OwnshipState, controller, fuel_limit_lb: float | None) -> ChainPlan | None:
+        engine = self.engine_getter()
+        flight = engine.state.flight if engine is not None else None
+        origin = (flight.destination or flight.origin or "") if flight is not None else ""
+        nearby = list(getattr(getattr(engine, "diversion", None), "nearby", ()) if engine is not None else ())
+        indexed = getattr(self.source, "airports_near", None)
+        if indexed is not None and controller.perf.range_nm:
+            # X-Plane's installed-scenery index is worldwide on disk. MSFS only publishes the nearby list through
+            # facilities, so this wider search is used where the bridge can honestly answer it.
+            try:
+                known = {str(getattr(entry, "icao", "") or "").upper() for entry in nearby}
+                for entry in indexed(own.lat, own.lon, controller.perf.range_nm * self.cfg.range_fraction):
+                    if str(getattr(entry, "icao", "") or "").upper() not in known:
+                        nearby.append(entry)
+            except Exception:  # noqa: BLE001 - a scenery-index problem must not end the chain
+                log.debug("The installed-airport chain search failed", exc_info=True)
+        return choose_chain_destination(
+            origin, own.lat, own.lon, controller.perf, min_nm=self.cfg.chain_min_nm,
+            range_fraction=self.cfg.range_fraction, exclude=self._chain_exclusions,
+            type_code=aircraft_type_code(self._identity), fuel_lb=fuel_limit_lb, nearby=nearby,
+        )
+
+    def _ground_adapter(self):
+        ground = self.ground_getter() if self.ground_getter is not None else None
+        return getattr(ground, "adapter", None) if ground is not None else None
+
+    async def _service_turnaround(self, needs_fuel: bool) -> bool:
+        """Advance the ramp's real turnaround where MSFS/GSX offers one; True when a fuel truck accepted the first call.
+
+        The dependencies are the physical ones: passengers off before the cabin is cleaned and catered, the cabin ready
+        before the next passengers come back. The direct tank write is the fallback, not the preferred answer.
+        """
+        adapter = self._ground_adapter()
+        state = getattr(adapter, "state", None) if adapter is not None else None
+        if adapter is None or state is None or not state.connected or not state.running:
+            return False
+        services = getattr(state, "services", {})
+
+        def finished(name: str) -> bool:
+            service = services.get(name)
+            # "available" means the truck is still at the depot, not that the job is done; unavailable/bypassed work is
+            # not blocking because it cannot be done here at all.
+            return service is None or service.state in ("completed", "unavailable", "bypassed")
+
+        async def ask(name: str) -> bool:
+            try:
+                return bool((await adapter.trigger(name)).ok)
+            except Exception:  # noqa: BLE001 - a missing ramp service must never stop the chain
+                log.debug("Turnaround service %s could not be requested", name, exc_info=True)
+                return False
+
+        fuel_ok = False
+        if self._chain_service_stage == 0:
+            self._chain_service_stage = 1
+            # Doors/stand equipment is deliberately not toggled blindly: in the sim's fallback those are toggle
+            # events, so a second call can reconnect what the arrival crew just removed. Service vehicles with real
+            # request semantics are safe to ask for.
+            for name in ("GPU", "Deboarding"):
+                await ask(name)
+            if needs_fuel:
+                ground = self.ground_getter() if self.ground_getter is not None else None
+                crew = getattr(ground, "crew", None)
+                capacity = float(getattr(self._systems, "fuel_capacity_lb", 0.0) or 0.0) if self._systems is not None else 0.0
+                if crew is not None and capacity > 0.0 and hasattr(crew, "note_fuel_level"):
+                    crew.note_fuel_level(self._chain_fuel_target_lb / capacity * 100.0)
+                fuel_ok = await ask("Refueling")
+                if getattr(adapter, "name", "") == "standalone":
+                    # MSFS's stock fuel-truck event roleplays a truck but gives no machine-readable quantity dialogue.
+                    # It must not suppress the verified tank-write fallback for five minutes.
+                    fuel_ok = False
+        if self._chain_service_stage == 1 and finished("Deboarding"):
+            self._chain_service_stage = 2
+            await ask("Cleaning")
+            await ask("Catering")
+        if self._chain_service_stage == 2 and finished("Cleaning") and finished("Catering"):
+            self._chain_service_stage = 3
+            # Do not ask for GSX's "Departure" service here: in the sim's own fallback vocabulary that event is the
+            # pushback toggle, which would send the tug before the new leg's crew is ready. Baggage remains modelled
+            # by the turnaround clock rather than physically triggered.
+            await ask("Boarding")
+        return fuel_ok
+
+    def _ground_service_busy(self) -> bool:
+        """A requested turnaround service still working (False where no adapter reports one)."""
+        adapter = self._ground_adapter()
+        state = getattr(adapter, "state", None) if adapter is not None else None
+        if state is None or not state.connected or not state.running:
+            return False
+        return any(service.active for name, service in state.services.items() if name != "GPU")
+
+    async def _after_complete(self, own: OwnshipState) -> None:
+        controller = self._controller
+        if controller is None:
+            return
+        if not self.cfg.chained or self.chain_reset is None:
+            self._publish_status(False, "complete", controller.state.detail)
+            return
+        engine = self.engine_getter()
+        flags = getattr(getattr(engine, "state", None), "flags", ()) if engine is not None else ()
+        if "emergency" in flags:
+            # A diversion or emergency landing ends the chain at the stand. The next decision belongs to a crew with
+            # a serviceable aircraft, not to a state machine that still has fuel and range.
+            self._publish_status(False, "complete", "emergency flight complete")
+            return
+        if self.cfg.chain_legs and self._chain_leg >= self.cfg.chain_legs:
+            self._publish_status(False, "complete", "chained-flight limit reached")
+            return
+        type_code = aircraft_type_code(self._identity)
+        capacity_lb = float(getattr(self._systems, "fuel_capacity_lb", 0.0) or 0.0) if self._systems is not None else 0.0
+        if not self._chain_wait_started:
+            self._chain_wait_started = own.t
+            # Fuel for a signed leg is capacity-limited, not whatever happened to remain in the tanks. Where the
+            # capacity is unknown the safe fallback is the fuel already aboard.
+            self._chain_plan = self._choose_chain(own, controller, capacity_lb or own.fuel_lb)
+            if self._chain_plan is None:
+                self._publish_status(False, "complete", "no chained destination within range")
+                return
+            self._chain_fuel_target_lb = self._fuel_target_lb(self._chain_plan, type_code)
+            needs_fuel = bool(self._chain_fuel_target_lb and own.fuel_lb < self._chain_fuel_target_lb - 100.0)
+            if not self._chain_ground_requested:
+                self._chain_ground_requested = True
+                self._chain_gsx_fuel = await self._service_turnaround(needs_fuel)
+            if needs_fuel and not self._chain_gsx_fuel:
+                await self.director.refuel(self._chain_fuel_target_lb, self._systems)
+                self._chain_direct_refuel = True
+            self._publish_status(True, AutonomousPhase.CHAIN_NEXT,
+                                 f"fuelling for {self._chain_plan.destination}" if needs_fuel
+                                 else "turning around for the next leg")
+            return
+        fuel_short = bool(self._chain_fuel_target_lb and own.fuel_lb < self._chain_fuel_target_lb - 100.0)
+        # GSX's truck has precedence for five minutes; a truck that never arrives gets the direct-write fallback,
+        # and a model that refuses even that is replanned below rather than departed short.
+        if fuel_short and self._chain_gsx_fuel and not self._chain_direct_refuel \
+                and own.t - self._chain_wait_started >= 300.0:
+            await self.director.refuel(self._chain_fuel_target_lb, self._systems)
+            self._chain_direct_refuel = True
+        self._chain_gsx_fuel = (await self._service_turnaround(fuel_short)) or self._chain_gsx_fuel
+        busy = self._ground_service_busy()
+        if own.t - self._chain_wait_started < self.cfg.chain_turnaround_s or busy:
+            remain = max(0, int(self.cfg.chain_turnaround_s - (own.t - self._chain_wait_started)))
+            action = "fuelling" if fuel_short else "servicing" if busy else "next leg"
+            suffix = f" in {remain} seconds" if remain else ""
+            self._publish_status(True, AutonomousPhase.CHAIN_NEXT, f"{action}{suffix}")
+            return
+        plan = self._chain_plan
+        if plan is None:
+            self._publish_status(False, "complete", "no chained destination was prepared")
+            return
+        if self._chain_fuel_target_lb and own.fuel_lb < self._chain_fuel_target_lb - 150.0:
+            # A model can refuse direct fuel writes. Do not depart short: replan to what is actually aboard.
+            fallback = self._choose_chain(own, controller, own.fuel_lb)
+            if fallback is None:
+                self._publish_status(False, "complete", "the aircraft could not be fuelled for another leg")
+                return
+            log.info("Chained destination %s needs %.0f lb; the aircraft has %.0f lb, using %s instead",
+                     plan.destination, self._chain_fuel_target_lb, own.fuel_lb, fallback.destination)
+            plan = fallback
+        if not self.chain_reset(plan):
+            self._publish_status(False, "complete", "the next flight could not be prepared")
+            return
+        self._chain_plan = None
+        self._chain_fuel_target_lb = 0.0
+        self._chain_ground_requested = False
+        self._chain_service_stage = 0
+        self._chain_gsx_fuel = False
+        self._chain_direct_refuel = False
+        # The radio copilot, the monitoring pilot and every queued flight-deck item treat the chained leg as the new
+        # flight it is; the sim itself has not been reloaded, so the event is published here rather than by a bridge.
+        self.bus.publish(SimLifecycle(t=own.t, kind="flight_loaded", detail=f"chained leg to {plan.destination}"))
+        self._chain_leg += 1
+        self._chain_exclusions.append(plan.destination)
+        self._chain_wait_started = 0.0
+        self._emergency_declared = ""
+        self.director.reset()
+        self._controller = None  # a fresh leg, fresh trims/integrators and fresh taxi routes
+        self.bus.publish(CrewSpeech(
+            text=f"Next leg to {plan.destination}.", spoken=f"Next leg to {plan.destination}.", kind="done"))
+        log.info("Autonomous chain leg %d: %s -> %s at FL%d", self._chain_leg, plan.origin, plan.destination,
+                 plan.cruise_ft // 100)
+
+
+__all__ = ["AutonomousService"]

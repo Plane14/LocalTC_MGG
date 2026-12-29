@@ -156,6 +156,13 @@ EVT_SIM_START, EVT_SIM_STOP, EVT_PAUSE, EVT_FLIGHT_LOADED, EVT_AIRCRAFT_LOADED, 
 EVT_COM1_SET_HZ, EVT_COM2_SET_HZ = 20, 21
 CLIENT_EVENTS = {EVT_COM1_SET_HZ: "COM_RADIO_SET_HZ", EVT_COM2_SET_HZ: "COM2_RADIO_SET_HZ"}
 FIRST_COPILOT_EVENT = 100  # key events the copilot sends ("GEAR_DOWN"), mapped as first used, from here up
+# SimConnect's surface-axis events use the surface's own sign (positive elevator drives the surface down), while
+# LocalTC's control convention is a pull/right demand positive. Flip them at the wire, as MeridianATC does.
+SIGNED_SURFACE_EVENTS = {
+    "ELEVATOR_SET", "AXIS_ELEVATOR_SET", "AILERON_SET", "AXIS_AILERONS_SET", "RUDDER_SET", "AXIS_RUDDER_SET",
+    "STEERING_SET", "AXIS_STEERING_SET", "AXIS_CYCLIC_LATERAL_SET", "AXIS_CYCLIC_LONGITUDINAL_SET",
+    "ROTOR_AXIS_TAIL_ROTOR_SET", "AXIS_TAIL_ROTOR_SET",
+}
 EV_FRAME = 190
 FRAME_RATE_EVERY_S = 5.0
 SYSTEM_EVENTS = {
@@ -461,7 +468,6 @@ class SimConnectSource:
         nearest_period = self._cfg.nearest_airport_interval_s if self._cfg.nearest_airport_interval_s > 0 else None
         next_nearest = 0.0
 
-        own_period = 1.0 / self._cfg.ownship_hz if self._cfg.ownship_hz > 0 else None
         traffic_period = self._cfg.traffic_interval_s if self._cfg.traffic_interval_s > 0 else None
         opened_at = time.monotonic()
         next_own = next_traffic = next_ident = next_flights = 0.0
@@ -478,6 +484,7 @@ class SimConnectSource:
                     raise SimConnectError("no OPEN response from simulator")
             else:
                 # PERIOD_ONCE on our own schedule gives a steady rate independent of sim FPS.
+                own_period = 1.0 / self._cfg.ownship_hz if self._cfg.ownship_hz > 0 else None
                 if own_period and now >= next_own:
                     dll.request_data_on_sim_object(handle, REQ_OWNSHIP, DEF_OWNSHIP, OBJECT_ID_USER, Period.ONCE)
                     next_own = _next_deadline(next_own, own_period, now)
@@ -820,16 +827,20 @@ class SimConnectSource:
     def _send_event(self, dll: SimConnectApi, handle: int, command: SendSimEvent) -> None:
         """A key event from the copilot ("GEAR_DOWN"), mapped to a client event the first time it's sent."""
         try:
-            event_id = self._copilot_events.get(command.name)
+            # The autonomous first officer's semantic "stop pushback": MSFS has no stop event, so the stock toggle
+            # that started the tug is the event that lets it go. X-Plane translates PUSHBACK_STOP to its real command.
+            name = "TOGGLE_PUSHBACK" if command.name == "PUSHBACK_STOP" else command.name
+            event_id = self._copilot_events.get(name)
             if event_id is None:
                 event_id = FIRST_COPILOT_EVENT + len(self._copilot_events)
-                dll.map_client_event_to_sim_event(handle, event_id, command.name)
-                self._copilot_events[command.name] = event_id
+                dll.map_client_event_to_sim_event(handle, event_id, name)
+                self._copilot_events[name] = event_id
+            value = -command.value if name in SIGNED_SURFACE_EVENTS else command.value
             if command.index and hasattr(dll, "transmit_client_event_ex1"):
                 dll.transmit_client_event_ex1(handle, OBJECT_ID_USER, event_id, GROUP_PRIORITY_HIGHEST,
-                                              EVENT_FLAG_GROUPID_IS_PRIORITY, command.value, command.index)
+                                              EVENT_FLAG_GROUPID_IS_PRIORITY, value, command.index)
             else:
-                dll.transmit_client_event(handle, OBJECT_ID_USER, event_id, command.value, GROUP_PRIORITY_HIGHEST,
+                dll.transmit_client_event(handle, OBJECT_ID_USER, event_id, value, GROUP_PRIORITY_HIGHEST,
                                           EVENT_FLAG_GROUPID_IS_PRIORITY)
             log.info("Copilot: %s %s%s", command.name, command.value, f" (#{command.index})" if command.index else "")
         except SimConnectError as exc:
@@ -1160,6 +1171,8 @@ class SimConnectSource:
 
     def _set_simvar(self, dll: SimConnectApi, handle: int, command: SetSimVar) -> None:
         """A variable from the copilot (an add-on's L:var), through a data definition of its own."""
+        if "/" in command.name:
+            return  # X-Plane dataref paths are meaningful only to the X-Plane bridge
         try:
             define_id = self._simvar_definitions.get(command.name)
             if define_id is None:

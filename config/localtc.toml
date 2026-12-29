@@ -165,6 +165,16 @@ mode = "off"                  # off | assist (readbacks + frequency changes) | f
 delay_min_s = 2.0             # reaction time before the copilot speaks
 delay_max_s = 4.0
 
+[autofly]                     # the copilot flies the aircraft itself, gate to gate
+enabled = false               # true: full autonomous flight. The radio copilot works in "full" mode with it.
+control = "managed"           # managed: use the aircraft's autopilot where it has one | direct: hand-fly the axes
+chained = false               # after shutdown at the destination, choose and fly another leg within range
+chain_legs = 0                # 0: no limit
+chain_min_nm = 30             # shortest chained leg
+chain_turnaround_s = 120      # parked time before the next leg is loaded
+range_fraction = 0.8          # how much of the aircraft's still-air range a chained leg may use
+control_hz = 8.0              # simulator state/control rate with autofly on
+
 [crew]                        # the copilot as Pilot Monitoring, on the intercom (needs [voice] for speech)
 enabled = true                # the intercom key talks to the copilot: "flaps two", "gear down", "squawk 4521"
 voice_sex = "any"             # the copilot's voice: female | male | any
