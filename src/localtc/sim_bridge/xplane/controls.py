@@ -161,6 +161,15 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
             command_name, _, hold = part.partition("@")
             out.append(Press(command_name.strip(), float(hold) if hold.strip() else 0.0))
         return out
+    if name in ("ROTOR_BRAKE_OFF", "ROTOR_BRAKE_ON", "ROTOR_BRAKE"):
+        ratio = 0.0 if name == "ROTOR_BRAKE_OFF" or not value else 1.0
+        return [Write("sim/cockpit2/switches/rotor_brake_ratio", ratio),
+                Write("sim/cockpit2/switches/rotor_brake", 1 if ratio else 0)]
+    if name == "ROTOR_CLUTCH_SWITCH_SET":
+        return [Write("sim/cockpit2/switches/clutch_engage", 1 if value else 0)]
+    if name == "ROTOR_GOV_SWITCH_SET":
+        count = max(1, min(8, int(engine_count or 1)))
+        return [Write(ACT + "governor_on", 1 if value else 0, i) for i in range(count)]
     if name in AXES:
         ref, flag = AXES[name]
         ratio = max(-1.0, min(1.0, value / 16384.0))

@@ -42,6 +42,10 @@ class RotorcraftState:
     engine_stop_retry_t: float = -1e9
     engine_start_sent: bool = False
     engine_start_t: float = 0.0
+    rotor_brake_release_sent: bool = False
+    rotor_governor_sent: bool = False
+    clutch_sent: bool = False
+    clutch_retry_t: float = -1e9
     route_index: int = 0
     route_destination: str = ""
     route_amended: bool = False
@@ -233,6 +237,15 @@ class RotorcraftFlight:
         await self.director.seatbelt(True)
         await self.director.pitot_heat(True)
         if not ctx.own.engine_running:
+            if not self.state.rotor_brake_release_sent:
+                # A rotor brake must be off before any start. The explicit MSFS event goes first; the older stepper
+                # fallback is harmless on models without the explicit control and X-Plane maps both to its switch.
+                await self.director.send("ROTOR_BRAKE_OFF", 0, force=True)
+                await self.director.send("ROTOR_BRAKE", 0, force=True)
+                self.state.rotor_brake_release_sent = True
+            if not self.state.rotor_governor_sent:
+                await self.director.send("ROTOR_GOV_SWITCH_SET", 1, force=True)
+                self.state.rotor_governor_sent = True
             if t - self.state.phase_t > 2.0 and not self.state.engine_start_sent:
                 await self.director.engine_start()
                 self.state.engine_start_sent = True
@@ -242,8 +255,14 @@ class RotorcraftFlight:
                 return
             self.state.detail = "starting the rotor"
             return
-        spin_s = t - (self.state.engine_start_t or self.state.phase_t)
         rotor_pct = float(getattr(ctx.systems, "rotor_rpm_pct", 0.0) or 0.0) if ctx.systems is not None else 0.0
+        if rotor_pct <= 1.0 and t - self.state.clutch_retry_t >= 5.0:
+            # A piston helicopter's belts/clutch go tight only once the engine itself is turning; asking before then
+            # is swallowed by the interlock. Re-ask at a motor's pace until rotor speed proves the drive is engaged.
+            self.state.clutch_retry_t = t
+            self.state.clutch_sent = True
+            await self.director.send("ROTOR_CLUTCH_SWITCH_SET", 1, force=True)
+        spin_s = t - (self.state.engine_start_t or self.state.phase_t)
         if rotor_pct < 80.0 and spin_s < 35.0:
             # Combustion is not rotor speed. Nr is the real gate where the sim publishes it; without that telemetry
             # the conservative constant keeps the machine on the deck instead of lifting on half-turning blades.

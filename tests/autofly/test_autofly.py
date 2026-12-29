@@ -1619,3 +1619,35 @@ def test_aborted_turbine_motoring_secures_ignition_and_fuel_for_the_starter_rest
         assert flight.state.start_rest_until >= 97.0
 
     asyncio.run(run())
+
+
+def test_rotorcraft_start_releases_brake_engages_governor_then_clutch():
+    from localtc.autofly.rotorcraft import RotorcraftFlight
+    from localtc.autofly.performance import ROTORCRAFT
+
+    async def run():
+        sent = Recorder()
+        flight = RotorcraftFlight(FlightDirector(sent.send), ROTORCRAFT)
+        systems = AircraftSystems(t=1.0, engine_count=1, engine_type=3, engines_running=0, rotor_rpm_pct=0.0)
+        ctx = FlightContext(own=own(t=1.0, engine_running=False), systems=systems, identity=None, engine=None)
+        await flight._preflight(ctx, 1.0)
+        names = [c.name for c in sent.commands if isinstance(c, SendSimEvent)]
+        assert "ROTOR_BRAKE_OFF" in names and "ROTOR_GOV_SWITCH_SET" in names
+        ctx.own = own(t=4.0, engine_running=False)
+        await flight._preflight(ctx, 4.0)
+        assert "ENGINE_AUTO_START" in [c.name for c in sent.commands if isinstance(c, SendSimEvent)]
+        ctx.own = own(t=5.0, engine_running=True)
+        await flight._preflight(ctx, 5.0)
+        assert "ROTOR_CLUTCH_SWITCH_SET" in [c.name for c in sent.commands if isinstance(c, SendSimEvent)]
+
+    asyncio.run(run())
+
+
+def test_xplane_rotor_start_controls_translate_to_switches():
+    brake = translate(SendSimEvent(name="ROTOR_BRAKE_OFF", value=0))
+    assert any(w.dataref == "sim/cockpit2/switches/rotor_brake" and w.value == 0 for w in brake)
+    clutch = translate(SendSimEvent(name="ROTOR_CLUTCH_SWITCH_SET", value=1))
+    assert clutch == [Write("sim/cockpit2/switches/clutch_engage", 1)]
+    governor = translate(SendSimEvent(name="ROTOR_GOV_SWITCH_SET", value=1), engine_count=2)
+    assert [w.index for w in governor] == [0, 1]
+    assert all(w.dataref == "sim/cockpit2/engine/actuators/governor_on" and w.value == 1 for w in governor)
