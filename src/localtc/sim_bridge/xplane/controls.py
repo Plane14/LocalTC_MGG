@@ -219,6 +219,13 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
         return [Write(OVR + "override_prop_pitch", 1)] + [
             Write(ACT + "prop_ratio", round(ratio, 4), i) for i in range(count)
         ]
+    if name.startswith("AXIS_CONDITION_LEVER_") and name.endswith("_SET"):
+        try:
+            engine = int(name[len("AXIS_CONDITION_LEVER_"):-len("_SET")])
+        except ValueError:
+            return []
+        ratio = max(0.0, min(1.0, value / 16383.0))
+        return [Write(ACT + "mixture_ratio", round(ratio, 4), engine - 1)]
     if name.startswith("MIXTURE") and name.endswith("_SET") and name != "MIXTURE_SET":
         try:
             engine = int(name[len("MIXTURE"):-len("_SET")])

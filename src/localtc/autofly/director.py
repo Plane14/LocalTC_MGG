@@ -367,6 +367,12 @@ class FlightDirector:
         engine = max(1, min(4, int(engine)))
         await self.send(f"MIXTURE{engine}_SET", int(round(max(0.0, min(1.0, position)) * 16383.0)), force=True)
 
+    async def condition_engine(self, engine: int, position: float) -> None:
+        """One turboprop condition lever, 0 cutoff .. 0.5 low idle .. 1 high idle."""
+        engine = max(1, min(4, int(engine)))
+        await self.send(f"AXIS_CONDITION_LEVER_{engine}_SET",
+                        int(round(max(0.0, min(1.0, position)) * 16383.0)), force=True)
+
     async def magnetos(self, on: bool) -> None:
         await self.send("MAGNETO_BOTH" if on else "MAGNETO_OFF", 0, force=True)
 

@@ -643,7 +643,7 @@ class FixedWingFlight:
             if kind == 5:
                 await self.director.prop_pitch(1.0)
                 await self.director.turbine_ignition(engine, True)
-                await self.director.mixture_engine(engine, 0.0)  # X-Plane's condition/cutoff channel
+                await self.director.condition_engine(engine, 0.0)  # condition/cutoff before motoring
             else:
                 await self.director.turbine_ignition(engine, True)
                 await self.director.fuel_valve(engine, False)
@@ -713,7 +713,7 @@ class FixedWingFlight:
                 return True
             if introduce:
                 if kind == 5:
-                    await self.director.mixture_engine(engine, 0.5)  # condition lever low idle
+                    await self.director.condition_engine(engine, 0.5)  # condition lever low idle
                 else:
                     await self.director.fuel_valve(engine, True)
                 self.state.start_stage = "fuel"
@@ -2714,6 +2714,31 @@ class FixedWingFlight:
             self.state.mixture_leaned = False
             await self.director.mixture(1.0)
 
+
+    async def _manage_turboprop_condition(self, ctx: FlightContext) -> None:
+        """The third lever a turboprop carries: at least low idle on the ground, high idle for flight.
+
+        Only the floor is enforced. A pilot's higher selection is never pulled back down: high idle may deliberately
+        be kept through taxi or ground-fine operation, while a lever left below the phase's detent is a real hazard.
+        """
+        systems = ctx.systems
+        if systems is None or int(systems.engine_type if systems.engine_type is not None else -1) != 5:
+            return
+        if not ctx.own.engine_running:
+            return
+        flying = (not ctx.own.on_ground) or self.state.phase in (
+            AutonomousPhase.LINE_UP, AutonomousPhase.TAKEOFF, AutonomousPhase.GO_AROUND)
+        floor = 0.90 if flying else 0.35
+        count = max(1, int(systems.engine_count or 1))
+        ratios = tuple(systems.engine_condition_ratio or ())
+        if ratios and min((ratios[i] for i in range(min(count, len(ratios)))), default=1.0) >= floor:
+            return
+        want = 1.0 if flying else 0.5
+        for engine in range(1, count + 1):
+            current = ratios[engine - 1] if engine - 1 < len(ratios) else 0.0
+            if current < floor:
+                await self.director.condition_engine(engine, want)
+
     async def _manage_altimeter(self, ctx: FlightContext, t: float) -> None:
         """Standard above the transition, the airport's QNH below it: the autopilot's feet must be ATC's feet."""
         if t - self.state.altimeter_t < 2.0:
@@ -2988,6 +3013,7 @@ class FixedWingFlight:
         await self._manage_icing(ctx)
         self._update_engine_limit_cap(ctx, t)
         await self._manage_piston_engine(ctx)
+        await self._manage_turboprop_condition(ctx)
         await self._manage_altimeter(ctx, t)
         await self._manage_transponder(ctx, t)
         if self.state.phase is AutonomousPhase.INIT:

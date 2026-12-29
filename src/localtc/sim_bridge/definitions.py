@@ -144,6 +144,14 @@ AIRCRAFT: tuple[Datum, ...] = (
     Datum("tq1", "ENG TORQUE:1", "foot pounds"), Datum("tq2", "ENG TORQUE:2", "foot pounds"),
     Datum("tq3", "ENG TORQUE:3", "foot pounds"), Datum("tq4", "ENG TORQUE:4", "foot pounds"),
     Datum("max_rpm", "ENG MAX RPM:1", "rpm"),
+    Datum("cond1", "TURB ENG CONDITION LEVER POSITION:1", "Enum", I32),
+    Datum("cond2", "TURB ENG CONDITION LEVER POSITION:2", "Enum", I32),
+    Datum("cond3", "TURB ENG CONDITION LEVER POSITION:3", "Enum", I32),
+    Datum("cond4", "TURB ENG CONDITION LEVER POSITION:4", "Enum", I32),
+    Datum("mixpos1", "GENERAL ENG MIXTURE LEVER POSITION:1", "percent"),
+    Datum("mixpos2", "GENERAL ENG MIXTURE LEVER POSITION:2", "percent"),
+    Datum("mixpos3", "GENERAL ENG MIXTURE LEVER POSITION:3", "percent"),
+    Datum("mixpos4", "GENERAL ENG MIXTURE LEVER POSITION:4", "percent"),
 )
 
 # Asked for separately from AIRCRAFT: an add-on (or a sim version) that doesn't know one of these names fails only
@@ -389,6 +397,10 @@ def systems_from_raw(raw: dict[str, Any], t: float, extra: dict[str, Any] | None
         engine_itt_c=tuple(round((float(raw.get(f"itt{i}", 0.0)) - 491.67) * 5.0 / 9.0, 1) for i in range(1, 5)),
         engine_cht_c=tuple(round((float(raw.get(f"cht{i}", 0.0)) - 491.67) * 5.0 / 9.0, 1) for i in range(1, 5)),
         engine_torque_nm=tuple(round(float(raw.get(f"tq{i}", 0.0)) * 1.3558179483314004, 1) for i in range(1, 5)),
+        engine_condition_ratio=tuple(
+            round((float(raw.get(f"cond{i}", 0.0)) / 2.0) if raw.get(f"cond{i}", 0.0)
+                  else (float(raw.get(f"mixpos{i}", 0.0)) / 100.0), 2)
+            for i in range(1, 5)),
         max_rated_rpm=float(round(raw.get("max_rpm", 0.0))),
         mach=round(raw["mach"], 2),
         **_extra(extra or {}),

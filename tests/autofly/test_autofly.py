@@ -77,6 +77,9 @@ def test_xplane_manual_control_translation():
     assert translate(SendSimEvent(name="TOGGLE_PUSHBACK", value=2)) == [Press("sim/ground_ops/pushback_right")]
     assert stop == [Press("sim/ground_ops/pushback_stop")]
 
+    condition = translate(SendSimEvent(name="AXIS_CONDITION_LEVER_2_SET", value=8192))
+    assert condition == [Write("sim/cockpit2/engine/actuators/mixture_ratio", 0.5, 1)]
+
     fuel_write = translate(SetSimVar(name="sim/flightmodel/weight/m_fuel[2]", value=125.0))
     assert fuel_write == [Write("sim/flightmodel/weight/m_fuel", 125.0, 2)]
 
@@ -1338,3 +1341,26 @@ def test_missed_before_the_map_continues_the_final_before_turning():
     asyncio.run(flight._go_around(ctx, 20.0, 0.1))
     assert 70.0 < seen["heading"] < 110.0  # still the instrument final east, not the charted turn north
     assert flight.state.detail == "continuing to the missed-approach point"
+
+
+def test_turboprop_condition_levers_follow_the_phase_floor():
+    sent = Recorder()
+    flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+    systems = AircraftSystems(t=1.0, engine_type=5, engine_count=2, engines_running=2,
+                              engine_condition_ratio=(0.5, 0.0))
+    ctx = FlightContext(own=own(on_ground=False, engine_running=True), systems=systems, identity=None, engine=None)
+    asyncio.run(flight._manage_turboprop_condition(ctx))
+    writes = [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name.startswith(("MIXTURE", "AXIS_CONDITION"))]
+    assert [(c.name, c.value) for c in writes] == [("AXIS_CONDITION_LEVER_1_SET", 16383), ("AXIS_CONDITION_LEVER_2_SET", 16383)]
+
+    sent.commands.clear()
+    ground = FlightContext(own=own(on_ground=True, engine_running=True), systems=systems, identity=None, engine=None)
+    asyncio.run(flight._manage_turboprop_condition(ground))
+    writes = [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name.startswith(("MIXTURE", "AXIS_CONDITION"))]
+    assert [(c.name, c.value) for c in writes] == [("AXIS_CONDITION_LEVER_2_SET", 8192)]  # only the cutoff engine is lifted to low idle
+
+    sent.commands.clear()
+    high = AircraftSystems(t=1.0, engine_type=5, engine_count=1, engines_running=1, engine_condition_ratio=(0.95,))
+    ctx = FlightContext(own=own(on_ground=True, engine_running=True), systems=high, identity=None, engine=None)
+    asyncio.run(flight._manage_turboprop_condition(ctx))
+    assert not [c for c in sent.commands if isinstance(c, SendSimEvent) and c.name.startswith(("MIXTURE", "AXIS_CONDITION"))]

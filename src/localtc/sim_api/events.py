@@ -144,6 +144,7 @@ class AircraftSystems(Event, tag="aircraft_systems"):
     engine_itt_c: tuple[float, ...] = ()
     engine_cht_c: tuple[float, ...] = ()
     engine_torque_nm: tuple[float, ...] = ()
+    engine_condition_ratio: tuple[float, ...] = ()  # turboprop condition levers, 0 cutoff .. 0.5 low .. 1 high
     max_rated_rpm: float = 0.0
     mach: float = 0.0
     # The aircraft's own numbers and warnings, for the copilot's callouts (a separate request: 0 / False where the sim

@@ -125,6 +125,7 @@ SYSTEMS = {
     "n2": "sim/cockpit2/engine/indicators/N2_percent",
     "prop_rpm": "sim/cockpit2/engine/indicators/prop_speed_rpm",
     "prop_design_rpm": "sim/aircraft/prop/acf_des_rpm_prp",
+    "condition_ratio": "sim/cockpit2/engine/actuators/mixture_ratio",
     "aileron_surface_deg": "sim/flightmodel2/wing/aileron1_deg",
     "elevator_surface_deg": "sim/flightmodel2/wing/elevator1_deg",
     "rudder_surface_deg": "sim/flightmodel2/wing/rudder1_deg",
@@ -315,6 +316,7 @@ def systems(v: dict[str, Any], t: float) -> AircraftSystems:
         aileron_trim_pct=round(_num(v, "aileron_trim") * 100.0, 1),
         rudder_trim_pct=round(_num(v, "rudder_trim") * 100.0, 1),
         engine_count=count, engine_type=kind,
+        engine_condition_ratio=tuple(round(float(x), 2) for x in (v.get("condition_ratio") or [])[:4]),
         fuel_capacity_lb=round(_num(v, "fuel_capacity_kg") * LB_PER_KG, 1),
         fuel_tank_ratios=tuple(round(float(x), 4) for x in (v.get("fuel_tank_ratios") or [])[:9]),
         fuel_tank_capacities_gal=tuple(
