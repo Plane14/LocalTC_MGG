@@ -25,6 +25,7 @@ def reset_engine_for_chain(engine: AtcEngine, plan: ChainPlan) -> bool:
             origin=plan.origin,
             destination=plan.destination,
             cruise_ft=plan.cruise_ft,
+            rules=plan.rules,
             route=(),
             dep_runway="",
             arr_runway="",

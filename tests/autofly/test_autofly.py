@@ -243,9 +243,9 @@ def test_chain_reset_is_in_place_and_keeps_live_connections():
     engine.managed_traffic = {11, 12}
     engine.ramp_mhz = 121.995
     original = engine
-    assert reset_engine_for_chain(engine, ChainPlan("LEBL", "LEMD", 32000))
+    assert reset_engine_for_chain(engine, ChainPlan("LEBL", "LEMD", 32000, rules="VFR"))
     assert engine is original
-    assert engine.cfg.origin == "LEBL" and engine.cfg.destination == "LEMD"
+    assert engine.cfg.origin == "LEBL" and engine.cfg.destination == "LEMD" and engine.cfg.rules == "VFR"
     assert engine.state.flight.destination == "LEMD"
     assert engine.managed_traffic == {11, 12} and engine.ramp_mhz == 121.995
     assert not engine.state.clearances
@@ -601,10 +601,10 @@ def test_chain_engine_reset_preserves_identity_and_live_connections():
     marker = object()
     engine.managed_traffic = marker
     before = engine
-    plan = ChainPlan(origin="LEBL", destination="LEMD", cruise_ft=31000, distance_nm=250.0)
+    plan = ChainPlan(origin="LEBL", destination="LEMD", cruise_ft=31000, rules="VFR", distance_nm=250.0)
     assert reset_engine_for_chain(engine, plan)
     assert engine is before
-    assert engine.cfg.origin == "LEBL" and engine.cfg.destination == "LEMD"
+    assert engine.cfg.origin == "LEBL" and engine.cfg.destination == "LEMD" and engine.cfg.rules == "VFR"
     assert engine.state.flight.destination == "LEMD"
     assert engine.managed_traffic is marker
     assert not engine.state.clearances
@@ -1400,3 +1400,38 @@ def test_fuel_selector_moves_off_a_dry_side_and_respects_mirror_family():
                                           "sim/cockpit2/fuel/fuel_tank_selector"]
     assert [w.value for w in left] == [1, 1]
     assert right == [Write("sim/cockpit2/fuel/fuel_tank_selector_right", 3)]
+
+
+def test_chained_leg_rules_follow_operation_weather_and_night():
+    from localtc.atc_core.atis.observation import Weather, WeatherTracker, Wind
+    from localtc.autofly.service import AutonomousService
+    from localtc.bus import EventBus
+    from localtc.config import AutoflyConfig
+
+    class Source:
+        async def send(self, command):
+            pass
+
+    weather = WeatherTracker()
+    clear = Weather(wind=Wind(direction_mag=360, speed_kt=5), visibility_sm=10.0, sky=())
+    engine = SimpleNamespace(weather=weather, tracker=SimpleNamespace(context_builder=SimpleNamespace(airports={})))
+    service = AutonomousService(EventBus(), Source(), AutoflyConfig(), lambda: engine)
+    service._systems = AircraftSystems(t=1.0, engine_type=0, engine_count=1, engines_running=0)
+    service._identity = SimpleNamespace(title="Cessna 172", atc_model="C172")
+    controller = SimpleNamespace(perf=LIGHT)
+    plan = ChainPlan("KSEA", "KPDX", 6000)
+    daylight = own(lat=47.0, lon=-122.0, zulu_s=19 * 3600)  # midday Seattle solar time
+    assert service._chain_rules(plan, controller, daylight) == "VFR"
+
+    low = Weather(wind=Wind(direction_mag=360, speed_kt=5), visibility_sm=10.0, sky=(SimpleNamespace(ceiling=True, base_ft=400),))
+    weather.reports["KPDX"] = low
+    assert service._chain_rules(plan, controller, daylight) == "IFR"
+    weather.reports.pop("KPDX")
+
+    service._systems = AircraftSystems(t=1.0, engine_type=1, engine_count=1, engines_running=0, jet=True)
+    assert service._chain_rules(plan, controller, daylight) == "IFR"
+
+    service._systems = AircraftSystems(t=1.0, engine_type=0, engine_count=1, engines_running=0)
+    icao_plan = ChainPlan("EBBR", "EBAW", 6000)
+    night = own(lat=51.0, lon=4.5, zulu_s=23 * 3600)
+    assert service._chain_rules(icao_plan, controller, night) == "IFR"

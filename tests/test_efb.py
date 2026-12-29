@@ -341,3 +341,12 @@ def test_a_chart_is_shown_from_its_file_not_chartfoxs_page():
                    "view_url": "https://chartfox.org/KLGA#a"})
     assert c["view_url"] == "https://aeronav.faa.gov/d-tpp/2610/00289AD.PDF"
     assert one_chart({"id": "b", "type": 3, "view_url": "https://chartfox.org/KLGA#b"})["view_url"] == ""
+
+
+def test_vfr_piston_fuel_plan_drops_the_ifr_alternate_and_uses_the_vfr_reserve():
+    c172 = perf.aircraft("C172")
+    ifr = perf.fuel_plan(c172, 100.0)
+    vfr = perf.fuel_plan(c172, 100.0, rules="VFR")
+    assert ifr.alternate_kg > 0.0 and vfr.alternate_kg == 0.0
+    assert ifr.final_reserve_kg / vfr.final_reserve_kg == pytest.approx(1.5)
+    assert vfr.block_kg < ifr.block_kg

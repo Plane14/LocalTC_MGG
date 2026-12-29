@@ -112,14 +112,18 @@ class FuelPlan:
 
 
 def fuel_plan(kind: Type, distance_nm: float, *, alternate_nm: float | None = None, extra_kg: float = 0.0,
-              taxi_min: float = 12.0, wake: str = "M") -> FuelPlan:
+              taxi_min: float = 12.0, wake: str = "M", rules: str = "IFR") -> FuelPlan:
     """The fuel for ``distance_nm`` (the route's length): the trip at the type's cruise burn plus the climb and
     descent, 5% contingency, the alternate, the final reserve and the taxi."""
     hours = distance_nm / kind.cruise_tas_kt + CLIMB_DESCENT_EXTRA_MIN / 60.0
     trip = hours * kind.burn_kg_h
     alt_nm = alternate_nm if alternate_nm is not None else ALTERNATE_DEFAULT_NM
-    alternate = (alt_nm / kind.cruise_tas_kt + 0.25) * kind.burn_kg_h * 0.9
-    reserve = (FINAL_RESERVE_MIN_PISTON if kind.piston else FINAL_RESERVE_MIN) / 60.0 * kind.burn_kg_h * HOLD_BURN
+    ifr = (rules or "IFR").upper() != "VFR"
+    # Alternate fuel is an IFR requirement; a VFR leg does not carry that legal reserve. Thirty minutes past the
+    # destination is the ordinary VFR day figure for a piston; IFR pistons hold forty-five.
+    alternate = (alt_nm / kind.cruise_tas_kt + 0.25) * kind.burn_kg_h * 0.9 if ifr else 0.0
+    piston_reserve = FINAL_RESERVE_MIN_PISTON if ifr else 30
+    reserve = (piston_reserve if kind.piston else FINAL_RESERVE_MIN) / 60.0 * kind.burn_kg_h * HOLD_BURN
     taxi = taxi_min * TAXI_KG_PER_MIN.get(wake, 11.0) if not kind.piston else 2.0
     contingency = trip * CONTINGENCY
     block = trip + contingency + alternate + reserve + taxi + extra_kg

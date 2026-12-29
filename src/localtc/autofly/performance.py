@@ -42,9 +42,11 @@ class Performance:
     gear_max_kt: float = 0.0
     max_mach: float = 0.0
     max_rated_rpm: float = 0.0
+    jet: bool = False
 
 
-AIRLINER = Performance(range_nm=3000.0, takeoff_m=2200.0, ceiling_ft=41000.0, cruise_ft=36000.0, pos_g=2.5, neg_g=-1.0)
+AIRLINER = Performance(range_nm=3000.0, takeoff_m=2200.0, ceiling_ft=41000.0, cruise_ft=36000.0, pos_g=2.5, neg_g=-1.0,
+                       jet=True)
 TURBOPROP = Performance(
     turn_rate=RATE_ONE, climb_fpm=1500.0, descend_fpm=1600.0,
     accelerate_kt_s=2.6, decelerate_kt_s=1.8, takeoff_kt_s=3.4,

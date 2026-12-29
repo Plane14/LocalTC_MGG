@@ -12,7 +12,7 @@ from localtc.sim_api import AircraftIdentity, AircraftSystems, AircraftVars, Che
 
 from .director import FlightDirector
 from .fixed_wing import AutonomousPhase, ChainPlan, FixedWingFlight, FlightContext, aircraft_type_code, choose_chain_destination
-from .performance import apply_msfs_aircraft_config, classify, performance_for
+from .performance import apply_msfs_aircraft_config, classify, is_helicopter, is_powered_lift, performance_for
 from .rotorcraft import RotorcraftFlight
 
 log = logging.getLogger(__name__)
@@ -227,7 +227,7 @@ class AutonomousService:
         from localtc.efb.perf import LB_PER_KG, aircraft as efb_aircraft, fuel_plan
 
         kind = efb_aircraft(type_code)
-        return fuel_plan(kind, plan.distance_nm).block_kg * LB_PER_KG if kind is not None else 0.0
+        return fuel_plan(kind, plan.distance_nm, rules=plan.rules).block_kg * LB_PER_KG if kind is not None else 0.0
 
     def _choose_chain(self, own: OwnshipState, controller, fuel_limit_lb: float | None) -> ChainPlan | None:
         engine = self.engine_getter()
@@ -250,6 +250,54 @@ class AutonomousService:
             range_fraction=self.cfg.range_fraction, exclude=self._chain_exclusions,
             type_code=aircraft_type_code(self._identity), fuel_lb=fuel_limit_lb, nearby=nearby,
         )
+
+
+    def _vmc_at(self, engine, icao: str) -> bool:
+        """The exact field's reported weather against its region's control-zone VMC minima; unknown weather holds nobody back."""
+        if engine is None or not icao:
+            return True
+        weather_tracker = getattr(engine, "weather", None)
+        if weather_tracker is None or (icao not in getattr(weather_tracker, "reports", {})
+                                       and icao not in getattr(weather_tracker, "samples", {})):
+            return True  # a non-reporting field, or no observation: not evidence against VFR
+        airports = engine.tracker.context_builder.airports
+        weather = weather_tracker.surface(icao, airports, report_first=True)
+        if weather is None:
+            return True
+        from localtc.atc_core.region import region_for
+
+        if region_for(icao).icao:
+            ceiling_floor_ft, visibility_floor_sm = 1500.0, 5000.0 / 1609.344
+        else:
+            ceiling_floor_ft, visibility_floor_sm = 1000.0, 3.0
+        ceiling = weather.ceiling_ft
+        visibility = weather.visibility_sm
+        if ceiling is not None and ceiling < ceiling_floor_ft:
+            return False
+        return visibility is None or visibility >= visibility_floor_sm
+
+    def _chain_rules(self, plan: ChainPlan, controller, own: OwnshipState) -> str:
+        """How the chained leg is filed: transports IFR, light aircraft VFR only in releasable VMC/day VFR rules."""
+        systems = self._systems
+        engine_type = int(getattr(systems, "engine_type", -1) if systems is not None else -1)
+        engine_count = int(getattr(systems, "engine_count", 1) if systems is not None else 1)
+        jet = bool(getattr(systems, "jet", False)) if systems is not None else bool(getattr(controller.perf, "jet", False))
+        title = getattr(self._identity, "title", "") if self._identity is not None else ""
+        type_code = aircraft_type_code(self._identity)
+        transport = jet or controller.perf.rotate_kt >= 130.0 or (engine_count > 1 and engine_type in (1, 5))             or is_helicopter(type_code, title) or is_powered_lift(type_code, title)
+        if transport:
+            return "IFR"
+        engine = self.engine_getter()
+        if not self._vmc_at(engine, plan.origin) or not self._vmc_at(engine, plan.destination):
+            return "IFR"
+        from localtc.atc_core.region import region_for
+        from localtc.crew.cabin import sun_elevation
+
+        # Night VFR outside the FAA system is a qualification question rather than an ordinary filing. End of civil
+        # twilight is the SERA night boundary; in FAA airspace night VFR is ordinary and does not force IFR.
+        if region_for(plan.origin).icao and sun_elevation(own.zulu_s, own.lat, own.lon) < -6.0:
+            return "IFR"
+        return "VFR"
 
     def _ground_adapter(self):
         ground = self.ground_getter() if self.ground_getter is not None else None
@@ -355,6 +403,7 @@ class AutonomousService:
             if self._chain_plan is None:
                 self._publish_status(False, "complete", "no chained destination within range")
                 return
+            self._chain_plan.rules = self._chain_rules(self._chain_plan, controller, own)
             self._chain_fuel_target_lb = self._fuel_target_lb(self._chain_plan, type_code)
             needs_fuel = bool(self._chain_fuel_target_lb and own.fuel_lb < self._chain_fuel_target_lb - 100.0)
             if not self._chain_ground_requested:
@@ -392,6 +441,7 @@ class AutonomousService:
             if fallback is None:
                 self._publish_status(False, "complete", "the aircraft could not be fuelled for another leg")
                 return
+            fallback.rules = self._chain_rules(fallback, controller, own)
             log.info("Chained destination %s needs %.0f lb; the aircraft has %.0f lb, using %s instead",
                      plan.destination, self._chain_fuel_target_lb, own.fuel_lb, fallback.destination)
             plan = fallback
