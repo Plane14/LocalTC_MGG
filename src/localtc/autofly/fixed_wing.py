@@ -2209,8 +2209,10 @@ class FixedWingFlight:
             self.state.navaid_requested[key] = t
             from localtc.sim_api.commands import RequestNavaid
 
+            flight = self._flight(ctx)
             await self.director.send_command(RequestNavaid(ident=end.ils_ident.upper(), region=end.ils_region,
-                                                           kind="vor", runway=end.ident))
+                                                           kind="vor", runway=end.ident,
+                                                           airport=(flight.destination or "") if flight is not None else ""))
         return None
 
     @staticmethod

@@ -110,11 +110,21 @@ class NavData:
             log.info("X-Plane: %d fixes and navaids", len(fixes))
             return fixes
 
-    def navaid(self, ident: str, runway: str = "") -> tuple[float, float, float, str, float] | None:
-        """A VHF localizer/ILS by ident and preferably runway: lat, lon, MHz, kind and true course."""
+    def navaid(self, ident: str, runway: str = "", region: str = "", airport: str = "") -> tuple[float, float, float, str, float] | None:
+        """A VHF localizer/ILS by ident and preferably airport/runway: lat, lon, MHz, kind and true course."""
         self._load()
-        rows = self._navaid_rows.get((ident or "").upper(), ())
+        rows = list(self._navaid_rows.get((ident or "").upper(), ()))
         runway = (runway or "").upper()
+        region = (region or "").upper()
+        airport = (airport or "").upper()
+        if airport:
+            exact_airport = [row for row in rows if len(row) > 5 and row[5] == airport]
+            if exact_airport:
+                rows = exact_airport
+        if region:
+            exact_region = [row for row in rows if len(row) > 6 and row[6] == region]
+            if exact_region:
+                rows = exact_region
         if runway:
             exact = [row for row in rows if len(row) > 7 and row[7] == runway]
             if exact:

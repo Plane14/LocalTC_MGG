@@ -42,6 +42,7 @@ class RequestNavaid(SimCommand, tag="request_navaid"):
     region: str = ""
     kind: str = "vor"  # "vor" for a VHF navaid/localizer, "ndb" for an NDB
     runway: str = ""  # a terminal localizer's runway, where the same airport has several
+    airport: str = ""  # the terminal airport, where different airports reuse the ident/runway pair
 
 
 class SetComFrequency(SimCommand, tag="set_com_frequency"):

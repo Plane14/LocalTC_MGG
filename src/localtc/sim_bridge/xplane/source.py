@@ -348,7 +348,7 @@ class XPlaneSource:
             self._emit(ApproachesData(t=t, airport=command.icao.upper(), approaches=tuple(p.approaches)))
             return
         if isinstance(command, RequestNavaid):
-            nav = self._nav.navaid(command.ident, command.runway) if self._nav is not None else None
+            nav = self._nav.navaid(command.ident, command.runway, command.region, getattr(command, "airport", "")) if self._nav is not None else None
             if nav is not None:
                 lat, lon, mhz, kind, course = nav
                 self._emit(NavaidData(t=t, ident=command.ident.upper(), region=command.region, kind=kind,

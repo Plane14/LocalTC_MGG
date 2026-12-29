@@ -428,7 +428,9 @@ def test_earth_nav_localizer_course_is_unwrapped_and_duplicate_idents_pick_the_r
         "I\n1150 Version\n"
         "4 47.42939200 -122.30805600 338 11030 25 59220.343 ISNQ KSEA K1 16L ILS-cat-I\n"
         "4 47.50000000 -122.40000000 300 10950 25 26000.100 ISNQ KXXX K2 34R ILS-cat-I\n"
+        "4 47.60000000 -122.50000000 300 10850 25 26000.100 ISNQ KTST K1 34R ILS-cat-I\n"
         "99\n")
     nav = NavData(tmp_path)
     assert nav.navaid("ISNQ", "34R")[:3] == (47.5, -122.4, 109.5)
     assert abs(nav.navaid("ISNQ", "16L")[4] - 180.343) < 0.001
+    assert nav.navaid("ISNQ", "34R", airport="KTST")[:3] == (47.6, -122.5, 108.5)
