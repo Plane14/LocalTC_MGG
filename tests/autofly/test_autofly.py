@@ -1583,3 +1583,19 @@ def test_cf_course_line_is_anchored_at_its_terminating_fix():
     heading = flight._procedure_heading(ctx, flight.state.procedure_points[1])
     correction = ((heading - 10.0 + 540.0) % 360.0) - 180.0
     assert -35.0 < correction < 0.0
+
+
+def test_manual_vector_procedure_leg_does_not_invent_a_time_termination():
+    from localtc.sim_api import ApproachFix
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    end = SimpleNamespace(ident="09")
+    vm = ApproachFix(ident="", leg_type=22, course_deg=270.0, course_true=True)
+    tf = ApproachFix(ident="NEXT", lat=47.1, lon=-122.2, leg_type=18)
+    flight.state.procedure_key = "|09"
+    flight.state.procedure_points = [(None, None, "", vm), (47.1, -122.2, "NEXT", tf)]
+    flight.state.procedure_index = 0
+    ctx = FlightContext(own=own(t=200.0), systems=None, identity=None, engine=None)
+    assert flight._procedure_target(ctx, end)[3] is vm
+    ctx.own = own(t=400.0)
+    assert flight._procedure_target(ctx, end)[3] is vm

@@ -1783,16 +1783,17 @@ class FixedWingFlight:
             if point[0] is None or point[1] is None:
                 # Time/distance terminators common in missed approaches have no endpoint to steer at. They are still
                 # real procedure legs: fly their published course (below) and sequence only when their own terminator
-                # has expired. Radial/intercept terminators need the navaid geometry the procedure cache does not yet
-                # carry; those keep a conservative one-minute fallback rather than trapping the aircraft forever.
+                # has expired. A manual/vector terminator without a published time is not invented: it holds its
+                # heading until ATC vectors supersede the procedure. Radial/intercept terminators need navaid geometry
+                # the cache does not yet carry; those keep a conservative one-minute fallback rather than trapping forever.
                 if self.state.procedure_leg_t < 0 or self.state.procedure_leg_start is None:
                     self.state.procedure_leg_t = ctx.own.t
                     self.state.procedure_leg_start = (ctx.own.lat, ctx.own.lon)
                 elapsed = ctx.own.t - self.state.procedure_leg_t
                 done = False
-                if leg_type in (11, 22):  # FM/VM: time-terminated
-                    minutes = float(getattr(fix, "route_distance_m", 0.0) or 1.0) if getattr(fix, "route_minutes", False) else 1.0
-                    done = elapsed >= max(20.0, minutes * 60.0)
+                if leg_type in (11, 22):  # FM/VM: time-terminated only when the record actually carries a time
+                    minutes = float(getattr(fix, "route_distance_m", 0.0) or 0.0) if getattr(fix, "route_minutes", False) else 0.0
+                    done = bool(minutes) and elapsed >= max(20.0, minutes * 60.0)
                 elif leg_type in (3, 9, 10, 20):  # CD/FC/FD/VD: distance-terminated
                     metres = float(getattr(fix, "route_distance_m", 0.0) or 0.0)
                     start = self.state.procedure_leg_start
