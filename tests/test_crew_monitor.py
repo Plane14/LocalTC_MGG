@@ -726,3 +726,35 @@ def test_auto_checklist_waits_for_a_clearance_derived_target():
     out = fly(pm, [own(3.0), own(4.0)])
     assert any("5,000" in str(getattr(o, "text", "")) for o in out)
     assert pm.monitor.progress is None
+
+
+def test_control_surface_direction_verification():
+    base = {"left": 1.0, "right": -2.0, "elevator": 0.5, "rudder": -1.0}
+    roll_right = {"left": 11.0, "right": -12.0, "elevator": 0.5, "rudder": -1.0}
+    from localtc.crew.monitor import Monitor
+    assert Monitor._control_step_correct(1, roll_right, base) is True
+    assert Monitor._control_step_correct(2, roll_right, base) is False
+    pitch_up = {"left": 1.0, "right": -2.0, "elevator": -9.0, "rudder": -1.0}
+    assert Monitor._control_step_correct(3, pitch_up, base) is True
+    yaw_right = {"left": 1.0, "right": -2.0, "elevator": 0.5, "rudder": 8.0}
+    assert Monitor._control_step_correct(5, yaw_right, base) is True
+    no_evidence = {"left": None, "right": None, "elevator": None, "rudder": None}
+    assert Monitor._control_step_correct(1, no_evidence, base) is None
+
+
+def test_control_sweep_holds_when_a_surface_never_moves():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Test", phase="taxi",
+                     lines=(Line("FLIGHT CONTROLS", "FREE AND CORRECT"),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    pm.observe(systems(0.9, surface_left_aileron_deg=0.0, surface_right_aileron_deg=0.0,
+                       surface_elevator_deg=0.0, surface_rudder_deg=0.0))
+    pm.observe(own(1.0))
+    pm.observe(IntercomHeard(t=2, text="taxi checklist"))
+    out = []
+    for i in range(1, 8):
+        out += fly(pm, [own(2.0 + i), systems(2.0 + i, surface_left_aileron_deg=0.0, surface_right_aileron_deg=0.0,
+                                              surface_elevator_deg=0.0, surface_rudder_deg=0.0)])
+    assert pm.monitor.progress is not None and pm.monitor.progress.control_failed == "roll right"

@@ -186,6 +186,12 @@ class AircraftSystems(Event, tag="aircraft_systems"):
     # MSFS 2024's [FUEL_SYSTEM] capacities, in tank-index order, where published (legacy tanks are above).
     fuel_system_capacities_gal: tuple[float, ...] = ()
     rotor_rpm_pct: float = 0.0  # main-rotor Nr where the sim publishes or composes it (0 unavailable/not turning)
+    # Independent control-surface positions, degrees in the pilot-maintenance convention: aileron/elevator positive
+    # trailing-edge down, rudder positive trailing-edge right. None where the sim does not publish that surface.
+    surface_left_aileron_deg: float | None = None
+    surface_right_aileron_deg: float | None = None
+    surface_elevator_deg: float | None = None
+    surface_rudder_deg: float | None = None
 
 
 class AircraftIdentity(Event, tag="aircraft_identity"):

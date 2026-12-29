@@ -51,6 +51,8 @@ class Progress:
     procedure_done: set[int] = field(default_factory=set)  # procedure-time gates already satisfied on their line
     control_sweep_step: int = -1  # the free-and-correct control sweep's step; -1 none/not started
     control_sweep_t: float = 0.0
+    control_baseline: dict[str, float] = field(default_factory=dict)  # neutral surface offsets at the sweep's start
+    control_failed: str = ""  # the surface movement that failed its independent verification
 
     def __post_init__(self) -> None:
         if not self.results:

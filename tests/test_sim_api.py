@@ -152,3 +152,17 @@ def test_msfs_approach_leg_constraint_payload_decode():
     assert fix.speed_kt == 170
     assert fix.vertical_angle_deg == 3.0
     assert fix.arc_center_lat == 47.01 and fix.arc_center_lon == -122.11
+
+
+def test_msfs_control_surface_signs_are_the_checklist_convention():
+    from localtc.sim_bridge.definitions import _extra
+
+    decoded = _extra({"vs0_kt": 0, "vs1_kt": 0, "takeoff_kt": 0, "vmo_kt": 0, "stall_warning": 0,
+                      "overspeed_warning": 0, "aoa_rad": 0, "stall_aoa_rad": 0, "loc_received": 0,
+                      "gs_received": 0, "loc_deviation": 0, "gs_deviation": 0,
+                      "left_aileron_surface_rad": -0.1, "right_aileron_surface_rad": 0.1,
+                      "elevator_surface_rad": 0.2, "rudder_surface_rad": -0.3})
+    assert decoded["surface_left_aileron_deg"] == 5.7
+    assert decoded["surface_right_aileron_deg"] == -5.7
+    assert decoded["surface_elevator_deg"] == -11.5
+    assert decoded["surface_rudder_deg"] == -17.2

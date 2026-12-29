@@ -1868,6 +1868,37 @@ the card reached the line, so an authored copilot action waits for the engine it
         return "flight control" in text and any(w in text for w in ("free", "correct", "full")) \
             and not any(w in text for w in ("lock", "gust"))
 
+    def _surface_positions(self) -> dict[str, float | None]:
+        """Independent surface positions in the checklist convention, or None where the simulator does not publish one."""
+        s = self.c.systems
+        return {
+            "left": getattr(s, "surface_left_aileron_deg", None) if s is not None else None,
+            "right": getattr(s, "surface_right_aileron_deg", None) if s is not None else None,
+            "elevator": getattr(s, "surface_elevator_deg", None) if s is not None else None,
+            "rudder": getattr(s, "surface_rudder_deg", None) if s is not None else None,
+        }
+
+    @staticmethod
+    def _control_step_correct(step: int, positions: dict[str, float | None], baseline: dict[str, float]) -> bool | None:
+        """Whether this sweep step moved its surface the correct way; None means the sim gives no evidence either way."""
+        threshold = 5.0
+        def delta(name: str) -> float | None:
+            value = positions.get(name)
+            return None if value is None else float(value) - baseline.get(name, 0.0)
+        dl, dr, de, drud = delta("left"), delta("right"), delta("elevator"), delta("rudder")
+        checks = {
+            1: (dl is not None and dr is not None, dl is not None and dr is not None and dl >= threshold and dr <= -threshold),
+            2: (dl is not None and dr is not None, dl is not None and dr is not None and dl <= -threshold and dr >= threshold),
+            3: (de is not None, de is not None and de <= -threshold),  # pull: trailing edge up
+            4: (de is not None, de is not None and de >= threshold),
+            5: (drud is not None, drud is not None and drud >= threshold),  # right pedal: trailing edge right
+            6: (drud is not None, drud is not None and drud <= -threshold),
+        }
+        if step not in checks:
+            return True
+        available, correct = checks[step]
+        return correct if available else None
+
     def _control_sweep_commands(self, pr: Progress) -> list:
         """The control positions of the sweep step as simulator axis events, always centring the other axes."""
         step = max(0, min(pr.control_sweep_step, len(CONTROL_SWEEP_STEPS) - 1))
@@ -2066,7 +2097,30 @@ the card reached the line, so an authored copilot action waits for the engine it
         if pr.held:
             shown = run.seen(line, self.c, self.values())
             if pr.control_sweep_step >= 0:
-                if t - pr.control_sweep_t < CONTROL_SWEEP_STEP_S:
+                elapsed = t - pr.control_sweep_t
+                if elapsed < CONTROL_SWEEP_STEP_S:
+                    return
+                step = pr.control_sweep_step
+                positions = self._surface_positions()
+                if step == 0:
+                    # Centre first, then capture trim/neutral offsets: correct direction is relative movement, never
+                    # an assumption that the untrimmed surface physically sits at zero.
+                    pr.control_baseline = {name: float(value or 0.0) for name, value in positions.items()}
+                    correct = True
+                else:
+                    correct = self._control_step_correct(step, positions, pr.control_baseline)
+                    if correct is None:
+                        correct = True  # no independent surface evidence: execution is still physical, verification absent
+                if correct is False and elapsed < 3.0:
+                    return
+                if correct is False:
+                    if not pr.control_failed:
+                        names = {1: "roll right", 2: "roll left", 3: "pitch up", 4: "pitch down",
+                                 5: "rudder right", 6: "rudder left"}
+                        pr.control_failed = names.get(step, "control movement")
+                        self._call(f"control-check-failed:{pr.checklist.id}:{pr.index}", ROUTINE, t,
+                                   f"Flight-control check failed: {pr.control_failed} did not move correctly. "
+                                   "Holding the checklist.")
                     return
                 pr.control_sweep_step += 1
                 if pr.control_sweep_step < len(CONTROL_SWEEP_STEPS):

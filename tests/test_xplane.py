@@ -41,9 +41,13 @@ def test_x_planes_datarefs_are_the_ownship_msfs_gives():
 
 
 def test_the_switches_as_aircraft_systems():
-    s = dr.systems(VALUES, 1.0)
+    v = VALUES | {"aileron_surface_deg": [8.0, -7.0], "elevator_surface_deg": [0.0] * 8 + [-5.0],
+                  "rudder_surface_deg": [0.0] * 10 + [6.0]}
+    s = dr.systems(v, 1.0)
     assert s.spoilers_armed and s.spoilers_pct == 0.0 and s.light_beacon and s.flaps_positions == 8
     assert s.engines_running == 2 and s.jet and not s.piston and s.ap_altitude_sel == 5000.0
+    assert (s.surface_left_aileron_deg, s.surface_right_aileron_deg, s.surface_elevator_deg,
+            s.surface_rudder_deg) == (8.0, -7.0, -5.0, 6.0)
 
 
 def test_the_callsigns_type_is_the_maker_in_the_aircrafts_name():

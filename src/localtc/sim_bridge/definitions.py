@@ -161,6 +161,10 @@ AIRCRAFT_EXTRA: tuple[Datum, ...] = (
     Datum("gs_received", "NAV HAS GLIDE SLOPE:1", "Bool", I32),
     Datum("loc_deviation", "NAV CDI:1", "Number"),
     Datum("gs_deviation", "NAV GSI:1", "Number"),
+    Datum("left_aileron_surface_rad", "AILERON LEFT DEFLECTION", "radians"),
+    Datum("right_aileron_surface_rad", "AILERON RIGHT DEFLECTION", "radians"),
+    Datum("elevator_surface_rad", "ELEVATOR DEFLECTION", "radians"),
+    Datum("rudder_surface_rad", "RUDDER DEFLECTION", "radians"),
 )
 
 # A third request (0.4), for the same reason: the load factor (turbulence), ice, the autobrake and the reversers.
@@ -405,6 +409,12 @@ def _extra(raw: dict[str, Any]) -> dict[str, Any]:
         # To 10 of the 127: enough for "alive", without a new message for every wobble of the needle.
         "loc_deviation": int(round(max(-127.0, min(127.0, raw["loc_deviation"])), -1)),
         "gs_deviation": int(round(max(-127.0, min(127.0, raw["gs_deviation"])), -1)),
+        # MSFS/FSX positive surface travel is surface-up for elevator and ailerons. LocalTC uses the check's own
+        # convention instead: trailing-edge down positive; rudder positive is already trailing-edge right.
+        "surface_left_aileron_deg": round(-raw.get("left_aileron_surface_rad", 0.0) * 57.29577951308232, 1),
+        "surface_right_aileron_deg": round(-raw.get("right_aileron_surface_rad", 0.0) * 57.29577951308232, 1),
+        "surface_elevator_deg": round(-raw.get("elevator_surface_rad", 0.0) * 57.29577951308232, 1),
+        "surface_rudder_deg": round(raw.get("rudder_surface_rad", 0.0) * 57.29577951308232, 1),
     }
 
 

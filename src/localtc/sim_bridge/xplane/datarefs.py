@@ -125,6 +125,9 @@ SYSTEMS = {
     "n2": "sim/cockpit2/engine/indicators/N2_percent",
     "prop_rpm": "sim/cockpit2/engine/indicators/prop_speed_rpm",
     "prop_design_rpm": "sim/aircraft/prop/acf_des_rpm_prp",
+    "aileron_surface_deg": "sim/flightmodel2/wing/aileron1_deg",
+    "elevator_surface_deg": "sim/flightmodel2/wing/elevator1_deg",
+    "rudder_surface_deg": "sim/flightmodel2/wing/rudder1_deg",
 }
 IDENTITY = {
     "icao": "sim/aircraft/view/acf_ICAO",
@@ -248,6 +251,16 @@ def ownship(v: dict[str, Any], t: float) -> OwnshipState | None:
     )
 
 
+def _index(values, index: int):
+    """One array element rounded for telemetry, or None when X-Plane did not publish the array/index."""
+    if not isinstance(values, list) or index >= len(values):
+        return None
+    try:
+        return round(float(values[index]), 1)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
 def systems(v: dict[str, Any], t: float) -> AircraftSystems:
     brake = _num(v, "speedbrake")
     engines = v.get("engines") or []
@@ -309,6 +322,12 @@ def systems(v: dict[str, Any], t: float) -> AircraftSystems:
                   / (6.7 if kind in (1, 3, 5) else 6.0), 2)
             for x in (v.get("fuel_tank_ratios") or [])[:9]),
         rotor_rpm_pct=rotor_rpm_pct(v, count),
+        # X-Plane's surface datarefs already use trailing-edge-down/right as positive. Wing indices 0/1 are the
+        # ordinary left/right ailerons, 8 the left elevator and 10 the rudder.
+        surface_left_aileron_deg=_index(v.get("aileron_surface_deg"), 0),
+        surface_right_aileron_deg=_index(v.get("aileron_surface_deg"), 1),
+        surface_elevator_deg=_index(v.get("elevator_surface_deg"), 8),
+        surface_rudder_deg=_index(v.get("rudder_surface_deg"), 10),
     )
 
 
