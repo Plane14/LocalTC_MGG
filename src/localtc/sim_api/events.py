@@ -398,6 +398,7 @@ class ChecklistState(Event, tag="checklist_state"):
     line's challenge, response and result), for the app's and the companion's checklist view and the replay."""
 
     checklist: str  # its id ("before_start")
+    phase: str = ""  # the phase checklist_db filed it under
     name: str = ""
     status: str = ""
     index: int = 0

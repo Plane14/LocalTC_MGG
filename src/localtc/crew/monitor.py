@@ -1906,7 +1906,7 @@ class Monitor(WatchMixin):
         if pr is None:
             return
         self.checklist_events.append(ChecklistState(
-            t=t, checklist=pr.checklist.id, name=pr.checklist.name, status=status, index=pr.index,
+            t=t, checklist=pr.checklist.id, phase=pr.checklist.phase, name=pr.checklist.name, status=status, index=pr.index,
             source=self.book.source if self.book is not None else "",
             data=json.dumps(pr.to_json(self.values()))))
 

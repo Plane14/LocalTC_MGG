@@ -938,3 +938,18 @@ def test_profile_timed_starter_renews_but_untimed_switch_does_not_toggle_again()
         await director.starter(2, True)
         assert [c.name for c in sent.commands if isinstance(c, SendSimEvent)].count("laminar/B747/toggle_switch/engine_start2") == 1
     asyncio.run(run())
+
+
+def test_autonomous_start_waits_for_the_real_before_start_checklist():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    ctx = FlightContext(own=own(), systems=None, identity=None, engine=None, checklists={})
+    assert not flight._before_start_checklist_ready(ctx, 10.0)
+    assert not flight._before_start_checklist_ready(ctx, 54.9)
+    assert flight._before_start_checklist_ready(ctx, 55.0)  # no checklist exists on this aircraft: bounded fallback
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    ctx = FlightContext(own=own(), systems=None, identity=None, engine=None,
+                        checklists={"before_start": "held"})
+    assert not flight._before_start_checklist_ready(ctx, 200.0)
+    ctx.checklists["before_start"] = "completed"
+    assert flight._before_start_checklist_ready(ctx, 200.0)

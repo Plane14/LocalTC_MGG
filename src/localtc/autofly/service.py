@@ -8,7 +8,7 @@ from collections.abc import Callable
 from localtc.bus import EventBus
 from localtc.config import AutoflyConfig
 from localtc.crew.profiles import for_aircraft
-from localtc.sim_api import AircraftIdentity, AircraftSystems, AircraftVars, CrewSpeech, NavaidData, OwnshipState, SimLifecycle, SimSource, TrafficSnapshot, WatchVars
+from localtc.sim_api import AircraftIdentity, AircraftSystems, AircraftVars, ChecklistState, CrewSpeech, NavaidData, OwnshipState, SimLifecycle, SimSource, TrafficSnapshot, WatchVars
 
 from .director import FlightDirector
 from .fixed_wing import AutonomousPhase, ChainPlan, FixedWingFlight, FlightContext, aircraft_type_code, choose_chain_destination
@@ -50,12 +50,13 @@ class AutonomousService:
         self.director = FlightDirector(source.send)
         self.enabled = cfg.enabled
         # 8 Hz ownship beside once-a-second systems: four slots can drop a systems frame behind a burst of ownship.
-        self._inputs = bus.subscribe(OwnshipState, AircraftSystems, AircraftIdentity, AircraftVars, NavaidData, TrafficSnapshot, maxsize=32)
+        self._inputs = bus.subscribe(OwnshipState, AircraftSystems, AircraftIdentity, AircraftVars, ChecklistState, NavaidData, TrafficSnapshot, maxsize=32)
         self._own: OwnshipState | None = None
         self._systems: AircraftSystems | None = None
         self._identity: AircraftIdentity | None = None
         self._traffic: tuple = ()
         self._navaids: dict[tuple[str, str], NavaidData] = {}
+        self._checklists: dict[str, str] = {}
         self._controller: FixedWingFlight | RotorcraftFlight | None = None
         self._kind = ""
         self._last_status: tuple | None = None
@@ -99,6 +100,9 @@ class AutonomousService:
                 self._traffic = event.targets
             elif isinstance(event, AircraftVars):
                 self.director.aircraft_vars.update(event.values)
+            elif isinstance(event, ChecklistState):
+                if event.phase:
+                    self._checklists[event.phase] = event.status
             elif isinstance(event, NavaidData):
                 if event.freq_mhz:
                     self._navaids[(event.ident.upper(), event.runway.upper())] = event
@@ -170,7 +174,7 @@ class AutonomousService:
             traffic=self._traffic, control=self.cfg.control, use_autopilot=self.cfg.control == "managed",
             ground=self.ground_getter() if self.ground_getter is not None else None,
             want=self.emergency_want,
-            navaids=self._navaids,
+            navaids=self._navaids, checklists=self._checklists,
         )
         await controller.tick(ctx)
         self._publish_status(True, controller.state.phase, controller.state.detail)
@@ -408,6 +412,7 @@ class AutonomousService:
         self._chain_exclusions.append(plan.destination)
         self._chain_wait_started = 0.0
         self._emergency_declared = ""
+        self._checklists.clear()
         self.director.reset()
         self._controller = None  # a fresh leg, fresh trims/integrators and fresh taxi routes
         self.bus.publish(CrewSpeech(

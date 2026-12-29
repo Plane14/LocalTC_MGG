@@ -64,6 +64,7 @@ class FlightContext:
     ground: object | None = None
     want: object | None = None  # flight-deck radio want callback: want(name, sim_time)
     navaids: dict | None = None  # (ident, runway) -> NavaidData, fetched through the sim bridge
+    checklists: dict[str, str] | None = None  # checklist phase -> latest copilot checklist status
 
 
 @dataclass
@@ -97,6 +98,7 @@ class FixedWingState:
     hold_segment_t: float = 0.0
     hold_entry: str = ""
     procedure_key: str = ""
+    checklist_wait_t: float = -1e9
     intercept_altitude_ft: float = 0.0
     procedure_points: list[tuple[float, float, str]] = field(default_factory=list)
     procedure_index: int = 0
@@ -674,6 +676,22 @@ class FixedWingFlight:
             await self.director.apu_bleed(True)
             self.state.apu_bleed_sent = True
 
+    def _before_start_checklist_ready(self, ctx: FlightContext, t: float) -> bool:
+        """Engines are started after the aircraft's real before-start checklist, where there is one.
+
+        An active or held automatic checklist is authoritative: the first officer waits even if that takes minutes.
+        With no checklist event at all (an aircraft with no real checklist on this PC), autonomous operation falls
+        back after a bounded wait rather than silently skipping the discipline or parking forever.
+        """
+        status = (ctx.checklists or {}).get("before_start", "")
+        if status == "completed":
+            return True
+        if status:
+            return False
+        if self.state.checklist_wait_t < 0:
+            self.state.checklist_wait_t = t
+        return t - self.state.checklist_wait_t >= 45.0
+
     async def _preflight(self, ctx: FlightContext, t: float) -> None:
         own = ctx.own
         if not own.on_ground:
@@ -718,6 +736,9 @@ class FixedWingFlight:
             self._transition(AutonomousPhase.PUSHBACK, t, "ready for pushback")
             return
         if not own.engine_running:
+            if not self._before_start_checklist_ready(ctx, t):
+                self.state.detail = "running the before-start checklist"
+                return
             if t - self.state.phase_t > 2.0 and not self.state.engine_start_sent:
                 await self._prepare_engine_start(ctx)
                 if not await self._run_engine_start(ctx, t):
