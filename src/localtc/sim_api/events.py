@@ -54,6 +54,9 @@ class OwnshipState(Event, tag="ownship_state"):
     # pressure caught in the lines, not a handle anything outside can move, and nothing releases it from
     # the dataref side -- the toe brakes are the only holding brake it has.
     parking_brake_trap: bool = False
+    # A wheel chocked by the sim's own ground handling (some airframes spawn that way): power against
+    # chocks reads exactly like a set brake -- full throttle, no roll -- until they are taken away.
+    chocked: bool = False
     engine_running: bool = False
     # Added in Phase 1; defaults keep Phase 0 recordings loadable.
     on_runway: bool = False

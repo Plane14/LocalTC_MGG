@@ -55,6 +55,9 @@ PRESSES = {
     "XPNDR_IDENT_ON": "sim/transponder/transponder_ident",
     "THROTTLE_REVERSE_THRUST_TOGGLE": "sim/engines/thrust_reverse_toggle",
     "PUSHBACK_STOP": "sim/ground_ops/pushback_stop",
+    # MSFS's CHOCKS_ON/OFF key events, as X-Plane's own chock commands: an airframe that spawns chocked
+    # reads power-against-them exactly like a set brake -- full throttle, no roll.
+    "CHOCKS_ON": "sim/flight_controls/install_chocks", "CHOCKS_OFF": "sim/flight_controls/remove_chocks",
 }
 WRITES = {  # event -> dataref, how its value becomes the dataref's
     "HEADING_BUG_SET": ("sim/cockpit2/autopilot/heading_dial_deg_mag_pilot", float),
@@ -315,6 +318,12 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
             engine = int(name.removeprefix("ELECT_FUEL_PUMP").removesuffix("_SET"))
         except ValueError:
             return []
+        if 1 <= engine <= 8:
+            # The stock per-engine on/off commands, not an indexed dataref write: a panel that re-drives
+            # the actuator channel from its own switches reverts a bare write the next frame, and the
+            # command is what the clickspots themselves press. on/off set the state outright, so the
+            # checklist's resends can never flip the pump back.
+            return [Press(f"sim/fuel/fuel_pump_{engine}_{'on' if value else 'off'}")]
         return [Write(ACT + "fuel_pump_on", 1 if value else 0, engine - 1)]
     if name.startswith("GENERATOR") and name.endswith("_SET"):
         tail = name.removeprefix("GENERATOR").removesuffix("_SET")

@@ -207,6 +207,7 @@ class FixedWingState:
     stopped_since: float = 0.0
     shutdown_sent: bool = False
     push_started: bool = False
+    chocks_off: bool = False  # the chocks were found on and taken off: at parking they go back on
     push_started_t: float = 0.0
     push_start_lat: float = 0.0
     push_start_lon: float = 0.0
@@ -731,6 +732,7 @@ class FixedWingFlight:
             await self.director.brakes(0.7)
             self._taxi_braking = True
             self.taxi_pid.reset(0.08)
+            self._no_roll_since = None
             self.state.detail = f"holding for traffic ahead ({getattr(blocked, 'atc_id', '') or 'aircraft'})"
             return index, False
         over = gs - want_kt
@@ -751,6 +753,23 @@ class FixedWingFlight:
             else:
                 lever = self.taxi_pid.update(want_kt - gs, dt, measurement=gs)
                 await self.director.throttle(lever)
+        if want_kt > 0.0 and gs < 0.5 and not self._taxi_braking and not swinging:
+            # Power asked, nothing rolling: chocks or a tied-down stand read exactly like this -- the
+            # controller's own "throttle a third open, airframe standing still". The chock command is
+            # tried once more, then the flight stops rather than sit holding full power against them.
+            since = getattr(self, "_no_roll_since", None)
+            self._no_roll_since = own.t if since is None else since
+            if own.t - self._no_roll_since > 12.0 and not getattr(self, "_no_roll_retry", False):
+                self._no_roll_retry = True
+                await self.director.send("CHOCKS_OFF", force=True)
+                self.state.chocks_off = self.state.chocks_off or bool(getattr(own, "chocked", False))
+                self.state.detail = "not moving - checking the chocks again"
+            elif own.t - self._no_roll_since > 40.0:
+                self._transition(AutonomousPhase.ERROR, own.t,
+                                 "power came up and the aircraft never moved - still chocked or tied down")
+        else:
+            self._no_roll_since = None
+            self._no_roll_retry = False
         return index, at_end
 
     def _needs_pushback(self, ctx: FlightContext) -> bool | None:
@@ -1498,6 +1517,15 @@ class FixedWingFlight:
                     return
             self._brief_pushback(ctx, t)
             self.state.push_started = True
+            # Chocks off before the tug is asked to move: against them a push stalls exactly as if the
+            # brake were still set, and the crew waits on momentum that never comes. The command is a
+            # no-op where the sim never put them on; the flag -- the reinstall owed at the stand -- is
+            # owed only where chocks were really seen. Sent once per leg: the director's de-dup spans
+            # the chain's controllers.
+            if not getattr(self, "_chocks_sent", False):
+                self._chocks_sent = True
+                await self.director.send("CHOCKS_OFF", force=True)
+            self.state.chocks_off = self.state.chocks_off or bool(getattr(own, "chocked", False))
             self.state.push_started_t = t
             self.state.push_start_lat, self.state.push_start_lon = own.lat, own.lon
             await self.director.throttle(0.0)
@@ -1656,6 +1684,12 @@ class FixedWingFlight:
         if not self._prepare_taxi_out(ctx, t):
             await self.director.throttle(0.0)
             return
+        # A powerout leaves the stand on its own wheels: chocks off before the brake is. Sent once per
+        # leg (the director's de-dup spans controllers); the flag records only chocks that were really on.
+        if not getattr(self, "_chocks_sent", False):
+            self._chocks_sent = True
+            await self.director.send("CHOCKS_OFF", force=True)
+        self.state.chocks_off = self.state.chocks_off or bool(getattr(ctx.own, "chocked", False))
         await self._ground_brake(ctx, False, t)
         if getattr(self, "_trap_release_until", 0.0) and not await self._trap_release_done(t):
             # The trap-release press is still on the pedals: nothing moves while the pawl trips.
@@ -3207,6 +3241,11 @@ class FixedWingFlight:
         # On a trapped-pressure aeroplane the toes ARE the holding brake: the "brakes off" would release them.
         if ctx.own is None or not ctx.own.parking_brake_trap:
             await self.director.brakes(0.0)
+        if self.state.chocks_off:
+            # The chocks taken off for departure go back on at the stand (a never-chocked aeroplane -- and
+            # a floatplane, which has no tires to chock -- is left as it was).
+            await self.director.send("CHOCKS_ON", force=True)
+            self.state.chocks_off = False
         await self._ground_brake(ctx, True, t)
         await self.director.taxi_light(False)
         await self.director.strobe(False)

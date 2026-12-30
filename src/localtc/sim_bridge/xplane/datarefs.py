@@ -50,6 +50,7 @@ OWNSHIP = {
     "parking_brake": "sim/cockpit2/controls/parking_brake_ratio",
     "parking_brake_trap": "sim/aircraft/gear/acf_park_brake_trap",
     "parking_brake_valve": "sim/cockpit2/controls/park_brake_valve",
+    "is_chocked": "sim/flightmodel2/gear/is_chocked",
     "engines": "sim/flightmodel/engine/ENGN_running",
     "engine_count": "sim/aircraft/engine/acf_num_engines",
     "engine_type": "sim/aircraft/prop/acf_en_type",
@@ -294,6 +295,8 @@ def ownship(v: dict[str, Any], t: float) -> OwnshipState | None:
             or (_num(v, "parking_brake_trap") > 0.5 and _num(v, "parking_brake_valve") > 0.5
                 and _num(v, "parking_brake") >= 0.1),
         parking_brake_trap=_num(v, "parking_brake_trap") > 0.5,
+        chocked=any(v.get("is_chocked") or ()) if isinstance(v.get("is_chocked"), list)
+            else bool(_num(v, "is_chocked")),
         engine_running=running,
         wind_dir_true=round(_num(v, "wind_dir") % 360, 1), wind_kt=round(_num(v, "wind_ms") * KT_PER_MS, 1),
         magvar=round(-_num(v, "magvar"), 1),  # (X-Plane's is west-positive: true = magnetic - variation)

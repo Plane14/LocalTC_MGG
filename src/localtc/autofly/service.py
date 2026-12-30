@@ -239,10 +239,19 @@ class AutonomousService:
         tx_mhz = float(getattr(own, "tx_mhz", 0.0) or 0.0)
         khz_now = round(tx_mhz * 1000)
         if self._radio_seen_khz is not None and khz_now != self._radio_seen_khz:
-            if not (self._radio_try_t and t - self._radio_try_t < 3.0
-                    and abs(khz_now - channel_khz(want_mhz)) <= 5):
-                self._radio_pilot_t = t  # a change we didn't just write: the captain tuned
+            if getattr(self, "_radio_change", None) == khz_now:
+                self._radio_change_n += 1
+            else:
+                self._radio_change, self._radio_change_n = khz_now, 1
+            if self._radio_change_n >= 2 and not (self._radio_try_t and t - self._radio_try_t < 3.0
+                                                and abs(khz_now - channel_khz(want_mhz)) <= 5):
+                # A change that holds a frame is the captain tuning; a one-frame flap is the radio's own noise.
+                self._radio_pilot_t = t
+        else:
+            self._radio_change = None
         self._radio_seen_khz = khz_now
+        if self._radio_change == khz_now and self._radio_change_n == 1:
+            return  # a change one frame old: the next frame says whether it stayed before it's answered
         if want_mhz <= 0.0 or tx_mhz <= 0.0 or channel_khz(tx_mhz) == channel_khz(want_mhz):
             self._radio_want = None
             return

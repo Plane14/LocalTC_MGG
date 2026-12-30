@@ -249,6 +249,46 @@ def test_a_trapped_pressure_brake_is_held_and_released_on_the_pedals():
     asyncio.run(run())
 
 
+def test_the_chocks_come_off_for_departure_and_go_back_on_at_the_stand():
+    assert translate(SendSimEvent(name="CHOCKS_OFF")) == [Press("sim/flight_controls/remove_chocks")]
+    assert translate(SendSimEvent(name="CHOCKS_ON")) == [Press("sim/flight_controls/install_chocks")]
+
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        # At the stand the chocks taken off for departure go back on -- and the flag is spent.
+        flight.state.chocks_off = True
+        flight.state.phase_t = 0.0
+        await flight._parked(FlightContext(own=own(t=1.0), systems=None, identity=None, engine=None), 1.5)
+        assert any(c.name == "CHOCKS_ON" for c in sent.commands)
+        assert not flight.state.chocks_off
+        sent.commands.clear()
+        # A never-chocked aeroplane is left as it was (no phantom chocks to find next leg).
+        await flight._parked(FlightContext(own=own(t=3.0), systems=None, identity=None, engine=None), 3.5)
+        assert not any(c.name == "CHOCKS_ON" for c in sent.commands)
+
+    asyncio.run(run())
+
+
+def test_power_against_chocks_retries_once_then_stops_the_flight():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        far = [(47.0020, -122.0), (47.0040, -122.0)]  # hundreds of metres ahead, never reached
+        index = 0
+        for step in range(90):
+            ownship = own(t=1.0 + step * 0.5, chocked=True, gs_kt=0.0, on_ground=True)
+            ctx = FlightContext(own=ownship, systems=None, identity=None, engine=None)
+            index, done = await flight._follow_points(ctx, far, index, 15.0, 0.5)
+            if flight.state.phase.name == "ERROR":
+                break
+        # Throttle asked and no roll for twelve seconds: the chock command went again.
+        assert any(c.name == "CHOCKS_OFF" for c in sent.commands)
+        assert flight.state.phase.name == "ERROR"  # ...and at forty it stopped rather than sit at power
+
+    asyncio.run(run())
+
+
 def test_preflight_fuels_for_the_leg_and_never_departs_short():
     async def run():
         sent = Recorder()
@@ -1077,8 +1117,10 @@ def test_piston_start_uses_fuel_path_and_a_starter_duty_cycle():
 
 
 def test_xplane_fuel_start_control_translation():
+    # The stock on/off commands, not an indexed dataref write a panel re-driving the channel would revert.
     pump = translate(SendSimEvent(name="ELECT_FUEL_PUMP1_SET", value=1))
-    assert pump == [Write("sim/cockpit2/engine/actuators/fuel_pump_on", 1, 0)]
+    assert pump == [Press("sim/fuel/fuel_pump_1_on")]
+    assert translate(SendSimEvent(name="ELECT_FUEL_PUMP2_SET", value=0)) == [Press("sim/fuel/fuel_pump_2_off")]
     selector = translate(SendSimEvent(name="FUEL_SELECTOR_1_ALL", value=0))
     assert Write("sim/cockpit2/fuel/fuel_tank_selector_left", 4) in selector
     assert Write("sim/cockpit2/fuel/fuel_tank_selector", 4) in selector

@@ -58,6 +58,7 @@ class RotorcraftState:
     hold_segment: str = ""
     hold_segment_t: float = 0.0
     hold_entry: str = ""
+    chocks_off: bool = False  # the chocks were found on and taken off: at parking they go back on
 
 
 class RotorcraftFlight:
@@ -335,6 +336,11 @@ class RotorcraftFlight:
         return ""
 
     async def _taxi_out(self, ctx: FlightContext, t: float, dt: float) -> None:
+        # A wheeled helicopter can be chocked too: off before the hover is asked, a no-op otherwise.
+        if not getattr(self, "_chocks_sent", False):
+            self._chocks_sent = True
+            await self.director.send("CHOCKS_OFF", force=True)
+        self.state.chocks_off = self.state.chocks_off or bool(getattr(ctx.own, "chocked", False))
         if not clearance_ok(ctx.engine, "taxi"):
             self.state.detail = "waiting for the taxi clearance readback"
             return
@@ -518,6 +524,10 @@ class RotorcraftFlight:
         await self._fly_toward(ctx, None, elevation, 0.0, dt)
         if ctx.own.on_ground or ctx.own.alt_agl_ft < 4.0:
             await self.director.collective(0.1)
+            if self.state.chocks_off:
+                # The chocks taken off for departure go back on at the stand.
+                await self.director.send("CHOCKS_ON", force=True)
+                self.state.chocks_off = False
             self._transition(AutonomousPhase.SHUTDOWN, t, "shutting down")
 
     async def _shutdown(self, ctx: FlightContext, t: float) -> None:

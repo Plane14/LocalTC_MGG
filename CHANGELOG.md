@@ -202,6 +202,20 @@ a new minor version adds features, a patch fixes them.
   read once its fix has been sent rather than re-asked every four seconds. The brake's reading itself is closer
   too: X-Plane 12's ratio is the master cylinder's request, so toe braking alone no longer reports a parking
   brake where none is set.
+- **Full throttle against the wheel chocks:** some airframes spawn with chocks on the tires — and power against
+  them reads exactly like a set brake: throttle up, no roll, until the temperature warnings arrive. The stand now
+  takes the chocks off before the tug or the powerout is asked to move (the sim's own chock command, a no-op where
+  none were on), puts them back on at parking where they were really found, and a taxi that commands power without
+  rolling tries the chock command once more after twelve seconds — then stops the flight after forty rather than
+  sit at power against whatever still holds the aircraft. Helicopters do the same for wheeled types.
+- **A boost pump the sim never showed:** X-Plane's indexed `fuel_pump_on` write can be reverted by a panel that
+  re-drives its own switches. Electric fuel-pump fixes and checklist items now use the stock per-engine on/off
+  commands instead — the same commands the clickspots press, and idempotent, so a resend can never flip a pump
+  back off.
+- **A frequency flapping for a frame is not the captain:** a COM write landing between two reads made the radio
+  look like the pilot had retuned — queued copilot calls, check-ins and the next tune were cancelled, several
+  times over on a busy frequency. A new frequency is now the pilot's word only once it holds still a frame later;
+  the autonomous keep-alive retune waits the same frame before answering a change.
 - **"...set." every four seconds, forever:** a checklist fix the sim wouldn't show was re-sent with its whole
   spoken line again each retry — the speech queue kept a backlog of them long after the card had finished. The
   first fix is still said; the resends go straight to the hands, silent.
