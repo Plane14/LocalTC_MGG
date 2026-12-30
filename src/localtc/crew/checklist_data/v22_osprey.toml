@@ -1,0 +1,42 @@
+# Bell Boeing V-22 Osprey / AW609 tiltrotor powered-lift checklists.
+[set]
+name = "Mv 22"
+source = "Tiltrotor NATOPS / Flight Manual conversion procedures"
+match = ["v22", "v 22", "v-22", "osprey", "mv 22", "mv-22", "aw609"]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+phase = "before_start"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["NACELLES", "90 DEGREES VTOL"],
+  ["BATTERY AND BEACON", "ON"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+phase = "line_up"
+items = [
+  ["PROPROTORS / ENGINES", "100 PERCENT, BALANCED"],
+  ["TRANSPONDER AND LIGHTS", "ALT / ON"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "{'en': 'after takeoff', 'fr': 'après décollage'}"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP"],
+  ["NACELLES", "0 DEGREES AIRPLANE MODE"],
+]
+
+[[list]]
+id = "before_landing"
+name = "{'en': 'before landing', 'fr': 'avant atterrissage'}"
+phase = "approach"
+items = [
+  ["NACELLES", "85 TO 90 DEGREES VTOL"],
+  ["LANDING GEAR", "DOWN, THREE GREEN"],
+]

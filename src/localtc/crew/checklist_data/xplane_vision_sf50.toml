@@ -1,0 +1,188 @@
+# X-Plane 12 Cirrus Vision SF50 manual checklists (x-plane.com/support/manuals/), mapped onto the standard names.
+[set]
+name = "Sf 50"
+source = "flightchecklist.app/xplane12/vision-sf50-xp"
+match = ["sf50", "sf 50", "sf-50", "vision sf", "vision-sf", "vision jet", "vision-jet", "cirrus vision", "cirrus-vision"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  ["FUEL PLANNING", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DATA", "REVIEWED"],
+  ["PASSENGER BRIEFING", "COMPLETED"],
+  ["AILERONS AND SPEED-BRAKES", "CHECK MOVEMENT"],
+  ["ELEVATORS", "CHECK MOVEMENT"],
+  ["RUDDER", "CHECK MOVEMENT"],
+  ["FLIGHT PLAN", "LOAD OR ENTER"],
+  ["DEPARTURE PROCEDURE", "SELECT (PROC)"],
+  ["AUDIO PANEL", "COM1 / MIC 1 SELECTED"],
+  ["COM FREQUENCIES", "SET"],
+  ["NAV FREQUENCIES", "AS REQUIRED"],
+  ["HEADING BUG", "SET"],
+  ["AUTOPILOT SELECTED ALTITUDE", "SET"],
+  ["FLIGHT DIRECTOR", "AS REQUIRED"],
+  ["WEIGHT AND BALANCE DISPLAY", "CHECK INSIDE BOUNDARY"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["CABIN DOOR", "CLOSED"],
+  ["BATTERY 1", "ON"],
+  ["BATTERY 2", "ON"],
+  ["NAV LIGHTS", "ON"],
+  ["FUEL CONTROL", "AUTO"],
+  ["ENGINE START / STOP", "RUN"],
+  ["ENGINE INDICATION SYSTEM (EIS)", "MONITOR, ALL IN THE GREEN"],
+  ["GENERATOR 1", "ON"],
+  ["GENERATOR 2", "ON"],
+  ["PROBE HEAT AND ICE PROTECTION SYSTEMS", "AS REQUIRED"],
+  ["BATTERY ONE AND TWO", "ON"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ELEVATOR TRIM", "TAKEOFF"],
+  ["FLAPS", "SET FOR TAKEOFF"],
+  ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
+  ["TAXI LIGHTS", "ON"],
+  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "OFF"],
+  ["GENERATOR ONE AND TWO", "ON"],
+  ["PROBE HEAT AND ICE PROTECTION", "AS REQUIRED"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["ALTIMETER", "SET"],
+  ["TRANSPONDER", "ALT"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THRUST LEVER", "ADVANCE FOR TAKEOFF"],
+  ["ROTATE", "90 KIAS"],
+  ["LANDING GEAR", "UP"],
+  ["FLAPS", "RETRACTED"],
+  ["THRUST", "SET AS REQUIRED"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["YAW DAMPER", "AS REQUIRED"],
+  ["AUTOPILOT LATERAL MODE", "NAV OR HDG"],
+  ["AUTOPILOT VERTICAL MODE", "FLC OR VS"],
+  ["AUTOPILOT", "ENGAGE (AP)"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["LANDING LIGHTS", "OFF"],
+  ["ALTIMETER", "SET"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ARRIVAL AND APPROACH", "SELECT (PROC)"],
+  ["AUTOPILOT SELECTED ALTITUDE", "SET"],
+  ["AUTOPILOT VERTICAL MODE", "VNV, FLC OR VS"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "ON"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["ILS FREQUENCY", "SET (NAV1 OR NAV2)"],
+  ["CDI", "LOC1 OR LOC2"],
+  ["APPROACH MODE", "APR ARMED"],
+  ["AIRSPEED", "MAINTAIN WITH THRUST"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLAPS", "SET AS REQUIRED"],
+  ["LANDING GEAR", "DOWN"],
+  ["AUTOPILOT", "DISENGAGE AT THE THRESHOLD"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["LANDING LIGHTS", "OFF"],
+  ["TRANSPONDER", "ON"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["TAXI LIGHTS", "OFF"],
+  ["TRANSPONDER", "STBY"],
+  ["ENGINE START / STOP", "STOP"],
+  ["NAV LIGHTS", "OFF"],
+  ["PROBE HEAT AND ICE PROTECTION SYSTEMS", "OFF"],
+  ["GENERATOR 1", "OFF"],
+  ["GENERATOR 2", "OFF"],
+  ["BATTERY 1", "OFF"],
+  ["BATTERY 2", "OFF"],
+  ["TRANSPONDER", "STANDBY"],
+  ["PROBE HEAT AND ICE PROTECTION", "OFF"],
+  ["GENERATOR ONE AND TWO", "OFF"],
+  ["BATTERY ONE AND TWO", "OFF"],
+]
+
+[[list]]
+id = "taxi"
+name = "Before taxi"
+phase = "taxi"
+items = [
+  ["ELEVATOR TRIM", "TAKEOFF"],
+  ["FLAPS", "SET, TEN DEGREES"],
+  ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
+  ["TAXI LIGHTS", "ON"],
+  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "OFF"],
+]

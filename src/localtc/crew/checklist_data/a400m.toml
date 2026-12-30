@@ -1,0 +1,212 @@
+# Converted from StormATC data/flightchecklists/a400m.json (Airbus A400M Atlas). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "A400M"
+source = "flightchecklist.app/msfs/a400m"
+match = ["a400m", "atlas"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  ["NOTAMS / MISSION BRIEF", "REVIEWED"],
+  ["FLIGHT PLAN / ROUTE", "FILED"],
+  ["FUEL PLANNING", "VERIFIED"],
+  ["WEIGHT AND BALANCE / CARGO MANIFEST", "WITHIN LIMITS"],
+  ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  ["TAKEOFF DATA", "CALCULATED"],
+  ["CREW BRIEFING", "COMPLETE"],
+  ["BATTERY 1, 2 AND ESS BATTERY", "ON"],
+  ["EXTERNAL POWER", "AS REQUIRED"],
+  ["APU", "START"],
+  ["APU BLEED", "ON"],
+  ["GADIRS", "ON"],
+  ["LIGHTS", "SET"],
+  ["EMERGENCY EXIT LIGHTS", "ARM"],
+  ["SEATBELT SIGNS", "ON"],
+  ["FUEL PUMPS", "ON"],
+  ["FMGES - FLIGHT PLAN", "ENTER ROUTE"],
+  ["FMGES - PERFORMANCE", "ENTER TAKEOFF DATA"],
+  ["FCU ALTITUDE", "SET INITIAL CLIMB ALTITUDE"],
+  ["TRANSPONDER", "SET ASSIGNED CODE"],
+  ["RADIOS", "SET COM1 / COM2 FREQUENCIES"],
+  ["WEATHER BRIEFING", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FLIGHT PLAN", "CHECK"],
+  ["FUEL PLANNING", "CHECK"],
+  ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
+  ["BATTERY", "ON"],
+  ["EXTERNAL POWER", "AVAILABLE"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["SEAT BELTS SIGN", "ON"],
+  ["FMC - ROUTE", "CHECK"],
+  ["FMC - PERFORMANCE", "CHECK"],
+  ["FCU ALTITUDE", "CHECK"],
+  ["TRANSPONDER", "STANDBY"],
+  ["PARKING BRAKE", "SET"],
+  ["DOORS", "CLOSED"],
+  ["THRUST LEVERS", "IDLE"],
+  ["PACKS", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["EFIS", "SET"],
+  ["FMGES", "SET"],
+  ["COCKPIT PREPARATION", "COMPLETE"],
+  ["GEAR PINS AND COVERS", "REMOVED"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["TAKEOFF DATA", "SET"],
+  ["ALTIMETERS", "SET"],
+  ["BEACON", "ON"],
+  ["PARKING BRAKE", "ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ENGINE START SELECTOR", "IGN START"],
+  ["ENG MASTER 1", "SET FEATHER"],
+  ["AVAIL ON E/WD", "WAIT FOR INDICATION"],
+  ["ENG MASTER 1", "SET RUN"],
+  ["ENGINES 2, 3 AND 4", "START"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ENGINE START SELECTOR", "NORM"],
+  ["APU BLEED", "OFF"],
+  ["APU", "OFF"],
+  ["ANTI ICE", "AS REQUIRED"],
+  ["AUTO BRAKES", "HI/RTO"],
+  ["GROUND SPOILERS", "ARM"],
+  ["YAW TRIM", "RESET"],
+  ["FLAPS", "SET"],
+  ["T.O. AND TAXI LIGHTS", "ON"],
+  ["RUNWAY TURNOFF LIGHTS", "ON"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["TAXI CLEARANCE", "OBTAINED"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["BRAKES", "CHECK DURING FIRST MOVEMENT"],
+  ["NOSEWHEEL STEERING", "CHECK"],
+  ["FLIGHT INSTRUMENTS", "CHECK DURING TAXI"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["FLIGHT CONTROLS", "CHECKED"],
+  ["STROBE AND LANDING LIGHTS", "ON"],
+  ["PACK 1 AND 2", "AS REQUIRED"],
+  ["LANDING AND STROBE LIGHTS", "ON"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["POWER LEVERS", "SET FOR TAKEOFF"],
+  ["ENGINE PARAMETERS", "MONITOR"],
+  ["ROTATE", "AT VR"],
+  ["POSITIVE CLIMB", "CONFIRMED"],
+  ["LANDING GEAR", "UP"],
+  ["FLAPS", "RETRACTED"],
+  ["GROUND SPOILERS", "DISARM"],
+  ["T.O. AND TAXI LIGHTS", "OFF"],
+  ["RUNWAY TURNOFF LIGHTS", "OFF"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["BARO REFERENCE", "SET STD ABOVE TRANSITION ALTITUDE"],
+  ["FCU ALTITUDE", "SET CLEARED CRUISE LEVEL"],
+  ["AUTOPILOT", "AS REQUIRED"],
+  ["ENGINE PARAMETERS", "MONITOR"],
+  ["FUEL QUANTITY AND BALANCE", "CHECK"],
+  ["SEATBELT SIGNS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ATIS / DESTINATION WEATHER", "OBTAINED"],
+  ["FCU ALTITUDE", "SET CLEARED ALTITUDE"],
+  ["APPROACH BRIEFING", "COMPLETE"],
+  ["SEATBELT SIGNS", "ON"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["APPROACH DATA AND MINIMA", "SET"],
+  ["ALTIMETERS", "SET"],
+  ["ENGINE START SELECTOR", "AS REQUIRED"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLAPS", "SET"],
+  ["LANDING GEAR", "DOWN"],
+  ["GROUND SPOILERS", "ARM"],
+  ["AUTO BRAKE", "SET"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["STROBE AND LANDING LIGHTS", "OFF"],
+  ["GROUND SPOILERS", "DISARM"],
+  ["FLAPS", "RETRACT"],
+  ["APU", "START"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["APU BLEED", "ON"],
+  ["ENGINES", "OFF"],
+  ["SEAT BELTS", "OFF"],
+  ["FUEL PUMPS", "OFF"],
+  ["BEACON", "OFF"],
+  ["EXTERNAL POWER", "AS REQUIRED"],
+  ["EMERGENCY EXIT LIGHTS", "OFF"],
+  ["EXTERIOR LIGHTS", "SET"],
+  ["GADIRS", "OFF"],
+  ["APU BLEED", "OFF"],
+  ["APU", "OFF"],
+  ["EXTERNAL POWER", "OFF"],
+  ["BATTERY 1, 2 AND ESS BATTERY", "OFF"],
+]

@@ -1,0 +1,267 @@
+# Converted from StormATC data/flightchecklists/cessna-172.json (Cessna 172 Skyhawk). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Cessna 172"
+source = "flightchecklist.app/msfs/cessna-172"
+match = ["172", "cessna 172", "cessna-172", "skyhawk", "c172"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  ["VFR CHARTS / FLIGHT PLAN", "PREPARED"],
+  ["PASSENGER BRIEFING", "PLANNED"],
+  ["PITOT TUBE COVER", "REMOVE"],
+  ["PILOT'S OPERATING HANDBOOK", "ACCESSIBLE TO PILOT"],
+  ["GARMIN G1000 COCKPIT REFERENCE GUIDE", "ACCESSIBLE TO PILOT"],
+  ["AIRPLANE WEIGHT AND BALANCE", "CHECKED"],
+  ["PARKING BRAKE", "SET"],
+  ["CONTROL WHEEL LOCK", "REMOVE"],
+  ["MAGNETOS SWITCH", "OFF"],
+  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "OFF"],
+  ["MASTER SWITCH (ALT AND BAT)", "ON"],
+  ["PRIMARY FLIGHT DISPLAY (PFD)", "CHECK"],
+  ["FUEL QTY (L AND R)", "CHECK"],
+  ["LOW FUEL L AND LOW FUEL R ANNUNCIATORS", "CHECK"],
+  ["OIL PRESSURE ANNUNCIATOR", "CHECK"],
+  ["LOW VACUUM ANNUNCIATOR", "CHECK"],
+  ["AVIONICS SWITCH (BUS 1)", "ON"],
+  ["FORWARD AVIONICS FAN", "CHECK"],
+  ["AVIONICS SWITCH (BUS 1)", "OFF"],
+  ["AVIONICS SWITCH (BUS 2)", "ON"],
+  ["AFT AVIONICS FAN", "CHECK"],
+  ["AVIONICS SWITCH (BUS 2)", "OFF"],
+  ["PITOT HEAT SWITCH", "ON"],
+  ["PITOT HEAT SWITCH", "OFF"],
+  ["LOW VOLTS ANNUNCIATOR", "CHECK"],
+  ["MASTER SWITCH (ALT AND BAT)", "OFF"],
+  ["ELEVATOR TRIM CONTROL", "TAKEOFF POSITION"],
+  ["FUEL SELECTOR VALVE", "BOTH"],
+  ["ALT STATIC AIR VALVE", "OFF (PUSH FULL IN)"],
+  ["FIRE EXTINGUISHER", "CHECK"],
+  ["EMPENNAGE", "CHECK"],
+  ["RIGHT WING TRAILING EDGE", "CHECK"],
+  ["RIGHT WING", "CHECK"],
+  ["NOSE", "CHECK"],
+  ["LEFT WING LEADING EDGE", "CHECK"],
+  ["LEFT WING", "CHECK"],
+  ["LEFT WING TRAILING EDGE", "CHECK"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FUEL REQUIRED", "CHECK"],
+  ["WEIGHT & BALANCE", "CHECK"],
+  ["PITOT TUBE COVER", "CHECK"],
+  ["CONTROL WHEEL LOCK", "CHECK"],
+  ["MASTER SWITCH", "ON"],
+  ["CONTROL SURFACES", "CHECK"],
+  ["FUEL TANK SUMPS", "CHECK"],
+  ["OIL LEVEL", "SECURE"],
+  ["PROPELLER AND SPINNER", "CHECK"],
+  ["TIRES", "CHECK"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["PASSENGER BRIEFING", "COMPLETE"],
+  ["SEATS AND SEAT BELTS", "ADJUST AND LOCK"],
+  ["BRAKES", "TEST AND SET"],
+  ["CIRCUIT BREAKERS", "CHECK IN"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "OFF"],
+  ["FUEL SELECTOR VALVE", "BOTH"],
+  ["FUEL SHUTOFF VALVE", "ON (PUSH FULL IN)"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["THROTTLE CONTROL", "OPEN 1/4 INCH"],
+  ["MIXTURE CONTROL", "IDLE CUTOFF (PULL FULL OUT)"],
+  ["STBY BATT SWITCH", "TEST THEN ARM"],
+  ["ENGINE INDICATING SYSTEM", "CHECK PARAMETERS"],
+  ["BUS E VOLTS", "CHECK"],
+  ["M BUS VOLTS", "CHECK"],
+  ["BATT S AMPS", "CHECK"],
+  ["STBY BATT ANNUNCIATOR", "CHECK"],
+  ["PROPELLER AREA", "CLEAR"],
+  ["MASTER SWITCH (ALT AND BAT)", "ON"],
+  ["BEACON LIGHT SWITCH", "ON"],
+  ["FUEL PUMP SWITCH", "ON"],
+  ["MIXTURE CONTROL", "FULL RICH THEN IDLE CUTOFF"],
+  ["FUEL PUMP SWITCH", "OFF"],
+  ["MAGNETOS SWITCH", "START (RELEASE WHEN ENGINE STARTS)"],
+  ["MIXTURE CONTROL", "ADVANCE SMOOTHLY TO RICH"],
+  ["OIL PRESSURE", "CHECK"],
+  ["AMPS (M BATT AND BATT S)", "CHECK CHARGE (POSITIVE)"],
+  ["LOW VOLTS ANNUNCIATOR", "CHECK"],
+  ["NAV LIGHTS SWITCH", "ON AS REQUIRED"],
+  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "ON"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["THROTTLE CONTROL", "1200 RPM"],
+  ["MIXTURE CONTROL", "LEAN FOR MAXIMUM RPM"],
+  ["THROTTLE CONTROL", "800 - 1000 RPM"],
+  ["TAXI SPEED AND BRAKES", "MINIMUM"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["PILOT AND PASSENGER SEAT BACKS", "MOST UPRIGHT POSITION"],
+  ["SEATS AND SEAT BELTS", "CHECK SECURE"],
+  ["CABIN DOORS", "CLOSED AND LOCKED"],
+  ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  ["FLIGHT INSTRUMENTS (PFD)", "CHECK"],
+  ["ALTIMETERS", "SET"],
+  ["G1000 ALT SEL", "SET"],
+  ["KAP 140 ALTITUDE PRESELECT (IF INSTALLED)", "SET"],
+  ["STANDBY FLIGHT INSTRUMENTS", "CHECK"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["MIXTURE CONTROL", "RICH"],
+  ["FUEL SELECTOR VALVE", "SET BOTH"],
+  ["ELEVATOR TRIM CONTROL", "SET FOR TAKEOFF"],
+  ["MANUAL ELECTRIC TRIM (MET) SYSTEM (IF INSTALLED)", "CHECK"],
+  ["THROTTLE CONTROL", "1800 RPM"],
+  ["MAGNETOS SWITCH", "CHECK"],
+  ["VAC INDICATOR", "CHECK"],
+  ["ENGINE INDICATORS", "CHECK"],
+  ["AMMETERS AND VOLTMETERS", "CHECK"],
+  ["ANNUNCIATORS", "CHECK"],
+  ["THROTTLE CONTROL", "CHECK IDLE"],
+  ["THROTTLE CONTROL", "1000 RPM OR LESS"],
+  ["THROTTLE CONTROL FRICTION LOCK", "ADJUST"],
+  ["COM FREQUENCY(S)", "SET"],
+  ["NAV FREQUENCY(S)", "SET"],
+  ["FMS/GPS FLIGHT PLAN", "AS DESIRED"],
+  ["XPDR", "SET"],
+  ["CDI SOFTKEY", "SELECT NAV SOURCE"],
+  ["AUTOPILOT (IF INSTALLED)", "OFF"],
+  ["CABIN PWR 12V SWITCH (IF INSTALLED)", "OFF"],
+  ["WING FLAPS", "UP TO 10 DEG (10 DEG PREFERRED)"],
+  ["CABIN WINDOWS", "CLOSED AND LOCKED"],
+  ["STROBE LIGHTS SWITCH", "ON"],
+  ["BRAKES", "RELEASE"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["WING FLAPS", "UP TO 10 DEG (10 DEG PREFERRED)"],
+  ["THROTTLE CONTROL", "FULL (PUSH FULL IN)"],
+  ["MIXTURE CONTROL", "RICH"],
+  ["ELEVATOR CONTROL", "LIFT NOSEWHEEL AT 55 KIAS"],
+  ["CLIMB SPEED", "70 - 80 KIAS"],
+  ["WING FLAPS", "RETRACT AT SAFE ALTITUDE"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["AIRSPEED", "70 - 85 KIAS"],
+  ["THROTTLE CONTROL", "FULL (PUSH FULL IN)"],
+  ["MIXTURE CONTROL", "RICH"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["POWER", "2100 - 2700 RPM"],
+  ["ELEVATOR TRIM CONTROL", "ADJUST"],
+  ["MIXTURE CONTROL", "LEAN FOR DESIRED PERFORMANCE OR ECONOMY"],
+  ["FMS/GPS", "REVIEW AND BRIEF"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["POWER", "AS DESIRED"],
+  ["MIXTURE", "ADJUST"],
+  ["ALTIMETERS", "SET"],
+  ["G1000 ALT SEL", "SET"],
+  ["KAP 140 ALTITUDE PRESELECT (IF INSTALLED)", "SET"],
+  ["CDI SOFTKEY", "SELECT NAV SOURCE"],
+  ["FMS/GPS", "REVIEW AND BRIEF"],
+  ["FUEL SELECTOR VALVE", "BOTH"],
+  ["WING FLAPS", "AS DESIRED"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["PILOT AND PASSENGER SEAT BACKS", "MOST UPRIGHT POSITION"],
+  ["SEATS AND SEAT BELTS", "SECURED AND LOCKED"],
+  ["FUEL SELECTOR VALVE", "BOTH"],
+  ["MIXTURE CONTROL", "RICH"],
+  ["LANDING AND TAXI LIGHT SWITCHES", "ON"],
+  ["AUTOPILOT (IF INSTALLED)", "OFF"],
+  ["CABIN PWR 12V SWITCH (IF INSTALLED)", "OFF"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["AIRSPEED", "65 - 75 KIAS (FLAPS UP)"],
+  ["WING FLAPS", "AS DESIRED"],
+  ["AIRSPEED", "60 - 70 KIAS (FLAPS FULL)"],
+  ["ELEVATOR TRIM CONTROL", "ADJUST"],
+  ["TOUCHDOWN", "MAIN WHEELS FIRST"],
+  ["LANDING ROLL", "LOWER NOSEWHEEL GENTLY"],
+  ["BRAKING", "MINIMUM REQUIRED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["WING FLAPS", "UP"],
+  ["MIXTURE CONTROL", "LEAN FOR GROUND OPERATIONS"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["THROTTLE CONTROL", "IDLE (PULL FULL OUT)"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "OFF"],
+  ["MIXTURE CONTROL", "IDLE CUTOFF (PULL FULL OUT)"],
+  ["MAGNETOS SWITCH", "OFF"],
+  ["MASTER SWITCH (ALT AND BAT)", "OFF"],
+  ["STBY BATT SWITCH", "OFF"],
+  ["CONTROL LOCK", "INSTALL"],
+  ["FUEL SELECTOR VALVE", "LEFT OR RIGHT"],
+]

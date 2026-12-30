@@ -1,0 +1,250 @@
+# Converted from StormATC data/flightchecklists/atr-72-600.json (ATR 72-600). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Atr 72 600"
+source = "flightchecklist.app/msfs/atr-72-600"
+match = ["600", "atr", "atr 72 600", "atr-72 600", "atr 72-600", "atr-72-600"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING PERFORMANCE", "CALCULATED"],
+  ["OFP / FLIGHT PLAN", "REVIEWED & LOADED"],
+  ["ATIS / D-ATIS", "OBTAINED"],
+  ["BATTERY 1 / BATTERY 2", "ON"],
+  ["EMERGENCY EXIT LIGHTS", "ARM"],
+  ["EXTERNAL POWER (GPU)", "CONNECTED / ON"],
+  ["OVERHEAD PANEL", "CHECKED"],
+  ["AVIONICS / ADIRU", "ON - ALIGNING"],
+  ["STANDBY INSTRUMENTS", "CHECKED"],
+  ["RADIOS & FREQUENCIES", "SET"],
+  ["FMS / FMC ROUTE", "PROGRAMMED & VERIFIED"],
+  ["PERFORMANCE DATA (V-SPEEDS)", "COMPUTED & SET"],
+  ["ALTIMETERS", "SET TO QNH"],
+  ["FUEL QUANTITY", "CHECKED"],
+  ["FUEL CROSS-FEED VALVE", "CLOSED"],
+  ["FIRE WARNING TEST", "TESTED - OK"],
+  ["ATPCS STATIC TEST", "PERFORMED"],
+  ["OXYGEN SUPPLY", "CHECKED"],
+  ["WEATHER BRIEFING AND NOTAMS", "CHECK"],
+  ["FLIGHT PLAN, FUEL AND LOADSHEET", "CHECK"],
+  ["BATTERY 1 AND 2", "ON"],
+  ["EXTERNAL POWER (GPU)", "CONNECTED AS AVAILABLE"],
+  ["FMS ROUTE AND PERFORMANCE", "SET"],
+  ["SEAT BELTS SIGN", "ON"],
+  ["TRANSPONDER", "STANDBY"],
+  ["BEACON LIGHT", "ON"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["DOORS", "CLOSED & LOCKED"],
+  ["SEAT BELTS / NO SMOKING SIGNS", "ON"],
+  ["PROP / GROUND CLEARANCE", "CHECKED"],
+  ["FUEL PUMPS", "AUTO / ON"],
+  ["ENGINE FIRE GUARDS", "ARMED"],
+  ["TRANSPONDER", "STBY"],
+  ["START CLEARANCE", "OBTAINED"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ENGINE 2 - START", "INITIATED"],
+  ["NG (GAS GENERATOR) RISING", "CONFIRMED"],
+  ["POWER LEVER 2", "GROUND IDLE"],
+  ["ENGINE 2 PARAMETERS", "STABLE"],
+  ["ENGINE 1 - START", "INITIATED"],
+  ["POWER LEVER 1", "GROUND IDLE"],
+  ["ENGINE 1 PARAMETERS", "STABLE"],
+  ["BLEED AIR / AIR CONDITIONING", "CONFIGURED"],
+  ["GPU / EXTERNAL POWER", "DISCONNECTED"],
+  ["GENERATOR 1 & 2", "ON"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["FLIGHT CONTROLS", "FREE & CORRECT"],
+  ["ELEVATOR TRIM", "SET FOR TAKEOFF"],
+  ["FLAPS", "SET FOR TAKEOFF"],
+  ["PROPELLER SPEED", "100% (1,020 RPM)"],
+  ["ATPCS PUSHBUTTON", "PRESSED IN"],
+  ["PWR MGT SELECTOR", "TO"],
+  ["PRESSURISATION", "SET"],
+  ["ANTI-ICE", "AS REQUIRED"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["BRAKE PRESSURE", "NORMAL"],
+  ["TAXI CLEARANCE", "OBTAINED"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["PARKING BRAKE", "RELEASE"],
+  ["BRAKES TEST", "CHECKED"],
+  ["TAXI SPEED", "CONTROLLED - MAX 20 KTS"],
+  ["TRANSPONDER", "TA/RA"],
+  ["NOSE WHEEL STEERING", "CHECKED"],
+  ["TAKE OFF BRIEFING (PF)", "PERFORM"],
+  ["CABIN REPORT (CM1)", "OBTAIN FROM CABIN ATTENDANT"],
+  ["TAXI CHECKLIST", "COMPLETED"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["FLAPS", "15 (CONFIRMED)"],
+  ["ELEVATOR TRIM", "SET (CONFIRMED)"],
+  ["PROPELLERS", "100% - BLUE ARC"],
+  ["ATPCS PUSHBUTTON", "IN"],
+  ["PARKING BRAKE", "RELEASED"],
+  ["V-SPEEDS REVIEWED", "V1 / VR / V2 CONFIRMED"],
+  ["TAILWIND COMPONENT", "WITHIN LIMIT"],
+  ["CABIN CREW", "READY"],
+  ["LIGHTS", "LANDING + STROBE ON"],
+  ["TAKEOFF CLEARANCE", "RECEIVED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["CM1 - \"TAKE OFF AT XX:XX, V1 XXX\"", "ANNOUNCE"],
+  ["CM1 - BRAKES", "RELEASED"],
+  ["CM1 - PL 1 + 2", "SET IN THE NOTCH"],
+  ["CM1 - FMA", "ANNOUNCE THEN CHECK"],
+  ["CM2 - \"ATPCS ARM\"", "CHECK THEN ANNOUNCE"],
+  ["CM2 - ENGINE PARAMETERS", "CHECK"],
+  ["CM2 - TO INHIB", "CHECK"],
+  ["CM2 - \"POWER SET\"", "ANNOUNCE"],
+  ["AT 70 KT - CM2 - \"SEVENTY KNOTS\"", "ANNOUNCE"],
+  ["TRANSFER OF CONTROL", "ANNOUNCE"],
+  ["PM - \"V1\"", "ANNOUNCE"],
+  ["AT VR - PM - \"ROTATE\"", "ANNOUNCE"],
+  ["PF - ROTATION", "PERFORM"],
+  ["POSITIVE CLIMB", "CONFIRMED"],
+  ["LANDING GEAR", "UP"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["AT V2 + 10 KTS", "FLAPS RETRACT"],
+  ["CLIMB POWER / ACCELERATION ALTITUDE", "SET AT ACCELERATION ALTITUDE"],
+  ["AUTOPILOT / FLIGHT DIRECTOR", "ENGAGED"],
+  ["CLIMB SPEED", "170 KIAS (250 KIAS BELOW FL100)"],
+  ["LANDING LIGHTS", "OFF (ABOVE 10,000 FT)"],
+  ["TRANSITION ALTITUDE", "ALTIMETERS SET TO STD (1013 HPA)"],
+  ["ANTI-ICE", "AS REQUIRED"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE LEVEL", "ESTABLISHED"],
+  ["CRUISE POWER", "SET - ~1,000 SHP PER ENGINE"],
+  ["FUEL BALANCE", "CHECKED"],
+  ["PRESSURIZATION", "CHECKED"],
+  ["FMS PROGRESS", "MONITORED"],
+  ["POSITION REPORT", "AS REQUIRED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["DESTINATION ATIS", "OBTAINED"],
+  ["ALTIMETERS", "SET TO DESTINATION QNH (AT TRANSITION LEVEL)"],
+  ["APPROACH BRIEFING", "COMPLETE"],
+  ["FMS APPROACH", "SELECTED & REVIEWED"],
+  ["DESCENT SPEED", "250 KIAS (BELOW FL100)"],
+  ["LANDING PERFORMANCE", "CALCULATED"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["SEAT BELT SIGN", "ON"],
+  ["ANTI-ICE", "AS REQUIRED"],
+  ["SPEED", "BELOW 250 KIAS / 200 KIAS AT FL100"],
+  ["FLAPS", "15 DEG (BELOW 185 KIAS)"],
+  ["LANDING GEAR", "DOWN (BELOW 200 KIAS)"],
+  ["FLAPS", "FULL 30 DEG"],
+  ["AUTOFEATHER", "ARMED"],
+  ["VAPP", "113-120 KIAS (WEIGHT DEPENDENT)"],
+  ["LANDING LIGHTS", "ON"],
+  ["APPROACH CHECKLIST", "COMPLETE"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FINAL APPROACH", "STABLE - SPEED / GLIDEPATH CONFIRMED"],
+  ["AT \"20 FT\" CALL (PM) - FLARE", "REDUCE TO FI AND FLARE VISUALLY"],
+  ["POWER LEVERS", "GROUND IDLE THEN REVERSE"],
+  ["PROPELLER REVERSE", "AS REQUIRED"],
+  ["BRAKES", "APPLY AS REQUIRED"],
+  ["SPEED", "REDUCE TO TAXI SPEED"],
+  ["POWER LEVERS", "FORWARD OF GROUND IDLE (GROUND IDLE)"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["LANDING LIGHTS", "OFF (AS REQUIRED)"],
+  ["STROBE LIGHTS", "OFF"],
+  ["FLAPS", "UP / RETRACTED"],
+  ["ANTI-ICE", "OFF"],
+  ["TRANSPONDER", "STBY"],
+  ["TAXI CLEARANCE", "OBTAINED"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["GPU / EXTERNAL POWER", "CONNECTED (IF AVAILABLE)"],
+  ["ENGINE 1 - CONDITION LEVER", "FTR THEN FUEL SO"],
+  ["ENGINE 2 - CONDITION LEVER", "FTR THEN FUEL SO"],
+  ["ENGINES", "OFF - NG TO ZERO"],
+  ["FUEL PUMPS", "OFF"],
+  ["SEAT BELT SIGN", "OFF"],
+  ["AVIONICS", "OFF"],
+  ["ALL ELECTRICAL", "OFF"],
+  ["BATTERIES", "OFF"],
+  ["GPU / EXTERNAL POWER", "CONNECTED AS AVAILABLE"],
+  ["CONDITION LEVERS 1 AND 2", "FEATHER, THEN FUEL SHUT OFF"],
+  ["BEACON", "OFF"],
+]

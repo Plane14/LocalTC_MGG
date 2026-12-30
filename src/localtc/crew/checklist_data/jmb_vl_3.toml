@@ -1,0 +1,224 @@
+# FlightChecklist.app normal procedures, converted to MeridianATC type cards.
+[set]
+name = "Jmb Aircraft Vl 3"
+source = "flightchecklist.app/msfs/jmb-vl-3"
+match = ["jmb vl 3", "jmb-vl 3", "jmb vl-3", "jmb-vl-3", "vl 3", "vl-3", "vl3", "jmb aircraft vl 3", "jmb-aircraft vl 3", "jmb aircraft-vl 3", "jmb-aircraft-vl 3", "jmb aircraft vl-3", "jmb-aircraft vl-3", "jmb aircraft-vl-3", "jmb-aircraft-vl-3", "vl 3 g3x", "vl-3 g3x", "vl 3-g3x", "vl-3-g3x"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER (METAR/TAF)", "CHECKED"],
+  ["NOTAMS", "CHECKED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKE-OFF & LANDING DISTANCES", "CHECKED"],
+  ["VFR CHARTS / FLIGHT PLAN", "PREPARED"],
+  ["PASSENGER BRIEFING", "COMPLETE"],
+  ["IGNITION", "OFF - CHECKED IN COCKPIT"],
+  ["WING", "CHECKED"],
+  ["WING TIP", "CHECKED"],
+  ["AILERON", "CHECKED"],
+  ["FLAP", "CHECKED"],
+  ["FUSELAGE REAR", "SURFACE CONDITION CHECKED"],
+  ["VERTICAL TAIL UNIT", "CHECKED"],
+  ["HORIZONTAL TAIL", "CHECKED"],
+  ["OPPOSITE SIDE (FUSELAGE, FLAP, AILERON, WING TIP, WING)", "CHECKED"],
+  ["LANDING GEAR", "CHECKED"],
+  ["ENGINE COWLINGS / MOUNT / ATTACHMENT", "CHECKED"],
+  ["OIL", "CHECKED"],
+  ["FUEL AND ELECTRICAL SYSTEM", "VISUAL CHECK"],
+  ["FUEL SYSTEM", "DRAINED"],
+  ["PROPELLER", "CHECKED"],
+  ["COCKPIT - IGNITION / SWITCH BOX / MASTER SWITCH", "OFF"],
+  ["INSTRUMENTS", "CONDITION CHECKED"],
+  ["FUEL GAUGE", "QUANTITY CHECKED"],
+  ["CONTROLS", "CHECKED"],
+  ["LOOSE ITEMS", "SECURED"],
+  ["CANOPY", "CHECKED"],
+  ["AEROPLANE SURFACE", "COVERS AND CAPS CHECKED"],
+  ["COCKPIT", "ITEMS INSIDE CHECKED"],
+  ["IGNITION", "OFF"],
+  ["MASTER SWITCH", "OFF"],
+  ["RUDDER CONTROL", "FREE MOVEMENT CHECKED"],
+  ["BRAKES", "FUNCTION CHECKED"],
+  ["CONTROL STICK", "FREE MOVEMENT CHECKED"],
+  ["TRIM", "CONTROL MOVEMENT CHECKED"],
+  ["FLAPS", "FUNCTION CHECKED"],
+  ["ENGINE CONTROLS", "THROTTLE AND CHOKE MOVEMENT CHECKED"],
+  ["FUEL VALVE", "OFF"],
+  ["SWITCH BOX", "OFF"],
+  ["CIRCUIT BREAKERS", "OFF"],
+  ["INSTRUMENTS, COMM", "CONDITION CHECKED"],
+  ["SAFETY HARNESS", "INTEGRITY AND ATTACHMENT CHECKED"],
+  ["COCKPIT", "CONDITION AND CANOPY LOCK CHECKED"],
+  ["PARKING BRAKE", "SET"],
+  ["FUEL SELECTOR", "SET"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["FUEL VALVE", "ON"],
+  ["MASTER SWITCH", "BATT & ALT ON"],
+  ["CIRCUIT BREAKERS", "IN"],
+  ["THROTTLE", "SET FOR IDLING"],
+  ["CHOKE", "AS REQUIRED FOR ENGINE TEMPERATURE"],
+  ["CONTROL STICK", "FULLY PULLED"],
+  ["PROPELLER AREA", "CLEAR"],
+  ["MASTER SWITCH", "ON"],
+  ["IGNITION", "ON"],
+  ["BRAKES", "FULLY APPLIED"],
+  ["STARTER", "ENGAGE"],
+  ["THROTTLE (AFTER START)", "IDLE"],
+  ["OIL PRESSURE", "MIN PRESSURE WITHIN 10 SEC"],
+  ["CHOKE", "OFF"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["MAIN WHEELS", "CHOCKED"],
+  ["ENGINE WARM UP", "PER ENGINE MANUAL"],
+  ["MAGNETO CHECK", "COMPLETE"],
+  ["MAX POWER", "SET - CHECKED"],
+  ["ACCELERATION IDLE TO MAX POWER", "CHECKED"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["TAXI SPEED", "MAX 15 KM/H (8 KTS)"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["BRAKES", "FULLY APPLIED"],
+  ["RUDDER CONTROL", "FREE MOVEMENT CHECKED"],
+  ["HAND CONTROL", "FREE MOVEMENT CHECKED"],
+  ["TRIM", "NEUTRAL"],
+  ["FLAPS", "15°"],
+  ["CHOKE", "OFF"],
+  ["FUEL VALVE", "OPEN"],
+  ["FUEL GAUGE", "QUANTITY CHECKED"],
+  ["CIRCUIT BREAKERS", "IN"],
+  ["INSTRUMENTS, COMM", "WITHIN LIMITS - FREQUENCY SET"],
+  ["SAFETY HARNESS", "SECURED AND TIGHTENED"],
+  ["CANOPY", "CONDITION CHECKED - LOCKED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THROTTLE", "GRADUALLY TO MAX POWER"],
+  ["DIRECTION", "NOSE WHEEL AND RUDDER"],
+  ["NOSE WHEEL", "LIFT - STICK SLIGHTLY BACK"],
+  ["LIFT-OFF", "ABOVE 70 KM/H (38 KTS)"],
+  ["CLIMB SPEED", "110 KM/H (60 KTS)"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["THROTTLE", "MAX CONTINUOUS POWER"],
+  ["SPEED", "120 KM/H (65 KTS)"],
+  ["TRIM", "ADJUST"],
+  ["CHT, OIL TEMP AND PRESSURE", "WITHIN LIMITS"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["POWER", "SET"],
+  ["SPEED", "BELOW 210 KM/H (VNO) IN TURBULENCE"],
+  ["ENGINE INSTRUMENTS", "WITHIN LIMITS"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["THROTTLE", "IDLING"],
+  ["SPEED", "140 KM/H (75 KTS)"],
+  ["TRIM", "ADJUST"],
+  ["INSTRUMENTS", "WITHIN LIMITS"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["FUEL", "QUANTITY CHECKED"],
+  ["SAFETY HARNESS", "TIGHTENED"],
+  ["BRAKES", "FUNCTION CHECKED"],
+  ["TRIM", "ADJUST"],
+  ["LANDING AREA", "RUNWAY AND BASE LEG CHECKED"],
+  ["SPEED", "110 KM/H (60 KTS)"],
+  ["FLAPS", "15°"],
+  ["THROTTLE", "AS NECESSARY"],
+  ["INSTRUMENTS", "WITHIN LIMITS"],
+  ["SPEED", "90 - 100 KM/H (50 - 55 KTS)"],
+  ["FLAPS", "55° OR 38°"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["AIRSPEED", "SLOWLY REDUCE"],
+  ["TOUCHDOWN", "ABOUT 65 KM/H (35 KTS)"],
+  ["NOSE WHEEL", "HOLD OFF - STICK BACK"],
+  ["CONTROL STICK", "FORWARD WHEN NOSE WHEEL TOUCHES"],
+  ["BRAKES", "AS REQUIRED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["ENGINE SPEED", "AS NECESSARY FOR TAXI"],
+  ["FLAPS", "RETRACTED AND LOCKED"],
+  ["TRIM", "NEUTRAL"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["ENGINE SPEED", "IDLING"],
+  ["ENGINE INSTRUMENTS", "WITHIN LIMITS"],
+  ["COMM + INTERCOM", "OFF"],
+  ["IGNITION", "OFF"],
+  ["CIRCUIT BREAKERS", "OFF"],
+  ["MASTER SWITCH", "OFF"],
+  ["SWITCH BOX", "KEY OFF"],
+  ["FUEL VALVE", "OFF"],
+  ["FUEL VALVE / CBS / MASTER / SWITCH BOX", "OFF - CHECKED"],
+  ["CONTROL STICK", "SECURED (SAFETY HARNESS)"],
+  ["COCKPIT", "CLOSED AND LOCKED"],
+  ["VENTILATION WINDOWS", "SHUT"],
+  ["TIE-DOWNS", "WING TIPS, TAIL AND NOSE WHEEL SECURED"],
+  ["AVIONICS", "OFF"],
+  ["IGNITION SWITCHES", "OFF"],
+]

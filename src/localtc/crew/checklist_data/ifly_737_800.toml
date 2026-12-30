@@ -1,0 +1,40 @@
+# Converted from StormATC data/flightchecklists/ifly-737-800.json (Boeing 737-800 (iFly)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Ifly 737 800"
+source = "StormATC Boeing 737-800 (iFly) checklist set"
+match = ["737", "737 800", "737-800", "800", "ifly", "ifly 737 800", "ifly-737 800", "ifly 737-800", "ifly-737-800"]
+
+[[list]]
+id = "preflight"
+name = "{'en': 'preflight'}"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FLIGHT PLAN", "CHECK"],
+  ["FUEL PLANNING", "CHECK"],
+  ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
+  ["BATTERY", "ON"],
+  ["EXTERNAL POWER", "AVAILABLE"],
+  ["APU MASTER SWITCH", "ON"],
+  ["APU START", "ON"],
+  ["APU BLEED", "ON"],
+  ["IRS / INERTIAL REFERENCE", "NAV"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["SEAT BELTS SIGN", "ON"],
+  ["FUEL PUMPS", "ON"],
+  ["FMC - INIT PAGE", "CHECK"],
+  ["FMC - FROM/TO", "CHECK"],
+  ["FMC - ROUTE", "CHECK"],
+  ["FMC - PERFORMANCE", "CHECK"],
+  ["FMC - TAKEOFF", "CHECK"],
+  ["MCP / ALTITUDE SELECTOR", "CHECK"],
+  ["TRANSPONDER", "STANDBY"],
+  ["PARKING BRAKE", "SET"],
+  ["BEACON LIGHT", "ON"],
+  ["DOORS", "CLOSED"],
+  ["THRUST LEVERS", "IDLE"],
+  ["PACK SWITCHES", "OFF"],
+  ["ENGINE START SWITCHES", "CHECK"],
+]

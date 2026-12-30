@@ -70,7 +70,7 @@ class FakeEngine:
 
 def crew(engine=None, **kw) -> PilotMonitoring:
     pm = PilotMonitoring(engine or FakeEngine(), profiles=PROFILES, **kw)
-    pm.observe(AircraftIdentity(t=0.0, title="Airbus A320neo", atc_model="A20N"))
+    pm.observe(AircraftIdentity(t=0.0, title="Airbus A319", atc_model="A319"))
     return pm
 
 
@@ -195,11 +195,20 @@ def test_not_configured_at_a_thousand_and_not_cleared_at_five_hundred():
 
 def test_an_aircraft_without_a_checklist_gets_none_made_up():
     pm = PilotMonitoring(FakeEngine(), profiles=PROFILES)
-    pm.observe(AircraftIdentity(t=0.0, title="Cessna Skyhawk", atc_model="C172"))
+    pm.observe(AircraftIdentity(t=0.0, title="Concorde", atc_model="CONC"))
     pm.observe(PhaseChanged(t=0.5, previous="TAXI_OUT", phase="RUNWAY_HOLD"))
     out = fly(pm, [own(1 + i) for i in range(40)])
     assert not [w for w in said(out) if "checklist" in w.lower()]  # none offered
     assert said(pm.observe(IntercomHeard(t=50, text="before takeoff checklist"))) ==         ["I don't have a checklist for this aircraft."]
+
+
+def test_an_aircrafts_own_type_checklist_beats_the_family_one():
+    """The A320neo's own checklist (flightchecklist.app's) outranks the A320 family's: the closest match wins."""
+    pm = PilotMonitoring(FakeEngine(), profiles=PROFILES)
+    pm.observe(AircraftIdentity(t=0.0, title="Airbus A320neo", atc_model="A20N"))
+    pm.observe(PhaseChanged(t=0.5, previous="TAXI_OUT", phase="RUNWAY_HOLD"))
+    out = pm.observe(IntercomHeard(t=2, text="before takeoff checklist"))
+    assert " ".join(said(out)).startswith("Before takeoff checklist. Flight controls?")
 
 
 def test_the_airbus_line_up_checklist_is_its_real_one_challenge_and_response():

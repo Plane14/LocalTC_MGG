@@ -1,0 +1,228 @@
+# Converted from StormATC data/flightchecklists/a2a-comanche-250.json (Piper PA-24-250 Comanche (A2A)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "A2A Comanche 250"
+source = "flightchecklist.app/msfs/a2a-comanche-250"
+match = ["250", "a2a", "a2a comanche 250", "a2a-comanche 250", "a2a comanche-250", "a2a-comanche-250", "comanche"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DISTANCE", "CALCULATED"],
+  ["FLIGHT PLAN / CHARTS", "PREPARED"],
+  ["ACCU-SIM MAINTENANCE HANGAR", "CHECKED"],
+  ["AIRSPEED UNITS", "NOTED - MPH"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FUEL REQUIRED", "CHECK"],
+  ["WEIGHT & BALANCE", "CHECK"],
+  ["PITOT TUBE COVER", "CHECK"],
+  ["CONTROL WHEEL LOCK", "CHECK"],
+  ["MAGNETOS SWITCH", "OFF"],
+  ["CONTROL SURFACES", "CHECK"],
+  ["FUEL TANK SUMPS", "CHECK"],
+  ["OIL LEVEL", "SECURE"],
+  ["PROPELLER AND SPINNER", "CHECK"],
+  ["TIRES", "CHECK"],
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["SEATS AND SEAT BELTS", "CHECK"],
+  ["BRAKES", "SET"],
+  ["CIRCUIT BREAKERS", "CHECK"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS SWITCH", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT", "COMPLETE"],
+  ["PASSENGERS", "BRIEFED"],
+  ["SEAT BELTS", "SECURE"],
+  ["CONTROLS LOCK", "REMOVED"],
+  ["PARKING BRAKE", "SET"],
+  ["GEAR SWITCH", "DOWN"],
+  ["FLAPS", "UP"],
+  ["RADIOS", "OFF"],
+  ["AUTOPILOT MASTER", "OFF"],
+  ["AVIONICS MASTER", "OFF"],
+  ["ALL ELECTRICAL SWITCHES", "OFF"],
+  ["CIRCUIT BREAKERS", "IN"],
+  ["ROTATING BEACON", "ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["FUEL SELECTORS", "DESIRED TANK"],
+  ["MIXTURE", "RICH"],
+  ["THROTTLE", "CRACKED"],
+  ["PROP", "FULL FORWARD"],
+  ["CARB HEAT", "OFF"],
+  ["MASTER SWITCH", "ON"],
+  ["FUEL PUMP", "ON"],
+  ["FUEL PRESSURE", "CHECK"],
+  ["FUEL PUMP", "OFF"],
+  ["PRIMER", "1-5 STROKES"],
+  ["MAGS", "BOTH"],
+  ["PROP AREA", "CLEAR"],
+  ["STARTER", "ENGAGE"],
+  ["OIL PRESSURE", "CHECK"],
+  ["MIXTURE", "LEAN AS REQUIRED"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["PRIMER", "LOCKED"],
+  ["AVIONICS MASTER", "ON"],
+  ["AMMETER", "CHECK"],
+  ["RADIOS", "ON"],
+  ["TRANSPONDER", "AS REQUIRED"],
+  ["ALTIMETER", "SET"],
+  ["HEADING INDICATOR", "SET"],
+  ["LANDING GEAR LAMP", "GREEN"],
+  ["NAV LIGHTS", "AS REQUIRED"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["BRAKES ON INITIAL ROLL", "TEST"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["POSITION", "INTO WIND"],
+  ["BRAKES", "HOLD"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["FUEL SELECTORS", "DESIRED TANK"],
+  ["MIXTURE", "AS REQUIRED"],
+  ["THROTTLE", "2,000 RPM"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["MAGNETOS", "CHECK"],
+  ["PROP", "CYCLE X 3"],
+  ["CARB HEAT", "CHECK"],
+  ["CONTROLS", "FREE & CORRECT"],
+  ["ELEVATOR TRIM", "NEUTRAL"],
+  ["RUDDER TRIM", "AS REQUIRED"],
+  ["DOOR", "LATCHED"],
+  ["FLAPS", "SET AS DESIRED"],
+  ["FUEL PUMP", "ON"],
+  ["MIXTURE", "FULL RICH"],
+  ["PROP", "FULL FORWARD"],
+  ["CARB HEAT", "OFF"],
+  ["ENGINE GAUGES", "CHECK"],
+  ["PITOT HEAT", "AS REQUIRED"],
+  ["STROBES", "ON"],
+  ["LANDING LIGHTS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THROTTLE", "FULL OPEN"],
+  ["AIRSPEED INDICATOR", "ALIVE"],
+  ["ENGINE GAUGES", "CHECK"],
+  ["ROTATE", "85 MPH (74 KTS)"],
+  ["POSITIVE CLIMB", "VERIFY"],
+  ["GEAR", "UP"],
+  ["FLAPS", "UP"],
+  ["AIRSPEED", "VY 105 MPH (91 KTS)"],
+  ["EMERGENCY LANDING AREA", "VERIFY"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["FUEL PUMP", "OFF AT 1,000 FT AGL"],
+  ["POWER", "DO NOT REDUCE UNTIL 1,000 FT AGL"],
+  ["CHT", "CHECK"],
+  ["MIXTURE", "LEAN AS REQUIRED"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["THROTTLE", "SET"],
+  ["PROP", "SET"],
+  ["MIXTURE", "LEAN AS REQUIRED"],
+  ["FUEL PUMP", "VERIFY OFF"],
+  ["FUEL PRESSURE", "CHECK"],
+  ["ENGINE GAUGES", "CHECK"],
+  ["FUEL MANAGEMENT", "ALTERNATE TANKS"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["AUTOPILOT MASTER", "OFF"],
+  ["FUEL PUMP", "ON"],
+  ["FUEL SELECTORS", "DESIRED TANK"],
+  ["FUEL LEVELS", "CHECK"],
+  ["FUEL PRESSURE", "CHECK"],
+  ["MIXTURE", "RICH"],
+  ["PROP", "FULL FORWARD"],
+  ["CARB HEAT", "AS REQUIRED"],
+  ["AIRSPEED", "120 MPH (104 KTS)"],
+  ["GEAR", "DOWN"],
+  ["FLAPS", "AS DESIRED"],
+  ["G.U.M.P.", "CHECK"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["GEAR INDICATOR LAMP", "GREEN"],
+  ["FLAPS", "DOWN"],
+  ["AIRSPEED", "90 MPH (78 KTS)"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "UP"],
+  ["STROBES", "OFF"],
+  ["FUEL PUMP", "OFF"],
+  ["MIXTURE", "LEAN AS REQUIRED"],
+  ["TRIM", "NEUTRAL"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["RADIOS", "OFF"],
+  ["TRANSPONDER", "OFF"],
+  ["AVIONICS MASTER", "OFF"],
+  ["MASTER SWITCH", "OFF"],
+  ["THROTTLE", "CLOSED"],
+  ["MIXTURE", "IDLE CUTOFF"],
+  ["MAGNETOS", "OFF"],
+  ["CONTROL WHEEL", "SECURE"],
+  ["DOORS / WINDOWS", "CLOSED"],
+  ["TIE-DOWNS", "SECURE"],
+]

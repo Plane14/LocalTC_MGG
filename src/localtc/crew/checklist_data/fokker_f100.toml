@@ -1,0 +1,270 @@
+# Converted from StormATC data/flightchecklists/fokker-f100.json (Fokker F100). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Fokker F100"
+source = "flightchecklist.app/msfs/fokker-f100"
+match = ["f100", "fokker f100", "fokker-f100"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER / NOTAMS", "REVIEWED"],
+  ["WEIGHTS", "WITHIN LIMITS"],
+  ["FUEL PLANNING", "CALCULATED"],
+  ["TAKE-OFF PERFORMANCE", "CALCULATED"],
+  ["CRUISE LEVEL", "PLANNED"],
+  ["CIRCUIT BREAKERS", "CHECKED"],
+  ["FUEL LEVERS", "SHUT"],
+  ["LG SELECTOR", "DOWN"],
+  ["BATTERIES", "ON"],
+  ["EXTERNAL POWER / APU", "ON"],
+  ["IRS", "NAV"],
+  ["EMERGENCY LIGHTS", "ARMED"],
+  ["EXTERIOR LIGHTS", "SET"],
+  ["EMERGENCY EQUIPMENT", "CHECKED"],
+  ["OXYGEN", "CHECKED"],
+  ["MFDS", "ON"],
+  ["TEST PANEL", "CHECKED"],
+  ["FLIGHT RECORDER", "ON"],
+  ["AIRCRAFT DOCUMENTS", "ON BOARD"],
+  ["FMS INIT A", "SET"],
+  ["FMS INIT B", "SET"],
+  ["FMS F-PLN", "ENTERED AND CHECKED"],
+  ["FMS TAKEOFF PAGE", "V1 / VR / V2 ENTERED"],
+  ["PINS AND COVERS", "ON BOARD"],
+  ["OXYGEN", "ON"],
+  ["OVERHEAD PANEL", "CHECKED"],
+  ["MAIN INSTRUMENT PANELS", "CHECKED"],
+  ["ALTIMETERS", "SET"],
+  ["PEDESTAL", "CHECKED"],
+  ["PARKING BRAKE", "SET"],
+  ["FUEL QUANTITY", "CHECKED (KG)"],
+  ["SERVICEABILITY", "CHECKED"],
+  ["CREW BRIEFING", "COMPLETED"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FLIGHT PLAN", "CHECK"],
+  ["FUEL PLANNING", "CHECK"],
+  ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
+  ["BATTERY", "ON"],
+  ["EXTERNAL POWER", "AVAILABLE"],
+  ["APU MASTER SWITCH", "ON"],
+  ["APU START", "ON"],
+  ["APU BLEED", "ON"],
+  ["IRS / INERTIAL REFERENCE", "NAV"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["SEAT BELTS SIGN", "ON"],
+  ["FUEL PUMPS", "ON"],
+  ["FMC - INIT PAGE", "CHECK"],
+  ["FMC - FROM/TO", "CHECK"],
+  ["FMC - ROUTE", "CHECK"],
+  ["FMC - PERFORMANCE", "CHECK"],
+  ["FMC - TAKEOFF", "CHECK"],
+  ["MCP / ALTITUDE SELECTOR", "CHECK"],
+  ["TRANSPONDER", "STANDBY"],
+  ["BEACON LIGHT", "ON"],
+  ["DOORS", "CLOSED"],
+  ["THRUST LEVERS", "IDLE"],
+  ["PACK SWITCHES", "OFF"],
+  ["ENGINE START SWITCHES", "CHECK"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["SEAT BELTS", "ON"],
+  ["FUEL PANEL", "SET"],
+  ["WINDOW AND PROBE HEAT", "ON"],
+  ["TAKE-OFF DATA", "CHECKED AND SET"],
+  ["TRANSPONDER", "XPNDR"],
+  ["WINDOWS AND DOORS", "CLOSED"],
+  ["ARM SLIDES", "ANNOUNCED"],
+  ["BEACON LIGHTS", "ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["STANDBY ENGINE INDICATOR (SEI)", "ON"],
+  ["START PUSH-BUTTON", "ON"],
+  ["IGNITION SELECTOR", "NORM"],
+  ["ENGINE SELECTOR", "2 (MOMENTARILY)"],
+  ["ENGINE 2 FUEL LEVER", "OPEN AT 15% N2"],
+  ["ENGINE 2", "STABILISED AT GROUND IDLE"],
+  ["ENGINE SELECTOR", "1 (MOMENTARILY)"],
+  ["ENGINE 1 FUEL LEVER", "OPEN AT 15% N2"],
+  ["ENGINE 1", "STABILISED AT GROUND IDLE"],
+  ["START PUSH-BUTTON", "OFF"],
+  ["SEI", "OFF"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ANTI-ICING", "OFF / ON AS REQUIRED"],
+  ["APU", "OFF / ON"],
+  ["ALERT LIGHTS", "OUT"],
+  ["FLAPS", "SET FOR TAKE-OFF"],
+  ["TRIMS", "SET"],
+  ["GROUND EQUIPMENT", "REMOVED"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["TAXI LIGHT", "ON"],
+  ["PARKING BRAKE", "RELEASED"],
+  ["NAV SYSTEMS", "SET"],
+  ["FMP", "SET"],
+  ["FUEL LEVERS", "OPEN"],
+  ["LIFTDUMPERS", "ARMED"],
+  ["TRANSPONDER", "SET"],
+  ["FLIGHT CONTROLS", "CHECKED"],
+  ["AUTOBRAKE", "RTO"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["CABIN", "READY / WARNED"],
+  ["TO CONFIG", "NORMAL"],
+  ["BRAKES", "CHECKED"],
+  ["STROBE LIGHTS", "ON"],
+  ["TRANSPONDER", "TA/RA"],
+  ["WX RADAR", "ON"],
+  ["CREW BRIEFING", "COMPLETED"],
+  ["TAKE-OFF CLEARANCE", "RECEIVED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THRUST LEVERS", "1.30 EPR"],
+  ["BRAKES", "RELEASED"],
+  ["TOGA TRIGGERS", "PULL (ABOUT 1 SECOND)"],
+  ["DIRECTIONAL CONTROL", "RUDDER PEDAL STEERING"],
+  ["ROTATE AT VR", "ABOUT 8 DEG PITCH"],
+  ["GEAR", "UP"],
+  ["INITIAL CLIMB", "V2 + 10 OR 18 DEG PITCH"],
+  ["AUTOPILOT", "AP1 ENGAGED"],
+  ["FLAPS", "UP AT ACCELERATION HEIGHT"],
+  ["ALTIMETERS", "SET (STD AT TRANSITION ALTITUDE)"],
+  ["MFDS", "CHECKED"],
+  ["CLIMB SPEED", "250 KT BELOW FL100"],
+  ["LANDING LIGHTS", "OFF"],
+  ["SEAT BELTS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE SPEED", "FMS SPEED"],
+  ["RVSM ALTITUDE CHECK", "MAX 200 FT DIFFERENCE"],
+  ["LANDING ALTITUDE", "SET"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["APPROACH PREPARATION", "COMPLETED"],
+  ["TERRAIN CLEARANCE / FMS POSITION", "CHECKED"],
+  ["WX RADAR", "ON"],
+  ["PRESSURIZATION", "SET"],
+  ["MFDS", "CHECKED"],
+  ["DESCENT MODE", "DES ARMED"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["SEAT BELTS", "ON"],
+  ["LANDING LIGHTS", "ON"],
+  ["APPROACH SETTINGS", "CHECKED AND SET"],
+  ["CREW BRIEFING", "COMPLETED"],
+  ["ALTIMETERS", "SET (QNH)"],
+  ["SPEED / FLAPS 8", "GREEN DOT + 20 KT, THEN FLAPS 8"],
+  ["FMP", "LAND MODE ENGAGED"],
+  ["GEAR", "DOWN - 3 GREEN"],
+  ["LIFT DUMPERS", "ARM"],
+  ["SPEED", "GREEN DOT - 10 KT"],
+  ["FLAPS 25", "SET - VMA + 5 KT"],
+  ["FLAPS 42", "SET - VAPP"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["CABIN", "WARNED"],
+  ["ALTIMETERS", "SET"],
+  ["MISSED APPROACH ALTITUDE", "SET"],
+  ["GEAR", "DOWN"],
+  ["LIFTDUMPERS", "ARMED"],
+  ["FLAPS", "SET"],
+  ["STABILISED APPROACH", "BY 1,000 FT IMC / 500 FT VMC"],
+  ["AUTOPILOT / ATS", "OFF FOR MANUAL LANDING"],
+  ["FLARE", "30 FT RA - THRUST IDLE"],
+  ["REVERSE THRUST", "IDLE REVERSE AT MAIN GEAR TOUCHDOWN"],
+  ["BRAKES", "AS REQUIRED"],
+  ["REVERSE THRUST", "IDLE BY 60 KT, STOW AT TAXI SPEED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["EXTERIOR LIGHTS", "SET"],
+  ["APU", "ON / OFF"],
+  ["WX RADAR", "OFF"],
+  ["TRANSPONDER", "XPNDR"],
+  ["SPEED BRAKE", "IN"],
+  ["FLAPS", "UP"],
+  ["LIFT DUMPERS", "IN"],
+  ["FLIGHT CONTROLS", "LOCKED"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["DISARM SLIDES", "ANNOUNCED"],
+  ["FUEL LEVERS", "SHUT"],
+  ["TRANSPONDER", "STBY"],
+  ["SEAT BELTS", "OFF"],
+  ["EXTERIOR LIGHTS", "SET"],
+  ["ANTI-ICING", "OFF"],
+  ["FUEL PUMPS", "OFF"],
+  ["WINDOW AND PROBE HEAT", "OFF"],
+  ["IRS", "OFF"],
+  ["DISPLAY UNITS", "OFF"],
+  ["EXTERIOR LIGHTS", "OFF"],
+  ["EMERGENCY LIGHTS", "OFF"],
+  ["OXYGEN", "OFF"],
+  ["APU", "OFF"],
+  ["BATTERIES", "OFF"],
+]

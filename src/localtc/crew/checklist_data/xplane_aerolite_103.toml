@@ -1,0 +1,42 @@
+# X-Plane 12 Aero-Works Aerolite 103 ultralight checklists.
+[set]
+name = "Aerolite 103"
+source = "Aerolite 103 Part 103 Pilot Operating Guide"
+match = ["a103", "aerolite 103", "aerolite-103"]
+
+[[list]]
+id = "preflight"
+name = "{'en': 'preflight', 'fr': 'prévol'}"
+phase = "cockpit_prep"
+items = [
+  ["WING CABLES AND BATTENS", "SECURE"],
+  ["FUEL QUANTITY AND CAP", "CHECKED"],
+  ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+phase = "before_start"
+items = [
+  ["PARKING BRAKE / CHOCKS", "SET"],
+  ["THROTTLE", "IDLE"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+phase = "line_up"
+items = [
+  ["ENGINE TEMPERATURE AND RPM", "IN THE GREEN"],
+  ["FLAPS", "UP OR FIRST NOTCH"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+phase = "parking"
+items = [
+  ["THROTTLE", "IDLE"],
+  ["MAGNETOS / IGNITION", "OFF"],
+]

@@ -1,0 +1,269 @@
+# FlightChecklist.app normal procedures, converted to MeridianATC type cards.
+[set]
+name = "Global 6000"
+source = "flightchecklist.app/msfs/inibuilds-global-jet-msfs-2024"
+match = ["global 6000", "global-6000", "global jet", "global-jet", "global 7500", "global-7500", "global 8000", "global-8000", "global express", "global-express", "gl7t", "glex"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["AIRCRAFT, CABIN AND LIVERY", "SELECTED"],
+  ["SIMBRIEF FLIGHT PLAN", "DOWNLOADED"],
+  ["PAYLOAD AND FUEL", "PLANNED"],
+  ["WEIGHT LIMITS", "CONFIRMED"],
+  ["WIND LIMITS", "CHECKED"],
+  ["TERMINAL CHARTS", "PINNED"],
+  ["THROTTLE CALIBRATION", "VERIFIED"],
+  ["SIMULATION SETTINGS", "AS DESIRED"],
+  ["FIRE DISCHARGE HANDLES", "IN AND VERTICAL"],
+  ["HYDRAULIC PUMPS", "OFF"],
+  ["NOSE STEER", "OFF"],
+  ["LANDING GEAR LEVER", "DOWN"],
+  ["FLIGHT SPOILER LEVER", "RETRACTED"],
+  ["THRUST LEVERS", "IDLE"],
+  ["ENG RUN SWITCHES", "OFF"],
+  ["SLAT/FLAP LEVER", "IN/0, RETRACTED"],
+  ["RAT MANUAL RELEASE HANDLE", "STOWED"],
+  ["LANDING GEAR MANUAL RELEASE HANDLE", "STOWED"],
+  ["BATTERY", "ON"],
+  ["EXT AC POWER", "ON"],
+  ["EXT DC POWER", "ON"],
+  ["EMS CIRCUIT BREAKERS", "CHECK"],
+  ["ECL RESET", "PERFORM"],
+  ["NAV LIGHTS", "ON"],
+  ["COCKPIT LIGHTS", "SET"],
+  ["APU", "START"],
+  ["EXT AC AND EXT DC POWER", "OFF"],
+  ["HYDRAULIC PUMP 3A", "ON"],
+  ["PARKING BRAKE", "ON"],
+  ["EFB", "SET"],
+  ["FMS - INIT", "CHECK"],
+  ["FMS - FPLN SETUP", "ENTER OR UPLINK"],
+  ["FMS - WIND", "ENTER"],
+  ["FMS - FLIGHT PLAN ROUTE", "ENTER"],
+  ["FMS - DEP CIRCLE", "SET"],
+  ["FMS - DEST CIRCLE", "SET"],
+  ["FMS - VNAV-THRST", "CHECK"],
+  ["FMS - WT & BAL", "ENTER & CONFIRM"],
+  ["FMS - DEP PERF", "ENTER, THEN SEND"],
+  ["PASSENGER OXYGEN", "NORMAL"],
+  ["COCKPIT VOICE RECORDER", "TEST"],
+  ["ELT", "ARM"],
+  ["HYDRAULIC PUMPS", "CHECKED AND SET"],
+  ["CABIN OUTLETS", "ON"],
+  ["CABIN POWER", "ON"],
+  ["AURAL WARNING CH1 & CH2", "ON"],
+  ["FUEL PANEL", "CHECK"],
+  ["ENGINE PANEL", "CHECK"],
+  ["TEMPERATURE / BLEED / AIR COND PANELS", "CHECK"],
+  ["ANTI-ICE PANEL", "CHECK"],
+  ["PRESSURIZATION PANEL", "CHECK"],
+  ["WINDSHIELD HEAT", "ON"],
+  ["EXTERNAL LIGHTS", "AS REQUIRED"],
+  ["EMERGENCY LIGHTS", "ARM"],
+  ["STANDBY COMPASS", "CHECK INDICATION"],
+  ["HUD", "DEPLOY IF REQUIRED"],
+  ["HUD BRIGHTNESS", "ADJUST"],
+  ["CVS", "AS REQUIRED"],
+  ["CTP", "SET"],
+  ["NAV SRC", "AS REQUIRED"],
+  ["PFD FULL/HALF", "AS REQUIRED"],
+  ["BARO", "SET QNH"],
+  ["FCP", "SET"],
+  ["STALL PUSHER SWITCHES", "ON"],
+  ["EMS TESTS", "PERFORM"],
+  ["PFD & MFWS", "CHECK & SET"],
+  ["ISI", "CHECK & SET"],
+  ["TAWS/SMS PANEL", "ALL OUT"],
+  ["AUDIO CONTROL PANELS", "AS REQUIRED"],
+  ["REVERSION SELECT PANEL", "CHECK"],
+  ["GND LIFT DUMP", "AUTO"],
+  ["AILERON AND RUDDER TRIM", "CHECK"],
+  ["STABILIZER TRIM", "SET FOR TAKE-OFF"],
+  ["PARKING BRAKE", "SET"],
+  ["BATTERIES", "ON"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["CREW OXYGEN", "CHECK"],
+  ["PASSENGER SIGNS", "SET"],
+  ["DOORS", "CLOSED"],
+  ["HYDRAULIC PUMPS", "CHECK AUTO/ON"],
+  ["BEACON", "RED"],
+  ["PARKING BRAKE", "ON"],
+  ["CAS", "CHECK"],
+  ["XPDR/ATC/TCAS", "AUTO"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ENG START", "AUTO"],
+  ["ENG RUN SWITCHES", "ON"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["APU", "AS REQUIRED"],
+  ["AC ELEC SYNOPTIC PAGE", "CHECK"],
+  ["DC ELEC SYNOPTIC PAGE", "CHECK"],
+  ["WING & COWL ANTI-ICE", "CHECK & SET"],
+  ["SLAT/FLAP LEVER", "SET"],
+  ["FLIGHT CONTROLS", "CHECK"],
+  ["FLIGHT SPOILER LEVER", "DEPLOY THEN RETRACT"],
+  ["GND LIFT DUMP", "CHECK"],
+  ["NOSE STEER", "ARMED"],
+  ["TAXI LIGHTS", "ON"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["BRAKES", "CHECK"],
+  ["THRUST REVERSERS", "CHECK"],
+  ["FLIGHT INSTRUMENTS", "CHECK"],
+  ["RADAR", "ON"],
+  ["FLIGHT MODE ANNUNCIATOR", "CHECK"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["BLEED SWITCHES", "SET FOR TAKE-OFF"],
+  ["WING & COWL ANTI-ICE", "OFF OR ON"],
+  ["EXTERNAL LIGHTS", "AS REQUIRED"],
+  ["TAKE-OFF SPEEDS", "CONFIRM DISPLAYED"],
+  ["CAS", "CHECK MESSAGES"],
+  ["AUTO THRUST", "PRESS TO ARM"],
+  ["THRUST LEVERS", "ADVANCE TO 1.2 EPR"],
+  ["THRUST LEVERS", "ADVANCE"],
+  ["AT VR", "ROTATE"],
+  ["POSITIVE RATE OF CLIMB", "LANDING GEAR UP"],
+  ["VERTICAL MODE", "SET"],
+  ["AT VFTO -30 KT", "SLAT/FLAP OUT/0"],
+  ["AT VFTO -10 KT", "SLAT/FLAP IN/0"],
+  ["BLEED SWITCHES", "AUTO"],
+  ["WING & COWL ANTI-ICE", "AS REQUIRED"],
+  ["APU", "OFF"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["CLIMB THRUST", "SET/CHECK"],
+  ["PRESSURIZATION", "CHECK NORMAL OPERATION"],
+  ["PASSENGER SIGNS", "AS REQUIRED"],
+  ["LANDING AND TAXI LIGHTS", "OFF"],
+  ["BARO REFERENCE", "SET STD"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["FUEL BALANCE", "MONITOR"],
+  ["SYSTEM SYNOPTIC PAGES", "MONITOR"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["LANDING ELEVATION", "CHECK"],
+  ["AUTOBRAKE", "SET"],
+  ["FMS LANDING DATA", "SET"],
+  ["NAVAIDS", "SET"],
+  ["BARO REFERENCE", "SET QNH"],
+  ["PASSENGER SIGNS", "AS REQUIRED"],
+  ["EXTERNAL LIGHTS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["BELOW 225 KT", "SLAT/FLAP OUT/0"],
+  ["BELOW 210 KT", "SLAT/FLAP OUT/6"],
+  ["BELOW 210 KT", "SLAT/FLAP OUT/16"],
+  ["BELOW 200 KT", "LANDING GEAR DN"],
+  ["BELOW 185 KT", "SLAT/FLAP OUT/30"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["AT OR BELOW 50 FT", "IDLE"],
+  ["CLOSE TO THE RUNWAY", "FLARE"],
+  ["GROUND LIFT DUMPING", "CHECK DEPLOYED"],
+  ["DECELERATION", "MONITOR"],
+  ["THRUST", "DEPLOY REVERSE"],
+  ["WHEN SUITABLE", "STOW REVERSE"],
+  ["BRAKING", "APPLY TO DEACTIVATE AUTOBRAKE"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["SLAT/FLAP LEVER", "IN/0"],
+  ["EXTERNAL LIGHTS", "AS REQUIRED"],
+  ["WING & COWL ANTI-ICE", "AS REQUIRED"],
+  ["APU", "START"],
+  ["RADAR", "OFF"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["TAXI LIGHTS", "OFF"],
+  ["CHOCKS", "AS REQUIRED"],
+  ["ENG RUN SWITCHES", "OFF"],
+  ["BEACON LIGHTS", "OFF"],
+  ["PASSENGER SIGNS", "OFF"],
+  ["WING & COWL ANTI-ICE", "OFF"],
+  ["HYDRAULIC PUMPS", "ALL OFF"],
+  ["EXT AC POWER", "ON"],
+  ["EXT DC POWER", "ON"],
+  ["XPDR/ATC/TCAS", "STBY"],
+  ["NOSE STEER", "OFF"],
+  ["HUD", "STOW"],
+  ["HUD BRIGHTNESS", "OFF"],
+  ["WINDSHIELD HEAT", "OFF"],
+  ["EMERGENCY LIGHTS", "OFF"],
+  ["CABIN POWER", "OFF"],
+  ["WING XFER", "OFF"],
+  ["APU BLEED", "OFF"],
+  ["APU", "OFF"],
+  ["EXTERNAL LIGHTS", "OFF"],
+  ["BATTERY MASTER", "OFF"],
+  ["APU BLEED", "AUTO"],
+  ["ENGINE RUN SWITCHES", "OFF"],
+  ["BEACON AND EXTERIOR LIGHTS", "OFF"],
+  ["BATTERIES", "OFF"],
+]

@@ -1,0 +1,33 @@
+# MSFS 2024 eVTOL (Joby S4, Archer Midnight, VoloCity, Jetson One) checklists.
+[set]
+name = "Jas4"
+source = "eVTOL electric vertical flight operating flows"
+match = ["jas4", "mdnt", "joby", "archer midnight", "archer-midnight", "volocity", "jetson one", "jetson-one"]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+phase = "before_start"
+items = [
+  ["HV BATTERY BUS", "ON, BALANCED"],
+  ["AVIONICS AND DISPLAYS", "ON"],
+  ["ANTI-COLLISION BEACON", "ON"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+phase = "line_up"
+items = [
+  ["LIFT ROTORS", "VERTICAL HOVER MODE"],
+  ["STROBE AND LANDING LIGHT", "ON"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+phase = "parking"
+items = [
+  ["AVIONICS", "OFF"],
+  ["HV BUS", "OFF"],
+]

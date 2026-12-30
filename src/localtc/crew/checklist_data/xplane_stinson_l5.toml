@@ -1,0 +1,53 @@
+# X-Plane 12 Stinson L-5 Sentinel tailwheel liaison aircraft checklists.
+[set]
+name = "L 5 Sentinel"
+source = "AAF Stinson L-5 Pilot Training Manual normal procedures"
+match = ["stinson l 5", "stinson-l 5", "stinson l-5", "stinson-l-5", "stinson l5", "stinson-l5", "l 5 sentinel", "l-5 sentinel", "l 5-sentinel", "l-5-sentinel"]
+
+[[list]]
+id = "preflight"
+name = "{'en': 'preflight', 'fr': 'prévol'}"
+phase = "cockpit_prep"
+items = [
+  ["TAILWHEEL AND RUDDER SPRINGS", "SECURE"],
+  ["FUEL SHUTOFF AND STRAINER", "ON, NO WATER"],
+]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+phase = "before_start"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["MIXTURE", "FULL RICH"],
+  ["BATTERY AND BEACON", "ON"],
+]
+
+[[list]]
+id = "after_start"
+name = "{'en': 'after start', 'fr': 'après démarrage'}"
+phase = "after_start"
+items = [
+  ["ENGINE RUNNING, OIL PRESSURE", "GREEN"],
+  ["AVIONICS", "ON"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+phase = "line_up"
+items = [
+  ["MAGNETOS", "BOTH"],
+  ["FLAPS", "UP OR TAKEOFF NOTCH"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["MIXTURE", "IDLE CUTOFF"],
+  ["MAGNETOS", "OFF"],
+  ["BATTERY", "OFF"],
+]

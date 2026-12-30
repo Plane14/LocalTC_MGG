@@ -1,0 +1,366 @@
+# Converted from StormATC data/flightchecklists/blacksquare-tbm-850.json (Daher TBM 850 (Black Square)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Blacksquare Tbm 850"
+source = "flightchecklist.app/msfs/blacksquare-tbm-850"
+match = ["850", "black", "blacksquare", "blacksquare tbm 850", "blacksquare-tbm 850", "blacksquare tbm-850", "blacksquare-tbm-850", "daher", "square", "tbm", "tbm 850", "tbm-850"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DISTANCE", "CALCULATED"],
+  ["OXYGEN", "CHECKED"],
+  ["OPERATING TEMPERATURE", "CHECKED"],
+  ["RADIO STACK AND PAYLOAD CONFIGURATION", "SET ON THE TABLET"],
+  ["CRASH LEVER", "UP"],
+  ["SOURCE SELECTOR", "OFF"],
+  ["GENERATOR SELECTOR", "MAIN"],
+  ["STARTER", "OFF"],
+  ["IGNITION", "AUTO OR OFF"],
+  ["EXTERIOR LIGHTS", "ALL OFF"],
+  ["GYRO INSTRUMENTS", "ALL OFF"],
+  ["EMERGENCY LIGHTS", "TEST"],
+  ["CIRCUIT BREAKERS", "ALL IN"],
+  ["DEICING SWITCHES", "ALL OFF"],
+  ["LANDING GEAR CONTROL", "DOWN"],
+  ["AP/TRIM MASTER", "OFF"],
+  ["RADIO MASTER", "OFF"],
+  ["BLEED AIR", "OFF"],
+  ["AIR COND", "OFF"],
+  ["DUMP SWITCH", "GUARDED"],
+  ["RAM AIR HANDLE", "PUSHED IN"],
+  ["AUTO FUEL SELECTOR", "MANUAL"],
+  ["AUX BOOST PUMP", "OFF"],
+  ["TANK SELECTOR", "L OR R"],
+  ["ELT", "ARMED"],
+  ["PARKING BRAKE", "SET"],
+  ["MANUAL OVERRIDE LEVER", "OFF"],
+  ["POWER LEVER", "FLIGHT IDLE"],
+  ["PROPELLER LEVER", "MAX. RPM"],
+  ["CONDITION LEVER", "CUTOFF"],
+  ["FLAP CONTROL", "UP"],
+  ["BATTERY BUS POWER", "CHECK SUPPLY"],
+  ["SOURCE SELECTOR", "BAT OR GPU"],
+  ["VOLTMETER", "ABOVE 25V"],
+  ["EXTERIOR LIGHTS PANEL", "LIGHT TEST"],
+  ["FUEL GAUGES", "CHECK QUANTITY"],
+  ["ADVISORY PANEL", "CHECK 1 & 2"],
+  ["OXYGEN ANNUNCIATOR", "EXTINGUISHED"],
+  ["INTERIOR LIGHTS", "AS REQUIRED"],
+  ["ENVIRONMENTAL PANEL", "LIGHT TEST"],
+  ["FLAPS", "DOWN"],
+  ["LANDING GEAR PANEL", "LIGHT TEST"],
+  ["PITOT HEAT 1", "ON"],
+  ["PITOT 1 ANNUNCIATOR", "EXTINGUISHED"],
+  ["PITOT & STALL HEAT 2", "ON"],
+  ["PITOT 2 & STALL HTR ANNUNCIATORS", "EXTINGUISHED"],
+  ["PITOT HEAT", "OFF"],
+  ["DEICING PANEL", "LIGHT TEST"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FUEL REQUIRED", "CHECK"],
+  ["WEIGHT & BALANCE", "CHECK"],
+  ["PITOT TUBE COVER", "CHECK"],
+  ["CONTROL WHEEL LOCK", "CHECK"],
+  ["MASTER SWITCH", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["CONTROL SURFACES", "CHECK"],
+  ["FUEL TANK SUMPS", "CHECK"],
+  ["OIL LEVEL", "SECURE"],
+  ["PROPELLER AND SPINNER", "CHECK"],
+  ["TIRES", "CHECK"],
+  ["SEATS AND SEAT BELTS", "CHECK"],
+  ["BRAKES", "SET"],
+  ["CIRCUIT BREAKERS", "CHECK"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS SWITCH", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["NOSE BAGGAGE DOOR", "CLOSED"],
+  ["ENGINE COMPARTMENT", "CLOSED"],
+  ["CABIN ACCESS DOOR", "LATCHED"],
+  ["PILOT DOOR", "LATCHED"],
+  ["PARKING BRAKE", "SET"],
+  ["SEATS & SEATBELTS", "FASTENED"],
+  ["OXYGEN PRESSURE", "CHECK"],
+  ["OXYGEN SUPPLY", "ON"],
+  ["PASSENGER OXYGEN", "OFF"],
+  ["MICROPHONE SELECTOR", "NORMAL"],
+  ["STARTER", "OFF"],
+  ["IGNITION", "AUTO OR OFF"],
+  ["LANDING GEAR CONTROL", "DOWN"],
+  ["RADIO MASTER", "ON IF CLEARANCE REQUIRED"],
+  ["SOURCE SELECTOR", "BAT OR GPU"],
+  ["HORN TEST", "HOLD"],
+  ["DOOR ANNUNCIATOR", "EXTINGUISHED"],
+  ["FUEL GAUGES", "CHECK QUANTITY"],
+  ["AUTO FUEL SELECTOR", "AUTO"],
+  ["AUTO SEL ANNUNCIATOR", "EXTINGUISHED"],
+  ["AUTO FUEL SELECTOR", "SHIFT"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["ITT TEST", "HOLD"],
+  ["ITT ANNUNCIATOR", "ILLUMINATED"],
+  ["ITT NEEDLE", "FUNCTIONING"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["MANUAL OVERRIDE LEVER", "OFF"],
+  ["POWER LEVER", "FLIGHT IDLE"],
+  ["PROPELLER LEVER", "MAX. RPM"],
+  ["CONDITION LEVER", "CUTOFF"],
+  ["SOURCE SELECTOR", "BAT"],
+  ["AUX BOOST PUMP", "ON"],
+  ["AUX BP ON ANNUNCIATOR", "ILLUMINATED"],
+  ["FUEL PRESS ANNUNCIATOR", "EXTINGUISHED"],
+  ["FUEL PRESSURE", "GREEN"],
+  ["IGNITION", "AUTO"],
+  ["STARTER", "ON"],
+  ["STARTER ANNUNCIATOR", "FLASHING"],
+  ["IGNITION ANNUNCIATOR", "ILLUMINATED"],
+  ["GAS GENERATOR", "13% OR MAXIMUM"],
+  ["CONDITION LEVER", "LOW IDLE"],
+  ["ITT", "BELOW 870 IN 20S & 1090 MAX"],
+  ["STARTER", "OFF AT 50% NG"],
+  ["OIL PRESS ANNUNCIATOR", "EXTINGUISHED"],
+  ["CONDITION LEVER", "HIGH IDLE"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["AUX BOOST PUMP", "AUTO"],
+  ["AUX BP ON ANNUNCIATOR", "EXTINGUISHED"],
+  ["MAIN GEN ANNUNCIATOR", "EXTINGUISHED"],
+  ["VOLTMETER", "APPROX 28V"],
+  ["AMMETER", "CHARGING (+)"],
+  ["GYRO INSTRUMENTS", "ALL ON"],
+  ["GYRO SUCTION", "GREEN"],
+  ["GYRO SLAVING", "SLAVE"],
+  ["BLEED AIR", "AUTO"],
+  ["FAN FLOW", "AS REQUIRED"],
+  ["AIR COND", "ON"],
+  ["CABIN TEMPERATURE", "SET"],
+  ["AIR FLOW DISTRIBUTOR", "AS REQUIRED"],
+  ["CABIN ALTITUDE", "FIELD ELEVATION -500 FT"],
+  ["CABIN CLIMB RATE", "ARROW UP"],
+  ["PROP DEICE", "ON - CHECK GREEN"],
+  ["PROP DEICE", "OFF"],
+  ["L WINDSHIELD HEAT", "ON - CHECK GREEN"],
+  ["R WINDSHIELD HEAT", "ON - CHECK GREEN"],
+  ["WINDSHIELD HEAT", "OFF"],
+  ["AIRFRAME DEICE", "ON - GREEN CYCLES"],
+  ["AIRFRAME DEICE", "OFF"],
+  ["INERTIAL SEPARATOR", "ON"],
+  ["AMMETER", "BELOW +50A"],
+  ["GENERATOR SELECTOR", "STANDBY"],
+  ["AMMETER", "ZERO OR CHARGING"],
+  ["GENERATOR SELECTOR", "MAIN"],
+  ["FLAPS", "UP"],
+  ["WEATHER RADAR", "OFF/STANDBY"],
+  ["RADIO MASTER", "ON"],
+  ["EFIS MASTER", "ON"],
+  ["AP/TRIM MASTER", "ON"],
+  ["EFIS AHRS SOURCE", "LEFT"],
+  ["ELECTRIC TRIM", "TEST & SET"],
+  ["TAXI LIGHT", "ON"],
+  ["INERT SEP ANNUNCIATOR", "ILLUMINATED"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["PARK BRAKE ANNUNCIATOR", "EXTINGUISHED"],
+  ["TOE BRAKES", "CHECK"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["PARK BRAKE ANNUNCIATOR", "ILLUMINATED"],
+  ["TERRAIN TEST", "PUSH"],
+  ["TERRAIN WARNING LIGHTS", "TEST"],
+  ["POWER LEVER", "1900 RPM"],
+  ["EXERCISE PROPELLER", "TO FEATHER"],
+  ["PROP GOVERNOR", "HOLD TO TEST"],
+  ["PROP RPM", "APPROX 1800 RPM"],
+  ["PROP GOVERNOR", "RELEASE"],
+  ["PROP RPM", "1900 RPM"],
+  ["POWER LEVER", "FLIGHT IDLE"],
+  ["FUEL IMBALANCE", "LESS THAN 15 GAL"],
+  ["AUTO FUEL SELECTOR", "AUTO"],
+  ["AUX BOOST PUMP", "AUTO"],
+  ["AUTO FUEL SELECTOR", "SHIFT TO FULLEST"],
+  ["FLAPS", "AS REQUIRED"],
+  ["PITOT HEAT", "ON"],
+  ["DEICING SYSTEMS", "AS REQUIRED"],
+  ["INERTIAL SEPARATOR", "AS REQUIRED"],
+  ["ADVISORY PANEL", "ALL OFF EXCEPT BRAKE & INERT"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["FLIGHT CONTROLS", "FREE & CORRECT"],
+  ["AMMETER", "BELOW +50A"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["PARK BRAKE ANNUNCIATOR", "EXTINGUISHED"],
+  ["STROBE LIGHTS", "ON"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["HSI COMPASS", "CHECK"],
+  ["ATTITUDE", "CHECK"],
+  ["ALTIMETER", "SET"],
+  ["ALTITUDE SELECTOR", "SET"],
+  ["WEATHER RADAR", "ON"],
+  ["LANDING LIGHTS", "ON"],
+  ["IGNITION", "ON IF HEAVY PRECIPITATION"],
+  ["INTERIOR LIGHTS", "DIM FOR TAKEOFF"],
+  ["CABIN LIGHTS", "OFF"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["PARK BRAKE ANNUNCIATOR", "EXTINGUISHED"],
+  ["TAXI", "ONTO RUNWAY"],
+  ["ADVISORY PANEL", "ALL OFF EXCEPT IGNITION & INERT"],
+  ["POWER LEVER", "100% TORQUE"],
+  ["ROTATE", "85 KTS (VR)"],
+  ["LANDING GEAR UP", "POSITIVE RATE"],
+  ["FLAPS", "RETRACT"],
+  ["FLAPS CONFIRMED UP", "850 MODE"],
+  ["POWER LEVER", "121.4% TORQUE"],
+  ["AUTOPILOT", "ENGAGE"],
+  ["TAXI LIGHTS", "OFF"],
+  ["LANDING LIGHTS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["POWER LEVER", "OBSERVE LIMITS"],
+  ["CABIN ALTITUDE", "CRUISE ALT. + 1000 FT"],
+  ["CABIN CLIMB RATE", "500-700 FPM"],
+  ["CABIN DIFFERENTIAL", "MONITOR"],
+  ["CABIN TEMPERATURE", "AS DESIRED"],
+  ["FUEL QTY. & BALANCE", "CHECK"],
+  ["DEICING SYSTEMS", "AS REQUIRED"],
+  ["INERTIAL SEPARATOR", "AS REQUIRED"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["ALTIMETERS", "STANDARD"],
+  ["CABIN PRESSURIZATION", "MONITOR"],
+  ["PULSE LIGHTS", "OFF"],
+  ["DEICING SYSTEMS", "AS REQUIRED"],
+  ["INERTIAL SEPARATOR", "AS REQUIRED"],
+  ["POWER LEVER", "ADJUST FOR PERFORMANCE"],
+  ["FUEL QTY. & BALANCE", "CHECK"],
+  ["IGNITION", "ON IF HEAVY PRECIPITATION"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ALTIMETERS", "LOCAL"],
+  ["CABIN ALTITUDE", "FIELD ELEV. +500 FT"],
+  ["PULSE LIGHTS", "ON"],
+  ["DEICING SYSTEMS", "AS REQUIRED"],
+  ["INERTIAL SEPARATOR", "AS REQUIRED"],
+  ["AIR FLOW DISTRIBUTOR", "AS REQUIRED"],
+  ["IGNITION", "ON IF HEAVY PRECIPITATION"],
+  ["FUEL QTY. & BALANCE", "CHECK"],
+  ["AUTO FUEL SELECTOR", "SHIFT TO FULLEST"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["CABIN LIGHTS", "OFF"],
+  ["ALTIMETERS", "CHECK"],
+  ["DECISION HEIGHT", "SET"],
+  ["FUEL QTY. & BALANCE", "CHECK"],
+  ["INERTIAL SEPARATOR", "ON UNDER 200 KTS"],
+  ["PROPELLER LEVER", "MAX. RPM"],
+  ["LANDING GEAR", "DOWN UNDER 178 KTS"],
+  ["FLAPS", "APPROACH UNDER 178 KTS"],
+  ["LANDING LIGHTS", "AS REQUIRED"],
+  ["AUTOPILOT DISCONNECT", "PRESS ONCE"],
+  ["FLAPS", "FULL UNDER 122 KTS"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["POWER LEVER", "IDLE"],
+  ["REVERSE THRUST", "AS REQUIRED"],
+  ["BRAKING", "AS REQUIRED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["DEICING SYSTEMS", "OFF"],
+  ["INERTIAL SEPARATOR", "ON"],
+  ["BLEED AIR", "AS REQUIRED"],
+  ["WEATHER RADAR", "OFF"],
+  ["FLAPS", "UP"],
+  ["LANDING LIGHTS", "OFF"],
+  ["TAXI LIGHT", "ON"],
+  ["STROBE LIGHTS", "OFF"],
+  ["PULSE LIGHTS", "OFF"],
+  ["OXYGEN SUPPLY", "OFF"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["PARK BRAKE ANNUNCIATOR", "ILLUMINATED"],
+  ["TAXI LIGHT", "OFF"],
+  ["BLEED AIR", "OFF"],
+  ["CABIN DIFFERENTIAL", "DEPRESSURIZED"],
+  ["FAN FLOW", "AS REQUIRED"],
+  ["AIR COND", "OFF"],
+  ["POWER LEVER", "IDLE FOR 1 MIN"],
+  ["GYRO INSTRUMENTS", "ALL OFF"],
+  ["EFIS MASTER", "OFF"],
+  ["AP/TRIM MASTER", "OFF"],
+  ["RADIO MASTER", "OFF"],
+  ["PROPELLER LEVER", "FEATHER FOR 15S"],
+  ["CONDITION LEVER", "CUTOFF"],
+  ["AUX BOOST PUMP", "OFF"],
+  ["AUTO FUEL SELECTOR", "MANUAL"],
+  ["TANK SELECTOR", "PULL FOR OFF"],
+  ["INERTIAL SEPARATOR", "OFF"],
+  ["EXTERIOR LIGHTS", "ALL OFF"],
+  ["INTERIOR LIGHTS", "ALL OFF"],
+  ["IGNITION", "OFF"],
+  ["GENERATOR SELECTOR", "MAIN"],
+  ["SOURCE SELECTOR", "OFF"],
+  ["CRASH LEVER", "DOWN"],
+]

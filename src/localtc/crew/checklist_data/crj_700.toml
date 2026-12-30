@@ -1,0 +1,325 @@
+# Converted from StormATC data/flightchecklists/crj-700.json (Aerosoft CRJ 700). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Crj 700"
+source = "flightchecklist.app/msfs/crj-700"
+match = ["700", "aerosoft", "crj", "crj 700", "crj-700"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF / SIGMETS)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED & REVIEWED"],
+  ["FUEL BLOCK", "CALCULATED"],
+  ["WEIGHT & BALANCE / ZFW / TOW", "WITHIN LIMITS"],
+  ["CENTRE TANK FUEL CHECK", "VERIFIED AGAINST LIMITS"],
+  ["SID / STAR / APPROACH REVIEW", "REVIEWED"],
+  ["TAKEOFF PERFORMANCE / V-SPEEDS AND STAB TRIM", "CALCULATED"],
+  ["ATIS / D-ATIS AND FIELD LIMITS", "OBTAINED"],
+  ["CIRCUIT BREAKERS", "CLOSED"],
+  ["N/W STEERING SWITCH", "OFF"],
+  ["HYDRAULIC PUMPS", "OFF"],
+  ["LANDING GEAR LEVER", "DOWN"],
+  ["FLIGHT SPOILER LEVER", "0"],
+  ["SLATS / FLAPS LEVER", "SET"],
+  ["RADAR", "OFF"],
+  ["ADG MANUAL RELEASE", "STOWED"],
+  ["EMERGENCY FLAP SWITCH", "NORMAL"],
+  ["BATTERY MASTER SWITCH", "ON"],
+  ["APU / AC ELECTRICS", "AS REQUIRED / ESTABLISHED"],
+  ["IRS", "NAV"],
+  ["EMERGENCY EQUIPMENT", "CHECKED"],
+  ["GEAR AND SAFETY PINS", "ON BOARD"],
+  ["AIRPLANE DOCUMENTS", "CHECKED"],
+  ["HYDRAULIC 3A PUMP", "AS REQUIRED"],
+  ["FMS INITIALIZATION", "COMPLETE"],
+  ["CABIN INSPECTION", "ACCOMPLISH"],
+  ["WALKAROUND INSPECTION", "ACCOMPLISH"],
+  ["INTERNAL AND EXTERNAL PREFLIGHT CHECKS", "COMPLETE"],
+  ["PEDALS, SEAT AND HARNESS", "ADJUSTED"],
+  ["CREW OXYGEN AND MASKS", "CHECKED / QUANTITY"],
+  ["AUDIO WARNING PANEL", "CHECKED"],
+  ["ELECTRICAL POWER PANEL", "CHECKED"],
+  ["FIRE DETECTION / FIREX MONITOR TEST", "COMPLETE"],
+  ["EXTERNAL LIGHTS PANEL", "CHECKED"],
+  ["FUEL PANEL", "CHECKED"],
+  ["BLEED AIR PANEL", "CHECKED"],
+  ["APU PANEL", "AS REQUIRED"],
+  ["START PANEL", "CHECKED"],
+  ["HYDRAULIC PANEL", "CHECKED"],
+  ["ELT SWITCH", "ARM / RESET"],
+  ["CABIN PRESS PANEL", "CHECKED"],
+  ["AIR CONDITIONING PANEL", "CHECKED"],
+  ["ICE DETECTOR TESTS", "COMPLETE"],
+  ["WSHLD SWITCHES", "LOW"],
+  ["EMER LTS SWITCH", "ARM"],
+  ["STANDBY COMPASS", "CHECKED"],
+  ["STALL TEST", "COMPLETE"],
+  ["N/W STRG SWITCH", "OFF"],
+  ["CLOCKS", "SET"],
+  ["EFIS CONTROL PANELS", "CHECKED"],
+  ["INSTRUMENT PANELS", "CHECKED"],
+  ["EICAS AND STANDBY INSTRUMENT", "CHECKED"],
+  ["ANTI-SKID TEST", "COMPLETE"],
+  ["MLG BAY OVHT TEST", "COMPLETE"],
+  ["UPPER PEDESTAL", "CHECKED"],
+  ["THRUST LEVER QUADRANT", "CHECKED"],
+  ["AVIONICS", "CHECKED"],
+  ["TRIMS", "CHECKED"],
+  ["YAW DAMPER", "ENGAGE"],
+  ["SOURCE SELECT PANEL", "NORM"],
+  ["LOWER PEDESTAL", "CHECKED"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FLIGHT PLAN", "CHECK"],
+  ["FUEL PLANNING", "CHECK"],
+  ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
+  ["BATTERY", "ON"],
+  ["EXTERNAL POWER", "AVAILABLE"],
+  ["APU MASTER SWITCH", "ON"],
+  ["APU START", "ON"],
+  ["APU BLEED", "ON"],
+  ["IRS / INERTIAL REFERENCE", "NAV"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["SEAT BELTS SIGN", "ON"],
+  ["FUEL PUMPS", "ON"],
+  ["FMC - INIT PAGE", "CHECK"],
+  ["FMC - FROM/TO", "CHECK"],
+  ["FMC - ROUTE", "CHECK"],
+  ["FMC - PERFORMANCE", "CHECK"],
+  ["FMC - TAKEOFF", "CHECK"],
+  ["MCP / ALTITUDE SELECTOR", "CHECK"],
+  ["TRANSPONDER", "STANDBY"],
+  ["PARKING BRAKE", "SET"],
+  ["BEACON LIGHT", "ON"],
+  ["THRUST LEVERS", "IDLE"],
+  ["PACK SWITCHES", "OFF"],
+  ["ENGINE START SWITCHES", "CHECK"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PASS SIGNS", "ON"],
+  ["LDG ELEV", "SET"],
+  ["BOOST PUMPS", "ON / CHECKED"],
+  ["ALTIMETERS", "SET"],
+  ["FMS / IRS", "SET"],
+  ["RADIOS AND NAV AIDS", "SET FOR DEPARTURE"],
+  ["TAKE-OFF BRIEFING", "COMPLETE"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["APU / AC ELECTRICS", "ON / CHECKED"],
+  ["PAPERS", "ON BOARD"],
+  ["TAKE-OFF DATA", "SET"],
+  ["DOORS", "CLOSED / LOCKED"],
+  ["BEACON", "ON"],
+  ["FUEL PUMPS AND QUANTITY", "ON (QTY CHECKED)"],
+  ["HYDRAULIC PUMPS", "AUTO / ON"],
+  ["PARKING BRAKE", "AS REQUIRED"],
+  ["ENGINES", "START"],
+  ["FUEL FEED CHECK VALVE TEST", "COMPLETE"],
+  ["THRUST LEVERS", "SHUT OFF"],
+  ["ENG START BUTTON (RIGHT ENGINE FIRST)", "PRESS"],
+  ["N2 ROTATION", "ABOVE 20 PERCENT"],
+  ["THRUST LEVER", "IDLE"],
+  ["ITT", "MONITOR"],
+  ["ENGINE IDLE PARAMETERS", "STABLE"],
+  ["GENERATORS AND ELEC PAGE", "CHECKED"],
+  ["ENGINE WARM-UP", "OBSERVED"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["GEN 1 AND GEN 2", "AUTO"],
+  ["BLEED VALVES AND PACKS", "AUTO / ON"],
+  ["ANTI-ICE", "AS REQUIRED"],
+  ["PROBES", "ON"],
+  ["ELECTRICS", "CHECKED"],
+  ["RUDDER", "CHECKED"],
+  ["N/W STRG", "ARMED"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["FLAPS", "INDICATING SET VALUE"],
+  ["FLIGHT CONTROLS", "CHECKED"],
+  ["TRIMS", "GREEN AND SET UNITS"],
+  ["THRUST REVERSERS", "ARMED"],
+  ["FLIGHT INSTRUMENTS", "CHECKED"],
+  ["FMS", "AUTOTUNE"],
+  ["BRAKE TEMP", "CHECKED"],
+  ["TAXI SPEED AND LIGHTS", "CONTROLLED"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["LIGHTS AND STROBES", "AS REQUIRED"],
+  ["FUEL, XFLOW", "MAN AND OFF"],
+  ["IGNITION / ANTI-ICE", "AS REQUIRED"],
+  ["FLIGHT ATTENDANT", "ADVISED"],
+  ["TRANSPONDER / TCAS", "ON / AS REQUIRED"],
+  ["RADAR / TERRAIN DISPLAY", "AS REQUIRED"],
+  ["CAS", "CHECKED AND CLEARED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THRUST LEVERS - INITIAL SET", "ABOUT 70 PERCENT N1"],
+  ["THRUST LEVERS - TAKE-OFF THRUST", "BEYOND CLB INTO TOGA DETENT"],
+  ["ENGINE PARAMETERS", "TARGET N1 MATCHED, ITT WITHIN LIMIT"],
+  ["V1", "CALLED"],
+  ["ROTATE AT VR", "MAX 3 DEG PER SECOND"],
+  ["POSITIVE RATE", "GEAR UP"],
+  ["400 FT", "HDG OR NAV ACTIVATED"],
+  ["600 FT", "AUTOPILOT ENGAGED"],
+  ["1,500 FT", "THRUST LEVERS TO CLB DETENT"],
+  ["3,000 FT - ACCELERATION", "TARGET SPEED 210 KIAS"],
+  ["FLAPS", "RETRACT ON SCHEDULE"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["FUEL, XFLOW", "AUTO"],
+  ["BLEEDS AND APU", "SET"],
+  ["LIGHTS AND PASS SIGNS", "AS REQUIRED"],
+  ["THRUST REVERSERS", "OFF"],
+  ["CAS", "CHECKED AND CLEARED"],
+  ["CLIMB SPEED PROFILE", "250 / 290 / M0.74"],
+  ["ALTIMETERS", "STANDARD AT TRANSITION ALTITUDE"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE ALTITUDE", "LEVEL OFF"],
+  ["CRUISE THRUST", "SET MANUALLY FOR TARGET MACH"],
+  ["CRUISE MACH", "MAX M0.83 IN RVSM AIRSPACE"],
+  ["FUEL BALANCE", "MONITORED"],
+  ["TURBULENCE PENETRATION", "280 KIAS OR M0.75"],
+  ["ENGINE AND CLIMATE PARAMETERS", "MONITORED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["LDG ELEV", "SET"],
+  ["FUEL", "CHECKED"],
+  ["TCAS", "AS REQUIRED"],
+  ["RADAR", "AS REQUIRED"],
+  ["TERRAIN DISPLAY", "AS REQUIRED"],
+  ["CAS", "CHECKED AND CLEARED"],
+  ["LANDING DATA", "SET"],
+  ["APPROACH BRIEFING", "COMPLETE"],
+  ["SPEED AND LIGHTS BELOW 10,000 FT", "250 KIAS, LANDING LIGHTS ON"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["ALTIMETERS", "QNH SET"],
+  ["APU AND BLEEDS", "SET"],
+  ["LIGHTS AND PASS SIGNS", "AS REQUIRED"],
+  ["AUTOPILOT MINIMUM USE HEIGHT", "BRIEFED"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["FLIGHT ATTENDANT", "ADVISED"],
+  ["PASS SIGNS", "ON"],
+  ["THRUST REVERSERS", "ARMED"],
+  ["LANDING GEAR", "DOWN"],
+  ["FLAPS", "INDICATING LANDING SETTING"],
+  ["LANDING CONFIGURATION", "COMPLETE BY 1,000 FT"],
+  ["FLIGHT SPOILERS", "NOT USED BELOW 300 FT AGL"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["APPROACH DEVIATION", "WITHIN 1 DOT"],
+  ["50 FT RADIO ALTITUDE", "THRUST LEVERS IDLE"],
+  ["GROUND SPOILERS", "AUTO DEPLOY ON TOUCHDOWN"],
+  ["THRUST REVERSERS", "DEPLOY"],
+  ["NOSE WHEEL", "LOWER SOFTLY"],
+  ["RUNWAY TURNOFF", "VACATE"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["APU", "AS REQUIRED"],
+  ["TRANSPONDER / RADAR", "STBY / OFF"],
+  ["FLAPS", "UP"],
+  ["LIGHTS AND STROBES", "AS REQUIRED"],
+  ["PROBES", "OFF"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["CHOCKS AND BRAKES", "AS REQUIRED"],
+  ["ELECTRICS", "SET"],
+  ["FUEL AND CHECK VALVE TEST", "COMPLETE"],
+  ["THRUST LEVERS", "SHUT OFF"],
+  ["SEAT BELTS", "OFF"],
+  ["ANTI-ICE", "OFF"],
+  ["FUEL PUMPS", "OFF"],
+  ["HYDRAULIC 3A PUMP", "AS REQUIRED"],
+  ["BEACON", "OFF"],
+  ["N/W STRG SWITCH", "OFF"],
+  ["CHOCKS AND BRAKES", "IN / OFF"],
+  ["IRS", "OFF"],
+  ["THRUST LEVERS", "OFF"],
+  ["EMER LTS SWITCH", "OFF"],
+  ["WSHLD SWITCH", "OFF"],
+  ["AFT CARGO SWITCH", "OFF"],
+  ["HYDRAULIC PUMPS", "OFF"],
+  ["EXTERNAL LTS SWITCHES", "OFF"],
+  ["APU START / STOP", "OFF"],
+  ["APU PWR FUEL", "OFF"],
+  ["DC SERVICE SWITCH", "OFF"],
+  ["BATTERY MASTER SWITCH", "OFF"],
+  ["DOME LIGHT SWITCH", "OFF"],
+  ["BOARDING LIGHTS", "OFF"],
+]

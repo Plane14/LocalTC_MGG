@@ -1,0 +1,169 @@
+# X-Plane 12 Robinson R22 Beta II manual checklists (x-plane.com/support/manuals/), mapped onto the standard names.
+[set]
+name = "Robinson R22"
+source = "flightchecklist.app/xplane12/robinson-r22-xp"
+match = ["r22", "robinson r22", "robinson-r22", "r22 beta", "r22-beta"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["KINDS OF OPERATION", "VFR DAY OR NIGHT CONFIRMED"],
+  ["WEATHER AND SURFACE WIND", "CHECKED"],
+  ["CARBURETOR ICING RISK", "ASSESSED"],
+  ["NOTAMS / AIRSPACE", "REVIEWED"],
+  ["DENSITY ALTITUDE AND HOVER PERFORMANCE", "CHECKED"],
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  ["SEATING", "SOLO FROM RIGHT SEAT"],
+  ["FUEL PLANNING", "CALCULATED"],
+  ["DISPATCH EQUIPMENT", "OPERATIONAL"],
+  ["GNS 530 FLIGHT PLAN", "PREPARED"],
+  ["MASTER BATTERY", "ON"],
+  ["OIL AND ALT WARNING LIGHTS", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["TAIL ROTOR", "CHECK BLADES MOVE WITH YAW INPUT"],
+  ["MAIN ROTOR", "CHECK BLADES MOVE WITH PITCH AND ROLL INPUTS"],
+  ["LANDING LIGHTS", "CHECK"],
+  ["MASTER BATTERY", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["DOORS", "CLOSED AND LATCHED"],
+  ["SEAT BELTS", "FASTENED"],
+  ["FUEL SHUT-OFF", "ON"],
+  ["CYCLIC/COLLECTIVE FRICTION", "OFF"],
+  ["CYCLIC, COLLECTIVE, PEDALS", "FULL TRAVEL FREE"],
+  ["THROTTLE", "IDLE"],
+  ["COLLECTIVE", "FULL DOWN, FRICTION ON"],
+  ["CYCLIC AND PEDALS", "NEUTRAL, CYCLIC FRICTION ON"],
+  ["GOVERNOR", "OFF"],
+  ["CARB HEAT", "OFF"],
+  ["MIXTURE", "FULL RICH (DOWN)"],
+  ["LANDING LIGHTS", "OFF"],
+  ["CLUTCH", "DISENGAGED"],
+  ["ALTIMETER", "SET"],
+  ["ROTOR BRAKE", "DISENGAGED (SEATED)"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["MASTER BATTERY", "ON"],
+  ["THROTTLE", "CLOSED"],
+  ["STROBE", "ON"],
+  ["AREA", "CLEAR"],
+  ["STARTER KEY", "START, THEN BOTH"],
+  ["STARTER ON LIGHT", "OUT"],
+  ["ENGINE RPM", "SET 50 TO 60%"],
+  ["CLUTCH", "ENGAGED"],
+  ["ALTERNATOR", "ON"],
+  ["OIL PRESSURE", "CHECK"],
+  ["TRANSPONDER", "STBY"],
+  ["CLUTCH LIGHT", "WAIT FOR LIGHT OUT"],
+  ["WARM-UP RPM", "70 TO 75%"],
+  ["ENGINE GAGES", "GREEN"],
+  ["MAGNETOS", "LEFT CHECK, RIGHT CHECK, SET BOTH"],
+  ["CARB HEAT", "CHECK CAT RISE/DROP, SET AS REQUIRED"],
+  ["SPRAG CLUTCH CHECK", "NEEDLES SPLIT"],
+  ["LIMIT MAP CHART", "CHECK"],
+  ["CYCLIC AND COLLECTIVE FRICTION", "OFF"],
+  ["GOVERNOR", "ON"],
+  ["WARNING LIGHTS", "OUT"],
+  ["LOW RPM WARNING", "CHECK HORN / LIGHT AT 97%"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["DOORS, GOVERNOR, RPM", "LATCHED, ON, 102 TO 104%"],
+  ["RT TRIM", "OFF"],
+  ["AREA", "CLEAR"],
+  ["COLLECTIVE", "RAISE SLOWLY UNTIL LIGHT ON SKIDS"],
+  ["HOVER", "LIFT GENTLY INTO HOVER"],
+  ["GAGES AND CARB HEAT", "GREEN, ADJUST CARB HEAT IF REQUIRED"],
+  ["ACCELERATE TO CLIMB SPEED", "LOWER NOSE, 60 KIAS"],
+  ["TRANSPONDER", "ALT"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CARB HEAT", "ADJUST AS REQUIRED"],
+  ["ROTOR RPM", "NEAR TOP OF GREEN ARC"],
+  ["MANIFOLD PRESSURE", "SET WITH COLLECTIVE"],
+  ["AIRSPEED", "WITHIN VNE"],
+  ["RT TRIM KNOB", "PULL"],
+  ["GAGES AND WARNING LIGHTS", "GREEN, LIGHTS OUT"],
+  ["MIXTURE", "DO NOT LEAN"],
+  ["TURBULENCE", "60 TO 70 KIAS"],
+  ["CYCLIC INPUTS", "NO LOW-G PUSHOVERS"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["POWER", "REDUCE WITH COLLECTIVE"],
+  ["CARB HEAT", "FULL BELOW 18 IN. MAP"],
+  ["RT TRIM", "OFF"],
+  ["FINAL APPROACH", "INTO WIND, 60 KIAS"],
+  ["AIRSPEED AND ALTITUDE", "REDUCE SMOOTHLY TO HOVER"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["COLLECTIVE", "LOWER GRADUALLY UNTIL GROUND CONTACT"],
+  ["COLLECTIVE", "FULL DOWN AFTER CONTACT"],
+  ["TRANSPONDER", "STBY"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["COLLECTIVE", "DOWN, FRICTION ON"],
+  ["ENGINE RPM", "70 TO 75%"],
+  ["CYCLIC FRICTION", "ON"],
+  ["GOVERNOR", "OFF"],
+  ["THROTTLE", "CLOSED"],
+  ["CLUTCH", "DISENGAGED"],
+  ["MIXTURE", "IDLE CUT-OFF"],
+  ["ROTOR BRAKE", "ENGAGED (UNTIL ROTOR STATIONARY)"],
+  ["CLUTCH LIGHT", "EXTINGUISHES"],
+  ["NAV LIGHTS", "OFF"],
+  ["STROBE", "OFF"],
+  ["ALTERNATOR", "OFF"],
+  ["STARTER KEY", "OFF"],
+  ["MASTER BATTERY", "OFF"],
+  ["ELECTRICAL SWITCHES", "NAV LIGHTS OFF, STROBE OFF, ALTERNATOR OFF"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ENGINE RUNNING AND MAGNETOS", "BOTH, STARTER DISENGAGED"],
+  ["CLUTCH", "ENGAGED"],
+  ["ALTERNATOR", "ON"],
+  ["OIL PRESSURE", "CHECK"],
+  ["ENGINE GAUGES", "GREEN"],
+  ["MAGNETOS", "LEFT ONLY CHECK, RIGHT ONLY CHECK, SET BOTH"],
+  ["GOVERNOR", "ON"],
+]

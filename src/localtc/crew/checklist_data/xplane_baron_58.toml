@@ -1,0 +1,240 @@
+# X-Plane 12 Beechcraft Baron 58 manual checklists (x-plane.com/support/manuals/), mapped onto the standard names.
+[set]
+name = "B58 Baron"
+source = "flightchecklist.app/xplane12/baron-58-xp"
+match = ["beechcraft baron", "beechcraft-baron", "baron 58", "baron-58", "baron58", "be58", "b58 baron", "b58-baron"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  ["TAXI FUEL", "CALCULATED"],
+  ["TRIP FUEL", "CALCULATED"],
+  ["CONTINGENCY, ALTERNATE & RESERVE FUEL", "CALCULATED"],
+  ["MINIMUM TAKEOFF FUEL", "CHECK"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF PERFORMANCE", "CALCULATED"],
+  ["LANDING GEAR LEVER", "DOWN"],
+  ["PARKING BRAKE", "ON"],
+  ["MASTER BATTERY SWITCH", "ON"],
+  ["LANDING LIGHTS", "ON"],
+  ["TAXI LIGHTS", "ON"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["BEACON", "ON"],
+  ["STROBES", "ON"],
+  ["FLAPS", "DN (EXTENDED FULL)"],
+  ["AILERONS", "CHECK MOVEMENT"],
+  ["ELEVATORS", "CHECK MOVEMENT"],
+  ["RUDDER", "CHECK MOVEMENT"],
+  ["FLAPS", "CHECK EXTENDED"],
+  ["STROBE LIGHTS", "CHECK OPERATING"],
+  ["BEACON LIGHTS", "CHECK OPERATING"],
+  ["NAVIGATION LIGHTS", "CHECK OPERATING"],
+  ["TAXI LIGHT", "CHECK OPERATING"],
+  ["LANDING LIGHTS", "CHECK OPERATING"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["EXTERIOR INSPECTION", "COMPLETED"],
+  ["PARKING BRAKE", "ON"],
+  ["POWER LEVERS", "SLIGHTLY FORWARD"],
+  ["PROPELLER LEVERS", "FULL FORWARD"],
+  ["MIXTURE LEVERS", "FULL FORWARD"],
+  ["ALL SWITCHES", "OFF"],
+  ["BATTERY SWITCH", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["ANNUNCIATOR PANEL WARNING LIGHTS", "CHECK"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["MASTER BATTERY SWITCH", "CHECK ON"],
+  ["AVIONICS MASTER SWITCH", "OFF"],
+  ["LEFT ALTERNATOR SWITCH", "ON"],
+  ["LEFT MAGNETO SWITCH", "START"],
+  ["LEFT POWER LEVER", "IDLE (FULL BACK)"],
+  ["LEFT MAGNETO SWITCH", "CHECK BOTH"],
+  ["RIGHT ALTERNATOR SWITCH", "ON"],
+  ["RIGHT MAGNETO SWITCH", "START"],
+  ["RIGHT POWER LEVER", "IDLE (FULL BACK)"],
+  ["RIGHT MAGNETO SWITCH", "CHECK BOTH"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["AVIONICS MASTER SWITCH", "ON"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["RADIOS", "AS REQUIRED"],
+  ["GNS 530 FLIGHT PLAN", "LOADED"],
+  ["TRANSPONDER", "ON AND SET"],
+  ["OIL PRESSURE", "CHECK"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["MIXTURE LEVERS", "CHECK FULL FORWARD"],
+  ["PROP LEVERS", "CHECK FULL FORWARD"],
+  ["LEFT THROTTLE LEVER", "ADVANCE (2,000 RPM)"],
+  ["LEFT MAGNETO SWITCH", "RIGHT"],
+  ["LEFT ENGINE RPM DROP", "CHECK OK"],
+  ["LEFT MAGNETO SWITCH", "LEFT"],
+  ["LEFT MAGNETO SWITCH", "SET BOTH"],
+  ["RIGHT MAGNETO SWITCH", "RIGHT"],
+  ["RIGHT ENGINE RPM DROP", "CHECK OK"],
+  ["RIGHT MAGNETO SWITCH", "LEFT"],
+  ["RIGHT MAGNETO SWITCH", "SET BOTH"],
+  ["LEFT PROP LEVER", "RETARD 50%"],
+  ["LEFT ENGINE RPM", "CHECK DROPS"],
+  ["LEFT PROP LEVER", "FULL FORWARD"],
+  ["RIGHT PROP LEVER", "RETARD 50%"],
+  ["RIGHT ENGINE RPM", "CHECK DROPS"],
+  ["RIGHT PROP LEVER", "FULL FORWARD"],
+  ["ELEVATOR TRIM", "SET TAKEOFF"],
+  ["FLAPS", "RETRACTED (APPROACH FOR SHORT FIELD)"],
+  ["FLIGHT CONTROLS", "CHECK PROPER DIRECTION AND FREEDOM OF MOVEMENT"],
+  ["DOORS AND WINDOWS", "LOCKED"],
+  ["AUTOPILOT", "OFF"],
+  ["LEFT THROTTLE LEVER", "ADVANCE, TWO THOUSAND RPM"],
+  ["LEFT MAGNETO SWITCH, RIGHT THEN LEFT", "RPM DROP OK EACH SIDE, THEN BOTH"],
+  ["RIGHT MAGNETO SWITCH, RIGHT THEN LEFT", "RPM DROP OK EACH SIDE, THEN BOTH"],
+  ["FLAPS", "UP, OR APPROACH FOR SHORT FIELD"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["LIGHTS", "AS REQUIRED"],
+  ["PARKING BRAKE", "OFF"],
+  ["PROPELLER LEVERS", "CHECK FULL FORWARD"],
+  ["MIXTURE LEVERS", "CHECK FULL FORWARD"],
+  ["THROTTLES", "TAKEOFF POWER"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["ROTATE", "85 KNOTS"],
+  ["SPEED", "92 KNOTS FOR BEST ANGLE"],
+  ["SPEED", "105 KNOTS FOR BEST RATE"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["GEAR", "UP"],
+  ["FLAPS", "RETRACTED"],
+  ["CLIMB POWER", "SET"],
+  ["ENGINE INSTRUMENTS", "MONITOR"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["LANDING GEAR", "UP"],
+  ["AIRSPEED", "NINETY-TWO KNOTS BEST ANGLE, ONE ZERO FIVE BEST RATE"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE POWER", "SET"],
+  ["PROP LEVERS", "SET (2,200 RPM)"],
+  ["ENGINE INSTRUMENTS", "CHECKED"],
+  ["AUTOPILOT", "AS REQUIRED"],
+  ["PROP LEVERS", "SET, TWENTY-TWO HUNDRED RPM"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ALTIMETERS", "SET"],
+  ["DESCENT POWER", "SET"],
+  ["ENGINE INSTRUMENTS", "CHECKED"],
+  ["GNS 530 CDI", "VLOC FOR ILS"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLAPS", "AS REQUIRED"],
+  ["LANDING GEAR", "DOWN"],
+  ["LANDING LIGHTS", "ON"],
+  ["TAXI LIGHTS", "AS REQUIRED"],
+  ["PROP LEVERS", "FULL FORWARD"],
+  ["POWER", "AS REQUIRED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["LANDING & TAXI LIGHTS", "AS REQUIRED"],
+  ["FLAPS", "RETRACTED"],
+  ["TRANSPONDER", "OFF"],
+  ["LANDING AND TAXI LIGHTS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["AVIONICS MASTER SWITCH", "OFF"],
+  ["MIXTURE LEVERS", "CUT OFF (FULL BACK)"],
+  ["LEFT AND RIGHT MAGNETO SWITCHES", "OFF"],
+  ["LEFT AND RIGHT ALTERNATOR SWITCHES", "OFF"],
+  ["LIGHTS", "OFF"],
+  ["BATTERY SWITCH", "OFF"],
+  ["POWER LEVERS", "IDLE"],
+  ["ELECTRICAL SWITCHES AND LIGHTS", "OFF"],
+  ["MIXTURE LEVERS", "IDLE CUT-OFF"],
+  ["MAGNETO SWITCHES", "OFF"],
+  ["ALTERNATOR SWITCHES", "OFF"],
+]
+
+[[list]]
+id = "taxi"
+name = "Before taxi"
+phase = "taxi"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["AVIONICS MASTER SWITCH", "ON"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["RADIOS", "AS REQUIRED"],
+  ["TRANSPONDER", "ON AND SET"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Landing"
+phase = "approach"
+items = [
+  ["FLAPS", "AS REQUIRED"],
+  ["LANDING GEAR", "DOWN"],
+  ["LANDING LIGHTS", "ON"],
+  ["TAXI LIGHTS", "ON"],
+  ["PROP LEVERS", "FULL FORWARD"],
+  ["POWER", "AS REQUIRED"],
+]

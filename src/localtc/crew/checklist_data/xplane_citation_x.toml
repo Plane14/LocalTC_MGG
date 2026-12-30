@@ -1,0 +1,205 @@
+# X-Plane 12 Cessna Citation X manual checklists (x-plane.com/support/manuals/), mapped onto the standard names.
+[set]
+name = "Cessna Citation X"
+source = "flightchecklist.app/xplane12/citation-x-xp"
+match = ["cessna citation x", "cessna-citation x", "cessna citation-x", "cessna-citation-x"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  ["FUEL PLANNING", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF DATA", "REVIEWED"],
+  ["LANDING DATA", "REVIEWED"],
+  ["HYDRAULIC A AUX PUMP", "ON"],
+  ["AILERONS", "CHECK MOVEMENT"],
+  ["ELEVATORS", "CHECK MOVEMENT"],
+  ["RUDDER", "CHECK MOVEMENT"],
+  ["HYDRAULIC A AUX PUMP", "OFF"],
+  ["FPL PAGE", "SELECT"],
+  ["ORIGIN AIRPORT", "ENTER"],
+  ["DESTINATION AIRPORT", "ENTER"],
+  ["DEPARTURE RUNWAY", "SELECT"],
+  ["SID AND TRANSITION", "SELECT"],
+  ["DEPARTURE PROCEDURE", "ACTIVATE"],
+  ["EN-ROUTE WAYPOINTS AND AIRWAYS", "ENTER"],
+  ["FLIGHT PLAN", "SAVE (OPTIONAL)"],
+  ["FLIGHT PLAN", "CLOSE"],
+  ["PERF INIT", "SET"],
+  ["ARRIVAL", "SELECT AND ACTIVATE"],
+  ["DISCONTINUITIES", "CLEAR"],
+  ["FLIGHT PLAN REVIEW", "CHECK CDU AND MFD"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["CABIN DOOR", "CLOSED"],
+  ["PARKING BRAKE", "CHECK ON"],
+  ["BATT1 & BATT2", "ON"],
+  ["APU MASTER", "ON"],
+  ["APU START", "LIFT, WAIT, RELEASE"],
+  ["APU RPM", "WAIT FOR 100 %"],
+  ["APU GENERATOR", "ON"],
+  ["APU BLEED", "ON (CENTER POSITION)"],
+  ["AVIONICS", "ON"],
+  ["EICAS", "ON"],
+  ["EICAS MODE", "ELEC"],
+  ["THROTTLES", "IDLE"],
+  ["BATTERY ONE AND TWO", "ON"],
+  ["APU RPMS", "WAIT FOR ONE HUNDRED PERCENT"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["RIGHT ENGINE", "START"],
+  ["ITT TEMPERATURE", "MONITOR"],
+  ["LEFT ENGINE", "START"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["LH GENERATOR", "ON"],
+  ["RH GENERATOR", "ON"],
+  ["APU BLEED", "OFF"],
+  ["APU GENERATOR", "OFF"],
+  ["APU STOP", "DEPRESS, WAIT, RELEASE"],
+  ["APU MASTER", "OFF"],
+  ["LH CENTER WING XFER", "NORM"],
+  ["RH CENTER WING XFER", "NORM"],
+  ["SEATBELT SIGN", "ON"],
+  ["STABILIZER TRIM", "SET FOR TAKEOFF (-6.0 DEG)"],
+  ["FLAPS", "SET (5 DEG)"],
+  ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
+  ["TAXI LIGHTS", "ON"],
+  ["TRANSPONDER", "STANDBY"],
+  ["PARKING BRAKE", "OFF"],
+  ["LEFT-HAND GENERATOR", "ON"],
+  ["RIGHT-HAND GENERATOR", "ON"],
+  ["LEFT-HAND CENTER WING TRANSFER", "NORMAL"],
+  ["RIGHT-HAND CENTER WING TRANSFER", "NORMAL"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["FLAPS", "CHECK (5 DEG)"],
+  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "ON"],
+  ["TAXI LIGHTS", "OFF"],
+  ["TRANSPONDER", "ATC ON"],
+  ["FLAPS", "CHECK, FIVE DEGREES"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["LANDING GEAR", "UP"],
+  ["FLAPS", "RETRACTED"],
+  ["THROTTLES", "SET AS REQUIRED"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["SEATBELT SIGN", "OFF"],
+  ["LANDING LIGHTS", "OFF"],
+  ["ALTIMETER", "SET"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["SEATBELT SIGN", "ON"],
+  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "ON"],
+  ["FLAPS", "AS REQUIRED"],
+  ["LANDING GEAR", "DOWN, 3 GREEN"],
+  ["FLAPS FOR LANDING", "FULL"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["SPEEDBRAKES", "AS REQUIRED"],
+  ["FLAPS", "FULL"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["SPEEDBRAKES", "RETRACTED"],
+  ["TAXI LIGHTS", "ON"],
+  ["LANDING LIGHTS", "OFF"],
+  ["TRANSPONDER", "STANDBY"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["THROTTLES", "CUT-OFF"],
+  ["SEATBELT SIGN", "OFF"],
+  ["LH CENTER WING XFER", "OFF"],
+  ["RH CENTER WING XFER", "OFF"],
+  ["LH GENERATOR", "OFF"],
+  ["RH GENERATOR", "OFF"],
+  ["AVIONICS", "OFF"],
+  ["EICAS", "OFF"],
+  ["BATT1 & BATT2", "OFF"],
+  ["CABIN DOOR", "OPEN"],
+  ["LEFT AND RIGHT CENTER WING TRANSFER", "OFF"],
+  ["LEFT AND RIGHT GENERATORS", "OFF"],
+  ["BATTERY ONE AND TWO", "OFF"],
+]
+
+[[list]]
+id = "taxi"
+name = "Before taxi"
+phase = "taxi"
+items = [
+  ["SEATBELT SIGN", "ON"],
+  ["STABILIZER TRIM", "SET FOR TAKEOFF, MINUS SIX DEGREES"],
+  ["FLAPS", "SET, FIVE DEGREES"],
+  ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
+  ["TAXI LIGHTS", "ON"],
+  ["TRANSPONDER", "STANDBY"],
+  ["PARKING BRAKE", "OFF"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP"],
+  ["FLAPS", "RETRACTED"],
+  ["THROTTLES", "SET AS REQUIRED"],
+]

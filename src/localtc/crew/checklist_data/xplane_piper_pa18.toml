@@ -1,0 +1,188 @@
+# X-Plane 12 Piper PA-18 Super Cub manual checklists (x-plane.com/support/manuals/), mapped onto the standard names.
+[set]
+name = "Pa 18"
+source = "flightchecklist.app/xplane12/pa-18-super-cub-xp"
+match = ["pa 18", "pa-18", "pa18", "super cub", "super-cub"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  ["PASSENGER BRIEFING", "COMPLETED"],
+  ["IGNITION AND MASTER SWITCHES", "OFF"],
+  ["MIXTURE", "IDLE CUT-OFF"],
+  ["WINGS AND CONTROL SURFACES", "NO DAMAGE, ICE OR FROST"],
+  ["FUEL SUPPLY AND CAPS", "CHECKED / SECURED"],
+  ["AILERONS", "CHECK MOVEMENT"],
+  ["ELEVATORS", "CHECK MOVEMENT"],
+  ["RUDDER", "CHECK MOVEMENT"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["SEAT BELTS AND SHOULDER HARNESSES", "FASTENED"],
+  ["CABIN DOOR", "CLOSED (WINDOW OPTIONAL)"],
+  ["PARKING BRAKE", "CHECK ON"],
+  ["FUEL SELECTOR", "BOTH"],
+  ["MASTER (BATTERY)", "ON"],
+  ["MIXTURE", "FULL RICH"],
+  ["CARBURETOR HEAT", "OFF"],
+  ["THROTTLE", "IDLE"],
+  ["FUEL PRIMER", "3 CYCLES (COLD WEATHER ONLY)"],
+  ["PRIMER", "LOCKED"],
+  ["MAGNETOS", "BOTH"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["STARTER BUTTON", "PUSH (PUSH AND RELEASE TO START)"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["OIL PRESSURE", "CHECK (WITHIN GREEN ARC)"],
+  ["AMMETER", "CHECK (CHARGING)"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["AVIONICS", "ON"],
+  ["TRANSPONDER", "STANDBY"],
+  ["ENGINE WARM-UP", "800-1000 RPM"],
+  ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
+  ["DIRECTIONAL GYRO", "SET (FROM MAGNETIC COMPASS)"],
+  ["COM / NAV FREQUENCIES", "SET"],
+  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "OFF"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["OIL TEMP & PRESSURE", "CHECK"],
+  ["THROTTLE", "1800 RPM"],
+  ["MAGNETOS", "TEST (RPM DROP)"],
+  ["CARBURETOR HEAT", "TEST (RPM DROP)"],
+  ["AMMETER", "CHECK"],
+  ["THROTTLE", "IDLE"],
+  ["PARKING BRAKE", "OFF"],
+  ["OIL TEMPERATURE AND PRESSURE", "CHECK"],
+  ["THROTTLE", "EIGHTEEN HUNDRED RPM"],
+  ["CABIN DOOR AND WINDOW", "CHECK CLOSED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["CABIN DOOR", "CHECK CLOSED"],
+  ["WINDOW", "CLOSED"],
+  ["FUEL SELECTOR", "CHECK BOTH"],
+  ["MIXTURE", "CHECK FULL RICH"],
+  ["CARBURETOR HEAT", "CHECK OFF"],
+  ["ELEVATOR TRIM", "SET"],
+  ["FLAPS", "SET (ONE NOTCH)"],
+  ["ALTIMETER", "SET"],
+  ["MAGNETOS", "BOTH"],
+  ["THROTTLE", "TAKEOFF POWER"],
+  ["ROTATE", "40 KIAS (X-PLANE MANUAL)"],
+  ["FLAPS", "RETRACTED"],
+  ["CLIMB AIRSPEED", "75 MPH (BEST RATE)"],
+  ["THROTTLE", "SET AS REQUIRED"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE POWER", "2400-2450 RPM"],
+  ["MIXTURE", "LEAN AS REQUIRED"],
+  ["ALTIMETER", "SET"],
+  ["DIRECTIONAL GYRO", "RESET (FROM MAGNETIC COMPASS)"],
+  ["CARBURETOR HEAT", "OFF (CHECK PERIODICALLY)"],
+  ["ENGINE GAUGES", "MONITOR"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["ALTIMETER", "SET"],
+  ["FUEL SELECTOR", "CHECK BOTH"],
+  ["CARBURETOR HEAT", "AS REQUIRED"],
+  ["MIXTURE", "FULL RICH"],
+  ["ELEVATOR TRIM", "SET FOR 70 MPH GLIDE"],
+  ["FLAPS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLAPS", "FULL"],
+  ["LANDING ROLL", "DIRECTIONAL CONTROL WITH TAIL WHEEL"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["CARBURETOR HEAT", "OFF"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["THROTTLE", "IDLE"],
+  ["PARKING BRAKE", "ON"],
+  ["TRANSPONDER", "OFF"],
+  ["MAGNETO GROUNDING", "CHECK"],
+  ["MIXTURE", "CUT OFF"],
+  ["MAGNETOS", "OFF"],
+  ["FUEL SELECTOR", "OFF"],
+  ["AVIONICS", "OFF"],
+  ["MASTER (BATTERY)", "OFF"],
+]
+
+[[list]]
+id = "taxi"
+name = "Before taxi"
+phase = "taxi"
+items = [
+  ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
+  ["DIRECTIONAL GYRO", "SET FROM MAGNETIC COMPASS"],
+  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "OFF"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["THROTTLE", "SET AS REQUIRED"],
+]

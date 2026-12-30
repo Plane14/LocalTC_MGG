@@ -1,0 +1,176 @@
+# FlightChecklist.app normal procedures, converted to MeridianATC type cards.
+[set]
+name = "Aerostar 600"
+source = "flightchecklist.app/msfs/a2a-aerostar-600"
+match = ["aerostar 600", "aerostar-600", "a2a aerostar", "a2a-aerostar", "pa 60", "pa-60", "pa60"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  ["FUEL PLANNING", "VERIFIED"],
+  ["OIL QUANTITY", "CHECK"],
+  ["FLIGHT CONDITIONS", "WITHIN LIMITS"],
+  ["BATTERY MASTER", "ON"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT", "COMPLETE"],
+  ["PASSENGERS", "BRIEFED"],
+  ["SEAT BELTS", "SECURED"],
+  ["CABIN DOOR", "CLOSED & LOCKED"],
+  ["BATTERY / IGNITION", "OFF"],
+  ["LANDING GEAR HANDLE", "DOWN"],
+  ["GEAR", "DOWN"],
+  ["FLAPS", "UP"],
+  ["BRAKES", "TEST FOR FIRM"],
+  ["PARKING BRAKE", "SET"],
+  ["SWITCHES", "ALL OFF"],
+  ["ELEVATOR & RUDDER TRIM", "NEUTRAL"],
+  ["HYDRAULIC SHUTOFF", "OPEN"],
+  ["FUEL", "CHECK"],
+  ["CIRCUIT BREAKERS", "IN"],
+  ["ALTIMETER & CLOCK", "SET"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["START RIGHT ENGINE FIRST", "FIRST"],
+  ["PROP", "FULL FORWARD"],
+  ["MIXTURE", "IDLE CUTOFF"],
+  ["BATTERY", "ON"],
+  ["FUEL SELECTORS", "CYCLE & LISTEN"],
+  ["RIGHT FUEL BOOST", "ON"],
+  ["RIGHT MIXTURE", "FULL, THEN OFF"],
+  ["RIGHT STARTER", "ENGAGE"],
+  ["AS ENGINE FIRES", "MIXTURE FULL RICH"],
+  ["RIGHT FUEL BOOST", "OFF"],
+  ["GYRO PRESSURE", "CHECK"],
+  ["RIGHT ALTERNATOR SWITCH", "ON"],
+  ["LEFT ENGINE", "REPEAT"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["WARM UP", "1,000 RPM"],
+  ["PROP", "FULL FORWARD"],
+  ["THROTTLE", "1,500 RPM"],
+  ["ALTERNATOR", "CHECK FOR 28 VOLTS"],
+  ["THROTTLE", "SET FOR 2,100 RPM"],
+  ["PROP", "CYCLE"],
+  ["MAGNETOS", "CHECK"],
+  ["GYRO PRESSURE", "CHECK"],
+  ["CABIN DOOR", "CLOSED & LOCKED"],
+  ["CONTROLS", "FREE"],
+  ["MIXTURE", "FULL FORWARD"],
+  ["FUEL SELECTORS", "ON"],
+  ["BOOST PUMPS", "ON"],
+  ["INSTRUMENTS", "CHECK"],
+  ["RADIOS", "SET"],
+  ["FLAPS", "0-20 DEG"],
+  ["TRIM", "SET"],
+  ["PITOT HEAT", "AS DESIRED"],
+  ["PARKING BRAKE", "RELEASED"],
+  ["THROTTLE", "FULL FORWARD"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["WHEELS", "BRAKE"],
+  ["GEAR", "UP"],
+  ["FLAPS", "UP"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["MAXIMUM CLIMB", "122 KT"],
+  ["FUEL PUMP", "OFF AT 1,000 FT AGL"],
+  ["POWER", "24 IN MP & 2,400 RPM"],
+  ["TRIM", "CLIMB SPEED 122-160 KT"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["POWER", "SET"],
+  ["MIXTURES", "SET AS DESIRED"],
+  ["FUEL QUANTITY", "MONITOR"],
+  ["FUEL PUMP", "VERIFY OFF"],
+  ["ENGINE GAUGES", "CHECK"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["AUTOPILOT MASTER", "OFF"],
+  ["BOOST PUMPS", "ON"],
+  ["MIXTURE", "FULL RICH"],
+  ["FUEL SELECTOR", "ON"],
+  ["FLAPS", "20 DEG BELOW 175 KT"],
+  ["GEAR", "DOWN BELOW 157 KT"],
+  ["GEAR LIGHTS", "ON (3 GREEN)"],
+  ["HYDRAULIC PRESSURE", "CHECK"],
+  ["AIRSPEED", "140 KT"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLAPS", "FULL DOWN"],
+  ["POWER", "REDUCE"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["PROP", "FULL FORWARD"],
+  ["FLAPS", "UP"],
+  ["BOOST PUMPS", "OFF"],
+  ["TRIM TABS", "NEUTRAL"],
+  ["CABIN HEATER", "OFF"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["IDLE", "ENGINE COOLDOWN"],
+  ["RADIOS & LIGHTS", "OFF"],
+  ["MIXTURE", "IDLE CUTOFF"],
+  ["MAGNETOS", "OFF"],
+  ["FUEL SELECTOR", "OFF"],
+  ["ALTERNATOR", "OFF"],
+  ["BATTERY", "OFF"],
+  ["AVIONICS", "OFF"],
+  ["MIXTURES", "IDLE CUT-OFF"],
+  ["ALTERNATORS", "OFF"],
+  ["BATTERY MASTER", "OFF"],
+]

@@ -1,0 +1,222 @@
+# X-Plane 12 Cirrus SR22 manual checklists (x-plane.com/support/manuals/), mapped onto the standard names.
+[set]
+name = "Cirrus Sr22"
+source = "flightchecklist.app/xplane12/cirrus-sr22-xp"
+match = ["cirrus sr22", "cirrus-sr22", "sr22"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  ["PASSENGER BRIEFING", "COMPLETED"],
+  ["AILERONS", "CHECK MOVEMENT"],
+  ["ELEVATORS", "CHECK MOVEMENT"],
+  ["RUDDER", "CHECK MOVEMENT"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["WEIGHT AND BALANCE", "VERIFY WITHIN LIMITS"],
+  ["SEATS, SEAT BELTS AND HARNESSES", "ADJUST & SECURE"],
+  ["CABIN DOOR", "CLOSED"],
+  ["PARKING BRAKE", "SET"],
+  ["MIXTURE", "FULL RICH"],
+  ["THROTTLE", "IDLE"],
+  ["FUEL SELECTOR", "LEFT OR RIGHT TANK"],
+  ["BATTERY 1", "ON"],
+  ["BATTERY 2", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["STROBES", "ON"],
+  ["PROPELLER AREA", "CLEAR"],
+  ["THROTTLE", "OPEN 1/4 INCH"],
+  ["BATTERY ONE AND TWO", "ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["STARTER KEY", "START (RELEASE WHEN THE ENGINE STARTS)"],
+  ["THROTTLE", "RETARD TO 1000 RPM"],
+  ["OIL PRESSURE", "CHECK"],
+  ["ENGINE", "START"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ALTERNATOR 1", "ON"],
+  ["ALTERNATOR 2", "ON"],
+  ["AVIONICS", "ON"],
+  ["ENGINE PARAMETERS", "MONITOR"],
+  ["AMP METER / INDICATION", "CHECK"],
+  ["ELEVATOR TRIM", "TAKEOFF"],
+  ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
+  ["FLAPS", "UP (0%)"],
+  ["RADIOS / AVIONICS", "AS REQUIRED"],
+  ["NAV LIGHTS", "ON"],
+  ["LANDING LIGHTS", "ON"],
+  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "OFF"],
+  ["BRAKES", "CHECK"],
+  ["HSI ORIENTATION AND ATTITUDE", "CHECK"],
+  ["ALTERNATOR ONE AND TWO", "ON"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["DOORS", "LATCHED"],
+  ["SEAT BELTS AND SHOULDER HARNESS", "SECURE"],
+  ["FUEL QUANTITY", "CONFIRM"],
+  ["FUEL SELECTOR", "FULLEST TANK"],
+  ["MIXTURE", "FULL RICH"],
+  ["FLAPS", "SET (50%)"],
+  ["AUTOPILOT", "CHECK"],
+  ["NAVIGATION RADIOS / GPS", "SET FOR TAKEOFF"],
+  ["THROTTLE", "1700 RPM"],
+  ["ALTERNATORS", "CHECK"],
+  ["MAGNETOS", "CHECK LEFT AND RIGHT"],
+  ["ENGINE PARAMETERS", "CHECK"],
+  ["THROTTLE", "1000 RPM"],
+  ["ALTIMETER", "SET"],
+  ["PITOT HEAT", "AS REQUIRED"],
+  ["TRIM", "SET TAKEOFF"],
+  ["AUTOPILOT", "DISCONNECT"],
+  ["TRANSPONDER", "ALT"],
+  ["FLAPS", "SET, FIFTY PERCENT"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["BRAKES", "RELEASE (STEER WITH RUDDER ONLY)"],
+  ["THROTTLE", "FULL FORWARD"],
+  ["ENGINE PARAMETERS", "CHECK"],
+  ["ELEVATOR CONTROL", "ROTATE AT 80-83 KIAS"],
+  ["FLAPS", "RETRACTED"],
+  ["THROTTLE", "SET AS REQUIRED"],
+  ["AIRSPEED", "120 KIAS"],
+  ["CYLINDER HEAD TEMPERATURES", "MONITOR"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["LANDING LIGHTS", "OFF"],
+  ["SUPPLEMENTAL OXYGEN", "AS REQUIRED"],
+  ["THROTTLE", "REDUCE TO 30.5 IN.HG OR LESS"],
+  ["MIXTURE", "LEAN AS REQUIRED"],
+  ["FUEL FLOW AND BALANCE", "MONITOR"],
+  ["ALTIMETER", "SET"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["FUEL SYSTEM", "CHECK"],
+  ["THROTTLE", "AS REQUIRED"],
+  ["MIXTURE", "AS REQUIRED"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "ON"],
+  ["SEAT BELT AND SHOULDER HARNESS", "SECURE"],
+  ["MIXTURE", "FULL RICH"],
+  ["FLAPS", "AS REQUIRED"],
+  ["AUTOPILOT", "AS REQUIRED"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLAPS", "SET (100%)"],
+  ["AIRSPEED", "80-85 KIAS"],
+  ["THROTTLE", "AS REQUIRED"],
+  ["BRAKES", "AS REQUIRED (AFTER TOUCHDOWN)"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["THROTTLE", "1000 RPM"],
+  ["MIXTURE", "LEAN FOR MAXIMUM IDLE RPM"],
+  ["FLAPS", "RETRACTED"],
+  ["TRANSPONDER", "ON"],
+  ["PITOT HEAT", "OFF"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["THROTTLE", "IDLE"],
+  ["PARKING BRAKE", "ON"],
+  ["IGNITION SWITCH", "CYCLE"],
+  ["MIXTURE", "CUT OFF"],
+  ["IGNITION SWITCH", "OFF"],
+  ["FUEL SELECTOR", "OFF"],
+  ["TRANSPONDER", "STBY"],
+  ["ALTERNATOR 2", "OFF"],
+  ["ALTERNATOR 1", "OFF"],
+  ["AVIONICS", "OFF"],
+  ["BATTERY 2", "OFF"],
+  ["BATTERY 1", "OFF"],
+  ["MAGNETOS", "OFF"],
+  ["TRANSPONDER", "STANDBY"],
+  ["ALTERNATOR TWO, THEN ALTERNATOR ONE", "OFF"],
+  ["STROBES", "OFF"],
+  ["BATTERY TWO, THEN BATTERY ONE", "OFF"],
+]
+
+[[list]]
+id = "taxi"
+name = "Before taxi"
+phase = "taxi"
+items = [
+  ["ELEVATOR TRIM", "TAKEOFF"],
+  ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
+  ["NAV LIGHTS", "ON"],
+  ["LANDING LIGHTS", "ON"],
+  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "OFF"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["THROTTLE", "SET AS REQUIRED"],
+]

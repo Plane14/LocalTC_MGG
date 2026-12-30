@@ -1,0 +1,68 @@
+# X-Plane 12 BETA Technologies ALIA-250 electric CTOL/VTOL powered-lift checklists.
+[set]
+name = "Alia 250"
+source = "X-Plane 12 ALIA-250 operating guide"
+match = ["alia", "a250", "alia 250", "alia-250", "beta alia", "beta-alia"]
+
+[[list]]
+id = "preflight"
+name = "{'en': 'preflight', 'fr': 'prévol'}"
+phase = "cockpit_prep"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["BATTERY AND HV PACKS", "ON, BALANCED"],
+]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+phase = "before_start"
+items = [
+  ["ANTI-COLLISION BEACON", "ON"],
+  ["AVIONICS", "ON"],
+]
+
+[[list]]
+id = "after_start"
+name = "{'en': 'after start', 'fr': 'après démarrage'}"
+phase = "after_start"
+items = [
+  ["LIFT AND PUSHER MOTORS", "ARMED AND IDLE"],
+  ["ALTIMETER", "SET"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+phase = "line_up"
+items = [
+  ["STROBES AND LANDING LIGHT", "ON"],
+  ["TRANSPONDER", "ALT"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "{'en': 'after takeoff', 'fr': 'après décollage'}"
+phase = "after_takeoff"
+items = [
+  ["LIFT ROTORS", "STOWED IN PUSHER CRUISE"],
+]
+
+[[list]]
+id = "before_landing"
+name = "{'en': 'before landing', 'fr': 'avant atterrissage'}"
+phase = "approach"
+items = [
+  ["LIFT ROTORS", "TRANSITIONED, GREEN"],
+  ["LANDING LIGHT", "ON"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["AVIONICS", "OFF"],
+  ["BATTERY", "OFF"],
+]

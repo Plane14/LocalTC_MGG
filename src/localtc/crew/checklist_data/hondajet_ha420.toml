@@ -1,0 +1,248 @@
+# Converted from StormATC data/flightchecklists/hondajet-ha420.json (Honda HA-420 HondaJet (FlightFX)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Hondajet Ha420"
+source = "flightchecklist.app/msfs/hondajet-ha420"
+match = ["420", "flightfx", "ha420", "honda", "hondajet", "hondajet ha420", "hondajet-ha420"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FLIGHT PLAN", "PREPARED"],
+  ["FUEL PLANNING", "BLOCK FUEL CALCULATED"],
+  ["WEIGHT AND BALANCE", "PLANNED"],
+  ["TAKEOFF PERFORMANCE", "V1, VR, V2 AND VFTO PLANNED"],
+  ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  ["SINGLE-PILOT CONSIDERATIONS", "BRIEFED"],
+  ["AIRCRAFT DOCUMENTS", "ON BOARD"],
+  ["CHOCKS AND GROUND LOCKS", "CHECK - REMOVE BEFORE TAXI"],
+  ["STATIC ELEMENTS AND COVERS", "REMOVED"],
+  ["NATURAL LAMINAR FLOW NOSE", "CHECK CLEAN AND UNDAMAGED"],
+  ["NOSE GEAR AND TYRES", "CHECK STRUT, TYRE, DOORS"],
+  ["MAIN GEAR, TYRES AND BRAKES", "CHECK CONDITION"],
+  ["OVER-WING ENGINE PYLONS", "CHECK CONDITION"],
+  ["ENGINE INLETS AND FAN BLADES", "CLEAR AND UNDAMAGED"],
+  ["ENGINE EXHAUST", "CHECK CONDITION"],
+  ["WINGS AND CONTROL SURFACES", "CHECK - NO ICE OR CONTAMINATION"],
+  ["FUEL CAPS AND VENTS", "SECURE"],
+  ["STATIC PORTS AND PROBES", "CLEAR - COVERS REMOVED"],
+  ["TAIL AND CONTROL SURFACES", "CHECK CONDITION"],
+  ["CABIN AND CARGO DOORS", "CHECK CONDITION"],
+  ["BATTERY", "PRESS TO CONNECT POWER"],
+  ["G3000 BOOT SEQUENCE", "ALLOW TO COMPLETE"],
+  ["MFD SPLASH SCREEN", "DISMISS"],
+  ["GPU", "ENABLE IN SIM OPTIONS"],
+  ["EXTERNAL POWER BUTTON", "PRESS WHEN AVAIL - CHECK ON"],
+  ["SIM OPTIONS", "SET"],
+  ["LOAD MANAGER", "PASSENGERS AND CARGO SET"],
+  ["FUEL LOAD", "SET"],
+  ["INITIALIZATION PAGE", "OPEN"],
+  ["SYSTEM TESTS", "PREFLIGHT"],
+  ["WEIGHT AND FUEL", "ENTERED"],
+  ["V-SPEEDS (V1, VR, V2, VFTO)", "ENTERED AND ALL ON"],
+  ["INITIALIZATION", "ACCEPT"],
+  ["FLIGHT PLAN", "ORIGIN AND DESTINATION ENTERED"],
+  ["DEPARTURE PROCEDURE", "SELECTED AND LOADED"],
+  ["ENROUTE WAYPOINTS AND AIRWAYS", "ENTERED"],
+  ["HEADING BUG", "SET WITH THE HDG SEL KNOB"],
+  ["ALTITUDE PRESELECTOR", "SET WITH THE ALT SEL KNOB"],
+  ["SPEED BUG", "SET"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["WEIGHT, FUEL AND PERFORMANCE", "CHECK"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["DOORS", "CLOSED"],
+  ["CAS MESSAGES", "REVIEW"],
+  ["ELECTRICAL VOLTS", "CHECK ABOVE 23.5 VOLTS"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["RIGHT ENGINE START BUTTON", "PRESS - CHECK GREEN"],
+  ["RIGHT THROTTLE LEVER", "CUT OFF TO IDLE DETENT"],
+  ["EIS", "MONITOR DURING START"],
+  ["RIGHT ENGINE", "STABILISED"],
+  ["LEFT ENGINE", "REPEAT THE SEQUENCE"],
+  ["GENERATORS", "CONFIRM ONLINE"],
+  ["FLIGHT CONTROLS", "CHECK VISUALLY"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["TRANSPONDER CODE", "ENTER AND CONFIRM AUTO MODE"],
+  ["FLIGHT ID", "CHECK ON THE PFD"],
+  ["NAVIGATION SOURCE", "FMS"],
+  ["ALTIMETERS", "SET"],
+  ["FLAPS", "SET FOR TAKEOFF - VERIFY ON THE EIS"],
+  ["SPEEDBRAKE", "EXT - VERIFY ON THE EIS"],
+  ["SPEEDBRAKE", "RET - VERIFY ON THE EIS"],
+  ["CABIN SIGNS", "AS REQUIRED"],
+  ["PARKING BRAKE", "RELEASE"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["THROTTLES", "ADVANCE, THEN APPLY BRAKES"],
+  ["NOSE WHEEL STEERING", "CHECK ON AND WORKING"],
+  ["FLIGHT INSTRUMENTS", "CHECK"],
+  ["EXTERIOR LIGHTS", "NORM"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["FLAPS", "SET TO / APPR"],
+  ["TRIMS", "SET - TRIANGLES GREEN"],
+  ["SPEEDBRAKE", "RET"],
+  ["CAS MESSAGES", "REVIEW"],
+  ["NAVIGATION", "FMS SET"],
+  ["FLIGHT GUIDANCE", "TO / GA"],
+  ["TOLD DATA", "CONFIRMED"],
+  ["TAKEOFF BRIEFING", "COMPLETE"],
+  ["ICE PROTECTION", "AS REQUIRED"],
+  ["WEATHER RADAR", "AS REQUIRED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["TOE BRAKES", "PUSH IN"],
+  ["THROTTLES", "T/O DETENT"],
+  ["BRAKES", "RELEASE"],
+  ["ENGINE PARAMETERS", "WATCH DURING THE ACCELERATION RUN"],
+  ["ROTATE", "AT VR"],
+  ["LANDING GEAR", "UP"],
+  ["YAW DAMPER", "VERIFY ENGAGED"],
+  ["FLAPS", "UP WHEN CLEAR OF OBSTACLES"],
+  ["THRUST LEVERS", "MCT DETENT"],
+  ["AUTOTHROTTLE", "AS DESIRED"],
+  ["LANDING GEAR", "CONFIRMED UP"],
+  ["YAW DAMPER", "ENGAGED"],
+  ["THRUST LEVERS", "MCT"],
+  ["FLIGHT GUIDANCE", "FMS / FLC MODES, AP GREEN"],
+  ["ICE PROTECTION", "OFF"],
+  ["CABIN SIGNS", "AS REQUIRED"],
+  ["PRESSURIZATION AND CABIN ALTITUDE", "MONITOR"],
+  ["ALTIMETERS", "STD BARO AT THE TRANSITION ALTITUDE"],
+  ["CLIMB SPEED", "210 KIAS UNTIL M0.57"],
+  ["MACH MODE", "VERIFY AT M0.57"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE ALTITUDE", "LEVEL OFF"],
+  ["CRUISE SPEED", "PER THE FMS SCHEDULE"],
+  ["TRUE AIRSPEED", "MONITOR"],
+  ["ENGINE INSTRUMENTS AND CAS", "MONITOR"],
+  ["APPROACH", "LOAD IN THE FMS BEFORE TOD"],
+  ["VERTICAL SITUATION DISPLAY", "ENABLE AS DESIRED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ALTITUDE PRESELECTOR", "SET ON THE GFC"],
+  ["VNAV", "PRESS ON THE GFC"],
+  ["VNAV MODE", "VERIFY ARMED"],
+  ["LANDING SPEEDS", "LOAD AND DISPLAY"],
+  ["LANDING FIELD ELEVATION", "VERIFY"],
+  ["ENGINE ANTI-ICE", "AS REQUIRED"],
+  ["ALTIMETERS", "SET AT THE TRANSITION ALTITUDE"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["SEATS AND SIGNS", "ADJUST SEATS AND BELTS"],
+  ["PASSENGER BRIEFING", "COMPLETE"],
+  ["CABIN SIGNS", "AS REQUIRED"],
+  ["AVIONICS", "SET"],
+  ["LANDING DATA", "SET AND CONFIRMED"],
+  ["CAS MESSAGES", "CHECK"],
+  ["APPROACH BRIEFING", "COMPLETE"],
+  ["FLAPS", "SET TO / APPR"],
+  ["APPROACH MODE", "ARMED - LOC AND GS IN WHITE"],
+  ["NAVAID", "TUNED AND IDENTIFIED IN NAV 1"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["LANDING GEAR", "DOWN"],
+  ["SPEEDBRAKE", "VERIFY RETRACTED"],
+  ["FLAPS", "SET FOR LANDING"],
+  ["TARGET SPEED", "VREF"],
+  ["AUTOPILOT / YAW DAMPER / AUTOTHROTTLE", "DISENGAGE"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["AUTOPILOT AND YAW DAMPER", "DISCONNECTED AT MINIMUMS"],
+  ["THRUST", "IDLE AT 50 FT AGL"],
+  ["NOSE WHEEL", "LOWER GENTLY TO THE RUNWAY"],
+  ["BRAKES", "SMOOTHLY APPLY MAXIMUM"],
+  ["SPEEDBRAKE", "DEPLOY"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["CABIN SIGNS", "AS REQUIRED"],
+  ["ENGINE ANTI-ICE", "AS REQUIRED"],
+  ["SPEEDBRAKE", "VERIFY RET"],
+  ["FLAPS", "UP"],
+  ["TRIMS", "SET - TRIANGLES IN THE GREEN"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["ENGINE ANTI-ICE", "OFF"],
+  ["EXTERNAL POWER", "AS DESIRED"],
+  ["THRUST LEVERS", "CUT OFF"],
+  ["CABIN SIGNS", "AS REQUIRED"],
+  ["OXYGEN SUPPLY", "PULL OFF"],
+  ["DOORS", "OPEN"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["BATTERY", "OFF"],
+  ["CABIN SIGNS AND OXYGEN SUPPLY", "OFF"],
+]

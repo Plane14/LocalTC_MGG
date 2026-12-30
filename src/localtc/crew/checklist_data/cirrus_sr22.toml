@@ -1,0 +1,262 @@
+# Converted from StormATC data/flightchecklists/cirrus-sr22.json (Cirrus SR22). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Cirrus Sr22"
+source = "flightchecklist.app/msfs/cirrus-sr22"
+match = ["cirrus sr22", "cirrus-sr22", "sr22"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  ["CAPS REVIEW", "REVIEWED"],
+  ["TAKEOFF AND LANDING PERFORMANCE", "CALCULATED"],
+  ["FLIGHT PLAN / PERSPECTIVE+", "PREPARED"],
+  ["ATIS", "OBTAINED"],
+  ["REQUIRED DOCUMENTS", "ON BOARD"],
+  ["AVIONICS SWITCH", "OFF"],
+  ["BAT 2 SWITCH", "ON"],
+  ["PFD", "VERIFY ON"],
+  ["ESSENTIAL BUS VOLTAGE", "23-25 VOLTS"],
+  ["BAT 1 SWITCH", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["FUEL SELECTOR", "SELECT FULLER TANK"],
+  ["FLAPS", "100%, CHECK LIGHT ON"],
+  ["STALL WARNING SYSTEM INLET", "UNOBSTRUCTED"],
+  ["STALL WARNING", "TEST"],
+  ["PITOT HEAT", "ON - VERIFY PROBE HOT - THEN OFF"],
+  ["BAT 1 AND BAT 2 SWITCHES", "OFF"],
+  ["ALTERNATE STATIC SOURCE", "NORMAL"],
+  ["CIRCUIT BREAKERS", "IN"],
+  ["FIRE EXTINGUISHER AND EGRESS HAMMER", "CHARGED AND AVAILABLE"],
+  ["CAPS HANDLE", "PIN REMOVED"],
+  ["PARACHUTE COVER (LEFT FUSELAGE)", "SEALED AND SECURE"],
+  ["STATIC BUTTONS (BOTH SIDES)", "CHECK FOR BLOCKAGE"],
+  ["EMPENNAGE - STABILIZERS, ELEVATOR, RUDDER AND TRIM TAB", "CONDITION AND FREEDOM OF MOVEMENT"],
+  ["AILERONS, GAP SEALS AND FLAPS", "CONDITION, SECURITY AND MOVEMENT"],
+  ["WING LEADING EDGES AND STALL STRIPS", "CONDITION"],
+  ["FUEL CAPS (BOTH WINGS)", "CHECK QUANTITY AND SECURE"],
+  ["FUEL DRAINS (2 UNDERSIDE PER WING)", "DRAIN AND SAMPLE"],
+  ["GASCOLATOR (UNDERSIDE, NOSE LEFT)", "DRAIN FOR 3 SECONDS, SAMPLE"],
+  ["FUEL VENTS (UNDERSIDE, BOTH WING TIPS)", "UNOBSTRUCTED"],
+  ["PITOT PROBE (LEFT WING TIP)", "COVER REMOVED, UNOBSTRUCTED"],
+  ["ENGINE OIL", "CHECK 6-8 QUARTS, CAP AND DOOR SECURE"],
+  ["PROPELLER AND SPINNER", "CONDITION - NO INDENTATIONS OR NICKS"],
+  ["AIR INLETS AND COWLING", "UNOBSTRUCTED - ATTACHMENTS SECURE"],
+  ["TIRES, WHEELS AND BRAKES", "CONDITION, INFLATION AND WEAR"],
+  ["CHOCKS, TOW BAR AND TIEDOWN ROPES", "REMOVE AND STOW"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FUEL REQUIRED", "CHECK"],
+  ["WEIGHT & BALANCE", "CHECK"],
+  ["PITOT TUBE COVER", "CHECK"],
+  ["PARKING BRAKE", "SET"],
+  ["CONTROL WHEEL LOCK", "CHECK"],
+  ["MAGNETOS SWITCH", "OFF"],
+  ["MASTER SWITCH", "ON"],
+  ["CONTROL SURFACES", "CHECK"],
+  ["FUEL TANK SUMPS", "CHECK"],
+  ["OIL LEVEL", "SECURE"],
+  ["PROPELLER AND SPINNER", "CHECK"],
+  ["TIRES", "CHECK"],
+  ["SEATS AND SEAT BELTS", "CHECK"],
+  ["BRAKES", "SET"],
+  ["CIRCUIT BREAKERS", "CHECK"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT INSPECTION", "COMPLETED"],
+  ["WEIGHT AND BALANCE", "VERIFY WITHIN LIMITS"],
+  ["EMERGENCY EQUIPMENT", "ON BOARD"],
+  ["PASSENGERS", "BRIEFED"],
+  ["SEATS, SEAT BELTS AND HARNESSES", "ADJUST AND SECURE"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["EXTERNAL POWER (IF APPLICABLE)", "CONNECT"],
+  ["BRAKES", "HOLD"],
+  ["BAT 1 AND BAT 2 SWITCHES", "ON (CHECK VOLTS)"],
+  ["STROBE LIGHTS", "ON"],
+  ["MIXTURE", "FULL RICH"],
+  ["POWER LEVER", "FULL FORWARD"],
+  ["FUEL PUMP", "PRIME, THEN BOOST"],
+  ["PROPELLER AREA", "CLEAR"],
+  ["POWER LEVER", "OPEN 1/4 INCH"],
+  ["IGNITION SWITCH", "START (RELEASE AFTER ENGINE STARTS)"],
+  ["OIL PRESSURE", "CHECK"],
+  ["POWER LEVER", "RETARD (MAINTAIN 1000 RPM)"],
+  ["ALT 1 AND ALT 2 SWITCHES", "ON"],
+  ["AVIONICS SWITCH", "ON"],
+  ["ENGINE PARAMETERS", "MONITOR"],
+  ["EXTERNAL POWER (IF APPLICABLE)", "DISCONNECT"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["FLAPS", "UP (0%)"],
+  ["RADIOS / AVIONICS", "AS REQUIRED"],
+  ["CABIN HEAT / DEFROST", "AS REQUIRED"],
+  ["FUEL SELECTOR", "SWITCH TANK"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["PARKING BRAKE", "DISENGAGE"],
+  ["BRAKES", "CHECK"],
+  ["HSI ORIENTATION", "CHECK"],
+  ["ATTITUDE GYRO", "CHECK"],
+  ["TURN COORDINATOR", "CHECK"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["DOORS", "LATCHED"],
+  ["CAPS HANDLE", "VERIFY PIN REMOVED"],
+  ["SEAT BELTS AND SHOULDER HARNESS", "SECURE"],
+  ["CABIN HEAT / DEFROST", "AS REQUIRED"],
+  ["AIR CONDITIONER", "RECIRC DISABLED"],
+  ["FUEL QUANTITY", "CONFIRM"],
+  ["FUEL SELECTOR", "FULLER TANK"],
+  ["FUEL PUMP", "BOOST"],
+  ["MIXTURE", "AS REQUIRED"],
+  ["FLAPS", "SET 50% AND CHECK"],
+  ["AUTOPILOT", "CHECK AND DISCONNECT"],
+  ["TRANSPONDER", "SET"],
+  ["COM AND NAV / GPS", "SET"],
+  ["BRAKES", "HOLD"],
+  ["POWER LEVER", "1700 RPM"],
+  ["ALTERNATOR", "CHECK"],
+  ["VOLTAGE", "CHECK"],
+  ["PITOT HEAT", "AS REQUIRED"],
+  ["NAVIGATION LIGHTS", "AS REQUIRED"],
+  ["LANDING LIGHT", "AS REQUIRED"],
+  ["MAGNETOS", "CHECK LEFT AND RIGHT"],
+  ["ENGINE PARAMETERS", "CHECK"],
+  ["POWER LEVER", "IDLE"],
+  ["FLIGHT INSTRUMENTS, HSI AND ALTIMETER", "CHECK AND SET"],
+  ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  ["TRIM", "SET TAKEOFF"],
+  ["CAS MESSAGES", "CHECK"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["BRAKES", "RELEASE (STEER WITH RUDDER ONLY)"],
+  ["POWER LEVER", "FULL FORWARD"],
+  ["ENGINE PARAMETERS", "CHECK"],
+  ["ELEVATOR CONTROL", "ROTATE SMOOTHLY AT 73-76 KIAS"],
+  ["AT 90 KIAS, FLAPS", "UP"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["CLIMB POWER", "SET"],
+  ["FLAPS", "VERIFY UP"],
+  ["MIXTURE", "LEAN AS REQUIRED FOR ALTITUDE"],
+  ["ENGINE PARAMETERS", "CHECK"],
+  ["FUEL PUMP", "BOOST"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["FUEL PUMP", "OFF"],
+  ["CRUISE POWER", "SET"],
+  ["MIXTURE", "LEAN AS REQUIRED"],
+  ["ENGINE PARAMETERS", "MONITOR"],
+  ["FUEL FLOW AND BALANCE", "MONITOR"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ALTIMETER", "SET"],
+  ["CABIN HEAT / DEFROST", "AS REQUIRED"],
+  ["LANDING LIGHT", "ON"],
+  ["FUEL SYSTEM", "CHECK"],
+  ["MIXTURE", "AS REQUIRED"],
+  ["BRAKE PRESSURE", "CHECK"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["SEAT BELT AND SHOULDER HARNESS", "SECURE"],
+  ["FUEL PUMP", "BOOST"],
+  ["MIXTURE", "AS REQUIRED"],
+  ["FLAPS", "AS REQUIRED"],
+  ["AUTOPILOT", "AS REQUIRED"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLAPS", "100%"],
+  ["AIRSPEED", "80-85 KIAS"],
+  ["POWER LEVER", "AS REQUIRED"],
+  ["TOUCHDOWN", "MAIN WHEELS FIRST - POWER OFF"],
+  ["BRAKES", "AS REQUIRED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["POWER LEVER", "1000 RPM"],
+  ["FUEL PUMP", "OFF"],
+  ["FLAPS", "UP"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["PITOT HEAT", "OFF"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["FUEL PUMP", "OFF"],
+  ["POWER LEVER", "IDLE"],
+  ["IGNITION SWITCH", "CYCLE"],
+  ["MIXTURE", "CUTOFF"],
+  ["ALL SWITCHES", "OFF"],
+  ["MAGNETOS", "OFF"],
+  ["ELT", "TRANSMIT LIGHT OUT"],
+  ["CHOCKS, TIE-DOWNS AND PITOT COVERS", "AS REQUIRED"],
+]

@@ -1,0 +1,269 @@
+# X-Plane 12 McDonnell Douglas MD-82 manual checklists (x-plane.com/support/manuals/), mapped onto the standard names.
+[set]
+name = "Mcdonnell Douglas Md 82"
+source = "flightchecklist.app/xplane12/md-82-xp"
+match = ["mcdonnell douglas md 82", "mcdonnell-douglas md 82", "mcdonnell douglas-md 82", "mcdonnell-douglas-md 82", "mcdonnell douglas md-82", "mcdonnell-douglas md-82", "mcdonnell douglas-md-82", "mcdonnell-douglas-md-82", "md 82", "md-82"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER AND NOTAMS", "REVIEWED"],
+  ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  ["TAXI FUEL", "CALCULATED"],
+  ["TRIP FUEL", "CALCULATED"],
+  ["FUEL DISTRIBUTION", "SET PER LOAD SHEET"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["LOAD AIRCRAFT IN X-PLANE", "SET"],
+  ["TAKEOFF SPEEDS", "REVIEWED"],
+  ["TAKEOFF & LANDING DISTANCES AND WINDS", "CHECKED"],
+  ["AILERONS AND SPEED BRAKES", "CHECK MOVEMENT"],
+  ["ELEVATORS", "CHECK MOVEMENT"],
+  ["RUDDER", "CHECK MOVEMENT"],
+  ["CARGO DOORS", "CLOSED"],
+  ["MAIN (OUTER) DOOR", "CLOSED"],
+  ["PARKING BRAKE", "CHECK ON (UP)"],
+  ["BATTERY MASTER", "ON"],
+  ["ENGINE START PUMP", "ON"],
+  ["APU MASTER", "START (THEN RUN)"],
+  ["APU POWER AVAILABLE LIGHT", "WAIT FOR ILLUMINATION"],
+  ["APU LEFT BUS", "ON"],
+  ["APU RIGHT BUS", "ON"],
+  ["LEFT GENERATOR", "ON"],
+  ["RIGHT GENERATOR", "ON"],
+  ["APU (BLEED) AIR", "ON"],
+  ["PNEUMATIC CROSS VALVES", "OPEN (UP)"],
+  ["AUX TRANSFER PUMP", "ON"],
+  ["LEFT FUEL PUMPS", "ON"],
+  ["CENTER FUEL PUMPS", "ON"],
+  ["RIGHT FUEL PUMPS", "ON"],
+  ["ANNUNCIATOR LIGHTS", "TEST"],
+  ["ANTI-SKID", "ARMED"],
+  ["YAW DAMPER", "ON"],
+  ["AIR CONDITIONING SUPPLY SWITCHES", "HP BLD OFF"],
+  ["SPEED BRAKE (SPOILER) LEVER", "RETRACTED / DISARMED"],
+  ["FLAPS & SLATS", "UP & RETRACTED"],
+  ["FUEL CONTROL LEVERS", "OFF (DOWN)"],
+  ["ALTIMETERS", "SET & CHECKED"],
+  ["EHSI MODE AND RANGE", "SET"],
+  ["COM AND NAV RADIOS", "SET"],
+  ["CDU FLIGHT PLAN PAGE (FPLN)", "SELECT"],
+  ["SAVED FLIGHT PLAN", "LOAD (OPTIONAL)"],
+  ["ORIGIN", "ENTER"],
+  ["DESTINATION", "ENTER"],
+  ["FLIGHT NUMBER", "ENTER"],
+  ["EXEC", "PRESS"],
+  ["DEPARTURE RUNWAY, SID AND TRANSITION", "SELECT, EXEC"],
+  ["ROUTE SEGMENT", "ENTER, EXEC"],
+  ["ARRIVAL STAR, APPROACH AND TRANSITION", "SELECT, EXEC"],
+  ["FLIGHT PLAN DISCONTINUITIES", "RESOLVED"],
+  ["VNAV CLIMB PAGE (TRANSITION ALTITUDE / SPEED RESTRICTION)", "CHECK / SET"],
+  ["CRUISE ALTITUDE (CRZ ALT)", "SET"],
+  ["ROUTE", "VERIFIED (LEGS STEP)"],
+  ["FLIGHT DIRECTOR SWITCHES (PILOT AND FIRST OFFICER)", "ON"],
+  ["AUTOPILOT SPEED, HEADING AND ALTITUDE", "SET"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["ENGINE START SYSTEM", "SELECT (A OR B)"],
+  ["APU LEFT AND RIGHT BUS", "ON"],
+  ["APU AIR", "ON"],
+  ["LEFT, CENTER AND RIGHT FUEL PUMPS", "ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["RIGHT ENGINE", "START (HOLD FOR 20% N2)"],
+  ["RIGHT FUEL CONTROL LEVER", "UP (ON)"],
+  ["LEFT ENGINE", "START (HOLD FOR 20% N2)"],
+  ["LEFT FUEL CONTROL LEVER", "UP (ON)"],
+  ["ENGINE START PUMP", "OFF"],
+  ["AC BUS X-TIE", "AUTO"],
+  ["APU BUS LEFT", "OFF"],
+  ["APU BUS RIGHT", "OFF"],
+  ["APU (BLEED) AIR", "OFF"],
+  ["APU MASTER", "OFF"],
+  ["PNEUMATIC CROSS VALVES", "CLOSED (DOWN)"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["AIR CONDITIONING SUPPLY SWITCHES", "AUTO"],
+  ["ELECTRICAL SYSTEM AND OIL PRESSURE", "CHECKED"],
+  ["SEATBELT SIGN", "ON"],
+  ["ELEVATOR TRIM", "SET FOR TAKEOFF (+10 DEGREES)"],
+  ["FLAPS", "SET (15 DEGREES)"],
+  ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
+  ["SPEED BUGS", "SET"],
+  ["NOSE / TAXI LIGHTS", "ON"],
+  ["TRANSPONDER", "STBY"],
+  ["PITOT HEAT", "CAPT"],
+  ["PARKING BRAKE", "OFF"],
+  ["LEFT AND RIGHT GENERATORS", "ON"],
+  ["AC BUS CROSS-TIE", "AUTO"],
+  ["APU BUS LEFT AND RIGHT", "OFF"],
+  ["APU AIR", "OFF"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["BRAKES", "CHECKED"],
+  ["TAKEOFF BRIEFING", "PERFORMED"],
+  ["ELEVATOR TRIM", "SET FOR TAKEOFF, PLUS TEN DEGREES"],
+  ["FLAPS", "SET, FIFTEEN DEGREES"],
+  ["NOSE AND TAXI LIGHTS", "ON"],
+  ["TRANSPONDER", "STANDBY"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["ALTIMETER", "SET"],
+  ["ENGINE START SYSTEM", "OVERRIDE"],
+  ["ANNUNCIATOR PANEL", "CHECKED"],
+  ["TRANSPONDER", "XPDR"],
+  ["WING / LANDING LIGHTS", "ON"],
+  ["NOSE / TAXI LIGHTS", "OFF"],
+  ["FLAPS / SLATS", "SET, T/O LIGHT ON"],
+  ["TRANSPONDER", "TRANSPONDER"],
+  ["WING AND LANDING LIGHTS", "ON"],
+  ["NOSE AND TAXI LIGHTS", "OFF"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THRUST LEVERS", "ADVANCE TO 1.4 EPR, CHECK ENGINES"],
+  ["TAKEOFF THRUST", "SET BY 60 KT"],
+  ["ROTATE", "AT VR (130 KIAS)"],
+  ["LANDING GEAR", "UP"],
+  ["FLAPS", "RETRACTED"],
+  ["THRUST", "SET AS REQUIRED"],
+  ["ENGINE START SYSTEM", "OFF"],
+  ["AUTOPILOT (AP ON)", "ENGAGE, SELECT MODE"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["SEATBELT SIGN", "OFF"],
+  ["WING / LANDING LIGHTS", "OFF"],
+  ["ALTIMETER", "SET"],
+  ["WING AND LANDING LIGHTS", "OFF"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["LANDING RUNWAY ASSESSMENT AND APPROACH BRIEFING", "COMPLETED"],
+  ["ARRIVAL AND APPROACH", "PROGRAMMED"],
+  ["APPROACH SPEED BUGS", "SET"],
+  ["DECISION HEIGHT", "SET"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["SEATBELT SIGN", "ON"],
+  ["ALTIMETER", "SET"],
+  ["WING / LANDING LIGHTS", "ON"],
+  ["NAV RADIOS", "SET"],
+  ["SPOILERS (SPEED BRAKE LEVER)", "ARMED"],
+  ["AUTO BRAKES", "ARM, INTENSITY SET"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["AUTO THROTTLE AND SELECTED SPEED", "SET"],
+  ["ILS MODE", "ENGAGE"],
+  ["STABILIZED APPROACH", "BY 1,000 FT AFL (IFR)"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["SPEED BRAKES", "SET AS REQUIRED"],
+  ["FLAPS", "SET AS REQUIRED"],
+  ["LANDING GEAR", "DOWN"],
+  ["ENGINE START SYSTEM", "OVRD"],
+  ["ANNUNCIATOR PANEL", "CHECKED"],
+  ["REVERSE THRUST", "AS REQUIRED"],
+  ["MISSED APPROACH (IF REQUIRED)", "GEAR UP, FLAPS AS REQUIRED, SPOILERS DISARMED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "SET (15 DEGREES)"],
+  ["SPEED BRAKES", "RETRACTED"],
+  ["WING / LANDING LIGHTS", "OFF"],
+  ["NOSE / TAXI LIGHTS", "ON"],
+  ["TRANSPONDER", "STBY"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["SEATBELT SIGN", "OFF"],
+  ["FLAPS", "RETRACTED"],
+  ["FUEL CONTROL LEVERS", "DOWN (OFF)"],
+  ["LEFT FUEL PUMPS", "OFF"],
+  ["CENTER FUEL PUMPS", "OFF"],
+  ["RIGHT FUEL PUMPS", "OFF"],
+  ["AUX TRANSFER PUMP", "OFF"],
+  ["AC BUS X-TIE", "OPEN"],
+  ["PNEUMATIC CROSS VALVES", "CLOSED (DOWN)"],
+  ["PITOT HEAT", "OFF"],
+  ["ENGINE START SYSTEM", "OFF"],
+  ["LEFT GENERATOR", "OFF"],
+  ["RIGHT GENERATOR", "OFF"],
+  ["BATTERY MASTER", "OFF"],
+  ["LEFT, CENTER AND RIGHT FUEL PUMPS", "OFF"],
+  ["AC BUS CROSS-TIE", "OPEN"],
+  ["LEFT AND RIGHT GENERATORS", "OFF"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP"],
+  ["FLAPS", "RETRACTED"],
+  ["THRUST", "SET AS REQUIRED"],
+  ["ENGINE START SYSTEM", "OFF"],
+]

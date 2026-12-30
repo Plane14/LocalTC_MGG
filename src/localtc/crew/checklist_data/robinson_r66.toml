@@ -1,0 +1,35 @@
+# MSFS Robinson R66 Turbine single-engine helicopter checklists.
+[set]
+name = "Robinson R66"
+source = "Robinson R66 Pilot Operating Handbook operating flows"
+match = ["r66", "robinson r66", "robinson-r66", "r66 beta", "r66-beta"]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+phase = "before_start"
+items = [
+  ["BATTERY AND ANTI-COLLISION", "ON"],
+  ["FUEL CUTOFF VALVE", "ON"],
+  ["ROTOR BRAKE", "OFF"],
+]
+
+[[list]]
+id = "after_start"
+name = "{'en': 'after start', 'fr': 'après démarrage'}"
+phase = "after_start"
+items = [
+  ["GENERATOR AND AVIONICS", "ON"],
+  ["THROTTLE TO 100 PERCENT NR", "SET, GOVERNOR ACTIVE"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+phase = "parking"
+items = [
+  ["IDLE COOL-DOWN", "IDLE 2 MINUTES, THEN FUEL CUTOFF"],
+  ["ROTOR BRAKE", "APPLY AFTER ONE MINUTE"],
+  ["AVIONICS", "OFF"],
+  ["BATTERY", "OFF"],
+]

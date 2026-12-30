@@ -1,0 +1,370 @@
+# Converted from StormATC data/flightchecklists/blacksquare-duke.json (Beechcraft Duke B60 (Black Square)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Duke B60"
+source = "flightchecklist.app/msfs/blacksquare-duke"
+match = ["b60", "black", "blacksquare", "blacksquare duke", "blacksquare-duke", "duke", "duke b60", "duke-b60", "piston duke", "piston-duke", "square"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF, ACCELERATE-STOP AND LANDING DISTANCE", "CALCULATED"],
+  ["OXYGEN", "CHECKED"],
+  ["MINIMUM DEPARTURE FUEL", "CHECKED"],
+  ["RADIO STACK AND FAILURE SETTINGS", "SET ON THE TABLET"],
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["CONTROL LOCKS", "REMOVE"],
+  ["SEATS AND SEATBELTS", "SECURE"],
+  ["CABIN DOOR", "LATCHED"],
+  ["NOSE BAGGAGE DOOR", "LATCHED"],
+  ["PARKING BRAKE", "SET"],
+  ["LANDING GEAR", "DOWN"],
+  ["ELECTRICAL SWITCHES", "OFF"],
+  ["ENGINE AND AVIONICS SWITCHES", "OFF"],
+  ["OXYGEN PRESSURE", "1550-1850 PSI"],
+  ["CIRCUIT BREAKERS", "ALL IN"],
+  ["INTERCOOLER AIR", "OFF (PUSH)"],
+  ["CABIN PRESS SHUTOFF", "OPEN (PUSH)"],
+  ["ALTERNATE STATIC AIR", "NORMAL"],
+  ["CO DETECTOR", "TEST"],
+  ["ENVIRONMENTAL MODE", "OFF"],
+  ["FLAPS", "UP"],
+  ["PROP SYNC", "OFF"],
+  ["THROTTLES", "CLOSED"],
+  ["PROPELLERS", "HIGH RPM"],
+  ["MIXTURE", "FULL RICH"],
+  ["TRIMS", "CENTERED"],
+  ["FUEL SELECTORS", "ON"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FUEL REQUIRED", "CHECK"],
+  ["WEIGHT & BALANCE", "CHECK"],
+  ["PITOT TUBE COVER", "CHECK"],
+  ["CONTROL WHEEL LOCK", "CHECK"],
+  ["MAGNETOS SWITCH", "OFF"],
+  ["MASTER SWITCH", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["CONTROL SURFACES", "CHECK"],
+  ["FUEL TANK SUMPS", "CHECK"],
+  ["OIL LEVEL", "SECURE"],
+  ["PROPELLER AND SPINNER", "CHECK"],
+  ["TIRES", "CHECK"],
+  ["SEATS AND SEAT BELTS", "CHECK"],
+  ["BRAKES", "SET"],
+  ["CIRCUIT BREAKERS", "CHECK"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS SWITCH", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["BEACON LIGHT", "ON"],
+  ["BATTERY MASTER", "ON"],
+  ["BUS VOLTS", "23V MINIMUM"],
+  ["FUEL QUANTITIES", "CHECK"],
+  ["COWL FLAPS", "OPEN FULLY"],
+  ["ANNUNCIATORS", "TEST AND CONSIDER"],
+  ["L BOOST PUMP", "ON"],
+  ["L BOOST PUMP", "AUDIBLE"],
+  ["L BOOST PUMP", "OFF"],
+  ["R BOOST PUMP", "ON"],
+  ["R BOOST PUMP", "AUDIBLE"],
+  ["R BOOST PUMP", "OFF"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["PRE-OILER", "R FOR 30 SEC"],
+  ["R OIL PRESSURE", "GREATER THAN 15 PSI"],
+  ["R MIXTURE", "FULL RICH"],
+  ["R PROPELLER", "HIGH RPM"],
+  ["R THROTTLE", "FULL OPEN"],
+  ["R BOOST PUMP", "ON FOR 5-8 SEC"],
+  ["R FUEL FLOW", "GREATER THAN 50 PPH"],
+  ["R BOOST PUMP", "OFF"],
+  ["R THROTTLE", "OPEN 1/2 IN"],
+  ["R STARTER", "ENGAGE"],
+  ["R THROTTLE", "1000-1200 RPM"],
+  ["R OIL PRESSURE", "GREEN IN 30 SEC"],
+  ["R FUEL PRESS ANNUN", "EXTINGUISHED"],
+  ["R GENERATOR", "ON"],
+  ["R GENERATOR LOAD", "BELOW 0.25 IN 2 MIN"],
+  ["BUS VOLTS", "28V"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["BATTERY TEMPERATURE", "BELOW 120 DEGF"],
+  ["PRE-OILER", "L FOR 30 SEC"],
+  ["L OIL PRESSURE", "GREATER THAN 15 PSI"],
+  ["L MIXTURE", "FULL RICH"],
+  ["L PROPELLER", "HIGH RPM"],
+  ["L THROTTLE", "FULL OPEN"],
+  ["L BOOST PUMP", "ON FOR 5-8 SEC"],
+  ["L FUEL FLOW", "GREATER THAN 50 PPH"],
+  ["L BOOST PUMP", "OFF"],
+  ["L THROTTLE", "OPEN 1/2 IN"],
+  ["L STARTER", "ENGAGE"],
+  ["L THROTTLE", "1000-1200 RPM"],
+  ["L OIL PRESSURE", "GREEN IN 30 SEC"],
+  ["L FUEL PRESS ANNUN", "EXTINGUISHED"],
+  ["L GENERATOR", "ON"],
+  ["L GENERATOR LOAD", "BELOW 0.25 IN 2 MIN"],
+  ["PRE-OILER", "OFF"],
+  ["BATTERY TEMPERATURE", "BELOW 140 DEGF"],
+  ["R MIXTURE", "CUT-OFF"],
+  ["R BOOST PUMP", "ON FOR 10-20 SEC"],
+  ["R BOOST PUMP", "ON FOR 2-3 SEC"],
+  ["IF NO START", "REPEAT"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["BOOST PUMPS", "ON IF ABOVE 32 DEGC (90 DEGF)"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["WEATHER RADAR", "OFF / STANDBY"],
+  ["AVIONICS", "ON"],
+  ["INVERTER", "MAIN"],
+  ["INVERTER ANNUN", "EXTINGUISHED"],
+  ["CABIN TEMP AND MODE", "AS DESIRED"],
+  ["MIXTURE", "LEAN FOR TAXI"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["BRAKES", "CHECK"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["ANNUNCIATORS", "TEST AND CONSIDER"],
+  ["REMOTE COMPASS", "SLAVED AND ALIGNED"],
+  ["FUEL SELECTORS", "CROSSFEED"],
+  ["BOOST PUMPS", "ON"],
+  ["MIXTURE", "FULL RICH"],
+  ["THROTTLE", "2000 RPM"],
+  ["EXERCISE LEFT PROPELLER", "TO 300 RPM DROP"],
+  ["EXERCISE RIGHT PROPELLER", "TO 300 RPM DROP"],
+  ["CHECK LEFT MAGNETOS", "150 RPM DROP MAX"],
+  ["CHECK RIGHT MAGNETOS", "150 RPM DROP MAX"],
+  ["INSTRUMENT AIR", "GREEN AND NO LIGHTS"],
+  ["LEFT GENERATOR", "OFF"],
+  ["LEFT GENERATOR LOAD", "ZERO"],
+  ["RIGHT GENERATOR", "OFF"],
+  ["RIGHT GENERATOR LOAD", "ZERO"],
+  ["LEFT GENERATOR", "ON"],
+  ["LEFT GENERATOR LOAD", "ABOVE 0.25"],
+  ["RIGHT GENERATOR", "ON"],
+  ["RIGHT GENERATOR LOAD", "ABOVE 0.10"],
+  ["THROTTLE", "2500 RPM"],
+  ["COCKPIT WINDOW", "CLOSED"],
+  ["CABIN ALTITUDE", "FIELD ELEVATION"],
+  ["CABIN DIFFERENTIAL", "ZERO"],
+  ["CABIN CLIMB RATE", "10 O'CLOCK"],
+  ["CABIN ALTITUDE GOAL", "1000 FT BELOW FIELD ELEV"],
+  ["CABIN PRESS MODE", "TEST"],
+  ["CABIN ALT, DIFF AND CLIMB", "OBSERVE DESCENT"],
+  ["CABIN ALTITUDE GOAL", "SET FIRST ASSIGNED ALT"],
+  ["CABIN PRESS MODE", "NORMAL"],
+  ["THROTTLE", "1500 RPM"],
+  ["PROPELLER HEAT", "ON"],
+  ["PROP HEAT GND TEST", "HOLD"],
+  ["PROPELLER AMPS", "14-28A AND CYCLES"],
+  ["PROPELLER HEAT", "OFF"],
+  ["WINDSHIELD HEAT", "ON"],
+  ["WINDSHIELD VOLTS", "220-260V"],
+  ["AMMETERS", "INCREASE"],
+  ["WINDSHIELD HEAT", "OFF"],
+  ["LEFT PITOT HEAT", "ON"],
+  ["RIGHT PITOT HEAT", "ON"],
+  ["L FUEL VENT HEAT", "ON"],
+  ["R FUEL VENT HEAT", "ON"],
+  ["HEATING SWITCHES", "OFF"],
+  ["SURFACE DEICE", "MANUAL"],
+  ["BOOT PRESSURE", "15-20 PSI"],
+  ["SURFACE DEICE", "SINGLE CYCLE"],
+  ["SURFACE DEICE", "OFF"],
+  ["THROTTLE", "1000-1200 RPM"],
+  ["FUEL SELECTORS", "ON"],
+  ["PITCH TRIM POWER", "ON"],
+  ["ELECTRIC TRIM", "EXERCISE"],
+  ["AUTOPILOT", "TEST"],
+  ["HEADING BUG", "30 DEGREES LEFT"],
+  ["AUTOPILOT MASTER", "ENGAGE"],
+  ["HEADING MODE", "ENGAGE"],
+  ["YOKE MOVEMENT", "OBSERVE"],
+  ["FLIGHT DIRECTOR", "BANK LEFT"],
+  ["HEADING BUG", "30 DEGREES RIGHT"],
+  ["FLIGHT DIRECTOR", "BANK RIGHT"],
+  ["AUTOPILOT DISCONNECT", "PRESS AP OFF"],
+  ["AUTOPILOT DISCONNECT", "PRESS FD OFF"],
+  ["ELEVATOR TRIM", "SET TAKEOFF"],
+  ["FLAPS", "CHECK OPERATION"],
+  ["FLAPS", "SET TAKEOFF"],
+  ["WINDOW", "CLOSED"],
+  ["CABIN DOOR ANNUN", "EXTINGUISHED"],
+  ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  ["ALTIMETER", "SET"],
+  ["DEPARTURE ALTITUDE", "SET"],
+  ["TAKEOFF HEADING", "SET"],
+  ["PANEL LIGHTS", "DIM FOR TAKEOFF"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["MIXTURE", "MAX POWER"],
+  ["OIL TEMPERATURES", "35 DEGC MINIMUM"],
+  ["BATTERY TEMPERATURE", "BELOW 120 DEGF"],
+  ["BATTERY CHARGE ANNUN", "EXTINGUISHED"],
+  ["AIR CONDITIONING", "OFF"],
+  ["LIGHTING", "AS DESIRED"],
+  ["TRANSPONDER", "ALT MODE"],
+  ["WEATHER RADAR", "ON"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THROTTLES", "FULL OPEN"],
+  ["BRAKES", "RELEASE"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["LANDING GEAR UP", "POSITIVE RATE"],
+  ["FLAPS", "RETRACT AT 110 KTS"],
+  ["AUTOPILOT", "ENGAGE"],
+  ["CABIN ALT, DIFF AND CLIMB", "OBSERVE CLIMB"],
+  ["LANDING LIGHTS", "OFF"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["MIXTURE", "MAX POWER"],
+  ["PROPELLERS", "2750 RPM"],
+  ["MANIFOLD PRESSURE", "41.5 IN HG"],
+  ["COWL FLAPS", "OPEN"],
+  ["PROP SYNC", "ON"],
+  ["CABIN TEMP AND MODE", "AS DESIRED"],
+  ["MANIFOLD PRESSURE", "35.5 IN HG"],
+  ["BOOST PUMPS", "OFF"],
+  ["CABIN PRESSURE", "MONITOR"],
+  ["ENGINE PERFORMANCE", "MONITOR"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["ALTIMETERS", "STANDARD"],
+  ["CABIN PRESSURE", "MONITOR"],
+  ["RECOG LIGHTS", "OFF"],
+  ["COWL FLAPS", "AS REQUIRED"],
+  ["BOOST PUMPS", "OFF"],
+  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC"],
+  ["WINDSHIELD HEAT", "AS REQUIRED"],
+  ["PROPELLER HEAT", "AS REQUIRED"],
+  ["SURFACE DEICE", "AS REQUIRED"],
+  ["FUEL IMBALANCE", "25 GAL MAX"],
+  ["LEAN MIXTURE", "LOP OR ROP"],
+  ["PROPELLERS", "2500 RPM"],
+  ["MANIFOLD PRESSURE", "32.0 IN HG"],
+  ["CABIN TEMP AND MODE", "AS DESIRED"],
+  ["ENGINE PERFORMANCE", "MONITOR"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["CABIN ALTITUDE GOAL", "SET DESTINATION ALT"],
+  ["COWL FLAPS", "CLOSE"],
+  ["THROTTLE", "REDUCE"],
+  ["MIXTURE", "ENRICHEN"],
+  ["ENGINE PERFORMANCE", "MONITOR"],
+  ["CYLINDER HEAD TEMP", "125 DEGC MINIMUM"],
+  ["ICE PROTECTION", "AS REQUIRED"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["SEATS AND SEATBELTS", "SECURE"],
+  ["CABIN ALT, DIFF AND CLIMB", "CHECK PROGRESS"],
+  ["FUEL SELECTORS", "ON"],
+  ["FUEL IMBALANCE", "25 GAL MAX"],
+  ["RECOG LIGHTS", "ON"],
+  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC"],
+  ["WINDSHIELD HEAT", "OFF"],
+  ["PROPELLER HEAT", "OFF"],
+  ["CABIN TEMP AND MODE", "OFF"],
+  ["COWL FLAPS", "AS REQUIRED"],
+  ["MIXTURE", "MAX POWER"],
+  ["FLAPS", "APPROACH"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["CABIN DIFFERENTIAL", "ZERO"],
+  ["BOOST PUMPS", "ON"],
+  ["PROP SYNC", "OFF"],
+  ["PROPELLERS", "HIGH RPM"],
+  ["MIXTURE", "MAX POWER"],
+  ["FLAPS", "AS REQUIRED"],
+  ["LANDING GEAR", "DOWN AND LOCKED"],
+  ["LANDING LIGHTS", "ON"],
+  ["AUTOPILOT DISCONNECT", "PRESS ONCE"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["BOOST PUMPS", "OFF IF BELOW 32 DEGC (90 DEGF)"],
+  ["COWL FLAPS", "OPEN"],
+  ["FLAPS", "UP"],
+  ["CABIN ALT, DIFF AND CLIMB", "VERIFY ZERO"],
+  ["CABIN PRESS MODE", "DUMP"],
+  ["WEATHER RADAR", "OFF / STANDBY"],
+  ["LIGHTS", "AS DESIRED"],
+  ["ICE PROTECTION", "ALL OFF"],
+  ["CABIN TEMP AND MODE", "AS DESIRED"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["AVIONICS SWITCHES", "OFF"],
+  ["BOOST PUMPS", "OFF"],
+  ["ELECTRICAL SWITCHES", "OFF"],
+  ["THROTTLES", "CLOSED"],
+  ["PROPELLERS", "HIGH RPM"],
+  ["MIXTURE", "CUT-OFF"],
+  ["MAGNETOS", "OFF"],
+  ["GENERATORS", "OFF"],
+  ["BATTERY MASTER", "OFF"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["CONTROL LOCKS", "INSTALL"],
+]

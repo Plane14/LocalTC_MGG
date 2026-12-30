@@ -1,0 +1,311 @@
+# Converted from StormATC data/flightchecklists/p180-avanti.json (Piaggio P180 Avanti II (FlightFX)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "P180 Avanti"
+source = "flightchecklist.app/msfs/p180-avanti"
+match = ["avanti", "flightfx", "p180", "p180 avanti", "p180-avanti", "piaggio"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF AND SINGLE-ENGINE PERFORMANCE", "CALCULATED"],
+  ["OXYGEN", "CHECKED"],
+  ["FLIGHT PLAN / CHARTS", "PREPARED"],
+  ["PAYLOAD AND FUEL LOAD", "SET ON THE TABLET"],
+  ["AIRCRAFT DOCUMENTS", "ON BOARD"],
+  ["CONTROL LOCKS", "REMOVED"],
+  ["BATTERY SWITCH", "BAT - CHECK FUEL AND LIGHTS"],
+  ["FORWARD WING AND FLAPS", "CHECK CONDITION AND TRAVEL"],
+  ["MAIN WING AND FLAPS", "CHECK CONDITION"],
+  ["TAILPLANE AND CONTROL SURFACES", "FREE AND CORRECT"],
+  ["FUEL QUANTITY AND CAPS", "CHECK AND SECURE"],
+  ["FUEL SUMPS", "DRAINED - CHECK FOR WATER"],
+  ["ENGINE OIL (BOTH)", "CHECK QUANTITY"],
+  ["ENGINE INLETS", "CLEAR OF FOD BOTH SIDES"],
+  ["PUSHER PROPELLERS", "CHECK BLADES BOTH SIDES"],
+  ["DE-ICE SYSTEMS", "CHECK CONDITION"],
+  ["LANDING GEAR AND TYRES", "CHECK STRUTS, DOORS, BRAKES"],
+  ["CABIN DOOR AND SEALS", "CHECK CONDITION"],
+  ["PITOT TUBES AND STATIC PORTS", "CLEAR - COVERS REMOVED"],
+  ["CHOCKS AND TIE-DOWNS", "REMOVED"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FUEL REQUIRED", "CHECK"],
+  ["WEIGHT & BALANCE", "CHECK"],
+  ["PITOT TUBE COVER", "CHECK"],
+  ["CONTROL WHEEL LOCK", "CHECK"],
+  ["MASTER SWITCH", "ON"],
+  ["CONTROL SURFACES", "CHECK"],
+  ["FUEL TANK SUMPS", "CHECK"],
+  ["OIL LEVEL", "SECURE"],
+  ["PROPELLER AND SPINNER", "CHECK"],
+  ["TIRES", "CHECK"],
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["SEATS AND SEAT BELTS", "CHECK"],
+  ["BRAKES", "SET"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["ENTRANCE DOOR", "SECURE"],
+  ["CREW / PASSENGER BRIEFING", "COMPLETE"],
+  ["SEATS", "ADJUST"],
+  ["SWITCHES", "CHECK OFF"],
+  ["BATTERY SWITCH", "BAT"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["PARKING BRAKE", "CHECK LOCKED"],
+  ["AVIONICS MASTER SWITCH", "COM1 ONLY"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["FIRST ENGINE START", "BATTERY OR GPU"],
+  ["ANTI-COLLISION LIGHT", "GND"],
+  ["POWER LEVER", "IDLE"],
+  ["CONDITION LEVER", "CUT OFF"],
+  ["FIREWALL SHUT OFF VALVE", "CHECK OPEN"],
+  ["FUEL PUMP", "TEST AND CHECK MAIN"],
+  ["FUEL PRESSURE LIGHT", "CHECK OFF"],
+  ["BLEED AIR SWITCHES", "CHECK OFF"],
+  ["IGNITION SWITCH", "CHECK NORM"],
+  ["PROPELLER", "CLEAR"],
+  ["ENGINE START SWITCH", "START"],
+  ["CONDITION LEVER", "GROUND IDLE AT 13 PERCENT NG"],
+  ["ITT", "MONITOR"],
+  ["OIL PRESSURE (EICAS)", "CHECK INCREASING"],
+  ["NG RPM (EICAS)", "CHECK INCREASING"],
+  ["ENGINE START SWITCH", "CHECK OFF AT ABOUT 40 PERCENT NG"],
+  ["ITT AT GROUND IDLE (EICAS)", "750 DEGC MAX"],
+  ["OIL PRESSURE AT GROUND IDLE (EICAS)", "60 PSI MIN"],
+  ["OIL TEMPERATURE AT GROUND IDLE (EICAS)", "110 DEGC MAX"],
+  ["NG RPM AT GROUND IDLE (EICAS)", "54 PERCENT MIN"],
+  ["NP RPM AT GROUND IDLE (EICAS)", "900 RPM MIN"],
+  ["SECOND ENGINE", "REPEAT THE START SEQUENCE"],
+  ["CONDITION LEVER", "ADVANCE TO FLIGHT IDLE"],
+  ["GPU", "DISCONNECT"],
+  ["GENERATOR", "ON"],
+  ["AMMETER", "CHECK"],
+  ["HYDRAULIC PUMP SWITCH", "HYD"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["EPU", "TEST"],
+  ["EPU SWITCH", "ARM"],
+  ["AVIONICS SWITCH", "ON"],
+  ["ENVIRONMENTAL TEMPERATURE", "AUTO AND TEMP SELECT AS NECESSARY"],
+  ["BLEED AIR SWITCHES", "SET TO L AND R POSITIONS"],
+  ["PRESSURIZATION AUTO / MAN SWITCH", "AUTO"],
+  ["AUTO SCHED / CAB SEL SWITCH", "AUTO SCHED"],
+  ["LANDING ALTITUDE", "SET"],
+  ["BAROMETRIC CORRECTION", "SET"],
+  ["RATE SELECTION", "SET"],
+  ["ENGINE OIL COOLERS", "AS REQUIRED"],
+  ["GYROS", "CHECK"],
+  ["RADIOS", "SET AND CHECK"],
+  ["AIR DATA COMPUTER", "TEST"],
+  ["OVERSPEED WARNING", "TEST"],
+  ["HYDRAULIC SYSTEM", "TEST"],
+  ["STEERING SYSTEM", "TEST"],
+  ["STEERING", "TAXI"],
+  ["PITOT / STALL / STATIC HEAT", "CHECK"],
+  ["STALL WARNING", "TEST"],
+  ["FLAP SYSTEM", "TEST"],
+  ["FLAPS", "MID"],
+  ["TRIM SYSTEMS", "SET FOR TAKEOFF"],
+  ["ICE DETECTOR", "TEST"],
+  ["WINDSHIELD HEAT", "CHECK"],
+  ["ENGINE ICE VANE / OIL COOLER INTAKE", "CHECK"],
+  ["ENGINE INLET DE-ICE BOOTS", "CHECK"],
+  ["ANTI-ICE MAIN WING", "TEST"],
+  ["ANTI-ICE FORWARD WING", "TEST"],
+  ["EFIS", "TEST"],
+  ["AUTOPILOT", "TEST"],
+  ["RADIO ALTIMETER", "TEST"],
+  ["ANNUNCIATOR PANEL", "TEST"],
+  ["BAG DOOR AND CAB DOOR WARNING LIGHTS", "CHECK OFF"],
+  ["PARKING BRAKE", "RELEASE"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["BRAKES", "CHECK"],
+  ["STEERING SYSTEM", "OFF ON A LEVEL RUNWAY"],
+  ["AIRPLANE", "CHECK NO TENDENCY TO YAW LEFT OR RIGHT"],
+  ["STEERING SYSTEM", "TAXI"],
+  ["PROP REVERSE", "CHECK"],
+  ["PROP FEATHERING", "CHECK"],
+  ["FLIGHT INSTRUMENTS", "CHECK"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "SET LOCKED"],
+  ["CONDITION LEVERS", "MAX RPM"],
+  ["POWER LEVERS", "ADVANCE TO 2000 RPM"],
+  ["PROPELLER OVERSPEED", "TEST"],
+  ["PROPELLER GOVERNING", "CHECK TO MINIMUM RPM"],
+  ["AUTOFEATHER SYSTEM", "TEST"],
+  ["AUTOFEATHER SWITCH", "ARM"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["CIRCUIT BREAKERS", "CHECK IN"],
+  ["ANTI-COLLISION LIGHTS", "AIR"],
+  ["WINDSHIELD HEAT", "AS REQUIRED"],
+  ["PITOT / STALL / STATIC HEAT", "ON"],
+  ["SEAT BELTS AND NO SMOKING SIGNS", "ON"],
+  ["FLIGHT INSTRUMENTS", "SET AND CHECK"],
+  ["ENGINE GAUGES", "CHECK"],
+  ["WARNING AND CAUTION LIGHTS", "CHECK OFF"],
+  ["TRANSPONDER", "SET"],
+  ["BLEED AIR SWITCHES", "CHECK TO L AND R POSITIONS"],
+  ["FUEL PUMPS", "CHECK MAIN"],
+  ["CONDITION LEVERS", "CHECK MAX RPM"],
+  ["FLAPS", "CHECK MID"],
+  ["LONGITUDINAL TRIM", "CHECK TAKEOFF SET"],
+  ["AILERON TRIM", "CHECK NEUTRAL"],
+  ["RUDDER TRIM", "CHECK NEUTRAL"],
+  ["FLIGHT CONTROLS", "CHECK FREE"],
+  ["STEERING", "TAKEOFF"],
+  ["OIL COOLER", "OFF"],
+  ["TAXI / LANDING LIGHTS", "AS REQUIRED"],
+  ["NAVIGATION LIGHTS", "AS REQUIRED"],
+  ["ICE PROTECTION SYSTEMS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["ENGINE GAUGES", "WITHIN LIMITS"],
+  ["STEERING", "OFF"],
+  ["ROTATION", "AROUND 110 KTS"],
+  ["AIRSPEED", "ACCELERATE TO 120 KIAS UNTIL ABOVE 50 FT"],
+  ["TAXI / LANDING LIGHTS", "OFF BELOW 160 KIAS"],
+  ["GEAR", "UP BELOW 180 KIAS"],
+  ["AUTOFEATHER", "OFF ABOVE 150 KIAS"],
+  ["FLAPS", "UP BELOW 170 KIAS"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["CLIMB POWER", "SET"],
+  ["AIRSPEED", "165 KTS"],
+  ["SEAT BELTS AND NO SMOKING SIGNS", "AS REQUIRED"],
+  ["PRESSURIZATION", "CHECK"],
+  ["WINDSHIELD HEAT", "LO OR HI AS NECESSARY"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE POWER", "SET"],
+  ["AIRSPEED", "REFER TO THE PERFORMANCE TABLES"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["PRESSURIZATION", "CHECK"],
+  ["ENVIRONMENTAL CONTROL SYSTEM", "CHECK"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["WINDSHIELD HEAT", "AS REQUIRED"],
+  ["PRESSURIZATION", "CHECK"],
+  ["ENVIRONMENTAL CONTROL SYSTEM", "CHECK"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["SEAT BELTS AND NO SMOKING SIGNS", "ON"],
+  ["CONDITION LEVERS", "MAX RPM"],
+  ["GEAR", "DN - CHECK 3 GREEN"],
+  ["FLAPS", "MID"],
+  ["AUTOFEATHER", "ARM - CHECK LIGHT"],
+  ["LANDING LIGHTS", "AS REQUIRED"],
+  ["FLAPS ON FINAL", "DN"],
+  ["AUTOPILOT / STEERING", "OFF"],
+  ["CABIN PRESSURE BAROMETRIC CONDITION", "CHECK"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["LANDING GEAR", "CHECK DN"],
+  ["FLAPS", "CHECK DN"],
+  ["APPROACH SPEED", "AROUND 115 KTS"],
+  ["POWER", "AS REQUIRED"],
+  ["CONDITION LEVERS", "CHECK MAX RPM"],
+  ["BRAKES", "AS REQUIRED"],
+  ["REVERSE", "AS REQUIRED"],
+  ["REVERSE", "AVOID USE BELOW 40 KIAS"],
+  ["CONDITION LEVERS", "GROUND IDLE"],
+  ["STEERING", "ENGAGE TAKE OFF"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["POWER LEVERS", "IDLE"],
+  ["STEERING", "TAXI"],
+  ["FLAPS", "UP"],
+  ["RADAR", "OFF"],
+  ["TRANSPONDER", "OFF"],
+  ["ANTI-COLLISION LIGHTS", "GROUND"],
+  ["TAXI / LANDING LIGHTS", "AS REQUIRED"],
+  ["ICE PROTECTION EQUIPMENT HEAT", "OFF"],
+  ["AUTOFEATHER", "OFF"],
+  ["CABIN ALTITUDE / PRESSURE", "CHECK LANDING FIELD / ZERO"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["AVIONICS SWITCH", "OFF"],
+  ["BLEED AIR", "OFF"],
+  ["POWER LEVER", "CHECK IDLE"],
+  ["CONDITION LEVER", "CHECK GROUND IDLE"],
+  ["HYDRAULIC PUMP", "OFF"],
+  ["CONDITION LEVER", "CUT OFF"],
+  ["FUEL PUMP SWITCHES", "OFF"],
+  ["ALL ELECTRICAL SWITCHES", "OFF"],
+  ["BATTERY SWITCH", "OFF"],
+  ["PASSENGER DOOR", "OPEN"],
+]

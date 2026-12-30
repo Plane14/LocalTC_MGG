@@ -1,0 +1,186 @@
+# X-Plane 12 Van's RV-10 manual checklists (x-plane.com/support/manuals/), mapped onto the standard names.
+[set]
+name = "Rv 10"
+source = "flightchecklist.app/xplane12/rv-10-xp"
+match = ["rv 10", "rv-10", "rv10", "van's rv", "van's-rv"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  ["PASSENGER BRIEFING", "COMPLETED"],
+  ["AILERONS", "CHECK MOVEMENT"],
+  ["ELEVATORS", "CHECK MOVEMENT"],
+  ["RUDDER", "CHECK MOVEMENT"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["CABIN DOOR", "CLOSED"],
+  ["PARKING BRAKE", "CHECK ON"],
+  ["FUEL SELECTOR", "LEFT OR RIGHT TANK"],
+  ["BATTERY MASTER", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["PROPELLER LEVER", "FULL FORWARD (HIGH RPM)"],
+  ["MIXTURE", "FULL RICH"],
+  ["FUEL PUMP", "ON (2 SECONDS)"],
+  ["FUEL PUMP", "OFF"],
+  ["THROTTLE", "IDLE"],
+  ["STROBES", "ON"],
+  ["ENGINE", "START (PRESS AND HOLD BRIEFLY)"],
+  ["OIL PRESSURE", "CHECK"],
+  ["ALTERNATOR", "ON"],
+  ["AVIONICS MASTER", "ON"],
+  ["ENGINE WARM-UP", "1000-1200 RPM"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ELEVATOR TRIM", "TAKEOFF"],
+  ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
+  ["STROBES", "AS REQUIRED"],
+  ["NAV LIGHTS", "ON"],
+  ["TAXI LIGHTS", "ON"],
+  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "OFF"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["OIL PRESSURE AND OIL TEMPERATURE", "CHECK"],
+  ["MIXTURE", "FULL RICH"],
+  ["PROPELLER LEVER", "CYCLE, THEN FULL FORWARD"],
+  ["ENGINE WARM FOR TAKEOFF", "CHECK"],
+  ["FUEL QUANTITY AND SELECTOR", "CHECK, FULLEST TANK"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["RADIOS", "SET"],
+  ["SEAT BELTS AND SHOULDER HARNESSES", "FASTENED AND TIGHT"],
+  ["FLAPS", "SET (50%)"],
+  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "ON"],
+  ["TAXI LIGHTS", "OFF"],
+  ["TRANSPONDER", "ALT"],
+  ["TRAFFIC", "CHECK"],
+  ["FLAPS", "SET, FIFTY PERCENT"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THROTTLE", "FULL (ADVANCE SMOOTHLY)"],
+  ["RPM AND OIL PRESSURE", "CHECK"],
+  ["ROTATE", "65 KIAS"],
+  ["FLAPS", "RETRACTED"],
+  ["THROTTLE", "SET AS REQUIRED"],
+  ["FUEL PUMP", "OFF"],
+  ["ENGINE PRESSURES AND TEMPERATURES", "CHECK"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["LANDING LIGHTS", "OFF"],
+  ["PROPELLER LEVER", "SET CRUISE RPM"],
+  ["MIXTURE", "LEAN AS REQUIRED"],
+  ["FUEL SELECTOR", "SWITCH TANKS PERIODICALLY"],
+  ["ALTIMETER", "SET"],
+  ["AIRSPEED", "MONITOR"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["THROTTLE", "REDUCE"],
+  ["MIXTURE", "AS REQUIRED"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "ON"],
+  ["MIXTURE", "FULL RICH"],
+  ["FLAPS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLAPS", "SET (100%)"],
+  ["TOUCHDOWN", "MAINS FIRST, HOLD NOSEWHEEL OFF"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["TRANSPONDER", "ON"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["THROTTLE", "IDLE"],
+  ["PARKING BRAKE", "ON"],
+  ["MIXTURE", "CUT OFF"],
+  ["FUEL SELECTOR", "OFF"],
+  ["TRANSPONDER", "STBY"],
+  ["AVIONICS MASTER", "OFF"],
+  ["ALTERNATOR", "OFF"],
+  ["BATTERY MASTER", "OFF"],
+  ["MAGNETOS", "OFF"],
+  ["TRANSPONDER", "STANDBY"],
+  ["STROBES", "OFF"],
+]
+
+[[list]]
+id = "taxi"
+name = "Before taxi"
+phase = "taxi"
+items = [
+  ["ELEVATOR TRIM", "TAKEOFF"],
+  ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
+  ["STROBES", "AS REQUIRED"],
+  ["NAV LIGHTS", "ON"],
+  ["TAXI LIGHTS", "ON"],
+  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "OFF"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["THROTTLE", "SET AS REQUIRED"],
+]

@@ -1,0 +1,211 @@
+# X-Plane 12 Grumman F-14 Tomcat manual checklists (x-plane.com/support/manuals/), mapped onto the standard names.
+[set]
+name = "F 14"
+source = "flightchecklist.app/xplane12/f-14-xp"
+match = ["f 14", "f-14", "tomcat"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["MISSION BRIEF / FLIGHT PLAN", "PREPARED"],
+  ["WEATHER BRIEFING", "REVIEWED"],
+  ["WEAPONS LOAD", "SELECTED"],
+  ["FUEL PLANNING (BINGO)", "CALCULATED"],
+  ["WEIGHT", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DISTANCES", "REVIEWED"],
+  ["ARA-63 CHANNELS (ARA63.TXT)", "PRELOADED"],
+  ["CARRIER / DIVERT TACAN", "NOTED"],
+  ["KEY BINDS", "ASSIGNED"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["GROUND SERVICE", "REQUEST"],
+  ["GPU", "TOGGLE ON"],
+  ["BLEED AIR (GPU)", "TOGGLE ON"],
+  ["MFD1", "POWER ON"],
+  ["MFD1", "MENU, VDI"],
+  ["MFD2", "POWER ON"],
+  ["FUEL PUMPS", "TOGGLE ON"],
+  ["LEFT GENERATOR", "ON"],
+  ["RIGHT GENERATOR", "ON"],
+  ["EXTERNAL LIGHTS", "AS REQUIRED"],
+  ["THROTTLES", "ADVANCE TO IDLE"],
+  ["LEFT ENGINE", "CRANK"],
+  ["EXHAUST GAS TEMPERATURE", "MONITOR LEFT ENGINE"],
+  ["CRANK SWITCH", "WAIT FOR AUTO RETURN TO NEUTRAL"],
+  ["RIGHT ENGINE", "CRANK"],
+  ["EXHAUST GAS TEMPERATURE", "MONITOR RIGHT ENGINE"],
+  ["BLEED AIR", "TOGGLE ON"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["FUEL FEED SWITCH", "NORM"],
+  ["REFUELING PROBE", "RET"],
+  ["BINGO FUEL", "SET"],
+  ["CABIN PRESS", "NORM"],
+  ["AIR SOURCE", "BOTH ENG"],
+  ["ANTI-ICE / WSHILD AIR", "AS REQUIRED"],
+  ["HUD POWER", "ON"],
+  ["HUD / MFD MODE", "TLN"],
+  ["HUD FORMAT / DECLUTTER", "AS DESIRED"],
+  ["ALTIMETER", "SET"],
+  ["RADAR ALTIMETER BUG", "SET"],
+  ["VHF RADIO", "T/R, FREQUENCY SET"],
+  ["TACAN", "REC, CHANNEL SET"],
+  ["TAXI LIGHT", "AS REQUIRED"],
+  ["WING SWEEP GUARD", "UP"],
+  ["WING SWEEP LEVER", "OV"],
+  ["ANTI-SKID", "OFF"],
+  ["NOSEWHEEL STEERING", "TOGGLE ON"],
+  ["FLAPS", "50 PERCENT"],
+  ["PARKING BRAKE", "OFF"],
+  ["LEFT AND RIGHT GENERATORS", "ON"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["WING SWEEP GUARD", "UP"],
+  ["WING SWEEP LEVER", "20°"],
+  ["WING SWEEP GUARD", "DOWN"],
+  ["ANTI-SKID", "BOTH"],
+  ["PITCH TRIM", "2° POSITIVE"],
+  ["WING SWEEP LEVER", "TWENTY DEGREES, FULL FORWARD"],
+  ["PITCH TRIM", "TWO DEGREES POSITIVE"],
+  ["THROTTLES", "ADVANCE UNTIL RPM REACHES NINETY-FIVE PERCENT"],
+  ["AT ONE HUNDRED KNOTS", "NOSEWHEEL STEERING TOGGLE OFF"],
+  ["AT ONE FIFTY KNOTS", "ROTATE"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THROTTLES", "ADVANCE UNTIL RPM REACHES 95%"],
+  ["PARKING BRAKE", "OFF"],
+  ["NOSEWHEEL STEERING (AT 100 KIAS)", "TOGGLE OFF"],
+  ["AT 150 KIAS", "ROTATE"],
+  ["LANDING GEAR", "UP"],
+  ["WING SWEEP", "AUTO ON"],
+  ["FLAPS", "RETRACT"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["STABILITY AUGMENTATION (PITCH, ROLL, YAW)", "ON"],
+  ["AUTOPILOT", "ENGAGE"],
+  ["HEADING HOLD", "AS REQUIRED"],
+  ["ALTITUDE HOLD", "AS REQUIRED"],
+  ["TACAN NAVIGATION", "MONITOR"],
+  ["FUEL", "MONITOR AGAINST BINGO"],
+  ["MASTER ARM", "SAFE UNLESS ENGAGING"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ALTIMETER", "SET"],
+  ["ALL WEATHER LANDING MODE", "SELECT"],
+  ["TACAN", "DESTINATION CHANNEL"],
+  ["ARA-63", "ON, CHANNEL SET"],
+  ["ARRESTING HOOK", "AS REQUIRED"],
+  ["CARRIER SWITCH", "AS REQUIRED"],
+  ["AUTOMATIC CARRIER LANDING", "OPTIONAL"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["MFD1", "MENU, VDI"],
+  ["SPEEDBRAKES", "ARM"],
+  ["WING SWEEP", "AUTO"],
+  ["LANDING GEAR (AT 250 KIAS)", "DOWN"],
+  ["FLAPS (AT 220 KIAS)", "EXTEND FULL"],
+  ["AT TWO FIFTY KNOTS, LANDING GEAR", "DOWN"],
+  ["AT TWO TWENTY KNOTS, FLAPS", "EXTEND FULL"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FINAL APPROACH SPEED", "120-130 KIAS"],
+  ["ANGLE OF ATTACK", "ON SPEED (15 UNITS)"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["NOSEWHEEL STEERING (AT 100 KIAS)", "TOGGLE ON"],
+  ["BRAKES", "AS REQUIRED"],
+  ["WING SWEEP", "AUTO OFF"],
+  ["WING SWEEP GUARD", "UP"],
+  ["WING SWEEP LEVER", "OV"],
+  ["SPEEDBRAKES", "OFF"],
+  ["FLAPS", "RETRACT"],
+  ["AT ONE HUNDRED KNOTS, NOSEWHEEL STEERING", "TOGGLE ON"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["FUEL PUMPS", "TOGGLE OFF"],
+  ["MFD1", "POWER OFF"],
+  ["MFD2", "POWER OFF"],
+  ["THROTTLES", "OFF"],
+  ["LEFT GENERATOR", "OFF"],
+  ["RIGHT GENERATOR", "OFF"],
+  ["EXTERNAL LIGHTS", "OFF"],
+  ["MFD ONE AND TWO", "POWER OFF"],
+  ["LEFT AND RIGHT GENERATORS", "OFF"],
+]
+
+[[list]]
+id = "taxi"
+name = "Before taxi"
+phase = "taxi"
+items = [
+  ["WING SWEEP GUARD", "UP"],
+  ["WING SWEEP LEVER", "OVERSWEEP, FULL REARWARD"],
+  ["ANTI-SKID", "OFF"],
+  ["NOSEWHEEL STEERING", "TOGGLE ON"],
+  ["FLAPS", "FIFTY PERCENT"],
+  ["PARKING BRAKE", "OFF"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP"],
+  ["WING SWEEP", "AUTO ON"],
+  ["FLAPS", "RETRACT"],
+]

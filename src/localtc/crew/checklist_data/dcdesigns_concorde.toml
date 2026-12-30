@@ -1,0 +1,70 @@
+# DC Designs Concorde for MSFS. The flap lever is Concorde's nose/visor selector, not a high-lift control: notch one is takeoff nose/visor and notch three is fully down for landing. Reheat and rating switches are handled through the model's L variables.
+[set]
+name = "Dcdesigns Concorde"
+source = "DC Designs Concorde cockpit behavior implementation"
+match = ["dcdesigns concorde", "dcdesigns-concorde", "dcdesigns_concorde", "dc designs concorde", "dc-designs concorde", "dc designs-concorde", "dc-designs-concorde", "concorde dcdesigns", "concorde-dcdesigns"]
+
+[[list]]
+id = "preflight"
+name = "{'en': 'preflight'}"
+phase = "cockpit_prep"
+items = [
+  ["BATTERY AND ELECTRICAL POWER", "ON"],
+  ["PARKING BRAKE", "SET"],
+  ["NOSE AND VISOR SELECTOR", "VISOR DOWN, NOSE FIVE"],
+  ["FUEL PANEL", "SET"],
+]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before engine start'}"
+phase = "before_start"
+items = [
+  ["BEACON", "ON"],
+  ["ENGINE MASTER SELECTORS", "MAIN"],
+  ["ENGINE RATING SELECTORS", "FLIGHT"],
+  ["FUEL PUMPS", "ON"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "{'en': 'before takeoff'}"
+phase = "line_up"
+items = [
+  ["NOSE AND VISOR SELECTOR", "TAKEOFF"],
+  ["ENGINE RATING SELECTORS", "TAKEOFF"],
+  ["REHEAT LEVERS", "ON"],
+  ["AUTOTHROTTLE", "ARMED"],
+  ["PARKING BRAKE", "RELEASED"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "{'en': 'after takeoff'}"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP"],
+  ["REHEAT LEVERS", "OFF AT A SAFE HEIGHT"],
+  ["NOSE AND VISOR", "UP WHEN ACCELERATING"],
+  ["ENGINE RATING SELECTORS", "CLIMB OR CRUISE"],
+]
+
+[[list]]
+id = "before_landing"
+name = "{'en': 'before landing'}"
+phase = "approach"
+items = [
+  ["NOSE AND VISOR SELECTOR", "FULLY DOWN"],
+  ["LANDING GEAR", "DOWN, FOUR GREEN"],
+  ["REHEAT LEVERS", "OFF"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown'}"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["ENGINE MASTERS", "OFF"],
+  ["ELECTRICAL POWER", "AS REQUIRED"],
+]

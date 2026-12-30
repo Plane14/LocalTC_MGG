@@ -1,0 +1,286 @@
+# Converted from StormATC data/flightchecklists/citation-x.json (Cessna Citation X (FlightFX)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Citation"
+source = "flightchecklist.app/msfs/citation-x"
+match = ["citation", "citation x", "citation-x", "flightfx"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FLIGHT PLAN / OFP", "LOADED"],
+  ["FUEL PLANNING", "BLOCK FUEL CALCULATED"],
+  ["WEIGHT AND BALANCE", "ZFW, TOW AND CG SET"],
+  ["TAKEOFF PERFORMANCE", "V1, VR, V2 CALCULATED"],
+  ["PERFORMANCE TABLES", "REVIEWED"],
+  ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  ["CREW BRIEF", "COMPLETE"],
+  ["AIRCRAFT DOCUMENTS", "ON BOARD"],
+  ["CHOCKS AND GROUND LOCKS", "CHECK - REMOVE BEFORE TAXI"],
+  ["FUSELAGE AND WINDOWS", "CHECK CONDITION"],
+  ["NOSE GEAR AND TYRES", "CHECK STRUT, TYRE, DOORS"],
+  ["MAIN GEAR, TYRES AND BRAKES", "CHECK WEAR AND CONDITION"],
+  ["ENGINE INLETS AND FAN BLADES", "CLEAR AND UNDAMAGED"],
+  ["THRUST REVERSERS", "CHECK STOWED AND UNDAMAGED"],
+  ["WINGS AND CONTROL SURFACES", "CHECK - NO ICE OR CONTAMINATION"],
+  ["FUEL CAPS AND SINGLE POINT REFUEL PANEL", "SECURE"],
+  ["FUEL SUMPS", "DRAINED"],
+  ["STATIC PORTS AND PROBES", "CLEAR - COVERS REMOVED"],
+  ["T-TAIL AND HORIZONTAL STABILISER", "CHECK CONDITION"],
+  ["CABIN DOOR AND SEALS", "CHECK CONDITION"],
+  ["WHEEL CHOCKS", "REMOVED"],
+  ["BATT 1 AND BATT 2 SWITCHES", "ON"],
+  ["LH FUEL BOOST SWITCH", "NORM"],
+  ["APU STARTER DISENGAGE SWITCH", "NORMAL"],
+  ["APU MASTER SWITCH", "ON"],
+  ["APU TEST", "PUSH"],
+  ["APU GENERATOR SWITCH", "ON"],
+  ["APU DC VOLTS", "CHECK"],
+  ["APU", "START"],
+  ["APU RELAY ENGAGED LIGHT", "ON, THEN OFF"],
+  ["LOAD SHED SWITCH", "NORM"],
+  ["GPU", "DISCONNECT / CLEAR"],
+  ["APU AMMETER", "CHECK"],
+  ["APU BLEED AIR SWITCH", "ON"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["WEIGHT, FUEL AND PERFORMANCE", "CHECK"],
+  ["BATTERY 1 AND 2 SWITCHES", "ON"],
+  ["STANDBY POWER", "ON"],
+  ["AVIONICS POWER / EICAS", "ON"],
+  ["APU MASTER", "START AS REQUIRED"],
+  ["THROTTLES", "CUT-OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["STBY PWR SWITCH", "ON"],
+  ["EMERG LT SWITCH", "ARM"],
+  ["BATT 1 AND BATT 2 SWITCHES", "ON"],
+  ["EICAS POWER SWITCH", "ON"],
+  ["APU START", "REFER TO THE APU START CHECKLIST"],
+  ["AVIONICS POWER SWITCH", "ON"],
+  ["IRS", "ALIGN / NAV"],
+  ["FMS", "INSERT PRESENT POSITION"],
+  ["PARKING BRAKE", "VERIFY SET"],
+  ["WHEEL CHOCKS", "REMOVED"],
+  ["CABIN DOOR", "CLOSE / LOCK"],
+  ["PASSENGER BRIEFING", "COMPLETED"],
+  ["SEATS / BELTS / HARNESSES / PEDALS", "ADJUST / SECURE"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  ["EICAS", "CHECK FOR WARNINGS"],
+  ["ATIS / CLEARANCE / FMS", "AS REQUIRED"],
+  ["INSTRUMENTS / AVIONICS / FLIGHT PLAN", "SET"],
+  ["FUEL QUANTITY / BALANCE", "CHECK"],
+  ["CTR WING XFER SWITCHES", "NORM / AS REQUIRED"],
+  ["V-SPEEDS", "SET"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["APU START", "COMPLETE"],
+  ["PAC ISOL VALVE KNOB", "CLOSED"],
+  ["START DUCT PRESSURE", "AT LEAST 30 PSI"],
+  ["RIGHT ENGINE START", "PRESS"],
+  ["THROTTLE", "IDLE"],
+  ["N1 ROTATION", "CONFIRM"],
+  ["OIL PRESSURE", "CHECK"],
+  ["ITT", "MONITOR"],
+  ["HYDRAULIC PRESSURE", "VERIFY"],
+  ["LEFT ENGINE", "START"],
+  ["GENERATORS", "ON"],
+  ["GROUND AIR SERVICE / GPU", "DISCONNECT"],
+  ["APU BLEED AIR SWITCH", "OFF"],
+  ["EICAS SYS, ENG PAGE ON THE MFD", "SELECT"],
+  ["R ENG BLD AIR KNOB", "OFF"],
+  ["PAC ISOL VALVE KNOB", "OPEN"],
+  ["L ENG BLD AIR KNOB", "OFF"],
+  ["L ENG BLD AIR KNOB", "HP / LP"],
+  ["R ENG BLD AIR KNOB", "HP / LP"],
+  ["APU BLEED AIR SWITCH", "AS DESIRED"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["FLIGHT CONTROLS", "FREE / CORRECT"],
+  ["FLAPS / SLATS LEVER", "UP"],
+  ["RUDDER CONTROL / EICAS", "VERIFY UPPER RUDDER REMAINS CENTERED WITH FLAPS UP"],
+  ["FLAPS / SLATS", "SET FOR TAKEOFF"],
+  ["SPEED BRAKES", "CHECK / STOWED"],
+  ["AHRS OR IRS", "ALIGNED / NO FLAGS"],
+  ["EICAS", "CHECK"],
+  ["STANDBY GYRO", "UNCAGED"],
+  ["ANTI-ICE SYSTEMS", "AS REQUIRED"],
+  ["PRESSURIZATION ALT SEL", "NORM"],
+  ["PASSENGER ADVISORY LIGHTS", "PASS SAFETY"],
+  ["SEATS / BELTS / HARNESSES / AFT DIVIDER DOORS", "CHECK / SECURE / LATCHED OPEN"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  ["BRAKES", "APPLY AND HOLD"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["BRAKES", "CHECK"],
+  ["NOSE WHEEL STEERING", "CHECK"],
+  ["THRUST REVERSERS", "CHECK / STOWED"],
+  ["FLIGHT INSTRUMENTS", "CHECK"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["ANTI-ICE SYSTEMS", "CHECK"],
+  ["LH AND RH ENGINE, STABILIZER AND SLAT ANTI-ICE", "ON / CHECK COLD MESSAGES"],
+  ["THROTTLES", "APPROXIMATELY 40 PERCENT N1"],
+  ["CAS", "CHECK COLD"],
+  ["ANTI-ICE SWITCHES", "AS REQUIRED"],
+  ["THROTTLES", "IDLE"],
+  ["SEATS / BELTS / HARNESSES / AFT DIVIDER DOORS", "CHECK / SECURE / LATCHED OPEN"],
+  ["FLAPS / SLATS", "SET FOR TAKEOFF"],
+  ["SPEED BRAKES", "RETRACTED (0 PERCENT)"],
+  ["TRIMS", "SET FOR TAKEOFF"],
+  ["YAW DAMPER AND MACH TRIM", "CHECK ON"],
+  ["CREW BRIEFING", "COMPLETE"],
+  ["RADAR", "AS REQUIRED"],
+  ["TRANSPONDER", "TA / RA"],
+  ["LH AND RH PITOT STATIC ANTI-ICE SWITCHES", "BOTH ON"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["EICAS", "CHECK"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THROTTLES", "TO / MC DETENT"],
+  ["BRAKES", "RELEASE"],
+  ["EICAS", "CHECK NORMAL INDICATIONS"],
+  ["ELEVATOR CONTROL", "ROTATE AT VR"],
+  ["LANDING GEAR", "UP"],
+  ["FLAPS / SLATS", "UP"],
+  ["THROTTLES", "CLB DETENT"],
+  ["ANTI-ICE SYSTEMS", "AS REQUIRED"],
+  ["ENG SYNC KNOB", "AS DESIRED"],
+  ["PRESSURIZATION", "CHECK"],
+  ["PASSENGER ADVISORY LIGHTS", "AS REQUIRED"],
+  ["ALTIMETERS", "SET"],
+  ["CLIMB SPEED", "300 KIAS BELOW FL300 / M0.80 ABOVE FL300"],
+  ["EXTERIOR LIGHTS", "AS DESIRED"],
+  ["APU", "OFF"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["THROTTLES", "CRU DETENT OR AS REQUIRED"],
+  ["PRESSURIZATION", "CHECK"],
+  ["FUEL TRANSFER", "VERIFY"],
+  ["CRUISE MACH", "TYPICALLY M0.88"],
+  ["CRUISE ALTITUDE", "UP TO 51,000 FT"],
+  ["FUEL BALANCE", "MONITOR"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["LH AND RH WINDSHIELD ANTI-ICE SWITCHES", "BOTH ON"],
+  ["SIDE WINDOW VENT KNOBS", "CLOSED"],
+  ["PRESSURIZATION", "CHECK / SET LANDING ELEVATION"],
+  ["ANTI-ICE SWITCHES", "AS REQUIRED"],
+  ["APU", "AS DESIRED"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  ["ALTIMETER", "SET"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["LANDING DATA", "CONFIRM"],
+  ["CREW BRIEFING", "COMPLETE"],
+  ["AVIONICS / FLIGHT INSTRUMENTS", "CHECK / SET"],
+  ["MINIMUMS", "SET (RA / BARO)"],
+  ["FUEL CROSSFEED SWITCH", "OFF"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  ["FLAPS / SLATS", "AS REQUIRED"],
+  ["PASSENGERS", "BRIEF"],
+  ["SEATS / BELTS / HARNESSES / AFT DIVIDER DOORS", "CHECK / SECURE / LATCHED OPEN"],
+  ["PASSENGER ADVISORY LIGHTS", "PASS SAFETY"],
+  ["LH AND RH IGNITION SWITCHES", "NORM"],
+  ["PRESSURIZATION", "ZERO DIFFERENTIAL AT TOUCHDOWN"],
+  ["ENG SYNC KNOB", "OFF"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["LANDING GEAR", "DOWN AND LOCKED"],
+  ["FLAPS", "AS REQUIRED"],
+  ["SPEED BRAKES", "RETRACTED (0 PERCENT)"],
+  ["EICAS", "CHECK"],
+  ["AIRSPEED", "VREF"],
+  ["AUTOPILOT", "OFF"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["THROTTLES", "IDLE"],
+  ["SPEED BRAKES", "EXTEND AT TOUCHDOWN (100 PERCENT)"],
+  ["ELEVATOR CONTROL", "FORWARD PRESSURE AT TOUCHDOWN"],
+  ["BRAKES", "APPLY AFTER NOSE WHEEL GROUND CONTACT"],
+  ["THRUST REVERSERS", "DEPLOY AFTER NOSE WHEEL GROUND CONTACT"],
+  ["THRUST REVERSERS", "IDLE BY 65 KIAS"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["ANTI-ICE SYSTEMS", "ALL OFF"],
+  ["THRUST REVERSERS", "CUTOFF"],
+  ["IRS MODE CONTROL KNOBS", "OFF"],
+  ["PASSENGER ADVISORY LIGHTS", "OFF"],
+  ["STANDBY GYRO", "CAGED"],
+  ["STBY PWR", "OFF"],
+  ["AVIONICS POWER / EICAS SWITCHES", "OFF"],
+  ["EMERG LT SWITCH", "ARM"],
+  ["GRVTY XFLOW SWITCH", "OFF"],
+  ["APU MASTER SWITCH", "OFF"],
+  ["EXTERIOR LIGHTS", "OFF"],
+  ["BATT 1 AND BATT 2 SWITCHES", "OFF"],
+  ["ENGINES / THRUST LEVERS", "CUT-OFF"],
+  ["STANDBY POWER", "OFF"],
+  ["BATTERY 1 AND 2 SWITCHES", "OFF"],
+]

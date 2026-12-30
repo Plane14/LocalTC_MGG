@@ -1,0 +1,82 @@
+# X-Plane 12 Sikorsky S-76C+ twin-turbine IFR rotorcraft checklists.
+[set]
+name = "Sikorsky S 76"
+source = "Sikorsky S-76C+ Rotorcraft Flight Manual operating flows"
+match = ["s76", "s 76", "s-76", "sikorsky s 76", "sikorsky-s 76", "sikorsky s-76", "sikorsky-s-76", "s76c"]
+
+[[list]]
+id = "preflight"
+name = "{'en': 'preflight', 'fr': 'prévol'}"
+phase = "cockpit_prep"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["BATTERY", "ON"],
+]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+phase = "before_start"
+items = [
+  ["BEACON", "ON"],
+  ["BOOST PUMPS", "ON"],
+]
+
+[[list]]
+id = "after_start"
+name = "{'en': 'after start', 'fr': 'après démarrage'}"
+phase = "after_start"
+items = [
+  ["ENGINES AND NR", "107 PERCENT FLIGHT IDLE"],
+  ["GENERATORS", "ON"],
+  ["AVIONICS AND EFIS", "ON"],
+  ["GOVERNOR", "ON, 100 PERCENT"],
+]
+
+[[list]]
+id = "taxi"
+name = "{'en': 'taxi', 'fr': 'roulage'}"
+phase = "taxi"
+items = [
+  ["PARKING BRAKE", "RELEASED"],
+  ["TAXI LIGHT", "ON"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+phase = "line_up"
+items = [
+  ["PITOT HEAT", "ON"],
+  ["STROBE AND LANDING LIGHT", "ON"],
+  ["TRANSPONDER", "ALT"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "{'en': 'after takeoff', 'fr': 'après décollage'}"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP"],
+]
+
+[[list]]
+id = "before_landing"
+name = "{'en': 'before landing', 'fr': 'avant atterrissage'}"
+phase = "approach"
+items = [
+  ["LANDING GEAR", "DOWN, THREE GREEN"],
+  ["LANDING LIGHT", "ON"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["IDLE COOL-DOWN", "OFF AFTER 2 MINUTE COOL-DOWN"],
+  ["ROTOR BRAKE", "APPLIED AT LOW ROTOR SPEED"],
+  ["AVIONICS", "OFF"],
+  ["BATTERY", "OFF"],
+]

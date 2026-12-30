@@ -1,0 +1,238 @@
+# Converted from StormATC data/flightchecklists/citation-longitude.json (Cessna Citation Longitude). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Citation"
+source = "flightchecklist.app/msfs/citation-longitude"
+match = ["citation", "citation longitude", "citation-longitude", "longitude"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED"],
+  ["FUEL PLANNING", "VERIFIED"],
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  ["AIRPORT LIMITS", "CHECKED"],
+  ["PERFORMANCE AND V SPEEDS", "CALCULATED"],
+  ["STBY PWR SWITCH", "TEST AND HOLD, THEN ON"],
+  ["EMER LTS SWITCH", "ARM"],
+  ["LANDING GEAR HANDLE", "DOWN"],
+  ["BATT BUTTONS (BOTH)", "ON - CHECK VOLTS"],
+  ["EIS/CAS", "CHECK"],
+  ["EXTERNAL POWER SOURCE", "AS DESIRED"],
+  ["EXTERIOR AND INTERIOR LIGHTS", "ON / CHECK / OFF, OR AS REQUIRED"],
+  ["COCKPIT INSPECTION", "COMPLETE"],
+  ["APU KNOB", "ON / START IF NOT ALREADY RUNNING"],
+  ["EXTERNAL POWER", "DISCONNECTED IF USED"],
+  ["ENGINE DRY MOTOR", "CONSIDER"],
+  ["ATIS / CLEARANCE", "AS REQUIRED"],
+  ["TRIMS", "CHECK / SET FOR TAKEOFF"],
+  ["WEIGHT AND FUEL (MFD GTC PERF)", "COMPLETED"],
+  ["TAKEOFF DATA (MFD GTC PERF)", "COMPLETED"],
+  ["V SPEEDS", "VERIFY / SET"],
+  ["PRESSURIZATION LDG ELEV", "VERIFY / SET"],
+  ["FUEL QUANTITY AND BALANCE", "CHECK"],
+  ["AUTOPILOT (FIRST FLIGHT OF DAY)", "ENGAGE / DISENGAGE"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["WEIGHT, FUEL AND PERFORMANCE", "CHECK"],
+  ["STANDBY POWER SWITCH", "ON"],
+  ["EMERGENCY LIGHTS SWITCH", "ARM"],
+  ["BATTERY BUTTONS", "ON"],
+  ["APU KNOB", "START AS REQUIRED"],
+  ["PARKING BRAKE", "SET"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["EMER/PARK BRAKE HANDLE", "SET - PARK BRAKE ON DISPLAYED"],
+  ["EIS/CAS", "CHECK"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["THROTTLES", "IDLE"],
+  ["ENGINE RUN/STOP BUTTON (EITHER ENGINE)", "RUN"],
+  ["START PRESSURE", "VERIFY 32 PSI MINIMUM"],
+  ["ENGINE STARTER BUTTON", "PUSH"],
+  ["ENGINE INSTRUMENTS", "MONITOR"],
+  ["OPPOSITE ENGINE", "REPEAT STEPS 1 THROUGH 4"],
+  ["EIS/CAS", "CHECK"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["FLIGHT CONTROLS", "FREE AND CORRECT / CHECK"],
+  ["SPEEDBRAKES", "CHECK / RETRACTED"],
+  ["FLAPS", "SET FOR TAKEOFF"],
+  ["ATTITUDE, HEADING AND AIR DATA DISPLAYS", "ALIGNED / NO FLAGS"],
+  ["ALTIMETERS", "CONFIRM AND COMPARE"],
+  ["ENGINE ICE PROTECTION BUTTONS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  ["EMER/PARK BRAKE HANDLE", "STOWED"],
+  ["BRAKES", "CHECK"],
+  ["NOSEWHEEL STEERING", "CHECK"],
+  ["THRUST REVERSERS", "CHECK, THEN STOWED"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["FLAPS", "SET FOR TAKEOFF"],
+  ["SPEEDBRAKES", "RETRACTED"],
+  ["TRIMS", "SET FOR TAKEOFF"],
+  ["ICE PROTECTION SYSTEMS", "CHECK, AS REQUIRED"],
+  ["V SPEEDS", "DISPLAYED"],
+  ["SPD KNOB", "FMS"],
+  ["CREW BRIEFING", "COMPLETE"],
+  ["RADAR", "AS REQUIRED"],
+  ["PITOT/STATIC BUTTON", "ON 15 SECONDS THEN NORM"],
+  ["FLIGHT CONTROLS", "FREE (AFTER TAKEOFF CLEARANCE)"],
+  ["ICE PROTECTION BUTTONS", "AS REQUIRED"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  ["EIS/CAS", "CHECK"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["STATIC TAKEOFF - THROTTLES", "TO"],
+  ["AUTOTHROTTLE (IF USED)", "CHECK GREEN HOLD"],
+  ["EIS/CAS", "CHECK - N1 MATCHES COMMAND, GREEN TO"],
+  ["BRAKES", "RELEASE"],
+  ["ROLLING TAKEOFF ALTERNATIVE", "BRAKES RELEASE, THEN TO WITHIN 500 FT"],
+  ["ELEVATOR CONTROL", "ROTATE AT VR - 10 DEGREES INITIAL PITCH"],
+  ["AUTOPILOT", "NOT BELOW 400 FT AGL"],
+  ["LANDING GEAR", "UP AT POSITIVE RATE OF CLIMB"],
+  ["FLAPS", "UP AT OR ABOVE V2 + 20 KNOTS"],
+  ["THROTTLES", "CLB"],
+  ["ICE PROTECTION BUTTONS", "AS REQUIRED"],
+  ["PRESSURIZATION", "CHECK"],
+  ["ALTIMETERS", "SET AT TRANSITION ALTITUDE"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  ["APU KNOB", "OFF PRIOR TO CLIMB ABOVE FL350"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["THROTTLES", "CRU OR AS DESIRED"],
+  ["AIRSPEED", "WITHIN VMO / MMO"],
+  ["PRESS SOURCE AND ENG BLEED BUTTONS", "NORM ABOVE FL410"],
+  ["ECS", "NORM ABOVE FL410"],
+  ["AUTOPILOT (RVSM AIRSPACE)", "AS REQUIRED"],
+  ["ALTIMETERS (RVSM AIRSPACE)", "CROSSCHECK"],
+  ["MAXIMUM OPERATING ALTITUDE", "FL450"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["PRESSURIZATION LDG ELEV", "VERIFY LANDING ELEVATION"],
+  ["APU KNOB", "ON / START AT OR BELOW FL310, AS DESIRED"],
+  ["ALTIMETERS", "SET AT TRANSITION LEVEL"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["LANDING DATA", "CONFIRM"],
+  ["V SPEEDS", "SET"],
+  ["LANDING DISTANCE", "CALCULATE"],
+  ["ICE PROTECTION BUTTONS", "AS REQUIRED"],
+  ["FMS / NAVIGATION AIDS", "SET, AS REQUIRED"],
+  ["MINIMUMS", "SET"],
+  ["ALTIMETERS", "VERIFY SETTING"],
+  ["CREW BRIEFING", "COMPLETE"],
+  ["FLAPS", "1 OR 2, WHEN DESIRED"],
+  ["APPROACH SPEED REFERENCE", "AOA 0.66 IF NO V SPEEDS"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["LANDING GEAR", "DOWN - 3 GREEN"],
+  ["FLAPS", "FULL"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  ["SPEEDBRAKES", "RETRACTED"],
+  ["EIS/CAS", "CHECK"],
+  ["AUTOPILOT", "DISENGAGE PRIOR TO MINIMUM USE HEIGHT"],
+  ["AIRSPEED (MINIMUM)", "VREF"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["AUTOTHROTTLE (IF USED)", "CHECK GREEN RETARD AT 50 FT AGL"],
+  ["THROTTLES", "IDLE"],
+  ["SINK RATE", "600 FPM MAXIMUM"],
+  ["BRAKES", "APPLY AFTER NOSEWHEEL TOUCHDOWN"],
+  ["THRUST REVERSERS", "DEPLOY - REVERSE IDLE BY 45 KIAS"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["THRUST REVERSERS", "STOW"],
+  ["FLAPS", "AS DESIRED"],
+  ["ENGINE ICE PROTECTION BUTTONS (BOTH)", "AS REQUIRED"],
+  ["WING ANTI-ICE BUTTON", "OFF"],
+  ["STAB ANTI-ICE BUTTON", "OFF"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["THROTTLES", "IDLE"],
+  ["EMER/PARK BRAKE HANDLE", "SET"],
+  ["ENGINE ICE PROTECTION BUTTONS (BOTH)", "OFF"],
+  ["ENGINE RUN/STOP BUTTONS (BOTH)", "OFF"],
+  ["EMER LTS SWITCH", "OFF"],
+  ["STBY PWR SWITCH", "OFF"],
+  ["APU KNOB", "OFF"],
+  ["EXTERIOR LIGHTS", "OFF"],
+  ["BATT BUTTONS (BOTH)", "OFF"],
+  ["ENGINE ICE PROTECTION", "OFF"],
+  ["ENGINE RUN / STOP BUTTONS", "OFF"],
+  ["EMERGENCY LIGHTS AND STANDBY POWER", "OFF"],
+  ["BATTERY BUTTONS", "OFF"],
+]

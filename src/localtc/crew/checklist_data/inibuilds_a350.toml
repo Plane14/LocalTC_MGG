@@ -1,0 +1,328 @@
+# Converted from StormATC data/flightchecklists/inibuilds-a350.json (Inibuilds A350-900). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Inibuilds A350"
+source = "flightchecklist.app/msfs/inibuilds-a350"
+match = ["900", "a350", "inibuilds", "inibuilds a350", "inibuilds-a350", "a350 900", "a350-900"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["OFP / SIMBRIEF FLIGHT PLAN", "GENERATED"],
+  ["FUEL PLANNING", "VERIFIED"],
+  ["WEIGHT AND BALANCE / LOADSHEET", "WITHIN LIMITS"],
+  ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  ["AIRPORT AND WIND LIMITS", "CHECKED"],
+  ["AUTOLAND SUITABILITY (IF PLANNED)", "CHECKED"],
+  ["ALL FOUR BATTERIES", "ON"],
+  ["EXTERNAL POWER 1 AND EXTERNAL POWER 2", "ON"],
+  ["ADIRS 1, 2 AND 3", "NAV"],
+  ["OIS - OPTIONS / 3RD PARTY", "SET"],
+  ["OIS - FLT OPS MENU / FLT OPS STS", "SIMBRIEF IMPORT"],
+  ["OIS - LOADSHEET", "SET ZFW / SET FUEL"],
+  ["OIS - TERML CHART", "BOOKMARKED"],
+  ["MFD - DATA / STATUS PAGE", "NAV DATABASE CONFIRMED"],
+  ["KCCU - INIT", "PRESS"],
+  ["ACTIVE / INIT - FLIGHT PLAN", "INSERTED"],
+  ["OVERHEAD SCAN", "BOTTOM-TO-TOP, LEFT-TO-RIGHT"],
+  ["CREW OXYGEN SUPPLY", "ON"],
+  ["RCDR GND CTL", "ON"],
+  ["ADIRS SELECTORS 1, 2 AND 3", "NAV"],
+  ["EXTERIOR LIGHTING - STROBE", "AUTO"],
+  ["EXTERIOR LIGHTING - BEACON", "OFF"],
+  ["EXTERIOR LIGHTING - NAV", "1"],
+  ["EXTERIOR LIGHTING - LOGO", "AUTO"],
+  ["EXTERIOR LIGHTING - WING, LAND, NOSE", "OFF"],
+  ["APU MASTER SW", "ON"],
+  ["APU START", "PRESS"],
+  ["PASSENGER SIGNS - SEAT BELTS", "ON / AUTO"],
+  ["PASSENGER SIGNS - NO SMOKING / PED", "AUTO"],
+  ["PASSENGER SIGNS - NO MOBILE", "AUTO"],
+  ["PASSENGER SIGNS - EMER EXIT LT", "ARM"],
+  ["APU BLEED", "ON"],
+  ["FUEL PUMPS", "ON"],
+  ["CENTRE INSTRUMENT PANEL - AIR DATA AND FMS", "AUTO"],
+  ["ISIS", "ON AND ALIGNED, QNH SET"],
+  ["LANDING GEAR LEVER", "DOWN"],
+  ["A/SKID AND N/W STRG", "ON"],
+  ["CENTRE PEDESTAL - RMP", "SET"],
+  ["SPOILERS", "RET"],
+  ["PARKING BRAKE", "ON"],
+  ["ENGINE MASTERS", "OFF"],
+  ["ENG START SELECTOR", "NORM"],
+  ["FLAP LEVER", "MATCH PFD INDICATION"],
+  ["ACTIVE / INIT", "COMPLETE"],
+  ["IRS PAGE", "ALL 3 IRS IN NAV"],
+  ["ACTIVE / INIT - DEPARTURE", "SELECT"],
+  ["TAKEOFF RUNWAY", "SELECT"],
+  ["SID AND TRANSITION", "SELECT"],
+  ["TMPY F-PLN", "INSERT"],
+  ["ROUTE REVIEW ON ND", "CHECKED"],
+  ["ACTIVE / INIT - FUEL AND LOAD", "ZFW, ZFWCG, BLOCK, PAX NBR INSERTED"],
+  ["OIS - T.O PERF", "COMPUTE"],
+  ["OIS - SEND TO FMGS", "PRESS"],
+  ["ACTIVE / INIT - T.O PERF", "COMPLETE"],
+  ["FCU - QNH", "SET"],
+  ["FCU - SPD AND LATERAL NAVIGATION", "MANAGED"],
+  ["FLIGHT DIRECTORS", "ON"],
+  ["FCU - STOP ALTITUDE", "SET"],
+  ["PFD AND ND CROSSCHECK", "CHECKED"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FLIGHT PLAN", "CHECK"],
+  ["FUEL PLANNING", "CHECK"],
+  ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
+  ["BATTERY", "ON"],
+  ["EXTERNAL POWER", "AVAILABLE"],
+  ["APU MASTER SWITCH", "ON"],
+  ["APU START", "ON"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["SEAT BELTS SIGN", "ON"],
+  ["FMC - INIT PAGE", "CHECK"],
+  ["FMC - FROM/TO", "CHECK"],
+  ["FMC - ROUTE", "CHECK"],
+  ["FMC - PERFORMANCE", "CHECK"],
+  ["FMC - TAKEOFF", "CHECK"],
+  ["FCU ALTITUDE", "CHECK"],
+  ["TRANSPONDER", "STANDBY"],
+  ["PARKING BRAKE", "SET"],
+  ["BEACON LIGHT", "ON"],
+  ["PACK SWITCHES", "OFF"],
+  ["ENGINE MODE SELECTOR", "CHECK"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["COCKPIT PREP", "COMPLETED (BOTH)"],
+  ["GEAR PINS AND COVERS", "REMOVED"],
+  ["FUEL QUANTITY", "CHECKED (KG)"],
+  ["T.O DATA", "SET"],
+  ["BARO REFERENCE", "SET (BOTH)"],
+  ["SEAT BELTS", "ON"],
+  ["ADIRS", "NAV"],
+  ["OIS - GROUND PAGE", "CLOSE ALL"],
+  ["DOORS", "CLOSED / ARMED (BOTH)"],
+  ["THRUST LEVERS", "IDLE"],
+  ["PARKING BRAKE", "AS REQUIRED"],
+  ["PUSHBACK AND START-UP CLEARANCE", "OBTAINED"],
+  ["APU", "AVAIL"],
+  ["APU BLEED", "ON"],
+  ["BEACON", "ON"],
+  ["SURV", "DEFAULT (BOTH)"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ENGINE START SELECTOR", "IGN / START"],
+  ["ENG MASTER (FIRST ENGINE)", "ON"],
+  ["START SEQUENCE", "MONITOR"],
+  ["ENG MASTER (SECOND ENGINE)", "ON"],
+  ["CHRONO", "START"],
+  ["ECAM STATUS", "CHECK"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ENGINE START SELECTOR", "NORM"],
+  ["APU BLEED", "OFF"],
+  ["APU MASTER", "OFF"],
+  ["XBLEED", "AUTO"],
+  ["GROUND SPOILERS", "ARM"],
+  ["RUDDER TRIM", "RESET / ZERO"],
+  ["FLAPS", "SET"],
+  ["PITCH TRIM", "CHECK"],
+  ["ANTI-ICE", "AS REQUIRED"],
+  ["ECAM STATUS", "CHECK"],
+  ["TUG AND GROUND CREW", "DISCONNECT"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["FLIGHT CONTROLS", "CHECK"],
+  ["A/BRK", "PRESS TO ARM"],
+  ["WEATHER RADAR", "ON"],
+  ["T.O CONFIG", "PRESS AND HOLD"],
+  ["NOSE LIGHT", "TAXI"],
+  ["AIRPORT NAVIGATION FUNCTION (ANF)", "DISPLAYED"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["TAXI SPEED", "BELOW 30 KTS"],
+  ["PARKING BRAKE", "APPLY AT HOLDING POINT"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["F/CTL CHECK", "COMPLETED (BOTH)"],
+  ["FLIGHT INSTRUMENTS", "CHECKED (BOTH)"],
+  ["BRIEFING", "CONFIRMED"],
+  ["FLAPS SETTING", "CONF SET (BOTH)"],
+  ["V1 / VR / V2 / THR RATING", "CHECKED (BOTH)"],
+  ["SQUAWK", "SET"],
+  ["SEAT BELTS", "ON"],
+  ["CABIN", "READY"],
+  ["GND SPLRS", "ARM"],
+  ["FLAPS", "T.O"],
+  ["AUTO BRAKE", "RTO"],
+  ["T.O CONFIG", "NORMAL"],
+  ["T.O RUNWAY", "CONFIRMED (BOTH)"],
+  ["CABIN CREW", "ADVISED"],
+  ["PACKS", "OFF"],
+  ["STROBE LIGHT", "ON"],
+  ["LDG LIGHT", "ON"],
+  ["NOSE LIGHT", "T.O"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["ND RANGE", "OUT OF ZOOM"],
+  ["THRUST SETTING MODE", "TOGA OR FLEX"],
+  ["THRUST LEVERS", "SET TAKEOFF THRUST"],
+  ["SIDESTICK", "APPROX HALF TRAVEL FORWARD"],
+  ["DIRECTIONAL CONTROL", "RUDDER PEDALS"],
+  ["100 KTS - FORWARD STICK", "RELEASED TO NEUTRAL"],
+  ["V1", "DECISION SPEED"],
+  ["VR - ROTATE", "12.5 DEG NOSE UP"],
+  ["LANDING GEAR", "UP"],
+  ["AUTOPILOT 1", "ENGAGE"],
+  ["LVR CLB - THRUST LEVERS", "CL DETENT"],
+  ["ABOVE F SPEED - FLAPS", "FLAPS 1"],
+  ["ABOVE S SPEED - FLAPS", "FLAPS 0"],
+  ["SPEED BRAKES", "DISARM"],
+  ["NOSE LIGHTS", "OFF"],
+  ["PACKS", "ON"],
+  ["LANDING GEAR", "CONFIRM UP"],
+  ["ABOVE 10,000 FT - LANDING LIGHTS", "OFF"],
+  ["ABOVE 10,000 FT - SEAT BELT SIGN", "AUTO"],
+  ["BARO REFERENCE", "STD SET (BOTH)"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE LEVEL", "VERIFY CAPTURED"],
+  ["AIRCRAFT SYSTEMS", "MONITOR"],
+  ["FUEL QUANTITY", "MONITOR"],
+  ["DIRECT-TO (IF REQUIRED)", "AS REQUIRED"],
+  ["FLIGHT PROGRESS", "MONITOR"],
+  ["SIGNS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["F-PLN - ARRIVAL PAGE", "OPEN"],
+  ["RUNWAY, APPROACH, STAR, TRANSITION AND VIA", "SELECT"],
+  ["PERF - APPR TAB", "WIND, TEMP, QNH, MINIMA INSERTED"],
+  ["TRANSITION LEVEL, LANDING CONFIGURATION AND VAPP", "CHECK / MODIFY"],
+  ["RAD NAV - ILS FREQUENCY", "CONFIRM"],
+  ["RUNWAY EXIT AND BTV", "SELECT AND ARM"],
+  ["TOP OF DESCENT", "IDENTIFIED"],
+  ["BRIEFING", "CONFIRMED"],
+  ["SEAT BELTS", "ON"],
+  ["MINIMUM", "SET (BOTH)"],
+  ["BARO REFERENCE", "SET (BOTH)"],
+  ["PERF - ACTIVATE APPR*", "PRESS"],
+  ["APPR BUTTON ON FCU", "PRESS"],
+  ["VFE NEXT", "MONITOR"],
+  ["FLAPS 1", "SET"],
+  ["FLAPS 2", "SET"],
+  ["LANDING GEAR", "DOWN"],
+  ["GND SPLRS", "ARM"],
+  ["FLAPS 3", "SET"],
+  ["FLAPS FULL", "SET"],
+  ["LANDING MEMO", "NO BLUE LINE"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["FCU ALTITUDE", "SET"],
+  ["ALTITUDE KNOB", "PUSH FOR MANAGED DESCENT"],
+  ["ARRIVAL QNH", "PRESET"],
+  ["BARO REFERENCE", "PULL BELOW TRANSITION LEVEL"],
+  ["THROUGH 10,000 FT - LANDING LIGHTS", "ON"],
+  ["THROUGH 10,000 FT - SEAT BELT SIGNS", "ON"],
+  ["LS PUSHBUTTONS", "ON"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["CABIN CREW", "ADVISED"],
+  ["A/THR", "SPEED / OFF"],
+  ["AUTO BRAKE", "AS REQUIRED"],
+  ["RUNWAY CONDITION", "SET"],
+  ["CABIN", "READY"],
+  ["LANDING GEAR", "DOWN"],
+  ["FLAPS", "LDG"],
+  ["THRUST LEVERS", "IDLE AT RETARD PROMPT"],
+  ["REVERSE THRUST", "SELECT AFTER TOUCHDOWN"],
+  ["REVERSE THRUST", "CANCEL AT 60-70 KTS"],
+  ["AUTOPILOT", "DISCONNECT"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["GND SPLRS", "DISARM"],
+  ["FLAPS", "0"],
+  ["APU", "START"],
+  ["REDUCED ENGINE TAXI IN - GUIDANCE AND CONSIDERATIONS", "REVIEWED"],
+  ["ECAM STATUS", "CHECK"],
+  ["APU", "AVAIL"],
+  ["ENG 1 (2)", "SHUTDOWN"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["EXT LT", "AS REQUIRED"],
+  ["PARK BRAKE / CHOCKS", "AS REQUIRED"],
+  ["XPDR", "STBY"],
+  ["APU BLEED", "ON"],
+  ["ALL ENGINES", "OFF"],
+  ["FUEL PUMPS", "OFF"],
+  ["SEAT BELTS", "OFF"],
+  ["ADIRS", "OFF"],
+  ["OXYGEN CREW SUPPLY", "OFF"],
+  ["APU BLEED", "OFF"],
+  ["EMER EXIT LT", "OFF"],
+  ["SIGNS", "OFF"],
+  ["ALL LAPTOPS", "OFF"],
+  ["APU", "AS REQUIRED"],
+  ["LOGBOOKS", "COMPLETED"],
+  ["ALL 4 BATTERIES", "AS REQUIRED"],
+]

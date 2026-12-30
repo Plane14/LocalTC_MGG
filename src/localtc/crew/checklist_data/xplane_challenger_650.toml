@@ -1,0 +1,313 @@
+# FlightChecklist.app normal procedures, converted to MeridianATC type cards.
+[set]
+name = "Bombardier Challenger 650"
+source = "flightchecklist.app/xplane12/challenger-650"
+match = ["bombardier challenger 650", "bombardier-challenger 650", "bombardier challenger-650", "bombardier-challenger-650", "challenger 650", "challenger-650", "cl60"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FLIGHT PLAN / SIMBRIEF OFP", "LOADED"],
+  ["FUEL PLANNING", "BLOCK FUEL CALCULATED"],
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  ["RUNWAY AND AIRPORT LIMITS", "CHECKED"],
+  ["TAKEOFF AND LANDING TEMPERATURE LIMITS", "CHECKED"],
+  ["APPROACH CAPABILITY", "REVIEWED"],
+  ["CIRCUIT BREAKERS / MDC SWITCHES", "CLOSED / OFF"],
+  ["OVERHEAD SWITCHES", "OFF"],
+  ["NOSE STEER", "OFF"],
+  ["LDG GEAR LEVER", "DN"],
+  ["FLT SPOILER LEVER", "RETRACTED"],
+  ["FLAPS LEVER / POSITION", "CHECK / MATCHED"],
+  ["LDG GEAR MANUAL RELEASE", "STOWED"],
+  ["ADG MANUAL RELEASE", "STOWED"],
+  ["ADG LAMP TEST", "CHECK"],
+  ["LOGBOOK AND A/C DOCS", "ON BOARD"],
+  ["SAFETY EQUIPMENT", "CHECK"],
+  ["EXTERNAL CHECK", "COMPLETE"],
+  ["BATTERY MASTER", "ON"],
+  ["BATTERY VOLTS", "MIN 22 VDC"],
+  ["FIREX MONITOR", "TEST"],
+  ["FIRE DETECT WARN AND FAIL", "TEST"],
+  ["APU", "START / AVAIL"],
+  ["APU GEN", "ON"],
+  ["AC AND DC ELECTRICS", "CHECK"],
+  ["NAV LIGHTS / LOGO LIGHT", "ON"],
+  ["COCKPIT LIGHTS", "SET"],
+  ["LAMP TEST", "TEST"],
+  ["DUCT MONITOR", "TEST"],
+  ["FMS DATABASE STATUS", "CYCLED / CHECK"],
+  ["FMS FLIGHT PLAN UPLINK / ATIS", "INITIATED"],
+  ["ANTI-SKID", "ARMED / TEST"],
+  ["NOSE DOOR", "CLEAR"],
+  ["HYDRAULIC PUMP 3A", "ON"],
+  ["BRAKE PRESS", "CHECK"],
+  ["PARKING BRAKE", "SET"],
+  ["NOSE DOOR", "CLOSED"],
+  ["HYDRAULIC PANEL AND PUMPS", "CHECK / AUTO / 3A ON"],
+  ["ELECTRICAL POWER PANEL", "CHECK"],
+  ["AC/DC UTILITY SWITCH", "ON"],
+  ["START / IGN PANEL", "CHECK"],
+  ["FUEL PANEL", "CHECK"],
+  ["APU LCV", "OPEN"],
+  ["10TH STAGE ISOL VALVE", "OPEN"],
+  ["PACKS", "ON"],
+  ["AIR CONDITIONING PANEL", "CHECK"],
+  ["PRESSURIZATION PANEL", "CHECK / SET"],
+  ["BLEED AIR PANEL", "CHECK"],
+  ["SUPP GND WING ANTI-ICE PANEL SWITCHES", "OUT"],
+  ["COWL ANTI-ICE SWITCHES", "ON / OFF"],
+  ["ANTI-ICE PANEL", "CHECK / TEST"],
+  ["EMER LIGHTS", "CHECK / ARM"],
+  ["PASSENGER SIGNS", "ON / AUTO"],
+  ["ELT", "ARMED"],
+  ["GLARESHIELD PANEL", "CHECK"],
+  ["CREW AND PAX OXYGEN", "CHECK / ON"],
+  ["DCU WARN PANEL", "CHECK"],
+  ["CVR", "TEST"],
+  ["AUDIO PANELS", "SET"],
+  ["SPS SYSTEM", "CHECK / ON"],
+  ["INTEGRATED STBY INST", "CHECK / SET"],
+  ["CLOCK", "RESET"],
+  ["EFIS AND EICAS", "CHECK"],
+  ["MLG BAY OVHT", "CHECK"],
+  ["TAWS WARNING SWITCHES", "OUT / TEST"],
+  ["PITCH AND ROLL DISC", "IN / STOWED"],
+  ["GND SPOILERS", "AUTO"],
+  ["THRUST REVERSERS", "CHECKED / ARMED"],
+  ["THRUST LEVERS", "CHECK / SHUTOFF"],
+  ["ENG SPEED SWITCHES", "ON"],
+  ["ENG VIB CHECK", "TEST"],
+  ["AURAL WARN", "CHECK"],
+  ["SMOKE DETECTOR", "TEST"],
+  ["TRIMS (3) AND MACH TRIM", "TEST / SET"],
+  ["YAW DAMPERS", "ENGAGE"],
+  ["REV / INHIBIT SWITCHES", "NORM / OUT"],
+  ["IRS (3)", "ALIGNED"],
+  ["CPDLC", "LOGON"],
+  ["TCAS", "TEST"],
+  ["ATIS AND CLEARANCE", "COPIED"],
+  ["FMS FLT PLN / WIND UPDATE / PERF", "PROGRAM"],
+  ["TAKEOFF DATA", "SET"],
+  ["AVIONICS / CHARTS", "SET"],
+  ["FLIGHT INSTRUMENTS", "CHECKED / SET"],
+  ["DEPARTURE BRIEFING", "COMPLETE"],
+  ["EMERGENCY PROCEDURES", "REVIEW"],
+  ["PINS / COVERS / CHOCKS", "REMOVED"],
+  ["CABIN LIGHTS / WATER HEATERS / MSTR SEAT", "SET"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["DOORS", "CLOSED"],
+  ["PARKING BRAKE AND PRESSURE", "CHECK / SET"],
+  ["FUEL QUANTITY AND BALANCE", "CHECK"],
+  ["BEACON", "ON"],
+  ["FUEL BOOST PUMPS", "ON"],
+  ["IGNITION", "ARM"],
+  ["ENGINE 2", "START"],
+  ["FUEL SYSTEM", "CHECK"],
+  ["ENGINE 1", "START"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["GEN 1 AND GEN 2", "ON / CHECK AC AND DC"],
+  ["IGNITION", "DISARM"],
+  ["PACKS", "ON"],
+  ["14TH STAGE", "OPEN"],
+  ["COWL ANTI-ICE", "ON / CHECK 45 SECS"],
+  ["FLIGHT CONTROLS", "CHECK"],
+  ["GROUND SPOILERS", "CHECK / STOWED / AUTO"],
+  ["FLIGHT SPOILERS", "CHECK / STOWED"],
+  ["COWL ANTI-ICE", "CHECK GREEN CAS ADVISORY"],
+  ["SUPP GND WING ANTI-ICE", "TEST ON"],
+  ["FUEL BALANCE", "CHECK"],
+  ["TRIMS", "3 SET FOR TAKEOFF"],
+  ["NOSE STEER", "ARMED"],
+  ["APR", "TEST"],
+  ["ADG UNIT", "TEST"],
+  ["SUPP GND WING ANTI-ICE", "TEST OK / OFF"],
+  ["COWL ANTI-ICE", "OFF"],
+  ["WING ANTI-ICE", "NORM"],
+  ["14TH STAGE ISOL VALVE", "CHECK"],
+  ["WING ANTI-ICE", "CHECK / OFF"],
+  ["ATS", "N1-TO"],
+  ["ATC / TCAS", "TA / RA"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["TAXI LIGHTS", "ON"],
+  ["WING AND COWL ANTI-ICE", "NORM / ON OR OFF"],
+  ["BRAKES AND STEERING", "CHECK"],
+  ["THRUST REVERSERS", "CHECK"],
+  ["FLAPS", "20 DEGREES"],
+  ["ALTIMETERS", "SET / CROSS-CHECK"],
+  ["RADAR", "WX ON"],
+  ["TAKEOFF BRIEFING", "REVIEW"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PASSENGER SIGNS", "ADVISE / ON"],
+  ["ANTI-COLLISION LIGHTS", "ON"],
+  ["PROBES", "ON"],
+  ["WINDSHIELD HEAT", "ON"],
+  ["WING AND COWL ANTI-ICE", "NORM / ON OR OFF"],
+  ["CONTINUOUS IGNITION", "ON"],
+  ["ATC / TCAS", "TA / RA"],
+  ["SUPP GND WING ANTI-ICE PANEL", "CHECK"],
+  ["CAS T-O CONFIG OK", "CHECK"],
+  ["LANDING / PULSE / RECOG LIGHTS", "ON"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["LANDING GEAR", "UP"],
+  ["FLAPS", "ZERO"],
+  ["THRUST REVERSERS", "OFF"],
+  ["CONTINUOUS IGNITION", "OFF"],
+  ["PRESSURIZATION", "CHECK"],
+  ["PACKS TRANSITION", "COMPLETE"],
+  ["N1 CLB", "SET"],
+  ["APU GEN", "OFF"],
+  ["APU", "SHUTDOWN"],
+  ["PASSENGER SIGNS", "ON / OFF OR AUTO"],
+  ["CAS", "CLEAR"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CLIMB BELOW 10,000 FT", "250 KTS / 12 DEG PITCH / THRUST LIMIT"],
+  ["CLIMB 10,000 TO 25,000 FT", "250 KTS / 7.5 DEG PITCH / THRUST LIMIT"],
+  ["CLIMB ABOVE 25,000 FT", "250 KTS OR M0.72 / 5 DEG PITCH / THRUST LIMIT"],
+  ["CRUISE ALTITUDE", "SELECT FOR WEIGHT"],
+  ["POWER SETTING CORRECTIONS", "APPLY"],
+  ["ENGINE PARAMETERS", "MONITOR"],
+  ["CRUISE SPEED LIMIT", "OBSERVE"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["SHOULDER HARNESS", "SECURE"],
+  ["PASSENGER SIGNS", "ON OR AUTO"],
+  ["PRESSURIZATION", "SET"],
+  ["FUEL QUANTITY AND BALANCE", "CHECK"],
+  ["FMS / LANDING DATA / CHARTS", "PROGRAM / SET"],
+  ["APPROACH BRIEFING", "REVIEW"],
+  ["VNAV TRANSITION FLIGHT LEVEL", "SET"],
+  ["DESCENT PROFILE", "250 KTS / 0 DEG PITCH / IDLE"],
+  ["APU", "START"],
+  ["ALTIMETERS", "3 SET / CROSS-CHECK"],
+  ["AVIONICS", "SET"],
+  ["EXTERNAL LIGHTS", "ON"],
+  ["N1 TGT", "SET"],
+  ["APU / PACKS TRANSITION", "AVAIL / COMPLETE"],
+  ["APU GEN", "ON"],
+  ["CAS", "CHECK"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["LANDING GEAR LEVER", "DOWN / INDICATING"],
+  ["NOSE STEER", "ARMED / CTR / CLEAR"],
+  ["ANTI-SKID", "ARMED / TEST"],
+  ["PASSENGER SIGNS", "ON"],
+  ["WING / COWL ANTI-ICE", "ON OR OFF"],
+  ["CONTINUOUS IGNITION", "ON"],
+  ["THRUST REVERSERS", "ARMED"],
+  ["SPOILERS", "STOWED / AUTO"],
+  ["FLAPS", "SET"],
+  ["CAS", "CHECK"],
+  ["FINAL APPROACH SPEED", "VREF PLUS WIND CORRECTION"],
+  ["CIRCLING CONFIGURATION", "GEAR DOWN / FLAPS 30"],
+  ["AUTOPILOT", "DISCONNECT"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["LANDING / PULSE / RECOG LIGHTS", "OFF"],
+  ["ANTI-COLLISION LIGHTS", "OFF"],
+  ["CONTINUOUS IGNITION", "OFF"],
+  ["WINDSHIELD HEAT", "OFF"],
+  ["PROBES", "OFF"],
+  ["WING ANTI-ICE", "OFF"],
+  ["COWL ANTI-ICE", "ON OR OFF"],
+  ["SPOILERS", "STOWED"],
+  ["FLAPS", "ZERO"],
+  ["ATC / TCAS", "ALT ON"],
+  ["RADAR", "STBY"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["TAXI LIGHTS", "OFF"],
+  ["PARKING BRAKE", "SET"],
+  ["REVERSE THRUST", "STOWED"],
+  ["GEN 1 AND GEN 2", "OFF"],
+  ["ENGINE 2", "SHUTDOWN"],
+  ["FUEL BOOST PUMPS", "OFF"],
+  ["FUEL SYSTEM", "CHECK"],
+  ["ENGINE 1", "SHUTDOWN"],
+  ["ANTI-ICE", "OFF"],
+  ["14TH STAGE", "OFF"],
+  ["BEACON", "OFF"],
+  ["NOSE STEER", "OFF"],
+  ["ATC / TCAS", "STBY / 0000"],
+  ["PARK BRAKE (IF CHOCKED)", "OFF"],
+  ["PASSENGER SIGNS", "OFF"],
+  ["CABIN DIFF PRESSURE", "0 PSI"],
+  ["EMER LTS", "OFF"],
+  ["AC/DC UTILITY SWITCH", "OFF / 3 MINS"],
+  ["HEADSETS", "OFF"],
+  ["THRUST REVERSERS", "OFF"],
+  ["CHOCKS", "INSTALL"],
+  ["PARKING BRAKE", "OFF"],
+  ["HYD PUMPS", "OFF"],
+  ["NAV AND LOGO LIGHTS", "OFF"],
+  ["APU GEN", "OFF"],
+  ["APU START / STOP", "STOP"],
+  ["PACKS", "OFF"],
+  ["LCV / 10TH STAGE ISOL", "CLOSE"],
+  ["APU PWR FUEL", "OFF"],
+  ["EICAS APU GAUGE", "NOT DISPLAYED"],
+  ["BATT MASTER", "OFF"],
+  ["COCKPIT REFUEL PANEL", "OFF"],
+  ["SERVICE LIGHTS", "OFF"],
+  ["PINS / COVERS", "INSTALL"],
+]

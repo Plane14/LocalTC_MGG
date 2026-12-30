@@ -1,0 +1,203 @@
+# Converted from StormATC data/flightchecklists/cessna-152.json (Cessna 152). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Cessna 152"
+source = "flightchecklist.app/msfs/cessna-152"
+match = ["152", "cessna 152", "cessna-152"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  ["VFR CHARTS / FLIGHT PLAN", "PREPARED"],
+  ["PASSENGER BRIEFING", "COMPLETED"],
+  ["PILOT'S OPERATING HANDBOOK", "AVAILABLE IN THE AIRPLANE"],
+  ["CONTROL WHEEL LOCK", "REMOVE"],
+  ["IGNITION SWITCH", "OFF"],
+  ["AVIONICS MASTER SWITCH", "OFF"],
+  ["MASTER SWITCH", "ON"],
+  ["FUEL QUANTITY INDICATORS", "CHECK QUANTITY"],
+  ["EXTERNAL AND INTERIOR LIGHTS", "ON IF NIGHT FLIGHT IS CONTEMPLATED"],
+  ["PITOT HEAT", "ON IF FLIGHT IN INSTRUMENT CONDITIONS IS CONTEMPLATED"],
+  ["LIGHTS AND PITOT HEAT", "OFF"],
+  ["MASTER SWITCH", "OFF"],
+  ["FUEL VALVE", "ON"],
+  ["EMPENNAGE - RUDDER GUST LOCK", "REMOVE"],
+  ["EMPENNAGE - TAIL TIEDOWN", "DISCONNECT"],
+  ["EMPENNAGE - CONTROL SURFACES", "CHECK"],
+  ["RIGHT WING TRAILING EDGE - AILERON", "CHECK"],
+  ["RIGHT WING - WING TIEDOWN", "DISCONNECT"],
+  ["RIGHT WING - MAIN WHEEL TIRE", "CHECK"],
+  ["RIGHT WING - FUEL SUMP", "DRAIN"],
+  ["RIGHT WING - FUEL QUANTITY", "CHECK VISUALLY"],
+  ["RIGHT WING - FUEL FILLER CAP", "SECURE"],
+  ["NOSE - ENGINE OIL", "CHECK"],
+  ["NOSE - ENGINE OIL CAP", "SECURE"],
+  ["NOSE - FUEL STRAINER", "DRAIN"],
+  ["NOSE - PROPELLER AND SPINNER", "CHECK"],
+  ["NOSE - AIR INTAKE", "CHECK"],
+  ["NOSE - NOSE WHEEL STRUT", "CHECK"],
+  ["NOSE - NOSE WHEEL TIRE", "CHECK"],
+  ["NOSE - NOSE TIEDOWN", "REMOVE"],
+  ["LEFT WING - MAIN WHEEL TIRE", "CHECK"],
+  ["LEFT WING - FUEL SUMP", "DRAIN"],
+  ["LEFT WING - FUEL QUANTITY", "CHECK VISUALLY"],
+  ["LEFT WING - FUEL FILLER CAP", "SECURE"],
+  ["LEFT WING LEADING EDGE - PITOT TUBE", "REMOVE COVER AND CHECK"],
+  ["LEFT WING LEADING EDGE - STALL WARNING VANE", "CHECK"],
+  ["LEFT WING LEADING EDGE - FUEL TANK VENT OPENING", "CHECK"],
+  ["LEFT WING LEADING EDGE - WING TIEDOWN", "DISCONNECT"],
+  ["LEFT WING TRAILING EDGE - AILERON", "CHECK"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FUEL REQUIRED", "CHECK"],
+  ["WEIGHT & BALANCE", "CHECK"],
+  ["PITOT TUBE COVER", "CHECK"],
+  ["CONTROL WHEEL LOCK", "CHECK"],
+  ["MAGNETOS SWITCH", "OFF"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["CONTROL SURFACES", "CHECK"],
+  ["FUEL TANK SUMPS", "CHECK"],
+  ["OIL LEVEL", "SECURE"],
+  ["PROPELLER AND SPINNER", "CHECK"],
+  ["TIRES", "CHECK"],
+  ["SEATS AND SEAT BELTS", "CHECK"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS SWITCH", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["SEATS, BELTS, SHOULDER HARNESSES", "ADJUST AND LOCK"],
+  ["FUEL SHUTOFF VALVE", "ON"],
+  ["RADIOS, ELECTRICAL EQUIPMENT", "OFF"],
+  ["BRAKES", "TEST AND SET"],
+  ["CIRCUIT BREAKERS", "CHECK IN"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["MIXTURE", "RICH"],
+  ["CARBURETOR HEAT", "COLD"],
+  ["PRIME", "AS REQUIRED (UP TO 3 STROKES)"],
+  ["THROTTLE", "OPEN 1/2 INCH"],
+  ["PROPELLER AREA", "CLEAR"],
+  ["MASTER SWITCH", "ON"],
+  ["IGNITION SWITCH", "START (RELEASE WHEN ENGINE STARTS)"],
+  ["THROTTLE", "ADJUST FOR 1000 RPM OR LESS"],
+  ["OIL PRESSURE", "CHECK"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["CABIN DOORS", "CLOSED AND LATCHED"],
+  ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  ["FLIGHT INSTRUMENTS", "SET"],
+  ["FUEL SHUTOFF VALVE", "ON"],
+  ["MIXTURE", "RICH (BELOW 3000 FEET)"],
+  ["ELEVATOR TRIM", "TAKEOFF"],
+  ["THROTTLE", "1700 RPM"],
+  ["MAGNETOS", "CHECK"],
+  ["CARBURETOR HEAT", "CHECK (FOR RPM DROP)"],
+  ["ENGINE INSTRUMENTS AND AMMETER", "CHECK"],
+  ["SUCTION GAGE", "CHECK"],
+  ["RADIOS", "SET"],
+  ["FLASHING BEACON, NAVIGATION LIGHTS AND/OR STROBE LIGHTS", "ON AS REQUIRED"],
+  ["THROTTLE FRICTION LOCK", "ADJUST"],
+  ["BRAKES", "RELEASE"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["WING FLAPS", "0 DEG TO 10 DEG"],
+  ["CARBURETOR HEAT", "COLD"],
+  ["THROTTLE", "FULL OPEN"],
+  ["ELEVATOR CONTROL", "LIFT NOSE WHEEL AT 50 KIAS"],
+  ["CLIMB SPEED", "65 - 75 KIAS"],
+  ["WING FLAPS", "RETRACT AFTER REACHING 60 KIAS"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["AIRSPEED", "70 - 80 KIAS"],
+  ["THROTTLE", "FULL OPEN"],
+  ["MIXTURE", "RICH BELOW 3000 FEET; LEAN FOR MAXIMUM RPM ABOVE 3000 FEET"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["POWER", "1900 - 2550 RPM"],
+  ["ELEVATOR TRIM", "ADJUST"],
+  ["MIXTURE", "LEAN"],
+  ["CARBURETOR HEAT", "AS REQUIRED"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["SEATS, BELTS, HARNESSES", "ADJUST AND LOCK"],
+  ["MIXTURE", "RICH"],
+  ["CARBURETOR HEAT", "ON"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["AIRSPEED", "60 - 70 KIAS (FLAPS UP)"],
+  ["WING FLAPS", "AS DESIRED (BELOW 85 KIAS)"],
+  ["AIRSPEED", "55 - 65 KIAS (FLAPS DOWN)"],
+  ["TOUCHDOWN", "MAIN WHEELS FIRST"],
+  ["LANDING ROLL", "LOWER NOSE WHEEL GENTLY"],
+  ["BRAKING", "MINIMUM REQUIRED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["WING FLAPS", "UP"],
+  ["CARBURETOR HEAT", "COLD"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["RADIOS, ELECTRICAL EQUIPMENT", "OFF"],
+  ["MIXTURE", "IDLE CUT-OFF (PULL FULL OUT)"],
+  ["IGNITION SWITCH", "OFF"],
+  ["MASTER SWITCH", "OFF"],
+  ["CONTROL LOCK", "INSTALL"],
+]

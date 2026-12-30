@@ -1,0 +1,212 @@
+# Converted from StormATC data/flightchecklists/douglas-dc-3.json (Douglas DC-3). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Douglas Dc 3"
+source = "flightchecklist.app/msfs/douglas-dc-3"
+match = ["douglas", "douglas dc 3", "douglas-dc 3", "douglas dc-3", "douglas-dc-3"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT AND BALANCE / CARGO MANIFEST", "WITHIN LIMITS"],
+  ["TAKEOFF AND LANDING DISTANCES", "CALCULATED"],
+  ["CHARTS AND ROUTE", "REVIEWED"],
+  ["PAYLOAD CONFIGURATION", "MATCHED TO SIM SETTINGS"],
+  ["PASSENGER BRIEFING", "COMPLETE"],
+  ["WEATHER BRIEFING AND NOTAMS", "CHECK"],
+  ["WEIGHT, BALANCE AND FUEL", "CHECK"],
+  ["DE-ICERS AND AUTOPILOT", "OFF"],
+  ["PARKING BRAKE", "SET"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["HYDRAULIC PUMP SELECTOR", "LEFT ENGINE"],
+  ["GEAR LATCH", "DOWN AND LOCKED"],
+  ["FLAP HANDLE", "FLAPS UP, THEN NEUTRAL"],
+  ["GEAR HANDLE", "NEUTRAL"],
+  ["BATTERY SWITCH", "OFF"],
+  ["BATTERY CART (GPU)", "ON"],
+  ["FUEL GAUGES", "CHECK ALL"],
+  ["COWL FLAPS", "OPEN"],
+  ["DE-ICERS", "OFF"],
+  ["AUTOMATIC PILOT", "OFF"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["FLIGHT CONTROLS", "FREE"],
+  ["CROSSFEED", "OFF"],
+  ["TRIM TABS", "NEUTRAL"],
+  ["PARKING BRAKE", "ON"],
+  ["TAILWHEEL", "LOCKED"],
+  ["CARBURETTOR AIR", "COLD"],
+  ["FUEL SELECTOR VALVES", "LEFT TO LEFT MAIN, RIGHT TO RIGHT MAIN"],
+  ["PROPELLERS", "FULL FORWARD, HIGH RPM"],
+  ["THROTTLES", "CRACKED (5-10%)"],
+  ["MIXTURES", "FULL RICH"],
+  ["PITOT HEATERS", "OFF"],
+  ["INVERTER", "ON"],
+  ["FUEL BOOSTER PUMPS", "ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["PROPELLER AREA", "CLEAR"],
+  ["RIGHT ENGINE PRIMER", "ON 5 SECONDS, THEN OFF"],
+  ["MASTER IGNITION SWITCH", "ON"],
+  ["RIGHT ENGINE MAGNETO", "BOTH"],
+  ["RIGHT STARTER (ENERGISER)", "ON - WAIT"],
+  ["RIGHT ENGINE MESH", "ON - WAIT"],
+  ["RIGHT ENGINE PRIMER", "ON AFTER 15 BLADES"],
+  ["BATTERY SWITCH", "ON"],
+  ["GROUND POWER SWITCH", "OFF"],
+  ["LEFT ENGINE", "REPEAT THE SAME PROCEDURE"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["HYDRAULIC PRESSURE", "675-925 PSI"],
+  ["RADIOS", "ON AND TUNED"],
+  ["ALTIMETERS", "SET"],
+  ["CLOCK", "SET"],
+  ["GYROS", "SET AND UNCAGED"],
+  ["FLIGHT CONTROLS", "FREE"],
+  ["PARKING BRAKE", "OFF"],
+  ["TAILWHEEL", "UNLOCKED"],
+  ["TAXI", "TO RUN-UP AREA"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["TAILWHEEL", "LOCKED"],
+  ["FUEL BOOSTER PUMPS", "OFF"],
+  ["MIXTURES", "AUTO RICH"],
+  ["COWL FLAPS", "OPEN"],
+  ["FUEL SELECTORS", "MAIN TANKS"],
+  ["PROPELLERS", "THROUGH FULL RANGE"],
+  ["MAGNETOS", "CHECK"],
+  ["THROTTLE FRICTION", "TIGHTENED"],
+  ["COWL FLAPS", "TRAIL"],
+  ["PROPELLERS", "INCREASE RPM"],
+  ["GYROS", "SET AND UNCAGED"],
+  ["FUEL BOOSTER PUMPS", "ON"],
+  ["TAILWHEEL", "LOCKED WHEN LINED UP WITH RUNWAY"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THROTTLES", "ADVANCE EVENLY OVER A FULL 5 SECONDS"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["DIRECTIONAL CONTROL", "RUDDER, THEN THROTTLES IF NEEDED"],
+  ["TAIL", "COMES UP BY ITSELF - ASSIST WITH SLIGHT FORWARD PRESSURE"],
+  ["LIFT OFF", "85-90 MPH"],
+  ["SHORT FIELD TECHNIQUE", "HOLD BRAKES TO 25-30 IN HG"],
+  ["SAFE SINGLE ENGINE SPEED", "110-120 MPH IAS"],
+  ["LANDING GEAR", "UP"],
+  ["WHEELS", "STOP ROTATION WITH BRAKES"],
+  ["POWER REDUCTIONS", "FIRST REDUCTION AT 120 MPH"],
+  ["CLIMB POWER", "42 IN HG"],
+  ["FUEL BOOSTER PUMPS", "OFF"],
+  ["COWL FLAPS", "TRAIL OR CLOSED"],
+  ["MIXTURES", "AUTO LEAN"],
+  ["CYLINDER HEAD TEMPERATURE", "MAY EXCEED 232 DEGC IN CLIMB"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["FUEL SELECTOR VALVES", "CRUISE TANKS"],
+  ["POWER ADJUSTMENTS", "AS ADVISED"],
+  ["HIGH BLOWER SETTINGS", "PER TABLE IF SELECTED"],
+  ["CYLINDER HEAD TEMPERATURE", "AT OR BELOW 232 DEGC"],
+  ["AUTOMATIC PILOT", "AS REQUIRED"],
+  ["AIRSPEED", "WITHIN LEVEL FLIGHT LIMIT"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["AUTOMATIC PILOT", "OFF"],
+  ["ALTIMETERS", "SET"],
+  ["FUEL SELECTOR VALVES", "LEFT TO LEFT MAIN, RIGHT TO RIGHT MAIN"],
+  ["MIXTURES", "AUTO RICH"],
+  ["CARBURETTOR AIR", "COLD"],
+  ["FUEL BOOSTER PUMPS", "ON"],
+  ["IGNITION", "CHECK"],
+  ["PROPELLERS", "SET - 2,250 RPM ON DOWNWIND"],
+  ["LANDING GEAR", "DOWN AND LATCHED, HANDLE NEUTRAL, GREEN LIGHT, WHEELS CHECKED"],
+  ["TAILWHEEL", "LOCKED"],
+  ["DE-ICERS", "OFF"],
+  ["PARKING BRAKE", "OFF"],
+  ["FLAPS", "AS DESIRED"],
+  ["DESCENT RATE", "300-400 FPM WITH GEAR EXTENDED"],
+  ["BASE LEG SPEED", "120 MPH"],
+  ["APPROACH SPEED", "85-95 MPH"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["LANDING TYPE", "TAIL-LOW (NORMAL)"],
+  ["MANIFOLD PRESSURE", "REDUCE TO MINIMUM DURING ROUND-OUT"],
+  ["TOUCHDOWN", "MAIN WHEELS, TAIL LOWERS ITSELF"],
+  ["WHEEL LANDING ALTERNATIVE", "CONTACT 10-15 MPH FASTER"],
+  ["CROSSWIND TECHNIQUE", "CRAB PLUS LOWER UPWIND WING"],
+  ["DIRECTIONAL CONTROL", "RUDDER, UPWIND ENGINE POWER, BRAKES"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "UP"],
+  ["COWL FLAPS", "OPEN"],
+  ["FUEL BOOSTER PUMPS", "OFF"],
+  ["ELEVATOR TRIM", "NEUTRAL"],
+  ["PROPELLERS", "FULL FORWARD, HIGH RPM"],
+  ["TAILWHEEL", "UNLOCKED"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["COWL FLAPS", "AS DESIRED"],
+  ["TAILWHEEL", "LOCKED"],
+  ["MIXTURES", "IDLE CUT-OFF"],
+  ["FUEL SELECTORS", "OFF"],
+  ["IGNITION", "OFF"],
+  ["RADIOS", "OFF"],
+  ["BATTERY SWITCH", "OFF"],
+  ["LANDING GEAR HANDLE", "DOWN"],
+  ["FLAP HANDLE", "UP"],
+  ["IGNITION / MAGNETOS", "OFF"],
+  ["RADIOS / AVIONICS", "OFF"],
+]

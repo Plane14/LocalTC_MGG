@@ -1,0 +1,223 @@
+# Devinci Boeing 2707-300 SST for X-Plane 12 (Devinci_B2707_300/b2707_300.acf). Checklists distilled from the B2707-300 Complete Handbook v0.16.0 Edition 4, 'Normal checklists' section. The addon drives its own switches, so only the gear and flap handles keep a sim check; everything else is answered on trust, like the other study-level types.
+[set]
+name = "B2707"
+source = "Devinci B2707-300 Complete Handbook v0.16.0 Edition 4"
+match = ["2707", "b2707", "devinci"]
+
+[[list]]
+id = "preflight"
+name = "{'en': 'preflight'}"
+phase = "cockpit_prep"
+items = [
+  ["BATTERY SWITCH", "ON"],
+  ["BATTERY VOLTAGE", "MINIMUM TWENTY-FOUR VOLTS"],
+  ["STANDBY POWER", "ARMED, NOT ARMED LIGHT OUT"],
+  ["EXTERNAL POWER", "CONNECTED AND ON"],
+  ["ANNUNCIATOR LIGHTS TEST", "HELD, ALL CAPSULES LIT"],
+  ["MASTER CAUTION INHIBIT", "NORMAL, NOT INHIBITED"],
+  ["CREW OXYGEN BOTTLE", "ABOVE DISPATCH MINIMUM"],
+  ["CREW OXYGEN MASKS", "STOWED, ONE HUNDRED PERCENT, FLOW CHECKED"],
+  ["ENGINE FIRE HANDLES", "IN, STOWED"],
+  ["LANDING GEAR HANDLE", "DOWN"],
+  ["PARKING BRAKE", "SET"],
+  ["FUEL QUANTITY AND DISTRIBUTION", "CHECKED"],
+  ["AIR DATA HEATERS", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before engine start'}"
+phase = "before_start"
+items = [
+  ["FASTEN SEAT BELTS AND NO SMOKING", "ON"],
+  ["PACKS ONE THROUGH FOUR, CROSSBLEED ISOLATION ONE THROUGH THREE", "FOUR CLOSE, THREE OPEN"],
+  ["PRIMARY AND SECONDARY HEAT EXCHANGERS", "ALL EIGHT AUTO"],
+  ["BOTH OUTFLOW SELECTORS", "AUTO, COMMANDS OFF"],
+  ["END SERVICE, RETAIN GROUND POWER AND AIR START", "G P U AND A S U RETAINED"],
+  ["MAIN TANK BOOST PUMPS", "ON"],
+  ["ANTI-COLLISION BEACON", "ON"],
+  ["CABIN DOORS AND SLIDES", "CLOSED AND ARMED"],
+  ["THRUST LEVERS", "IDLE"],
+  ["SLIDING WINDOWS", "CLOSED, LEVER LATCHED"],
+  ["TRANSPONDER CODE AND MODE", "SET, STANDBY"],
+  ["WEATHER RADAR", "STANDBY"],
+]
+
+[[list]]
+id = "engine_start"
+name = "{'en': 'engine start'}"
+phase = "before_start"
+items = [
+  ["GROUND POWER ON THE BUSES", "GROUND POWER ON BUS ILLUMINATED"],
+  ["AIR START CART", "CONNECTED"],
+  ["STARTER AIR SUPPLY", "THREE HUNDRED OR MORE"],
+  ["FUEL ON BOARD", "AT LEAST FIVE THOUSAND KILOGRAMS"],
+  ["ENGINE FIRE HANDLES ONE THROUGH FOUR", "ALL STOWED"],
+  ["PARKING BRAKE", "SET"],
+  ["ENGINE FOUR START", "IDLE OR RUNNING"],
+  ["ENGINE THREE START", "IDLE OR RUNNING"],
+  ["ENGINE TWO START", "IDLE OR RUNNING"],
+  ["ENGINE ONE START", "IDLE OR RUNNING"],
+]
+
+[[list]]
+id = "after_start"
+name = "{'en': 'after start'}"
+phase = "after_start"
+items = [
+  ["STANDBY POWER", "ARMED, NOT ARMED LIGHT OUT"],
+  ["GENERATORS ONE THROUGH FOUR LINE CONTACTORS", "CLOSED, ON BUS"],
+  ["ENGINE-DRIVEN HYDRAULICS", "ALL FOUR CIRCUITS AVAILABLE"],
+  ["TANK CROSSFEED", "CLOSED, FEATURE DISABLED"],
+  ["ENGINE BLEEDS ONE THROUGH FOUR", "OPEN"],
+  ["LEFT AIR DATA HEATER", "ON"],
+  ["RIGHT AIR DATA HEATER", "ON"],
+  ["AIR CONDITIONING PACKS ONE THROUGH FOUR", "OPEN"],
+  ["AIR START CART", "DISCONNECTED"],
+  ["GROUND POWER SWITCH", "OFF"],
+  ["CHOCKS AND GROUND EQUIPMENT", "DISCONNECTED, REMOVED"],
+]
+
+[[list]]
+id = "taxi"
+name = "{'en': 'before taxi'}"
+phase = "taxi"
+items = [
+  ["HYDRAULIC UTILITY CIRCUITS", "ALL FOUR AVAILABLE"],
+  ["NOSE VISOR AND FLIGHT CONTROLS", "CHECKED"],
+  ["WHEEL BRAKES AND NOSEWHEEL STEERING", "RESPONSIVE, NO STARVATION"],
+  ["TAKEOFF TRIM", "SET FOR C G"],
+  ["FLAP POSITION INDICATOR", "VALID, AGREES WITH HANDLE"],
+  ["T C A S", "POWERED, NO FAIL FLAG"],
+  ["TAXI LIGHT", "ON"],
+  ["PARKING BRAKE", "RELEASED FOR TAXI"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "{'en': 'before takeoff'}"
+phase = "line_up"
+items = [
+  ["ENGINES ONE THROUGH FOUR", "IDLE OR RUNNING"],
+  ["HYDRAULIC UTILITY CIRCUITS", "ALL FOUR AVAILABLE"],
+  ["LANDING GEAR", "DOWN AND LOCKED"],
+  ["NOSE VISOR", "DOWN, TAKEOFF"],
+  ["PARKING BRAKE", "RELEASED"],
+  ["FORWARD TO AFT TRIM TRANSFER", "OFF"],
+  ["AFT TO FORWARD TRIM TRANSFER", "ON, OR OFF WITH AUTOMATIC TAIL-FIRST TRANSFER"],
+  ["FLAPS", "SET FOR TAKEOFF, CHECK GAUGE"],
+  ["TRANSPONDER AND T C A S", "ALT, T A R A"],
+  ["WEATHER RADAR", "AS REQUIRED"],
+  ["CREW SEATS", "ADJUSTED, ENGINEER FORWARD"],
+  ["STROBE LIGHTS", "ON"],
+  ["LANDING LIGHTS", "EXTENDED AND ON"],
+  ["CABIN CREW", "ADVISED, SEATED"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "{'en': 'after takeoff'}"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP LOCKED, HANDLE OFF"],
+  ["FLAPS", "UP"],
+  ["SPEEDBRAKE", "DOWN, DISARMED"],
+  ["NOSE VISOR", "UP AND LOCKED"],
+  ["REHEAT", "OFF"],
+  ["PRESSURIZATION", "AUTO"],
+]
+
+[[list]]
+id = "climb"
+name = "{'en': 'climb'}"
+phase = "climb"
+items = [
+  ["ALTIMETERS", "STANDARD, TWO NINER NINER TWO"],
+  ["CABIN PRESSURIZATION", "DELTA P INCREASING NORMALLY"],
+  ["TRANSONIC ACCELERATION PREP, FUEL AFT TRIM TRANSFER", "ARMED, INITIATED"],
+]
+
+[[list]]
+id = "cruise"
+name = "{'en': 'cruise'}"
+phase = "cruise"
+items = [
+  ["CRUISE MACH NUMBER", "MACH TWO POINT SEVEN"],
+  ["CABIN ALTITUDE", "BELOW EIGHT THOUSAND FEET"],
+  ["SUPERSONIC CRUISE C G", "WITHIN DISPATCH ENVELOPE"],
+  ["HYDRAULIC SYSTEM HEALTH", "SYSTEMS A THROUGH D NORMAL"],
+  ["GENERATOR LOAD, GENERATORS ONE THROUGH FOUR", "ALL ON LINE, PARALLELED, SHARING LOAD"],
+  ["FLIGHT DECK TEMPERATURE", "EIGHTEEN TO TWENTY-SIX, NEAR SELECTED"],
+  ["I N S ONE TWO THREE POSITION CROSS-CHECK", "WITHIN COMPARISON LIMIT"],
+  ["STANDBY POWER", "ARMED, NOT ARMED LIGHT OUT"],
+  ["FUEL TANK SEQUENCE, BOOST PUMPS", "EMPTY AUXILIARY PUMPS OFF, FEED TANKS FULL"],
+]
+
+[[list]]
+id = "descent"
+name = "{'en': 'descent'}"
+phase = "descent"
+items = [
+  ["PRESSURIZATION", "AUTO"],
+  ["ALTIMETERS", "SET, CROSS-CHECKED"],
+  ["CABIN SIGNS", "ON"],
+  ["AIR DATA HEATERS", "BOTH ON"],
+]
+
+[[list]]
+id = "approach"
+name = "{'en': 'approach'}"
+phase = "approach"
+items = [
+  ["ALTIMETERS, Q N H", "DESTINATION Q N H SET"],
+  ["ALTIMETERS", "CROSS-CHECKED"],
+  ["APPROACH MINIMUMS", "SET, CROSS-CHECKED"],
+  ["FUEL AND C G", "WITHIN ENVELOPE"],
+  ["CABIN SIGNS", "ON"],
+]
+
+[[list]]
+id = "before_landing"
+name = "{'en': 'landing'}"
+phase = "approach"
+items = [
+  ["LANDING GEAR", "DOWN AND LOCKED"],
+  ["FLAPS", "LANDING"],
+  ["NOSE VISOR", "DOWN AND LOCKED"],
+  ["LANDING LIGHTS", "ON"],
+  ["PARKING BRAKE", "RELEASED"],
+  ["REHEAT", "OFF"],
+]
+
+[[list]]
+id = "after_landing"
+name = "{'en': 'after landing'}"
+phase = "after_landing"
+items = [
+  ["NOSE VISOR FOR TAXI", "EXTENDED, DROOPED"],
+  ["AIR DATA HEATERS", "OFF"],
+  ["LANDING LIGHTS", "STANDBY"],
+  ["TAXI LIGHT", "ON"],
+  ["STROBE LIGHTS", "OFF"],
+  ["TRANSPONDER AND T C A S", "STANDBY"],
+  ["WEATHER RADAR", "STANDBY"],
+  ["AIR CONDITIONING PACKS", "OPEN, NORMAL"],
+  ["PARKING BRAKE", "RELEASED, MONITOR COOLING"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown and secure'}"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["EXTERNAL POWER, WHERE AVAILABLE", "ON BUS, OR NOT AVAILABLE"],
+  ["ENGINE FUEL SHUTOFF VALVES ONE THROUGH FOUR", "CLOSED, VALVE CLOSED LIGHTS ON"],
+  ["ENGINES ONE THROUGH FOUR SPOOL-DOWN", "ZERO, SHUT DOWN"],
+  ["GENERATOR BUS OFF ANNUNCIATORS", "OFF, ANNUNCIATED"],
+  ["FUEL BOOST PUMPS", "OFF"],
+  ["BATTERY MASTER SWITCH", "OFF"],
+  ["WINDSHIELD WIPERS", "OFF, PARKED"],
+  ["CREW OXYGEN MASKS", "STOWED, SUPPLY RESET"],
+  ["SLIDING WINDOWS", "CLOSED AND LATCHED"],
+]

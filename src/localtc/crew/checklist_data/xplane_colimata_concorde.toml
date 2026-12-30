@@ -1,0 +1,94 @@
+# Colimata Concorde FXP for X-Plane 12. Concorde has no conventional flaps; nose/visor, CTY reheat, fuel trim and pneumatic starting are handled by the model-aware autonomous systems layer rather than by generic flap or starter checklist checks.
+[set]
+name = "Concorde Fxp"
+source = "Colimata Concorde FXP manuals and published short guide"
+match = ["concorde_fxp", "concorde fxp", "concorde-fxp", "colimata concorde", "colimata-concorde"]
+
+[[list]]
+id = "preflight"
+name = "{'en': 'preflight'}"
+phase = "cockpit_prep"
+items = [
+  ["BATTERY", "ON"],
+  ["GROUND POWER AND PNEUMATIC SUPPLY", "CONNECTED"],
+  ["PARKING BRAKE", "SET"],
+  ["NOSE AND VISOR", "VISOR DOWN, NOSE FIVE"],
+  ["FUEL TRIM", "GROUND"],
+]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before engine start'}"
+phase = "before_start"
+items = [
+  ["BEACON", "ON"],
+  ["SEAT BELTS AND NO SMOKING", "ON"],
+  ["FUEL PUMPS AND CROSSFEEDS", "SET FOR START"],
+  ["BLEED AIR", "SET FOR PNEUMATIC START"],
+  ["VIRTUAL FLIGHT ENGINEER", "AUTOMATIC START SELECTED"],
+]
+
+[[list]]
+id = "after_start"
+name = "{'en': 'after start'}"
+phase = "after_start"
+items = [
+  ["FOUR ENGINES", "RUNNING AND STABILISED"],
+  ["GROUND POWER AND AIR", "DISCONNECTED"],
+  ["FUEL TRIM", "TAKEOFF"],
+  ["FLIGHT CONTROLS", "FULL AND FREE"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "{'en': 'before takeoff'}"
+phase = "line_up"
+items = [
+  ["NOSE AND VISOR", "VISOR DOWN, NOSE FIVE"],
+  ["CTY REHEAT SWITCHES", "ON"],
+  ["AUTOTHROTTLE", "ARMED"],
+  ["FLIGHT DIRECTOR AND AUTOPILOT", "SET"],
+  ["PARKING BRAKE", "RELEASED"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "{'en': 'after takeoff'}"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP"],
+  ["REHEAT", "OFF AT A SAFE HEIGHT"],
+  ["NOSE AND VISOR", "UP ABOVE TWO HUNDRED FIFTY KNOTS"],
+  ["FUEL TRIM", "FLIGHT"],
+]
+
+[[list]]
+id = "descent"
+name = "{'en': 'descent'}"
+phase = "descent"
+items = [
+  ["FUEL TRIM", "DESCENT"],
+  ["LANDING DATA AND SPEEDS", "SET"],
+  ["REHEAT", "OFF"],
+]
+
+[[list]]
+id = "before_landing"
+name = "{'en': 'before landing'}"
+phase = "approach"
+items = [
+  ["FUEL TRIM", "LANDING"],
+  ["NOSE AND VISOR", "FULLY DOWN"],
+  ["LANDING GEAR", "DOWN, FOUR GREEN"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown'}"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["FUEL TRIM", "GROUND"],
+  ["VIRTUAL FLIGHT ENGINEER", "AUTOMATIC SHUTDOWN"],
+  ["SEAT BELTS", "OFF"],
+]

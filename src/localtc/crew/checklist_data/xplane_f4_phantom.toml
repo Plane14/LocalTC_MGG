@@ -1,0 +1,62 @@
+# X-Plane 12 McDonnell Douglas F-4 Phantom II tactical jet checklists.
+[set]
+name = "F 4"
+source = "McDonnell Douglas F-4 Flight Manual normal procedures"
+match = ["f4", "f 4", "f-4", "phantom"]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+phase = "before_start"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["BATTERY AND BEACON", "ON"],
+]
+
+[[list]]
+id = "after_start"
+name = "{'en': 'after start', 'fr': 'après démarrage'}"
+phase = "after_start"
+items = [
+  ["BOTH J79 ENGINES", "IDLE, NORMAL"],
+  ["GENERATORS AND AVIONICS", "ON"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+phase = "line_up"
+items = [
+  ["FLAPS", "HALF / TAKEOFF"],
+  ["PITOT HEAT AND STROBES", "ON"],
+  ["TRANSPONDER", "ALT"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "{'en': 'after takeoff', 'fr': 'après décollage'}"
+phase = "after_takeoff"
+items = [
+  ["GEAR AND FLAPS", "UP"],
+]
+
+[[list]]
+id = "before_landing"
+name = "{'en': 'before landing', 'fr': 'avant atterrissage'}"
+phase = "approach"
+items = [
+  ["GEAR", "DOWN, THREE GREEN"],
+  ["FLAPS", "FULL"],
+  ["LANDING LIGHT", "ON"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["THROTTLES", "CUTOFF"],
+  ["AVIONICS", "OFF"],
+  ["BATTERY", "OFF"],
+]

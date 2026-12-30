@@ -1,0 +1,344 @@
+# Converted from StormATC data/flightchecklists/tbm-930.json (Daher TBM 930). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Tbm 930"
+source = "flightchecklist.app/msfs/tbm-930"
+match = ["930", "daher", "tbm", "tbm 930", "tbm-930"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF PERFORMANCE", "CALCULATED"],
+  ["ROUTE / FLIGHT PLAN", "PREPARED AND LOADED"],
+  ["ATIS", "OBTAINED"],
+  ["OXYGEN CYLINDER", "OPEN"],
+  ["PREFLIGHT SCAN METHOD", "6 SUBPARTS"],
+  ["INSPECTION DOORS AND GENERAL CONDITION", "CHECKED VISUALLY"],
+  ["FROST, ICE OR SNOW", "REMOVED"],
+  ["COVERS AND LOCKS", "REMOVED"],
+  ["TIE-DOWNS", "REMOVED"],
+  ["FUEL TYPE AND QUANTITY", "CORRECT FOR REFUELING"],
+  ["NAVIGATION, LANDING AND STROBE LIGHTS", "CHECKED"],
+  ["ICE PROTECTION SYSTEMS", "CHECKED"],
+  ["FLIGHT CONTROLS LOCK", "REMOVED / STOWED"],
+  ["FLIGHT CONTROL DEFLECTIONS", "CHECK"],
+  ["PROP DE ICE", "DO NOT TEST ON GROUND"],
+  ["MAN OVRD CONTROL", "BACKWARD"],
+  ["THROTTLE", "CUT OFF"],
+  ["LANDING GEAR EMERGENCY CONTROL", "LEVER PUSHED DOWN / BY-PASS FULLY DEPRESSED"],
+  ["BREAKERS PANEL", "ALL BREAKERS CHECKED"],
+  ["ELT SWITCH", "ARM / OFF"],
+  ["SOURCE SELECTOR", "BATT OR GPU"],
+  ["BATTERY VOLTAGE", "CHECK GREATER THAN 24.5 V"],
+  ["STANDBY INSTRUMENT BATTERY SYMBOL", "NOT DISPLAYED"],
+  ["CABIN DOOR AND PILOT DOOR (IF INSTALLED)", "CLOSED / LOCKED"],
+  ["BAGGAGE", "STOWED"],
+  ["EMERGENCY EXIT PIN", "REMOVED"],
+  ["SEAT, PEDALS, HARNESS", "ADJUST / LOCK"],
+  ["PASSENGER OXYGEN", "STBY"],
+  ["OXYGEN", "ON"],
+  ["CREW OXYGEN MASKS", "TEST"],
+  ["EXT LIGHTS", "ALL OFF"],
+  ["INT LIGHTS", "ALL OFF"],
+  ["CRASH LEVER", "DOWN"],
+  ["STARTER", "OFF"],
+  ["IGNITION", "AUTO"],
+  ["AUX BP", "OFF"],
+  ["FUEL SEL", "MAN"],
+  ["AP / TRIMS", "OFF"],
+  ["A/C", "OFF"],
+  ["SEATS HTRS MASTER (IF INSTALLED)", "OFF"],
+  ["CB LIGHTS", "OFF"],
+  ["MICRO / MASK", "MICRO / GUARDED"],
+  ["DE ICE SYSTEM", "ALL OFF"],
+  ["INERT SEP", "OFF"],
+  ["PARK BRAKE", "RESET / ON"],
+  ["LANDING GEAR", "DN"],
+  ["DUMP", "NORM / GUARDED"],
+  ["BLEED", "OFF"],
+  ["HOT AIR FLOW", "FULLY TURNED TO THE RIGHT"],
+  ["MAN OVRD", "FULL BACKWARD (NOTCHED)"],
+  ["FUEL TANK SELECTOR", "OPEN / L OR R"],
+  ["ALTERNATE STATIC SOURCE", "PUSHED"],
+  ["EMERGENCY RAM AIR", "PUSHED"],
+  ["ESS BUS TIE", "NORM / GUARDED"],
+  ["BREAKERS", "ALL PUSHED"],
+  ["LANDING GEAR EMERGENCY PUMP HANDLE", "CHECK"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FUEL REQUIRED", "CHECK"],
+  ["WEIGHT & BALANCE", "CHECK"],
+  ["PITOT TUBE COVER", "CHECK"],
+  ["PARKING BRAKE", "SET"],
+  ["CONTROL WHEEL LOCK", "CHECK"],
+  ["MASTER SWITCH", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["CONTROL SURFACES", "CHECK"],
+  ["FUEL TANK SUMPS", "CHECK"],
+  ["OIL LEVEL", "SECURE"],
+  ["PROPELLER AND SPINNER", "CHECK"],
+  ["TIRES", "CHECK"],
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["SEATS AND SEAT BELTS", "CHECK"],
+  ["BRAKES", "SET"],
+  ["CIRCUIT BREAKERS", "CHECK"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS SWITCH", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["CRASH LEVER", "UP"],
+  ["ATIS", "COPIED"],
+  ["START CLEARANCE", "AS REQUIRED"],
+  ["SOURCE", "BATT OR GPU"],
+  ["GENERATOR", "MAIN"],
+  ["TEST", "PRESS"],
+  ["LANDING GEAR LIGHTS / CHECK DOWN", "TEST"],
+  ["MFD", "INITIALIZE"],
+  ["FUEL ON BOARD", "CHECK"],
+  ["RESIDUAL ITT", "CHECK"],
+  ["MOTORING (IF RESIDUAL ITT ABOVE 150 DEGC)", "IGNITION OFF / AUX BP ON / STARTER ON 2 SEC THEN OFF"],
+  ["VOLTS", "BATT GREATER THAN 24.5 V / GPU APPROX 28 V"],
+  ["CAS", "CHECK"],
+  ["SOURCE / BATTERY SWITCH", "BATT"],
+  ["POWER LEVER", "CUT-OFF"],
+  ["AUX BOOST PUMP", "ON / AUTO"],
+  ["BEACON / PULSE LIGHTS", "ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["IGNITION", "AUTO"],
+  ["AUX BP", "ON"],
+  ["AUX BOOST PMP ON", "CHECK ON"],
+  ["PROPELLER AREA", "CLEAR"],
+  ["STARTER", "ON - 2 SEC THEN OFF"],
+  ["THROTTLE (WHEN NG AROUND 13%)", "LO-IDLE"],
+  ["ITT, NG, OIL DEGC AND OIL PSI", "MONITOR"],
+  ["STARTER (NG ABOVE 50%, 1 MINUTE MAX)", "CHECK OFF AUTOMATICALLY"],
+  ["SOURCE (IF GPU USED)", "BATT"],
+  ["GPU (IF USED)", "DISCONNECT - CHECK GPU DOOR OFF"],
+  ["THROTTLE", "LO-IDLE OR FLIGHT IDLE"],
+  ["NG", "CHECK 70% PLUS OR MINUS 2%"],
+  ["OIL DEGC AND OIL PSI", "CHECK"],
+  ["AUX BP", "AUTO"],
+  ["FUEL SEL", "AUTO"],
+  ["SHIFT", "TEST"],
+  ["AP / TRIMS", "ON"],
+  ["GENERATOR (IF BATT BELOW 80 AMPS)", "ST-BY / TEST"],
+  ["GENERATOR", "MAIN"],
+  ["CAS", "CHECK"],
+  ["A/C", "AS REQUIRED"],
+  ["SEATS HTRS MASTER (IF INSTALLED)", "AS REQUIRED"],
+  ["BLEED", "AUTO OR MAX DIFF"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["STAND-BY INSTRUMENTS", "CHECK"],
+  ["DE ICE SYSTEM", "TEST"],
+  ["INERT SEP", "ON"],
+  ["FLIGHT CONTROLS", "CHECK"],
+  ["TRIMS", "TEST"],
+  ["FLAPS", "UP"],
+  ["MFD - FPL", "SET"],
+  ["MFD - LFE", "SET / CHECK"],
+  ["MFD - WX RADAR", "STBY"],
+  ["THROTTLE", "FEATHER TWICE"],
+  ["EIS", "CHECK"],
+  ["CAS", "CHECK"],
+  ["TAXI LIGHTS", "ON"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["LDG LIGHTS", "ON"],
+  ["NAV", "ON"],
+  ["STROBE", "ON"],
+  ["IGNITION", "AS REQUIRED - AUTO OR ON"],
+  ["AUX BP", "AUTO"],
+  ["FUEL SEL", "AUTO"],
+  ["DE ICE SYSTEM", "AS REQUIRED"],
+  ["PITOT L HTR / PITOT R AND STALL HTR", "ON"],
+  ["INERT SEP", "ON"],
+  ["TRIMS", "TO"],
+  ["FLAPS", "TO"],
+  ["A/C", "AS REQUIRED"],
+  ["BLEED", "AUTO OR MAX DIFF"],
+  ["LFE", "CHECK"],
+  ["FUEL GAGES", "CHECK IMBALANCE"],
+  ["BATT", "CHECK BELOW 50 AMPS"],
+  ["EIS", "CHECK"],
+  ["CAS", "CHECK"],
+  ["ALTIMETERS SETTING", "AS REQUIRED"],
+  ["INSTRUMENTS DEPARTURE SETTING", "CHECK"],
+  ["SID (PROC)", "SET"],
+  ["ALT SEL", "SET"],
+  ["XPDR SQUAWK", "SET"],
+  ["ADI, HSI, HEADINGS", "CHECK"],
+  ["PROP RPM", "GREEN SECTOR"],
+  ["BRAKES", "RELEASE"],
+  ["TRQ", "100%"],
+  ["ROTATION AIRSPEED", "VR 90 KIAS - FLAPS TO"],
+  ["ATTITUDE", "10 DEG UP"],
+  ["BRAKES (POSITIVE VERTICAL SPEED)", "APPLY"],
+  ["LANDING GEAR", "UP"],
+  ["FLAPS (ABOVE 115 KIAS)", "UP"],
+  ["LANDING GEAR", "CHECK UP"],
+  ["FLAPS", "CHECK UP"],
+  ["TRQ", "CHECK MAX 100%"],
+  ["INERT SEP", "AS REQUIRED"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["ALT SEL", "CHECK"],
+  ["ALTIMETERS SETTING", "AS REQUIRED"],
+  ["AUTOPILOT", "CHECK"],
+  ["TRQ ADJUSTMENT / ITT / NG", "CHECK"],
+  ["EIS", "CHECK"],
+  ["CAS", "CHECK"],
+  ["WX RADAR", "AS REQUIRED"],
+  ["PRESSURIZATION", "CHECK"],
+  ["FUEL GAGES", "CHECK"],
+  ["AMPS / VOLTS", "CHECK"],
+  ["DE ICE SYSTEM", "AS REQUIRED"],
+  ["INERT SEP", "AS REQUIRED"],
+  ["LDG LIGHTS", "AS REQUIRED"],
+  ["CLIMB SPEED REFERENCE", "VY 124 KIAS / VX 100 KIAS"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["ALTIMETERS SETTING", "CHECK"],
+  ["AUTOPILOT", "CHECK"],
+  ["TRQ ADJUSTMENT / ITT / NG", "CHECK"],
+  ["EIS", "CHECK"],
+  ["CAS", "CHECK"],
+  ["PRESSURIZATION", "CHECK"],
+  ["FUEL GAGES", "CHECK"],
+  ["AMPS / VOLTS", "CHECK"],
+  ["DE ICE SYSTEM", "AS REQUIRED"],
+  ["INERT SEP", "AS REQUIRED"],
+  ["LDG LIGHTS", "OFF"],
+  ["TOP OF DESCENT", "COMPUTED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["BRIEFING BEFORE APPROACH", "COMPLETED"],
+  ["ALTIMETERS SETTING", "CHECK"],
+  ["PRESSURIZATION", "CHECK"],
+  ["LFE", "CHECK"],
+  ["FUEL GAGES", "CHECK"],
+  ["AMPS / VOLTS", "CHECK"],
+  ["DE ICE SYSTEM", "AS REQUIRED"],
+  ["INERT SEP", "AS REQUIRED"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["ALTIMETERS SETTING (QNH)", "SET / CHECK"],
+  ["MINIMUMS", "SET / CHECK"],
+  ["COM / NAV / GPS", "SET / CHECK"],
+  ["PRESSURIZATION", "CHECK"],
+  ["LFE", "CHECK"],
+  ["FUEL GAGES", "CHECK"],
+  ["AMPS / VOLTS", "CHECK"],
+  ["DE ICE SYSTEM", "AS REQUIRED"],
+  ["INERT SEP", "ON"],
+  ["LDG LIGHTS (BELOW FL100)", "ON"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["LDG LIGHTS", "ON"],
+  ["LANDING GEAR", "DN - CHECK 3 GREEN"],
+  ["FLAPS", "TO"],
+  ["LANDING GEAR", "CHECK DN AND 3 GREEN"],
+  ["FLAPS", "LDG"],
+  ["AP / YD", "DISCONNECT"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["TAXI LIGHT", "ON"],
+  ["NAV", "AS REQUIRED"],
+  ["STROBE", "AS REQUIRED"],
+  ["DE ICE SYSTEM", "AS REQUIRED"],
+  ["TRIMS", "RESET TO TO"],
+  ["FLAPS", "UP"],
+  ["A/C", "AS REQUIRED"],
+  ["XPDR", "CHECK"],
+  ["WX RADAR", "CHECK"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARK BRAKE", "SET / ON"],
+  ["EXT LIGHTS", "ALL OFF"],
+  ["INT LIGHTS", "AS REQUIRED"],
+  ["OXYGEN", "OFF"],
+  ["FUEL SEL", "MAN"],
+  ["AP / TRIMS", "OFF"],
+  ["A/C", "OFF"],
+  ["SEATS HTRS MASTER (IF INSTALLED)", "OFF"],
+  ["BLEED", "OFF"],
+  ["THROTTLE", "FLIGHT IDLE FOR 2 MIN"],
+  ["THROTTLE", "LO-IDLE FOR 15 SEC"],
+  ["THROTTLE", "CUT OFF"],
+  ["INERT SEP", "OFF"],
+  ["AUX BOOST PMP ON", "CHECK ON"],
+  ["AUX BP", "OFF"],
+  ["GENERATOR", "OFF"],
+  ["SOURCE", "OFF"],
+  ["CRASH LEVER", "PULL DOWN"],
+  ["STAND-BY INSTRUMENTS", "OFF"],
+  ["OXYGEN CYLINDER (RIGHT WING FAIRING)", "CLOSE"],
+  ["AIR INLET, STATIC PORT, EXHAUST AND PITOT COVERS", "INSTALL"],
+  ["POWER LEVER", "LOW IDLE FOR 2 MINUTE ITT STABILIZATION"],
+  ["AUX BOOST PUMP", "OFF"],
+  ["IGNITION", "OFF"],
+  ["BLEED AND AIR CONDITIONING", "OFF"],
+  ["EXTERIOR LIGHTS", "OFF"],
+  ["SOURCE / BATTERY SWITCH", "OFF"],
+]

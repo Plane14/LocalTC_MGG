@@ -1,0 +1,321 @@
+# Converted from StormATC data/flightchecklists/da40-ng.json (Diamond DA40 NG (G1000 NXi)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Da40 Ng"
+source = "flightchecklist.app/msfs/da40-ng"
+match = ["da40", "da40 ng", "da40-ng", "g1000", "nxi"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL GRADE", "JET A-1 CONFIRMED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  ["BAGGAGE LOADING", "WITHIN LIMITS"],
+  ["TAKE-OFF AND LANDING PERFORMANCE", "CALCULATED"],
+  ["FLIGHT PLAN / G1000 NXI ROUTE", "PREPARED"],
+  ["ATIS", "OBTAINED"],
+  ["AIRCRAFT PAPERS", "CHECKED"],
+  ["PITOT COVER", "REMOVED"],
+  ["INTERIOR", "CHECKED FOR FOREIGN OR LOOSE OBJECTS"],
+  ["FLIGHT CONTROLS", "CHECKED FREE"],
+  ["CIRCUIT BREAKERS", "CHECKED"],
+  ["FUEL VALVE", "NORMAL"],
+  ["ENGINE MASTER", "OFF"],
+  ["VOTER SWITCH", "AUTO"],
+  ["FUEL PUMPS", "OFF"],
+  ["ESSENTIAL BUS", "OFF"],
+  ["AVIONIC MASTER + ELECTRICS", "OFF"],
+  ["ELECTRIC MASTER", "ON - VOLTAGE CHECKED"],
+  ["FUEL QUANTITY + TEMPERATURE", "CHECKED"],
+  ["EXTERNAL LIGHTS", "ON"],
+  ["PITOT HEAT", "ON"],
+  ["PARKING BRAKE", "SET"],
+  ["STALL WARNING", "CHECKED"],
+  ["PITOT TUBE", "CHECKED"],
+  ["EXTERNAL LIGHTS", "CHECKED"],
+  ["PITOT HEAT / EXTERNAL LIGHTS", "OFF"],
+  ["ELECTRIC MASTER", "OFF - KEY REMOVED"],
+  ["LEFT MAIN GEAR", "WHEEL FAIRING, TIRE, SLIP MARK CHECKED"],
+  ["LEFT WING SURFACES", "LEADING EDGE, TOP AND BOTTOM CHECKED"],
+  ["LEFT FUEL TANK", "DRAINED AND SAMPLE CHECKED"],
+  ["LEFT AIR INTAKE", "CHECKED"],
+  ["LEFT FUEL VENT AND FILLER CAP", "CHECKED"],
+  ["PITOT PROBE", "CHECKED - COVER REMOVED"],
+  ["LANDING / TAXI LIGHT", "CHECKED"],
+  ["LEFT WING TIP, POSITION LIGHT, STATIC DISCHARGERS", "CHECKED"],
+  ["LEFT AILERON AND FLAP", "FREEDOM OF MOVEMENT, HINGES, LINKAGE CHECKED"],
+  ["LEFT FUSELAGE, CANOPY AND REAR DOOR", "CHECKED"],
+  ["ANTENNAS", "CHECKED"],
+  ["ELEVATOR AND RUDDER", "FREEDOM OF MOVEMENT, HINGES CHECKED"],
+  ["TRIM TAB", "CHECKED"],
+  ["TAIL SKID, LOWER FIN, STATIC DISCHARGERS", "CHECKED"],
+  ["RIGHT FUSELAGE, REAR WINDOW AND CANOPY", "CHECKED"],
+  ["RIGHT FLAP AND AILERON", "FREEDOM OF MOVEMENT, HINGES, LINKAGE CHECKED"],
+  ["RIGHT WING TIP, POSITION LIGHT, STATIC DISCHARGERS", "CHECKED"],
+  ["RIGHT WING SURFACES", "LEADING EDGE, TOP AND BOTTOM CHECKED"],
+  ["RIGHT FUEL FILLER CAP AND VENT", "CHECKED"],
+  ["FUEL COOLER AIR INLET AND OUTLET", "CHECKED"],
+  ["RIGHT FUEL TANK", "DRAINED"],
+  ["RIGHT MAIN GEAR", "WHEEL FAIRING, TIRE, SLIP MARK CHECKED"],
+  ["NOSE SECTION", "OAT SENSOR, PROPELLER, SPINNER, COWLING CHECKED"],
+  ["NOSE GEAR", "WHEEL FAIRING, TIRE, SLIP MARK CHECKED"],
+  ["ENGINE OIL LEVEL", "5.0 - 7.0 LITRES"],
+  ["GEARBOX OIL LEVEL", "CHECKED"],
+  ["GASCOLATOR", "DRAINED AND SAMPLE CHECKED"],
+  ["CHOCKS AND TOWBAR", "REMOVED"],
+  ["INITIALIZE PROFILE", "SET"],
+  ["FLIGHT PLAN", "SET"],
+  ["RADIOS", "SET"],
+  ["PERFORMANCE", "SET"],
+  ["FMS SETUP", "COMPLETED"],
+  ["DISCONN", "PRESS - ELECTRIC TRIM NOT WORKING"],
+  ["AP", "ON - ANNUNCIATIONS AND FD CHECKED"],
+  ["DISCONN", "PRESS - AP OFF CHECKED"],
+  ["GA BUTTON", "PRESS - FD COMMANDS CLIMB, FD OFF"],
+  ["AUTOPILOT TEST", "COMPLETED"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FUEL REQUIRED", "CHECK"],
+  ["WEIGHT & BALANCE", "CHECK"],
+  ["PITOT TUBE COVER", "CHECK"],
+  ["CONTROL WHEEL LOCK", "CHECK"],
+  ["MAGNETOS SWITCH", "OFF"],
+  ["MASTER SWITCH", "ON"],
+  ["CONTROL SURFACES", "CHECK"],
+  ["FUEL TANK SUMPS", "CHECK"],
+  ["OIL LEVEL", "SECURE"],
+  ["PROPELLER AND SPINNER", "CHECK"],
+  ["TIRES", "CHECK"],
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["SEATS AND SEAT BELTS", "CHECK"],
+  ["BRAKES", "SET"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS SWITCH", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT CHECK", "COMPLETED"],
+  ["BAGGAGE AND TOW BAR", "SECURED"],
+  ["FUEL VALVE", "NORMAL / SECURED"],
+  ["POWER LEVER", "IDLE"],
+  ["PARKING BRAKE", "SET"],
+  ["ALTERNATE AIR", "CLOSED"],
+  ["ELECTRIC MASTER", "OFF"],
+  ["AVIONIC MASTER", "OFF"],
+  ["ESSENTIAL BUS", "OFF"],
+  ["ALTERNATE STATIC", "CLOSED"],
+  ["ENGINE MASTER", "OFF"],
+  ["VOTER SWITCH", "AUTO"],
+  ["FUEL PUMPS", "OFF"],
+  ["ALL LIGHT SWITCHES", "OFF"],
+  ["EMERGENCY SWITCH", "OFF / GUARDED"],
+  ["ELT", "ARMED"],
+  ["CIRCUIT BREAKERS", "CHECKED IN"],
+  ["FLAP SELECTOR", "UP"],
+  ["PITOT HEAT", "OFF"],
+  ["FUEL TRANSFER", "OFF"],
+  ["EXTERNAL POWER", "CONNECT IF USED"],
+  ["ELECTRIC MASTER", "ON - AVIONIC FAN NOISE CHECKED"],
+  ["RUDDER PEDALS", "ADJUSTED"],
+  ["PASSENGERS", "INSTRUCTED"],
+  ["SEAT BELTS", "FASTENED"],
+  ["REAR DOOR", "CLOSED AND LATCHED"],
+  ["FRONT CANOPY", "POS 1 OR 2"],
+  ["G1000 NXI", "POWERED, ACKNOWLEDGED"],
+  ["MFD - EIS", "ENGINE"],
+  ["FUEL QUANTITY", "CHECKED, RESET / SET IF REQUIRED"],
+  ["FUEL TEMPERATURE", "CHECKED"],
+  ["TOTAL TIME IN SERVICE", "NOTED"],
+  ["ACL (STROBE)", "ON"],
+  ["FUEL VALVE", "ON"],
+  ["BEACON / STROBE", "ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["PROPELLER AREA", "CLEAR"],
+  ["ENGINE MASTER", "ON"],
+  ["ANNUNCIATIONS / ENGINE INSTRUMENTS", "CHECKED"],
+  ["GLOW INDICATION", "OFF"],
+  ["START KEY", "START"],
+  ["OIL PRESSURE", "OUTSIDE RED WITHIN 3 SEC"],
+  ["VOLTAGE, ELECTRICAL LOAD", "CHECK INDICATION"],
+  ["ANNUNCIATIONS / ENGINE INSTRUMENTS", "CHECK"],
+  ["EXTERNAL POWER", "DISCONNECT IF USED"],
+  ["OIL PRESSURE", "CHECKED"],
+  ["RPM 710 +/- 30", "CHECKED"],
+  ["CIRCUIT BREAKERS", "CHECKED IN"],
+  ["PITOT HEAT", "ON - ANNUNCIATION + AMPS CHECKED"],
+  ["PITOT HEAT", "OFF"],
+  ["AVIONICS MASTER", "ON"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["FLOOD LIGHT", "CHECKED, ON AS REQUIRED"],
+  ["POSITION LIGHTS", "ON AS REQUIRED"],
+  ["FLAPS", "FULL TRAVEL CHECKED, THEN T/O"],
+  ["ALTIMETERS (2)", "SET"],
+  ["STANDBY HORIZON", "CHECKED"],
+  ["TRANSPONDER", "CODE / MODE CHECKED"],
+  ["ENGINE TEMPERATURES", "CHECKED"],
+  ["PARKING BRAKE", "RELEASED"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["BRAKES", "CHECKED"],
+  ["FLIGHT INSTRUMENTS", "CHECKED"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["SEAT BELTS", "FASTENED"],
+  ["ADJUSTABLE BACKRESTS", "UPRIGHT"],
+  ["REAR DOOR", "CLOSED + LATCHED"],
+  ["FRONT CANOPY", "CLOSED + LATCHED"],
+  ["DOOR WARNING LIGHT", "OFF"],
+  ["CIRCUIT BREAKERS", "CHECKED"],
+  ["ELECTRIC ELEVATOR TRIM", "CHECKED, T/O SET"],
+  ["FLAPS", "CHECKED T/O"],
+  ["FLIGHT CONTROLS", "CHECKED"],
+  ["POWER LEVER", "IDLE"],
+  ["MFD - EIS", "ENGINE"],
+  ["ENGINE INSTRUMENTS", "CHECKED"],
+  ["VOTER SWITCH", "A, AUTO, B, AUTO"],
+  ["ECU TEST BUTTON", "PRESS AND HOLD"],
+  ["ECU A/B FAIL", "ON"],
+  ["PROPELLER", "CYCLING 2 TIMES > 1800 RPM"],
+  ["ECU A/B FAIL", "OFF"],
+  ["ECU TEST BUTTON", "RELEASE"],
+  ["ECU TEST", "PERFORMED"],
+  ["PITOT HEAT", "AS REQUIRED"],
+  ["TRANSPONDER", "CODE / MODE CHECKED"],
+  ["FUEL PUMPS", "ON"],
+  ["MFD - EIS", "DEFAULT"],
+  ["PARKING BRAKE", "RELEASED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["LANDING LIGHT", "ON"],
+  ["APPROACH SECTOR", "CLEAR"],
+  ["RUNWAY", "IDENTIFIED"],
+  ["AVAILABLE POWER CHECK", "PERFORMED"],
+  ["POWER LEVER", "MAX"],
+  ["ENGINE INSTRUMENTS", "CHECKED IN GREEN"],
+  ["ROTATION (VR)", "67 KIAS"],
+  ["INITIAL CLIMB (V50)", "72 KIAS"],
+  ["CLIMB (FLAPS T/O)", "72 KIAS"],
+  ["SAFE ALTITUDE", "PASSED"],
+  ["FLAPS", "UP"],
+  ["CLIMB POWER", "SET"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["FLAPS", "CHECKED UP"],
+  ["FUEL PUMPS", "OFF"],
+  ["CLIMB POWER", "SET"],
+  ["CRUISE CLIMB SPEED (FLAPS UP)", "88 KIAS"],
+  ["LANDING LIGHT", "OFF"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE POWER", "SET"],
+  ["ENGINE INSTRUMENTS", "MONITORED"],
+  ["FUEL TRANSFER", "REPEAT AS REQUIRED"],
+  ["MAXIMUM FUEL UNBALANCE", "9 US GAL"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["LANDING DATA", "RECEIVED"],
+  ["ALTIMETERS (2)", "SET"],
+  ["COM / NAV / FMS", "SET"],
+  ["SEAT BELTS", "FASTENED"],
+  ["ADJUSTABLE BACKRESTS", "UPRIGHT"],
+  ["FUEL TRANSFER", "AS REQUIRED"],
+  ["PARKING BRAKE", "CHECKED RELEASED"],
+  ["FUEL PUMPS", "ON"],
+  ["LANDING LIGHT", "ON"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["FLAPS (DOWNWIND, LATEST BASE LEG)", "T/O"],
+  ["FLAPS (ON FINAL)", "LDG"],
+  ["APPROACH SPEED (VREF, FLAPS LDG)", "76 KIAS"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "UP"],
+  ["PITOT HEAT", "OFF"],
+  ["FUEL PUMPS", "OFF"],
+  ["ALTERNATE AIR", "CLOSED"],
+  ["LANDING / TAXI LIGHT", "AS REQUIRED"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["POWER LEVER", "MAX 10% FOR 1 MIN"],
+  ["ELT", "CHECK NOT ACTIVATED"],
+  ["MFD - EIS", "ENGINE PAGE - CHECKED"],
+  ["MFD - EIS", "TTL TIME IN SVC NOTED"],
+  ["AVIONIC MASTER", "OFF"],
+  ["ELECTRICAL CONSUMERS EXCEPT ACL (STROBE)", "OFF"],
+  ["ENGINE MASTER", "OFF"],
+  ["ACL (STROBE)", "OFF"],
+  ["ENGINE INDICATIONS", "WAIT FOR X-OUT"],
+  ["ELECTRIC MASTER", "OFF"],
+  ["START KEY", "REMOVED"],
+  ["PARKING BRAKE", "RELEASED - CHOCKS IN PLACE"],
+  ["PITOT PROBE", "COVERED"],
+  ["TIE DOWN ROPES", "ATTACHED TO MOORING POINTS"],
+  ["ELECTRICAL CONSUMERS AND LIGHTS", "OFF"],
+]

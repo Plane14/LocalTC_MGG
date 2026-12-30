@@ -1,0 +1,287 @@
+# Converted from StormATC data/flightchecklists/boeing-787-9.json (Boeing 787-9 Dreamliner). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Boeing 787 9"
+source = "flightchecklist.app/msfs/boeing-787-9"
+match = ["787", "boeing 787 9", "boeing-787 9", "boeing 787-9", "boeing-787-9", "dreamliner"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER - DEPARTURE, DESTINATION, ALTERNATE", "METAR/TAF REVIEWED"],
+  ["ALTERNATES", "SELECTED"],
+  ["NOTAMS", "REVIEWED"],
+  ["OPERATIONAL FLIGHT PLAN / SIMBRIEF", "GENERATED"],
+  ["ETOPS / DIVERSION STRATEGY", "CONFIRMED"],
+  ["BLOCK AND TRIP FUEL", "CALCULATED"],
+  ["WEIGHT AND BALANCE / LOADSHEET", "ZFW, TOW, CG% CONFIRMED"],
+  ["SID / STAR / APPROACH", "BRIEFED"],
+  ["MEL / CDL", "CHECKED"],
+  ["TAKEOFF PERFORMANCE / V-SPEEDS", "V1, VR, V2 COMPUTED"],
+  ["DEPARTURE BRIEFING", "COMPLETE"],
+  ["BATTERY SWITCH", "ON"],
+  ["C1 AND C2 ELECTRIC PUMP SELECTORS", "OFF"],
+  ["DEMAND PUMP SELECTORS", "OFF"],
+  ["WIPER SELECTORS", "OFF"],
+  ["LANDING GEAR LEVER", "DOWN"],
+  ["ALTERNATE FLAPS SELECTOR", "OFF"],
+  ["EXTERNAL POWER (IF DESIRED)", "AVAIL LIGHTS ON, SWITCHES PUSHED"],
+  ["APU GENERATOR SWITCHES", "ON"],
+  ["APU SELECTOR", "START, THEN ON"],
+  ["EXTERNAL POWER", "OFF (AFTER THE APU IS ONLINE)"],
+  ["IRS SELECTORS", "OFF 30 SECONDS, THEN ON"],
+  ["STATUS DISPLAY", "CHECKED"],
+  ["OXYGEN, HYDRAULIC AND ENGINE OIL QUANTITIES", "SUFFICIENT FOR FLIGHT"],
+  ["MAINTENANCE DOCUMENTS", "CHECKED"],
+  ["EMERGENCY EQUIPMENT", "CHECKED AND STOWED"],
+  ["OXYGEN - CREW MASKS", "TESTED, 100%"],
+  ["OBSERVER / EMER EXIT LIGHTS SWITCH", "GUARD CLOSED / ARMED"],
+  ["WINDOW HEAT", "ON"],
+  ["HYDRAULIC DEMAND PUMPS", "AUTO"],
+  ["HYDRAULIC PRIMARY PUMPS", "ON"],
+  ["FUEL PUMP SWITCHES", "ON"],
+  ["PACK / AIR CONDITIONING SWITCHES", "AUTO"],
+  ["CABIN TEMPERATURE / PRESSURIZATION", "AUTO"],
+  ["ANTI-ICE (ENGINE / WING)", "AUTO / AS REQUIRED"],
+  ["EXTERIOR LIGHTS - NAV / POSITION", "ON"],
+  ["PARKING BRAKE", "SET"],
+  ["FLAP LEVER", "MATCHES FLAP POSITION (UP)"],
+  ["STABILIZER TRIM", "SET FOR TAKEOFF (GREEN BAND)"],
+  ["AUTOBRAKE SELECTOR", "RTO"],
+  ["ENGINE FIRE HANDLES", "IN / STOWED"],
+  ["IDENT PAGE", "VERIFY MODEL / NAV DATA"],
+  ["POS INIT", "GATE / GPS POSITION SET"],
+  ["ROUTE (RTE)", "ORIGIN / DEST / RWY ENTERED"],
+  ["AIRWAY / WAYPOINT ENTRY", "ROUTE COMPLETE"],
+  ["DEPARTURES", "SID / TRANSITION SELECTED"],
+  ["PERF INIT", "ZFW / RESERVES / COST INDEX SET"],
+  ["CRUISE ALTITUDE", "SET"],
+  ["THRUST LIM PAGE", "TO / DERATE / ASSUMED TEMP SET"],
+  ["TAKEOFF REF PAGE", "FLAPS / V1 / VR / V2 ENTERED"],
+  ["TAKEOFF CG / TRIM", "ENTERED / TRIM CONFIRMED"],
+  ["LEGS PAGE", "VERIFIED"],
+  ["ROUTE LEGS / VNAV", "NO DISCONTINUITIES"],
+  ["NAVIGATION RADIOS", "AUTOTUNE / SET"],
+  ["TRANSPONDER", "CODE SET / STBY"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FLIGHT PLAN", "CHECK"],
+  ["FUEL PLANNING", "CHECK"],
+  ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
+  ["BATTERY", "ON"],
+  ["APU MASTER SWITCH", "ON"],
+  ["APU START", "ON"],
+  ["IRS / INERTIAL REFERENCE", "NAV"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["SEAT BELTS SIGN", "ON"],
+  ["FUEL PUMPS", "ON"],
+  ["FMC - INIT PAGE", "CHECK"],
+  ["FMC - FROM/TO", "CHECK"],
+  ["FMC - ROUTE", "CHECK"],
+  ["FMC - PERFORMANCE", "CHECK"],
+  ["FMC - TAKEOFF", "CHECK"],
+  ["MCP / ALTITUDE SELECTOR", "CHECK"],
+  ["TRANSPONDER", "STANDBY"],
+  ["THRUST LEVERS", "IDLE"],
+  ["PACK SWITCHES", "OFF"],
+  ["ENGINE START SWITCHES", "CHECK"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["ATC CLEARANCE", "OBTAINED"],
+  ["DEPARTURE / TAKEOFF BRIEFING", "COMPLETE"],
+  ["DOORS", "CLOSED / ARMED"],
+  ["FUEL QUANTITY", "CHECKED VS PLAN"],
+  ["MCP - INITIAL ALTITUDE", "SET"],
+  ["MCP - SPEED / HEADING", "SET"],
+  ["FLIGHT DIRECTORS", "BOTH ON"],
+  ["AUTOTHROTTLE ARM", "ARM"],
+  ["BEACON LIGHT", "ON"],
+  ["PUSHBACK / ENGINE START CLEARANCE", "OBTAINED"],
+  ["PARKING BRAKE (DURING PUSHBACK)", "RELEASED / AS DIRECTED"],
+  ["BEFORE START CHECKLIST", "COMPLETE"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["SECONDARY ENGINE INDICATIONS", "DISPLAYED"],
+  ["START CLEARANCE", "OBTAINED"],
+  ["START SEQUENCE", "ANNOUNCED"],
+  ["ENGINE START SELECTOR", "START"],
+  ["FUEL CONTROL SWITCH", "RUN"],
+  ["AUTOSTART", "MONITORED"],
+  ["ENGINE PARAMETERS", "STABLE AT IDLE"],
+  ["SECOND ENGINE", "START"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["APU", "OFF / AS REQUIRED"],
+  ["GENERATORS", "ON / AUTO"],
+  ["HYDRAULIC PUMPS", "ALL ON / AUTO"],
+  ["ANTI-ICE", "AS REQUIRED"],
+  ["FLIGHT CONTROLS", "CHECKED FULL AND FREE"],
+  ["FLAPS", "SET FOR TAKEOFF"],
+  ["STABILIZER TRIM", "GREEN BAND / TAKEOFF SET"],
+  ["GROUND CREW", "CLEAR / DISCONNECTED"],
+  ["TAXI / RUNWAY TURNOFF LIGHTS", "ON"],
+  ["TAXI CLEARANCE", "OBTAINED"],
+  ["PARKING BRAKE", "RELEASED"],
+  ["BRAKES", "CHECKED"],
+  ["NOSEWHEEL STEERING / TILLER", "CHECKED"],
+  ["BEFORE TAKEOFF CHECKLIST (ABOVE THE LINE)", "COMPLETE"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["TAKEOFF BRIEFING", "REVIEWED"],
+  ["FLAPS", "VERIFIED TAKEOFF (5)"],
+  ["STABILIZER TRIM", "SET / GREEN BAND"],
+  ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  ["V-SPEEDS", "V1, VR, V2 SET / DISPLAYED"],
+  ["CABIN", "SECURE / READY"],
+  ["TRANSPONDER", "TA/RA / ON"],
+  ["LANDING / STROBE LIGHTS", "ON (ENTERING RUNWAY)"],
+  ["TAKEOFF CLEARANCE", "RECEIVED"],
+  ["BEFORE TAKEOFF CHECKLIST (BELOW THE LINE)", "COMPLETE"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["BRAKES", "RELEASE / HOLD AS REQUIRED"],
+  ["THRUST LEVERS", "ADVANCE TO 55% N1 THEN TO/GA"],
+  ["TAKEOFF THRUST", "SET / THR REF"],
+  ["AIRSPEED ALIVE", "CHECKED"],
+  ["V1", "CALLED / HANDS OFF THRUST"],
+  ["ROTATE (VR)", "ROTATE TO 15 DEG"],
+  ["POSITIVE RATE", "GEAR UP"],
+  ["V2 / CLIMB SPEED", "V2+15 TO V2+25"],
+  ["LANDING GEAR", "UP / OFF"],
+  ["AUTOPILOT", "ENGAGE AS DESIRED"],
+  ["FLAP RETRACTION", "ON SCHEDULE / UP"],
+  ["CLIMB THRUST", "CLB SET / VNAV"],
+  ["LANDING / STROBE LIGHTS", "AS REQUIRED"],
+  ["ALTIMETERS", "STD AT TRANSITION ALT"],
+  ["AFTER TAKEOFF CHECKLIST", "COMPLETE"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE ALTITUDE", "CAPTURED"],
+  ["CRUISE SPEED", "MACH 0.85"],
+  ["FUEL MONITORING", "CHECKED VS PLAN"],
+  ["ENGINE / SYSTEMS", "NORMAL"],
+  ["PRESSURIZATION", "NORMAL / CABIN STABLE"],
+  ["STEP CLIMB", "AS PLANNED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ATIS / DESTINATION WEATHER", "OBTAINED"],
+  ["APPROACH TYPE / RUNWAY", "SELECTED IN FMC"],
+  ["LANDING PERFORMANCE / VREF", "COMPUTED"],
+  ["APPROACH BRIEFING", "COMPLETE"],
+  ["FMC DESCENT / FORECAST", "WIND / TARGETS SET"],
+  ["AUTOBRAKE", "SET FOR LANDING"],
+  ["MINIMUMS", "SET"],
+  ["DESCENT CHECKLIST", "COMPLETE"],
+  ["TOP OF DESCENT", "VNAV PTH / DESCENT INITIATED"],
+  ["MCP ALTITUDE", "SET TO CLEARED ALT"],
+  ["SPEED MANAGEMENT", "PER VNAV / ATC"],
+  ["ALTIMETERS", "QNH AT TRANSITION LEVEL"],
+  ["LANDING / LOGO LIGHTS", "ON BELOW 10,000 FT"],
+  ["SEATBELT SIGNS", "ON"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["SPEEDBRAKE", "ARMED"],
+  ["FLAPS 1", "SET"],
+  ["FLAPS 5", "SET"],
+  ["APPROACH MODE (APP / LOC-G/S)", "ARMED"],
+  ["LOCALIZER / FINAL COURSE", "CAPTURED"],
+  ["LANDING GEAR", "DOWN / 3 GREEN"],
+  ["FLAPS 20", "SET"],
+  ["GLIDESLOPE", "CAPTURED"],
+  ["LANDING FLAPS", "FLAPS 25 / 30 SET"],
+  ["FINAL APPROACH SPEED (VREF + CORRECTION)", "SET / BUGGED"],
+  ["LANDING CHECKLIST", "COMPLETE"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["CLEARED TO LAND", "CONFIRMED"],
+  ["STABILIZED APPROACH", "CHECKED BY 1000 FT"],
+  ["AUTOTHROTTLE / AUTOPILOT", "AS REQUIRED"],
+  ["FLARE", "AT 30-20 FT"],
+  ["TOUCHDOWN", "MAIN GEAR FIRST"],
+  ["SPEEDBRAKE", "UP / DEPLOYED"],
+  ["REVERSE THRUST", "DEPLOYED AS REQUIRED"],
+  ["AUTOBRAKE / MANUAL BRAKING", "AS REQUIRED"],
+  ["ROLLOUT / NOSEWHEEL STEERING", "CENTERLINE MAINTAINED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["SPEEDBRAKE LEVER", "DOWN / STOWED"],
+  ["FLAPS", "UP"],
+  ["REVERSE THRUST", "STOWED / IDLE"],
+  ["AUTOBRAKE", "OFF"],
+  ["APU", "START / AS REQUIRED"],
+  ["AFTER LANDING CHECKLIST", "COMPLETE"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["ENGINE FUEL CONTROL SWITCHES", "CUTOFF"],
+  ["ANTI-ICE", "OFF"],
+  ["SEATBELT SIGNS", "OFF"],
+  ["EXTERNAL POWER", "CONNECTED / ON (IF AVAILABLE)"],
+  ["APU", "OFF (AFTER POWER TRANSFER)"],
+  ["HYDRAULIC PUMPS", "OFF"],
+  ["FUEL PUMPS", "OFF"],
+  ["BEACON LIGHT", "OFF"],
+  ["DOORS", "DISARMED / OPEN"],
+  ["IRS / ADIRU", "OFF"],
+  ["EMERGENCY LIGHTS", "OFF"],
+  ["BATTERY SWITCH", "OFF (AFTER SECURE)"],
+  ["SHUTDOWN / SECURE CHECKLIST", "COMPLETE"],
+  ["BATTERY", "OFF"],
+]

@@ -1,0 +1,296 @@
+# Converted from StormATC data/flightchecklists/embraer-e175.json (Embraer E-Jets E170/E175 (FlightSim Studio)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Embraer E175"
+source = "flightchecklist.app/msfs/embraer-e175"
+match = ["e170", "e175", "embraer e175", "embraer-e175", "flightsim", "jets", "studio"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER (METAR / TAF / SIGMET)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["SIMBRIEF OFP", "GENERATED"],
+  ["NAVDATA CYCLE", "CURRENT"],
+  ["FUEL PLANNING", "VERIFIED"],
+  ["WEIGHT & BALANCE (EFB)", "WITHIN LIMITS"],
+  ["TAKEOFF PERFORMANCE", "CALCULATED"],
+  ["CONTROLS PROFILE", "CHECKED"],
+  ["FLIGHT DECK", "CHECKED"],
+  ["EMERGENCY EQUIPMENT", "CHECKED"],
+  ["MAINTENANCE STATUS", "CHECKED"],
+  ["GPU", "OUT"],
+  ["APU GEN", "IN"],
+  ["BATTERIES 1 & 2", "OFF"],
+  ["FUEL PUMPS", "AUTO"],
+  ["EMERGENCY LIGHT", "OFF"],
+  ["WINDSHIELD WIPERS", "OFF"],
+  ["HYDRAULIC SYS 1, 2 & 3B ELEC PUMPS", "AUTO"],
+  ["HYDRAULIC SYS 3 ELEC PUMP A", "OFF"],
+  ["LANDING GEAR LEVER", "DN"],
+  ["START / STOP SELECTORS 1 & 2", "STOP"],
+  ["SPEED BRAKE LEVER", "CLOSE"],
+  ["THRUST LEVERS", "IDLE"],
+  ["BATTERIES 1 & 2", "ON / AUTO"],
+  ["SLAT / FLAP LEVER", "AGREES WITH SURFACE POSITION"],
+  ["FIRE EXTINGUISHER PANEL", "CHECKED"],
+  ["GPU", "IN (IF AVAIL)"],
+  ["APU SELECTOR", "ON, THEN START"],
+  ["NAV LIGHTS", "ON"],
+  ["LOGO LIGHTS", "AS REQUIRED"],
+  ["EMERGENCY LIGHT", "ARMED"],
+  ["IDG 1 & 2 SELECTORS", "AUTO"],
+  ["AC BUS TIES", "AUTO"],
+  ["TRU 1, 2 & ESS / DC BUS TIES", "AUTO"],
+  ["PACKS 1 & 2 / BLEEDS / XBLEED / APU BLEED", "IN (AUTO)"],
+  ["RECIRC", "IN"],
+  ["PRESSURIZATION MODE", "AUTO"],
+  ["ICE PROTECTION MODE", "AUTO"],
+  ["PASSENGER OXYGEN MASK DEPLOY", "AUTO"],
+  ["IGNITION SELECTORS 1 & 2", "AUTO"],
+  ["EFB DEPARTURE PAGE", "FUEL & PAYLOAD LOADED"],
+  ["RADIO", "SET"],
+  ["NAV IDENT", "AIRAC VERIFIED"],
+  ["RTE", "IMPORTED & ACTIVATED"],
+  ["DEPARTURE (RUNWAY / SID)", "SELECTED & ACTIVATED"],
+  ["ARRIVAL (STAR / APPROACH)", "AS REQUIRED"],
+  ["FPL", "DISCONTINUITIES CLEARED"],
+  ["PERF INIT 1/3", "SEND REQST"],
+  ["PERF INIT 2/3 - TO CG", "ENTERED"],
+  ["PERF INIT 3/3 - CONFIRM INIT", "PRESSED"],
+  ["TAKEOFF PAGE (V1 / VR / V2 / VFS / FLAPS)", "ENTERED"],
+  ["TRS > TO DATASET", "SET & ENTERED"],
+  ["DEP LIM - VNAV CAP", "CHECKED"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FLIGHT PLAN", "CHECK"],
+  ["FUEL PLANNING", "CHECK"],
+  ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
+  ["BATTERY", "ON"],
+  ["EXTERNAL POWER", "AVAILABLE"],
+  ["APU MASTER SWITCH", "ON"],
+  ["APU START", "ON"],
+  ["APU BLEED", "ON"],
+  ["IRS / INERTIAL REFERENCE", "NAV"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["SEAT BELTS SIGN", "ON"],
+  ["FUEL PUMPS", "ON"],
+  ["FMC - INIT PAGE", "CHECK"],
+  ["FMC - FROM/TO", "CHECK"],
+  ["FMC - ROUTE", "CHECK"],
+  ["FMC - PERFORMANCE", "CHECK"],
+  ["FMC - TAKEOFF", "CHECK"],
+  ["MCP / ALTITUDE SELECTOR", "CHECK"],
+  ["TRANSPONDER", "STANDBY"],
+  ["BEACON LIGHT", "ON"],
+  ["DOORS", "CLOSED"],
+  ["PACK SWITCHES", "OFF"],
+  ["ENGINE START SWITCHES", "CHECK"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT CHECKS", "COMPLETE"],
+  ["FUEL QTY", "CHECKED"],
+  ["MCDU", "SET"],
+  ["CREW OXYGEN", "CHECKED"],
+  ["ALTIMETER", "SET AND X-CHECKED"],
+  ["FLIGHT INSTRUMENTS", "SET"],
+  ["PASSENGER SIGNS", "ON"],
+  ["TAKEOFF BRIEFING", "COMPLETE"],
+  ["SEATBELT / SHOULDER HARNESS", "CHECKED"],
+  ["TAKEOFF PERFORMANCE", "SET"],
+  ["AUTOBRAKE", "RTO"],
+  ["TRIM", "SET, CENTERED"],
+  ["DOORS / WINDOWS", "CLOSED"],
+  ["TOGA BUTTON", "PRESSED"],
+  ["BEACON", "ON"],
+  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "OFF"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["FSTN BELTS SIGN", "ON"],
+  ["BEACON", "ON"],
+  ["START / STOP SELECTOR (ENGINE 1)", "START"],
+  ["IGNITION A / B", "AT 7% N2"],
+  ["FUEL FLOW", "AT 20% N2"],
+  ["OIL PRESSURE", "WITHIN 10 SECONDS"],
+  ["IGNITION A / B OUT", "AT 50% N2"],
+  ["START / STOP SELECTOR (ENGINE 2)", "START"],
+  ["ENGINES STABILIZED", "CHECKED"],
+  ["TIMER", "2 MIN WARMUP"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ELECTRICAL TRANSFER", "CHECKED"],
+  ["GPU", "OUT / DISCONNECTED"],
+  ["FLAPS", "SET"],
+  ["APU", "AS REQUIRED"],
+  ["HYDRAULIC SYS 3 ELEC PUMP A", "ON"],
+  ["FLIGHT CONTROLS", "CHECKED"],
+  ["TAXI LIGHTS NOSE / SIDE", "ON"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["TAXI CLEARANCE", "OBTAINED"],
+  ["PARKING BRAKE", "RELEASED"],
+  ["NOSE WHEEL STEERING", "CHECKED"],
+  ["TAXI SPEED", "MONITORED"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["CABIN", "SECURED"],
+  ["TAKEOFF DATA", "REVIEWED"],
+  ["EICAS", "CHECKED"],
+  ["BRAKE TEMP", "CHECKED"],
+  ["T/O CONFIG", "CHECKED"],
+  ["APU", "AS REQUIRED"],
+  ["LIGHTS STROBE / LANDING / INSPECTION", "ON"],
+  ["FMA - TAKEOFF MODE", "CHECKED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["AUTOTHROTTLE", "ARMED"],
+  ["THRUST LEVERS", "40% N1, STABILIZE"],
+  ["THRUST LEVERS", "TO/GA DETENT"],
+  ["V1 / ROTATE", "AT VR"],
+  ["POSITIVE RATE", "MIN V2 + 10"],
+  ["LANDING GEAR", "UP"],
+  ["VNAV / FLCH", "CHECKED"],
+  ["ALTSEL", "CLEARED ALTITUDE"],
+  ["APU", "OFF"],
+  ["SLAT / FLAPS", "UP"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["AUTOPILOT", "AS REQUIRED"],
+  ["THRUST RATING", "CLB"],
+  ["ALTIMETERS", "STD AT TRANSITION"],
+  ["SPEED BELOW 10,000 FT", "250 KT MAX"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["THRUST RATING", "CRZ"],
+  ["FUEL BALANCE", "MONITORED"],
+  ["AUTOTHROTTLE", "MONITORED"],
+  ["SPEED LIMITS", "MONITORED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ARRIVAL / APPROACH IN FMS", "CHECKED"],
+  ["LANDING PAGE", "SET"],
+  ["ALTSEL", "SET BEFORE TOD"],
+  ["DESCENT MODE", "PTH CAPTURED"],
+  ["LIGHTS AND SEAT BELT SIGNS", "SET"],
+  ["ALTIMETER", "SET"],
+  ["LANDING DATA", "REVIEWED"],
+  ["AUTOBRAKE", "SET"],
+  ["SEAT BELT / SHOULDER HARNESS", "CHECKED"],
+  ["APPROACH BRIEFING", "COMPLETE"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["ILS AUTO TUNE / PREVIEW", "CHECKED"],
+  ["APP MODE", "ARMED"],
+  ["MISSED APPROACH ALTITUDE", "SET IN ALTSEL"],
+  ["FLAPS", "ON SCHEDULE"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["FLIGHT ATTENDANTS", "NOTIFIED"],
+  ["LANDING GEAR", "DOWN 3 GREEN"],
+  ["FLAPS", "SET"],
+  ["LANDING LIGHT", "ON"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["AUTOTHROTTLE AT MDA / DA", "DISCONNECT"],
+  ["50 FT", "RAISE NOSE SLIGHTLY"],
+  ["30 FT", "IDLE, FLARE"],
+  ["NOSE GEAR ON GROUND", "REVERSE THRUST"],
+  ["80 KT", "REVERSE IDLE"],
+  ["60 KT", "REVERSE STOWED"],
+  ["GO-AROUND (IF REQUIRED)", "TOGA"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["LIGHTS", "AS REQUIRED"],
+  ["FLAPS", "UP"],
+  ["TRIM", "4 UP, CENTERED"],
+  ["APU", "START"],
+  ["ICE PROTECTION MODE", "AS REQUIRED"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["TRANSPONDER", "OFF"],
+  ["CHOCKS AND BRAKES", "SET"],
+  ["GPU", "IN (IF AVAIL)"],
+  ["ENGINES (START / STOP 1 & 2)", "STOP"],
+  ["HYDRAULIC PUMP 3A", "OFF"],
+  ["BEACON", "OFF"],
+  ["FSTN BELTS SIGN", "OFF"],
+  ["APU", "OFF"],
+  ["EMERGENCY LIGHT", "OFF"],
+  ["NAV / LOGO LIGHTS", "OFF"],
+  ["GPU", "OUT"],
+  ["BATTERIES 1 & 2", "OFF"],
+]

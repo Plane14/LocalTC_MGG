@@ -1,0 +1,249 @@
+# X-Plane 12 Beechcraft King Air C90B manual checklists (x-plane.com/support/manuals/), mapped onto the standard names.
+[set]
+name = "King Air C90"
+source = "flightchecklist.app/xplane12/king-air-c90b-xp"
+match = ["king air c90", "king-air c90", "king air-c90", "king-air-c90", "c90b", "be9l"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  ["TRIP FUEL", "CALCULATED"],
+  ["FUEL LOAD", "SET"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF SPEEDS", "CONFIRMED"],
+  ["LANDING GEAR LEVER", "DOWN"],
+  ["PARKING BRAKE", "ON"],
+  ["BATTERY SWITCH", "ON"],
+  ["BATTERY VOLTAGE", "CHECK (24+)"],
+  ["LANDING LIGHTS", "ON"],
+  ["TAXI LIGHTS", "ON"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["BEACON", "ON"],
+  ["STROBES", "ON"],
+  ["FLAPS", "EXTENDED"],
+  ["PASSENGER DOOR", "CHECK CLOSED"],
+  ["AILERONS", "CHECK MOVEMENT"],
+  ["ELEVATORS", "CHECK MOVEMENT"],
+  ["RUDDER", "CHECK MOVEMENT"],
+  ["FLAPS", "CHECK EXTENDED"],
+  ["STROBE LIGHTS", "CHECK OPERATING"],
+  ["BEACON LIGHT", "CHECK OPERATING"],
+  ["NAVIGATION LIGHTS", "CHECK OPERATING"],
+  ["TAXI LIGHT", "CHECK OPERATING"],
+  ["LANDING LIGHTS", "CHECK OPERATING"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["EXTERIOR INSPECTION", "COMPLETED"],
+  ["POWER LEVERS", "IDLE"],
+  ["PROPELLER LEVERS", "FULL FORWARD"],
+  ["CONDITION LEVERS", "CUT OFF"],
+  ["ALL SWITCHES", "OFF"],
+  ["BATTERY SWITCH", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["LEFT AND RIGHT BOOST PUMPS", "ON"],
+  ["ANNUNCIATOR PANEL", "TEST"],
+  ["INVERTER ONE OR TWO", "ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["INVERTER 1 (OR INVERTER 2)", "ON"],
+  ["RIGHT ENGINE AUTO IGNITION ARM", "ON"],
+  ["RIGHT IGNITION AND ENGINE START SWITCH", "ON"],
+  ["RIGHT CONDITION LEVER", "LOW IDLE AT 12% TURBINE RPM"],
+  ["RIGHT ITT AND N1", "MONITOR (1090 DEG C MAX)"],
+  ["RIGHT ENGINE OIL PRESSURE", "CHECK"],
+  ["RIGHT ENGINE TURBINE RPM", "CHECK"],
+  ["RIGHT IGNITION AND ENGINE START SWITCH", "OFF AT 51% N1"],
+  ["RIGHT GENERATOR", "ON"],
+  ["LEFT ENGINE AUTO IGNITION ARM", "ON"],
+  ["LEFT IGNITION AND ENGINE START SWITCH", "ON"],
+  ["LEFT CONDITION LEVER", "LOW IDLE AT 12% TURBINE RPM"],
+  ["LEFT ITT AND N1", "MONITOR (1090 DEG C MAX)"],
+  ["LEFT ENGINE OIL PRESSURE", "CHECK"],
+  ["LEFT ENGINE TURBINE RPM", "CHECK"],
+  ["LEFT IGNITION AND ENGINE START SWITCH", "OFF AT 51% N1"],
+  ["LEFT GENERATOR", "ON"],
+  ["LEFT AND RIGHT PROP RPM", "1100 MINIMUM"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["AVIONICS MASTER SWITCH", "ON"],
+  ["EFIS POWER", "ON"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["RADIOS", "AS REQUIRED"],
+  ["GNS 530 FLIGHT PLAN", "LOADED"],
+  ["EHSI NAV SOURCE", "SELECT"],
+  ["TRANSPONDER", "ON AND SET"],
+  ["BRAKES", "CHECK"],
+  ["LEFT ENGINE OIL PRESSURE AND TURBINE RPM", "CHECK"],
+  ["LEFT IGNITION AND ENGINE START SWITCH", "OFF AT FIFTY-ONE PERCENT N-ONE"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["CONDITION LEVERS", "HIGH IDLE"],
+  ["ELEVATOR TRIM", "SET FOR TAKEOFF"],
+  ["FLAPS", "SET TO APPROACH (ONE NOTCH)"],
+  ["AUTOPILOT", "OFF"],
+  ["FLIGHT CONTROLS", "CHECK FREEDOM OF MOVEMENT AND PROPER DIRECTION"],
+  ["AUTO FEATHER", "ARM"],
+  ["ENGINE ANTI-ICE", "AS REQUIRED"],
+  ["ANNUNCIATORS", "EXTINGUISHED OR CONSIDERED"],
+  ["ELEVATOR TRIM CONTROL", "ON"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["BRAKES", "ON"],
+  ["PROPELLER LEVERS", "CHECK FULL FORWARD"],
+  ["CONDITION LEVERS", "CHECK HIGH IDLE"],
+  ["BRAKES", "OFF"],
+  ["THROTTLES", "TAKEOFF POWER"],
+  ["ITT AND ENGINE TORQUE", "MONITOR"],
+  ["ROTATE", "90+ KNOTS"],
+  ["CLIMB AWAY", "100+ KNOTS"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["GEAR", "UP"],
+  ["FLAPS", "CHECK RETRACTED"],
+  ["CLIMB POWER", "SET"],
+  ["PROPELLER RPM", "2000"],
+  ["PROPELLER SYNC", "ON"],
+  ["AUTO FEATHER", "OFF"],
+  ["ENGINE INSTRUMENTS", "MONITOR"],
+  ["LANDING & TAXI LIGHTS", "OFF"],
+  ["ROTATE", "NINETY PLUS KNOTS, CLIMB AWAY ONE HUNDRED PLUS"],
+  ["LANDING GEAR", "UP"],
+  ["PROPELLER RPM", "TWO THOUSAND"],
+  ["LANDING AND TAXI LIGHTS", "OFF"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE POWER", "SET"],
+  ["ENGINE INSTRUMENTS", "CHECKED"],
+  ["FUEL SYSTEM", "CHECKED"],
+  ["AUTOPILOT", "AS REQUIRED"],
+  ["ENGINE ANTI-ICE", "AS REQUIRED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ALTIMETERS", "SET"],
+  ["DESCENT POWER", "SET"],
+  ["ENGINE INSTRUMENTS", "CHECKED"],
+  ["NAV 1", "ILS FREQUENCY SET"],
+  ["AUTOPILOT APPR MODE", "AS REQUIRED"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["AUTO FEATHER", "ARM"],
+  ["FLAPS", "AS REQUIRED"],
+  ["LANDING GEAR", "DOWN"],
+  ["LANDING LIGHTS", "ON"],
+  ["TAXI LIGHTS", "AS REQUIRED"],
+  ["PROPELLER LEVERS", "FULL FORWARD"],
+  ["POWER", "AS REQUIRED"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLAPS", "DOWN"],
+  ["AIRSPEED", "101 KNOTS"],
+  ["YAW DAMPER", "OFF"],
+  ["POWER LEVERS", "IDLE"],
+  ["BRAKES", "AS REQUIRED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["LANDING & TAXI LIGHTS", "AS REQUIRED"],
+  ["AUTO FEATHER", "OFF"],
+  ["RIGHT ENGINE AUTO IGNITION ARM", "OFF"],
+  ["LEFT ENGINE AUTO IGNITION ARM", "OFF"],
+  ["ELEVATOR TRIM", "ZERO"],
+  ["FLAPS", "RETRACTED"],
+  ["TRANSPONDER", "OFF"],
+  ["LANDING AND TAXI LIGHTS", "AS REQUIRED"],
+  ["BOTH ENGINE AUTO IGNITION ARMS", "OFF"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["EFIS POWER", "OFF"],
+  ["AVIONICS MASTER SWITCH", "OFF"],
+  ["INVERTER", "OFF"],
+  ["AUTO FEATHER", "OFF"],
+  ["ITT", "STABILIZED AT MINIMUM FOR ONE MINUTE"],
+  ["POWER LEVERS", "IDLE"],
+  ["CONDITION LEVERS", "FUEL CUT OFF"],
+  ["PROPELLERS", "FEATHERED"],
+  ["BOOST PUMPS", "OFF BELOW 10% N1"],
+  ["BATTERY AND GENERATORS", "OFF"],
+  ["AVIONICS MASTER", "OFF"],
+  ["ITT", "STABILIZED AT MINIMUM OBTAINABLE TEMPERATURE FOR ONE MINUTE"],
+  ["PROPELLER LEVERS", "FEATHERED"],
+  ["BOOST PUMPS", "OFF BELOW TEN PERCENT N1"],
+]
+
+[[list]]
+id = "taxi"
+name = "Before taxi"
+phase = "taxi"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["AVIONICS MASTER SWITCH", "ON"],
+  ["EFIS POWER", "ON"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["RADIOS", "AS REQUIRED"],
+  ["TRANSPONDER", "ON AND SET"],
+]

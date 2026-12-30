@@ -1,0 +1,35 @@
+# MSFS 2024 Guimbal Cabri G2 piston training helicopter checklists.
+[set]
+name = "Cabri G2"
+source = "Guimbal Cabri G2 Rotorcraft Flight Manual operating flows"
+match = ["cbri", "cabri g2", "cabri-g2", "guimbal cabri", "guimbal-cabri"]
+
+[[list]]
+id = "before_start"
+name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+phase = "before_start"
+items = [
+  ["MASTER AND STROBE", "ON"],
+  ["MIXTURE", "FULL RICH"],
+  ["ROTOR BRAKE", "OFF"],
+]
+
+[[list]]
+id = "after_start"
+name = "{'en': 'after start', 'fr': 'après démarrage'}"
+phase = "after_start"
+items = [
+  ["CLUTCH", "ENGAGED, GREEN"],
+  ["GOVERNOR", "ON"],
+  ["EPM POWER AND NR", "100 PERCENT GREEN"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+phase = "parking"
+items = [
+  ["MIXTURE", "IDLE CUTOFF"],
+  ["ROTOR BRAKE", "APPLY BELOW 180 RPM"],
+  ["MASTER SWITCH", "OFF"],
+]

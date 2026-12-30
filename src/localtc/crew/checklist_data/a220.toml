@@ -1,0 +1,328 @@
+# Converted from StormATC data/flightchecklists/a220.json (Synaptic A220-300). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "A220 300"
+source = "flightchecklist.app/msfs/a220"
+match = ["300", "a220", "synaptic", "a220 300", "a220-300"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED"],
+  ["FUEL PLANNING", "VERIFIED"],
+  ["WEIGHT AND BALANCE / LOADSHEET", "WITHIN LIMITS"],
+  ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  ["MEL / CDL AND OEB ITEMS", "CHECKED"],
+  ["TAKEOFF PERFORMANCE", "CALCULATED"],
+  ["PARK BRAKE", "ON"],
+  ["BATT 1", "AUTO"],
+  ["BATT 2", "AUTO"],
+  ["ECL", "DU 2"],
+  ["PTU", "AUTO"],
+  ["HYD 3A", "AUTO"],
+  ["HYD 3B", "AUTO"],
+  ["HYD 2B", "AUTO"],
+  ["LANDING GEAR LEVER", "DN"],
+  ["THRUST LEVERS", "IDLE"],
+  ["L ENG RUN SWITCH", "OFF"],
+  ["R ENG RUN SWITCH", "OFF"],
+  ["APU OR EXTERNAL POWER", "AS REQUIRED"],
+  ["EQUIP COOLING, INLET", "AUTO"],
+  ["AIRPLANE DOCUMENTS AND OEBS", "ON BOARD, CHECKED"],
+  ["EMERGENCY EQUIPMENT", "CHECKED"],
+  ["GEAR PINS (3)", "ON BOARD"],
+  ["EXTERIOR LIGHTS", "NAV ON"],
+  ["EXTERNAL WALKAROUND", "COMPLETE"],
+  ["OVERHEAD PANEL", "CHECKED - DARK COCKPIT"],
+  ["PROBE HEAT", "GND ON, IF REQUIRED"],
+  ["EMER LTS", "ARM"],
+  ["CABIN SIGNS", "AS REQUIRED"],
+  ["CTP - MAP", "SET"],
+  ["IRS ALIGNMENT", "CHECK ALIGNED"],
+  ["CTP - SYN, FLT CTRL PAGE", "SIDESTICK TEST COMPLETE"],
+  ["FIRST FLIGHT OF DAY TESTS - ICE DETECTOR, CIRCUIT BREAKERS", "COMPLETE"],
+  ["CTP - CNS", "SET"],
+  ["EICAS AND INFO", "CHECKED - DISPLAYS CONFIGURED, NO FLAGS"],
+  ["ALTIMETERS", "SET AND CROSS-CHECKED"],
+  ["AUTOBRAKE", "RTO"],
+  ["ACP", "AS REQUIRED"],
+  ["OXYGEN MASKS", "CHECKED (FIRST FLIGHT OF DAY)"],
+  ["RUDDER TRIM AND FDRAS (COCKPIT DOOR) TEST", "CHECKED / COMPLETE (FIRST FLIGHT OF DAY)"],
+  ["ACARS INITIALISATION", "COMPLETE"],
+  ["ATIS", "OBTAINED"],
+  ["EN-ROUTE CLEARANCE", "OBTAINED"],
+  ["TAKEOFF PERFORMANCE", "COMPUTED - BOTH PILOTS INDEPENDENTLY"],
+  ["BARO MINIMA", "SET TO OEI ACCELERATION ALTITUDE"],
+  ["COM / NAV FREQUENCIES AND BRG POINTERS", "SET"],
+  ["FMS - DBASE", "CHECKED"],
+  ["FMS - POS", "CHECKED"],
+  ["FMS - FPLN - INIT", "SET"],
+  ["FMS - FPLN - WIND / TEMP", "SET"],
+  ["FMS - FPLN - FUEL", "SET"],
+  ["FMS - PERF - DEP", "SET"],
+  ["FMS - PERF - CLB / CRZ / DES", "SET - SPEED PROFILES AND LIMITS"],
+  ["FMS - ROUTE - VIA / TO", "ENTERED / VERIFIED"],
+  ["FMS - ROUTE - LEGS", "CHECKED"],
+  ["FCP - TOGA + NAV + VNAV", "SELECTED"],
+  ["FCP - HDG, ALT, SPD", "SET"],
+  ["DU 5 MFW", "SET"],
+  ["PREFLIGHT CHECKLIST", "COMPLETE"],
+  ["DEPARTURE BRIEFING", "COMPLETE"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FLIGHT PLAN", "CHECK"],
+  ["FUEL PLANNING", "CHECK"],
+  ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
+  ["BATTERY", "ON"],
+  ["EXTERNAL POWER", "AVAILABLE"],
+  ["APU MASTER SWITCH", "ON"],
+  ["APU START", "ON"],
+  ["ADIRS", "NAV"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["SEAT BELTS SIGN", "ON"],
+  ["FUEL PUMPS", "ON"],
+  ["FMC - INIT PAGE", "CHECK"],
+  ["FMC - FROM/TO", "CHECK"],
+  ["FMC - ROUTE", "CHECK"],
+  ["FMC - PERFORMANCE", "CHECK"],
+  ["FMC - TAKEOFF", "CHECK"],
+  ["FCU ALTITUDE", "CHECK"],
+  ["TRANSPONDER", "STANDBY"],
+  ["PARKING BRAKE", "SET"],
+  ["BEACON LIGHT", "ON"],
+  ["PACK SWITCHES", "OFF"],
+  ["ENGINE MODE SELECTOR", "CHECK"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["APU", "RUNNING"],
+  ["FINAL LOADSHEET", "RECEIVED - ZFW, MAC ZFW, PAX"],
+  ["FMS - FPLN - FUEL", "UPDATED WITH FINAL FIGURES"],
+  ["TAKEOFF PERFORMANCE", "UPDATED - SET VSPEEDS SELECTED"],
+  ["TRIM AIR", "OFF"],
+  ["XPDR", "AUTO"],
+  ["TAKEOFF BRIEFING", "COMPLETE"],
+  ["SEATBELTS", "ON"],
+  ["DOORS", "CLOSED AND LOCKED"],
+  ["BEACON", "ON"],
+  ["PARK BRAKE", "AS REQUIRED"],
+  ["PUSHBACK / START CLEARANCE", "RECEIVED"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["AIR SYNOPTIC - DUCT PRESSURE", "CHECK 38 PSI"],
+  ["ENG 1 RUN SWITCH", "ON"],
+  ["ENGINE 1 MOTORING", "12% N2 FOR 45 SECONDS"],
+  ["ENGINE 1 FUEL FLOW, IGNITION AND CUTOUT", "FUEL FLOW AND IGNITION AT 18-20% N2, CUTOUT AT 51% N2"],
+  ["ENGINE 1 STABILISED", "START FLAG OUT"],
+  ["ENG 2 RUN SWITCH", "ON"],
+  ["ENGINE 2 START SEQUENCE", "MONITOR"],
+  ["ENGINE 2 STABILISED", "START FLAG OUT"],
+  ["ELEC SYNOPTIC", "CHECK - BOTH ENGINE GENERATORS ONLINE"],
+  ["TRIM AIR", "AUTO"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["APU", "AS REQUIRED"],
+  ["FLAP", "SET TAKEOFF FLAP"],
+  ["WING ANTI-ICE TEST", "COMPLETE (ONCE EACH DAY)"],
+  ["ANTI-ICE, COWL", "AS REQUIRED"],
+  ["ANTI-ICE, WING", "AS REQUIRED"],
+  ["FLIGHT CONTROLS", "CHECKED - FULL AND FREE"],
+  ["NOSE STEER", "ON"],
+  ["EICAS AND INFO", "CHECKED"],
+  ["TAXI CHARTS / AMM AND TAXI CLEARANCE", "DISPLAYED / OBTAINED AND CONFIRMED"],
+  ["PARK BRAKE", "OFF"],
+  ["TAXI LTS", "NARROW OR WIDE"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["TAXI SPEED", "30 KTS GS MAX, THEN BRAKE TO 15 KTS"],
+  ["STROBES", "ON CROSSING OR ENTERING ACTIVE RUNWAYS"],
+  ["PARK BRAKE", "ON IF HOLDING OVER 1 MINUTE"],
+  ["APU BLEED", "OFF IF OAT IS 15 C OR BELOW"],
+  ["FMS", "SET"],
+  ["TRIMS", "SET"],
+  ["FLAP", "SET AND CONFIRMED"],
+  ["AUTOBRAKE", "RTO"],
+  ["EICAS AND INFO", "CHECKED"],
+  ["CABIN", "READY"],
+  ["RUNWAY", "CONFIRMED"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["STROBES, TAXI LTS, LDG LTS L AND R", "ON / WIDE / ON"],
+  ["SEATBELTS", "CYCLE OFF, ON"],
+  ["WXR", "AS REQUIRED"],
+  ["RUNWAY ENTRY", "35 KTS GS / 55% N1 MAX"],
+  ["TAKEOFF CLEARANCE", "RECEIVED AND READ BACK"],
+  ["NOSE LDG LT", "ON"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["HEADING", "VERIFY AGREES WITH ASSIGNED RUNWAY"],
+  ["ICE SHEDDING", "AS REQUIRED"],
+  ["BRAKES", "AS REQUIRED"],
+  ["AUTOTHROTTLE", "ARM - THRUST WHITE ON FMA"],
+  ["THRUST LEVERS", "ADVANCE TO 55% N1"],
+  ["THRUST LEVERS", "ADVANCE UNTIL AT ENGAGES"],
+  ["80 KNOTS", "THRUST SET, AIRSPEED CROSS-CHECKED"],
+  ["V1", "AUTO-CALLOUT - HANDS OFF THRUST LEVERS"],
+  ["VR", "ROTATE 3-5 DEG/SEC TOWARDS THE PTM"],
+  ["POSITIVE RATE OF CLIMB", "GEAR UP"],
+  ["200 FT AGL", "CONFIRM FMS 1(2) ENGAGED"],
+  ["400 FT AGL", "LATERAL MODE SELECTED / AP AS DESIRED"],
+  ["ACCELERATION ALTITUDE", "CONFIRM V-FLC OR SELECT FLC"],
+  ["FLAPS", "RETRACT ON F3, F2, F1, F0 SPEEDS"],
+  ["LANDING GEAR", "UP"],
+  ["FLAP", "0"],
+  ["ANTI-ICE, L COWL / WING / R COWL", "AUTO"],
+  ["APU BLEED", "AUTO"],
+  ["EICAS", "CHECKED"],
+  ["BARO", "STD AT TRANSITION ALTITUDE (LATEST)"],
+  ["PASSING 10,000 FT", "LOGO, WING, TAXI, LDG LTS OFF - SEATBELTS AUTO"],
+  ["CLIMB SPEED", "250 KTS BELOW 10,000 FT, THEN 270-290 KTS / M0.73-0.75"],
+  ["LEVEL-OFF", "2,000 FPM MAX 2,000 FT TO GO, 1,000 FPM MAX 1,000 FT TO GO"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE SPEED", "M0.76-0.80 TYPICAL"],
+  ["CRUISE THRUST", "MONITOR"],
+  ["FUEL CHECK", "COMPARE WITH OFP - NOTE ANY DISCREPANCY"],
+  ["SYSTEMS AND WEATHER RADAR", "MONITOR - HYDRAULICS, BLEED, ELECTRICAL, PRESSURISATION, RADAR ACTIVE"],
+  ["TOP OF DESCENT", "REVIEW - FMS T/D POINT AND STAR CONSTRAINTS"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["DESTINATION ATIS", "OBTAINED"],
+  ["LANDING PERFORMANCE", "COMPUTED"],
+  ["FMS - PERF - DES", "SET"],
+  ["FMS - PERF - ARR", "SET"],
+  ["FMS - SLAT / FLAP", "LANDING FLAP SET"],
+  ["FMS - VREF", "SET"],
+  ["CTP - COURSE, FREQUENCIES, MINIMA", "SET"],
+  ["DESCENT PATH ANGLE", "CALCULATED"],
+  ["ARRIVAL BRIEFING", "COMPLETE"],
+  ["ANTI-ICE, WING", "AUTO BELOW 35,000 FT"],
+  ["MINIMA", "SET"],
+  ["AUTOBRAKE", "AS REQUIRED"],
+  ["EICAS", "CHECKED"],
+  ["VNAV", "OFF APPROACHING T/D"],
+  ["ALT SEL", "SET CLEARED LEVEL"],
+  ["FLC", "SELECT"],
+  ["SPEED REDUCTION", "250 KTS BETWEEN 11,000 AND 12,000 FT"],
+  ["PASSING 10,000 FT", "TAXI AND LDG LTS ON, SEATBELTS ON, LOGO AND WING AS REQUIRED"],
+  ["BARO", "QNH AT TRANSITION LEVEL (LATEST)"],
+  ["PRESSURISATION", "CHECK - CABIN DESCENDING TO FIELD ELEVATION"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["SPEED", "200 KTS BETWEEN 25 AND 15 NM"],
+  ["FLAP 1", "SELECT LATEST AT F1 SPEED"],
+  ["APPR", "ARM WHEN CLEARED"],
+  ["FLAP 2", "SELECT BEFORE GLIDEPATH INTERCEPT"],
+  ["FLAP 3", "SELECT IF GLIDEPATH ANGLE EXCEEDS 3.0 DEG"],
+  ["MISSED APPROACH ALTITUDE", "SET ON FCP AFTER GLIDEPATH CAPTURE"],
+  ["6 NM / 2,000 FT AAE", "SPEED 160 KTS"],
+  ["LANDING CONFIGURATION", "GEAR DOWN, FLAP 3, FLAP 4 (5)"],
+  ["SEATBELTS", "CYCLE OFF, ON"],
+  ["ALTIMETERS", "SET AND CROSS-CHECKED"],
+  ["LANDING GEAR AND FLAP", "DN / INDICATING LANDING SETTING"],
+  ["CABIN", "READY"],
+  ["4 NM / 1,300 FT AAE", "SPEED VAPP"],
+  ["1,000 FT AAE", "STABILISED"],
+  ["DA / MDA", "LAND OR GO AROUND"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["AUTOPILOT", "OFF LATEST AT 80 FT AGL"],
+  ["30 FT AGL", "FLARE - CHECK RETARD MODE"],
+  ["TOUCHDOWN", "DE-ROTATE - LOWER THE NOSEWHEEL SLOWLY"],
+  ["THRUST LEVERS", "IDLE REV"],
+  ["REVERSE THRUST", "AS REQUIRED"],
+  ["GROUND SPOILERS", "VERIFY DEPLOYED"],
+  ["60 KNOTS", "THRUST LEVERS IDLE REV"],
+  ["THRUST LEVERS", "FORWARD IDLE AT SAFE TAXI SPEED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["TIMING", "START WHEN RUNWAY VACATED"],
+  ["APU BLEED", "OFF BEFORE APU START"],
+  ["APU", "START BEFORE REACHING STAND"],
+  ["STROBES, LANDING LTS (3), TAXI LTS", "OFF / OFF / NARROW OR WIDE"],
+  ["FLAP", "0"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["TAXI LTS", "OFF"],
+  ["PARK BRAKE", "ON"],
+  ["NOSE STEER", "OFF"],
+  ["XPDR", "CODE 2000, STBY"],
+  ["APU AND / OR EXTERNAL POWER", "AS REQUIRED"],
+  ["L ENG RUN SWITCH", "OFF"],
+  ["R ENG RUN SWITCH", "OFF"],
+  ["BEACON", "OFF"],
+  ["APU BLEED", "AUTO ONCE BOTH ENGINES ARE SHUT DOWN"],
+  ["FLIGHT CONTROL TEST", "COMPLETE (ONCE EACH DAY)"],
+  ["ECL", "DU 2"],
+  ["EQUIP COOLING, INLET", "OFF"],
+  ["EMER LTS", "OFF"],
+  ["HYD 3A, 3B, 2B", "OFF"],
+  ["APU", "OFF"],
+  ["EXT PWR (IF CONNECTED)", "AVAIL"],
+  ["DOME", "OFF"],
+  ["BATT 1", "OFF"],
+  ["BATT 2", "OFF"],
+]

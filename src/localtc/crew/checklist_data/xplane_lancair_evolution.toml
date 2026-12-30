@@ -1,0 +1,193 @@
+# X-Plane 12 Lancair Evolution manual checklists (x-plane.com/support/manuals/), mapped onto the standard names.
+[set]
+name = "Lancair Evolution"
+source = "flightchecklist.app/xplane12/lancair-evolution-xp"
+match = ["lancair evolution", "lancair-evolution", "evot"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DISTANCES", "REVIEWED"],
+  ["PASSENGER BRIEFING", "COMPLETE"],
+  ["AILERONS", "CHECK MOVEMENT"],
+  ["ELEVATORS", "CHECK MOVEMENT"],
+  ["RUDDER", "CHECK MOVEMENT"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["CABIN DOOR", "CLOSED"],
+  ["SEAT BELTS / SHOULDER HARNESS", "ADJUSTED & LOCKED"],
+  ["LANDING GEAR LEVER", "DOWN"],
+  ["PARKING BRAKE", "SET"],
+  ["CONDITION LEVER", "CUTOFF"],
+  ["PROPELLER LEVER", "FEATHER"],
+  ["POWER LEVER", "IDLE"],
+  ["BATTERY 1", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["STROBES", "ON"],
+  ["START AREA", "CLEAR"],
+  ["IGNITION", "ON"],
+  ["FUEL PUMP", "ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ENGINE START", "PRESS AND HOLD"],
+  ["OIL PRESSURE", "CHECK MOVES OFF ZERO"],
+  ["NG", "WAIT FOR 13% OR GREATER"],
+  ["CONDITION LEVER", "LOW IDLE"],
+  ["ENGINE START", "RELEASE"],
+  ["IGNITION", "OFF"],
+  ["FUEL PUMP", "OFF"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["STROBE LIGHTS", "AS REQUIRED"],
+  ["CABIN DUMP", "CHECK OFF"],
+  ["DOOR SEALS", "ON"],
+  ["BLEED AIR", "ON"],
+  ["CONDITION LEVER", "FULL FORWARD (HIGH IDLE)"],
+  ["GENERATOR", "ON"],
+  ["DC POWER", "ON"],
+  ["PROPELLER LEVER", "FULL FORWARD (HIGH RPM)"],
+  ["ELEVATOR TRIM", "TAKEOFF"],
+  ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
+  ["NAV LIGHTS", "ON"],
+  ["LANDING LIGHTS", "ON"],
+  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "OFF"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["STEERING", "DIFFERENTIAL BRAKING"],
+  ["TAXI SPEED", "BRISK WALKING PACE"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["FLAPS", "SET (25 DEGREES)"],
+  ["ALTIMETER", "SET"],
+  ["TRANSPONDER", "ALT"],
+  ["FLAPS", "SET, TWENTY-FIVE DEGREES"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["POWER LEVER", "1,200 FT-LB TORQUE"],
+  ["DIRECTIONAL CONTROL", "RUDDER"],
+  ["ROTATE", "77 KIAS"],
+  ["LANDING GEAR", "UP"],
+  ["FLAPS", "RETRACTED"],
+  ["THRUST", "SET AS REQUIRED"],
+  ["PROPELLER RPM", "SET AS REQUIRED"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["LANDING LIGHTS", "OFF"],
+  ["ALTIMETER", "SET"],
+  ["CABIN PRESSURIZATION DISPLAY", "MONITOR"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ATIS", "CHECK"],
+  ["APPROACH", "BRIEF"],
+  ["PITOT HEAT", "AS REQUIRED"],
+  ["DESCENT SPEED", "AT OR BELOW 256 KIAS"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "ON"],
+  ["PROPELLER LEVER", "FULL FORWARD (HIGH RPM)"],
+  ["FLAPS", "SET, FIFTY DEGREES"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLAPS", "SET (50 DEGREES)"],
+  ["LANDING GEAR", "DOWN"],
+  ["APPROACH SPEED", "90 KIAS"],
+  ["AUTOPILOT", "DISENGAGE"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["TRANSPONDER", "ON"],
+  ["CONDITION LEVER", "LOW IDLE"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["DC POWER", "OFF"],
+  ["GENERATOR", "OFF"],
+  ["BLEED AIR", "OFF"],
+  ["CONDITION LEVER", "CUT OFF"],
+  ["LANDING LIGHTS", "OFF"],
+  ["STROBES", "OFF"],
+  ["NAV LIGHTS", "OFF"],
+  ["TRANSPONDER", "STBY"],
+  ["DOOR SEALS", "OFF"],
+  ["BATTERY 1", "OFF"],
+  ["TRANSPONDER", "STANDBY"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP"],
+  ["FLAPS", "RETRACTED"],
+  ["THRUST", "SET AS REQUIRED"],
+  ["PROPELLER RPM", "SET AS REQUIRED"],
+]

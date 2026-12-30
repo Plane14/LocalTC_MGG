@@ -1,0 +1,302 @@
+# Converted from StormATC data/flightchecklists/blacksquare-bonanza.json (Beechcraft Bonanza (Black Square)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Black"
+source = "flightchecklist.app/msfs/blacksquare-bonanza"
+match = ["black", "blacksquare", "blacksquare bonanza", "blacksquare-bonanza", "bonanza", "square"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF AND LANDING DISTANCE", "CALCULATED"],
+  ["MINIMUM DEPARTURE FUEL", "CHECKED"],
+  ["RADIO STACK CONFIGURATION", "SELECTED"],
+  ["FAILURE SETTINGS", "REVIEWED"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FUEL REQUIRED", "CHECK"],
+  ["WEIGHT & BALANCE", "CHECK"],
+  ["PITOT TUBE COVER", "CHECK"],
+  ["CONTROL WHEEL LOCK", "CHECK"],
+  ["MAGNETOS SWITCH", "OFF"],
+  ["MASTER SWITCH", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["CONTROL SURFACES", "CHECK"],
+  ["FUEL TANK SUMPS", "CHECK"],
+  ["OIL LEVEL", "SECURE"],
+  ["PROPELLER AND SPINNER", "CHECK"],
+  ["TIRES", "CHECK"],
+  ["SEATS AND SEAT BELTS", "CHECK"],
+  ["BRAKES", "SET"],
+  ["CIRCUIT BREAKERS", "CHECK"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS SWITCH", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["SEATS AND SEATBELTS", "SECURE"],
+  ["CABIN DOORS", "LATCHED"],
+  ["PARKING BRAKE", "SET"],
+  ["EMERGENCY GEAR HANDLE", "STOWED"],
+  ["AVIONICS BREAKERS", "ALL IN"],
+  ["FLAPS", "UP"],
+  ["OXYGEN PRESSURE", "1550-1850 PSI"],
+  ["AVIONICS", "OFF"],
+  ["THROTTLE", "CLOSED"],
+  ["PROPELLER", "HIGH RPM"],
+  ["MIXTURE", "FULL RICH"],
+  ["COWL FLAPS", "OPEN"],
+  ["AILERON TRIM", "CENTERED"],
+  ["ALTERNATE AIR", "OFF"],
+  ["FIREWALL VALVE", "OPEN (PUSH)"],
+  ["LANDING GEAR", "DOWN"],
+  ["ALL SUBPANEL SWITCHES", "OFF"],
+  ["LOADMETER", "PRIMARY"],
+  ["MAIN BREAKERS", "ALL IN"],
+  ["ALTERNATE STATIC AIR", "NORMAL"],
+  ["CO DETECTOR", "TEST"],
+  ["FUEL SELECTOR", "FULLEST TANK"],
+  ["BEACON LIGHT", "ON"],
+  ["BATTERY MASTER", "ON"],
+  ["BUS VOLTS", "23V MINIMUM"],
+  ["ANNUNCIATORS", "TEST AND CONSIDER"],
+  ["PRIMARY ALTERNATOR", "ON"],
+  ["STANDBY ALTERNATOR", "ON"],
+  ["FUEL QUANTITIES", "CHECK"],
+  ["AUX FUEL PUMP", "LO"],
+  ["AUX FUEL PUMP", "AUDIBLE"],
+  ["AUX FUEL PUMP", "OFF"],
+  ["STANDBY GYRO PUMP", "ON"],
+  ["STBY GYRO P ANNUN", "ILLUMINATED"],
+  ["INSTRUMENT AIR", "GREEN"],
+  ["STANDBY GYRO PUMP", "OFF"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["MIXTURE", "FULL RICH"],
+  ["PROPELLER", "HIGH RPM"],
+  ["THROTTLE", "FULL OPEN"],
+  ["AUX FUEL PUMP", "HI FOR 2-3 SEC"],
+  ["FUEL FLOW", "GREATER THAN 3 GPH"],
+  ["AUX FUEL PUMP", "OFF"],
+  ["THROTTLE", "OPEN 1/2 IN"],
+  ["STARTER", "ENGAGE"],
+  ["THROTTLE", "1000-1200 RPM"],
+  ["MIXTURE", "CUT-OFF"],
+  ["AUX FUEL PUMP", "HI FOR 10-20 SEC"],
+  ["IF NO START", "REPEAT"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["THROTTLE", "1000-1200 RPM"],
+  ["OIL PRESSURE", "GREEN"],
+  ["START ANNUN", "EXTINGUISHED"],
+  ["LOW VOLTS ANNUN", "EXTINGUISHED"],
+  ["ALTERNATOR LOAD", "BELOW 25A IN 2 MIN"],
+  ["BUS VOLTS", "28V"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["WEATHER RADAR", "OFF / STANDBY"],
+  ["AVIONICS", "ON"],
+  ["CABIN AIR AND HEAT", "AS DESIRED"],
+  ["AIR CONDITIONING", "AS DESIRED"],
+  ["MIXTURE", "LEAN FOR TAXI"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["BRAKES", "CHECK"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["ANNUNCIATORS", "TEST AND CONSIDER"],
+  ["REMOTE COMPASS", "SLAVED AND ALIGNED"],
+  ["MIXTURE", "FULL RICH"],
+  ["THROTTLE", "1700 RPM"],
+  ["EXERCISE PROPELLER", "TO 300 RPM DROP"],
+  ["CHECK MAGNETOS", "150 RPM DROP MAX"],
+  ["INSTRUMENT AIR", "GREEN"],
+  ["PRIMARY ALTERNATOR", "OFF"],
+  ["LOADMETER", "SECONDARY"],
+  ["ALTERNATOR LOAD", "INCREASE"],
+  ["STBY ALT ANNUN", "ILLUMINATED"],
+  ["STANDBY ALTERNATOR", "OFF"],
+  ["ALTERNATOR LOAD", "ZERO"],
+  ["LOADMETER", "PRIMARY"],
+  ["PRIMARY ALTERNATOR", "ON"],
+  ["STANDBY ALTERNATOR", "ON"],
+  ["ALTERNATOR LOAD", "ABOVE 25A"],
+  ["PROPELLER HEAT", "ON"],
+  ["PROPELLER AMPS", "20-25A"],
+  ["PROPELLER HEAT", "OFF"],
+  ["THROTTLE", "1000-1200 RPM"],
+  ["ELECTRIC TRIM", "EXERCISE"],
+  ["AUTOPILOT", "TEST"],
+  ["HEADING BUG", "30 DEGREES LEFT"],
+  ["AUTOPILOT MASTER", "ENGAGE"],
+  ["HEADING MODE", "ENGAGE"],
+  ["YOKE MOVEMENT", "OBSERVE"],
+  ["FLIGHT DIRECTOR", "BANK LEFT"],
+  ["HEADING BUG", "30 DEGREES RIGHT"],
+  ["FLIGHT DIRECTOR", "BANK RIGHT"],
+  ["AUTOPILOT DISCONNECT", "PRESS AP OFF"],
+  ["AUTOPILOT DISCONNECT", "PRESS FD OFF"],
+  ["ELEVATOR TRIM", "SET TAKEOFF"],
+  ["FLAPS", "CHECK OPERATION"],
+  ["FLAPS", "SET TAKEOFF"],
+  ["WINDOWS", "CLOSED"],
+  ["AFT DOOR ANNUN", "EXTINGUISHED"],
+  ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  ["ALTIMETER", "SET"],
+  ["DEPARTURE ALTITUDE", "SET"],
+  ["TAKEOFF HEADING", "SET"],
+  ["PANEL LIGHTS", "DIM FOR TAKEOFF"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["MIXTURE", "MAX POWER"],
+  ["OIL TEMPERATURE", "24 DEGC MINIMUM"],
+  ["AUX FUEL PUMP", "OFF"],
+  ["AIR CONDITIONING", "OFF"],
+  ["LANDING LIGHT", "ON"],
+  ["TRANSPONDER", "ALT MODE"],
+  ["WEATHER RADAR", "ON"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THROTTLE", "FULL OPEN"],
+  ["BRAKES", "RELEASE"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["LANDING GEAR UP", "NO RUNWAY REMAINING"],
+  ["FLAPS", "RETRACT AT 80 KTS"],
+  ["AUTOPILOT", "ENGAGE"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["MIXTURE", "MAX POWER"],
+  ["PROPELLER", "2700 RPM"],
+  ["THROTTLE", "FULL OPEN"],
+  ["COWL FLAPS", "AS REQUIRED"],
+  ["AIR CONDITIONING", "AS DESIRED"],
+  ["PROPELLER", "2500 RPM"],
+  ["OXYGEN", "AS REQUIRED"],
+  ["ENGINE PERFORMANCE", "MONITOR"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["COWL FLAPS", "CLOSE"],
+  ["LANDING LIGHT", "OFF"],
+  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC"],
+  ["PROPELLER HEAT", "AS REQUIRED"],
+  ["FUEL IMBALANCE", "15 GAL MAX"],
+  ["TIP TANK TRANSFER", "AS REQUIRED"],
+  ["LEAN MIXTURE", "LOP OR ROP"],
+  ["PROPELLER", "2500 RPM"],
+  ["THROTTLE", "FULL OPEN"],
+  ["CABIN AIR AND HEAT", "AS DESIRED"],
+  ["AIR CONDITIONING", "AS DESIRED"],
+  ["ENGINE PERFORMANCE", "MONITOR"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["COWL FLAPS", "CLOSED"],
+  ["THROTTLE", "REDUCE"],
+  ["MIXTURE", "ENRICHEN"],
+  ["ENGINE PERFORMANCE", "MONITOR"],
+  ["CYLINDER HEAD TEMP", "116 DEGC MINIMUM"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["SEATS AND SEATBELTS", "SECURE"],
+  ["FUEL SELECTOR", "FULLEST TANK"],
+  ["FUEL IMBALANCE", "15 GAL MAX"],
+  ["TIP TANK TRANSFER", "AS REQUIRED"],
+  ["OXYGEN", "OFF"],
+  ["LANDING LIGHT", "ON"],
+  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC"],
+  ["PROPELLER HEAT", "OFF"],
+  ["AIR CONDITIONING", "OFF"],
+  ["COWL FLAPS", "AS REQUIRED"],
+  ["MIXTURE", "MAX POWER"],
+  ["FLAPS", "APPROACH"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["PROPELLER", "HIGH RPM"],
+  ["MIXTURE", "MAX POWER"],
+  ["FLAPS", "AS REQUIRED"],
+  ["LANDING GEAR", "DOWN AND LOCKED"],
+  ["AUTOPILOT DISCONNECT", "PRESS ONCE"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["COWL FLAPS", "OPEN"],
+  ["FLAPS", "UP"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["PITOT HEAT", "OFF"],
+  ["AIR CONDITIONING", "AS DESIRED"],
+  ["CABIN AIR AND HEAT", "AS DESIRED"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["AVIONICS", "OFF"],
+  ["ALL SUBPANEL SWITCHES", "OFF"],
+  ["THROTTLE", "CLOSED"],
+  ["PROPELLER", "HIGH RPM"],
+  ["MIXTURE", "CUT-OFF"],
+  ["MAGNETOS", "OFF"],
+  ["ALTERNATORS", "OFF"],
+  ["BATTERY MASTER", "OFF"],
+  ["PARKING BRAKE", "RELEASE"],
+]

@@ -1,0 +1,42 @@
+# X-Plane 12 Schleicher ASK 21 two-seat sailplane checklists.
+[set]
+name = "Ask 21"
+source = "Schleicher ASK 21 Flight Manual normal procedures"
+match = ["ask21", "ask 21", "ask-21", "schleicher ask", "schleicher-ask"]
+
+[[list]]
+id = "preflight"
+name = "{'en': 'preflight', 'fr': 'prévol'}"
+phase = "cockpit_prep"
+items = [
+  ["CONTROLS AND AIRBRAKES", "FREE, FULL AND CORRECT"],
+  ["MASTER SWITCH AND VARIOMETER", "ON"],
+  ["ALTIMETER", "SET TO QNH OR FIELD ELEVATION"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+phase = "line_up"
+items = [
+  ["HARNESSES AND CANOPY", "SECURED AND LOCKED"],
+  ["AIRBRAKES", "CLOSED AND LOCKED"],
+  ["TOW HOOK AND RELEASE", "CHECKED"],
+]
+
+[[list]]
+id = "before_landing"
+name = "{'en': 'before landing', 'fr': 'avant atterrissage'}"
+phase = "approach"
+items = [
+  ["UNDERCARRIAGE", "FIXED WHEEL CHECKED"],
+  ["SPEED AND SPOILERS", "PATTERN SPEED, HALF BRAKES READY"],
+]
+
+[[list]]
+id = "shutdown"
+name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+phase = "parking"
+items = [
+  ["RADIO AND BATTERY", "OFF"],
+]

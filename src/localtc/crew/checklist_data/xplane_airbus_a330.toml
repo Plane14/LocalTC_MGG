@@ -1,0 +1,280 @@
+# X-Plane 12 Airbus A330-300 manual checklists (x-plane.com/support/manuals/), mapped onto the standard names. The manual's cold-and-dark is a subset of the real procedure for the X-Plane model.
+[set]
+name = "Airbus A330"
+source = "flightchecklist.app/xplane12/a330-300-xp"
+match = ["a330 300", "a330-300", "airbus a330", "airbus-a330", "a330 343", "a330-343"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FLIGHT PLAN", "PREPARED"],
+  ["FUEL PLANNING", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DISTANCES", "CHECKED"],
+  ["TAKEOFF SPEEDS (V1 / VR / V2)", "CALCULATED"],
+  ["CLR KEY", "PRESS"],
+  ["INIT PAGE", "SELECT"],
+  ["FROM/TO (LSK 1R)", "ENTER"],
+  ["CRZ FL/TEMP (LSK 6L)", "ENTER"],
+  ["FLT NBR (LSK 3L)", "ENTER (OPTIONAL)"],
+  ["WIND (CLIMB / DESCENT)", "ENTER (AS REQUIRED)"],
+  ["F-PLN: DEPARTURE RUNWAY AND SID", "SELECT"],
+  ["F-PLN: ENROUTE WAYPOINTS / AIRWAYS", "ENTER"],
+  ["TMPY INSERT", "PRESS"],
+  ["F-PLN DISCONTINUITIES", "CLEARED"],
+  ["PERF PAGE: V1 / VR / V2", "ENTER"],
+  ["PERF PAGE: FLAPS/THS (LSK 3R)", "ENTER"],
+  ["PERF PAGE: FLEX TO TEMP", "ENTER (AS REQUIRED)"],
+  ["FUEL PRED PAGE", "CHECK"],
+  ["FLIGHT PLAN REVIEW (ND PLAN MODE)", "CHECKED"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["TRANSPONDER", "STANDBY"],
+  ["BAT 1", "ON"],
+  ["BAT 2", "ON"],
+  ["EXT A (EXTERNAL POWER)", "ON"],
+  ["BEACON", "ON"],
+  ["NAV LIGHTS", "ON"],
+  ["APU BAT", "ON"],
+  ["APU MASTER SW", "ON"],
+  ["APU START", "PRESS"],
+  ["APU AVAIL", "DISPLAYED"],
+  ["APU GEN", "ON"],
+  ["EXT A (EXTERNAL POWER)", "OFF"],
+  ["IR 1 / IR 2 / IR 3", "ON"],
+  ["ADR 1 / ADR 2 / ADR 3", "ON"],
+  ["ADIRS ROTARIES", "NAV"],
+  ["PACKS (PNEUMATIC AIR CYCLE KIT)", "ON"],
+  ["APU BLEED", "ON"],
+  ["FLIGHT CONTROL SYSTEMS (PRIM / SEC)", "ALL ON"],
+  ["GPWS AURAL ALERTS (TERR / SYS / G/L / FLAP MODE)", "ALL ON"],
+  ["HYDRAULIC / FUEL PUMPS", "ALL ON"],
+  ["ELECTRICAL BUS TIE", "ON"],
+  ["BATTERIES ONE AND TWO", "ON"],
+  ["EXTERNAL POWER", "ON"],
+  ["APU BATTERY AND MASTER", "ON"],
+  ["APU", "START; WAIT FOR APU AVAIL"],
+  ["APU GENERATOR", "ON"],
+  ["EXTERNAL POWER", "OFF"],
+  ["ADIRS, IR AND ADR ONE TWO THREE", "ON, ROTARIES NAV"],
+  ["PAX SYSTEM", "ON"],
+  ["MCDU", "FLIGHT PLAN, CRUISE FLIGHT LEVEL AND V-SPEEDS ENTERED"],
+  ["FLIGHT CONTROL SYSTEMS", "ALL ON"],
+  ["GPWS AURAL ALERTS", "ALL ON"],
+  ["HYDRAULIC AND FUEL PUMPS", "ALL ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ENG START ROTARY", "IGN START"],
+  ["ENG 2 MASTER", "ON"],
+  ["ENGINE 2 PARAMETERS", "MONITOR"],
+  ["ENG 1 MASTER", "ON"],
+  ["ENGINE 1 PARAMETERS", "MONITOR"],
+  ["ENG START ROTARY", "NORM"],
+  ["ENG GEN 1", "ON"],
+  ["ENG GEN 2", "ON"],
+  ["APU GEN", "OFF"],
+  ["APU BLEED", "OFF"],
+  ["ENG 1 BLEED", "ON"],
+  ["ENG 2 BLEED", "ON"],
+  ["PACK 1", "ON"],
+  ["PACK 2", "ON"],
+  ["APU MASTER SW", "OFF"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["SEATBELT SIGN", "ON"],
+  ["TAXI LIGHTS", "TAXI"],
+  ["TRANSPONDER", "AUTO"],
+  ["PARKING BRAKE", "OFF"],
+  ["FLAPS", "AS REQUIRED"],
+  ["SPEEDBRAKES", "ARMED"],
+  ["AUTO BRAKES", "MAX"],
+  ["ENGINE START ROTARY", "NORMAL"],
+  ["ENGINE GENERATORS ONE AND TWO", "ON"],
+  ["APU GENERATOR AND BLEED", "OFF"],
+  ["ENGINE BLEEDS ONE AND TWO", "ON"],
+  ["ENGINE PACKS ONE AND TWO", "ON"],
+  ["APU MASTER", "OFF"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "ON"],
+  ["TAXI LIGHTS", "TAKEOFF"],
+  ["STROBES", "ON"],
+  ["FLIGHT DIRECTORS", "ON"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THRUST LEVERS", "FLEX OR TOGA"],
+  ["ENGINE PARAMETERS", "CHECK"],
+  ["ROTATE", "AT VR"],
+  ["LANDING GEAR", "UP"],
+  ["FLAPS", "RETRACTED"],
+  ["THRUST", "SET AS REQUIRED"],
+  ["SPEEDBRAKES", "DISARMED"],
+  ["AUTOPILOT", "AP1 ENGAGED (AS REQUIRED)"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["ALTITUDE PRE-SELECT", "SET"],
+  ["PERF CLB PAGE", "MONITOR"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["SEATBELT SIGN", "OFF"],
+  ["LANDING LIGHTS", "OFF"],
+  ["TAXI LIGHTS", "OFF"],
+  ["ALTIMETER", "SET"],
+  ["PERF CRZ PAGE", "CHECK"],
+  ["ECAM MEMO", "CHECK"],
+  ["ECAM SYSTEM PAGES", "REVIEW"],
+  ["FUEL", "MONITOR"],
+  ["NAVIGATION ACCURACY", "CHECK"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["F-PLN: ARRIVAL RUNWAY / STAR / VIA", "SELECT"],
+  ["TMPY INSERT", "PRESS"],
+  ["F-PLN DISCONTINUITIES", "CLEARED"],
+  ["PERF APPR PAGE", "COMPLETE"],
+  ["RAD NAV: ILS (LS) FREQUENCY", "SET"],
+  ["LS PUSHBUTTON", "ON"],
+  ["ALTITUDE PRE-SELECT", "SET"],
+  ["PERF DES PAGE", "MONITOR"],
+  ["SPEEDBRAKES", "AS REQUIRED"],
+  ["APPROACH PHASE", "ACTIVATE"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["SEATBELT SIGN", "ON"],
+  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "ON"],
+  ["TAXI LIGHTS", "TAKEOFF"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["AP1", "ENGAGED"],
+  ["HEADING FOR LOCALIZER INTERCEPT", "SET AND PULL"],
+  ["ALTITUDE FOR GLIDESLOPE INTERCEPT", "SET AND PULL"],
+  ["A/THR", "ON"],
+  ["SPEED ROTARY", "PUSH (MANAGED)"],
+  ["APPR PUSHBUTTON", "PRESS"],
+  ["AP2", "ENGAGED"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["SPEEDBRAKES", "ARMED"],
+  ["AUTO BRAKES", "AS REQUIRED"],
+  ["FLAPS", "AS REQUIRED"],
+  ["LANDING GEAR", "DOWN"],
+  ["FINAL APPROACH SPEED", "VAPP"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["AUTOPILOTS", "OFF"],
+  ["FLAPS", "RETRACTED"],
+  ["SPEEDBRAKES", "DISARMED"],
+  ["LANDING LIGHTS", "OFF"],
+  ["TAXI LIGHTS", "TAXI"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["SEATBELT SIGN", "OFF"],
+  ["TRANSPONDER", "STANDBY"],
+  ["ENG 1 MASTER", "OFF"],
+  ["ENG 2 MASTER", "OFF"],
+  ["ELECTRICAL BUS TIE", "OFF"],
+  ["HYDRAULIC / FUEL PUMPS", "ALL OFF"],
+  ["GPWS AURAL ALERTS", "ALL OFF"],
+  ["FLIGHT CONTROL SYSTEMS (PRIM / SEC)", "ALL OFF"],
+  ["PACKS (PNEUMATIC AIR CYCLE KIT)", "OFF"],
+  ["IR 1 / IR 2 / IR 3", "OFF"],
+  ["ADR 1 / ADR 2 / ADR 3", "OFF"],
+  ["ADIRS ROTARIES", "OFF"],
+  ["EXT A (EXTERNAL POWER)", "ON"],
+  ["BEACON", "OFF"],
+  ["NAV LIGHTS", "OFF"],
+  ["BAT 1", "OFF"],
+  ["BAT 2", "OFF"],
+  ["ENGINE START SWITCHES ONE AND TWO", "OFF"],
+  ["HYDRAULIC AND FUEL PUMPS", "ALL OFF"],
+  ["FLIGHT CONTROL SYSTEMS", "ALL OFF"],
+  ["PAX SYSTEM", "OFF"],
+  ["ADIRS", "IR, ADR AND ROTARIES ALL OFF"],
+  ["BATTERIES ONE AND TWO", "OFF"],
+]
+
+[[list]]
+id = "taxi"
+name = "Before taxi"
+phase = "taxi"
+items = [
+  ["SEATBELT SIGN", "ON"],
+  ["TAXI LIGHTS", "TAXI"],
+  ["TRANSPONDER", "AUTO"],
+  ["PARKING BRAKE", "OFF"],
+  ["FLAPS", "AS REQUIRED"],
+  ["SPEEDBRAKES", "ARMED"],
+  ["AUTO BRAKES", "MAX"],
+]

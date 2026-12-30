@@ -1,0 +1,217 @@
+# Converted from StormATC data/flightchecklists/pa-28-warrior-ii.json (Piper PA-28-161 Warrior II (Just Flight)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Pa 28 Warrior Ii"
+source = "flightchecklist.app/msfs/pa-28-warrior-ii"
+match = ["161", "flight", "just", "pa 28 warrior ii", "pa-28 warrior ii", "pa 28-warrior ii", "pa-28-warrior ii", "pa 28 warrior-ii", "pa-28 warrior-ii", "pa 28-warrior-ii", "pa-28-warrior-ii", "warrior"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FUEL REQUIRED", "CALCULATED"],
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF AND LANDING DISTANCE", "CALCULATED"],
+  ["CHARTS AND FLIGHT PLAN", "PREPARED"],
+  ["PASSENGER BRIEFING", "COMPLETE"],
+  ["PARKING BRAKE", "SET"],
+  ["AVIONICS", "OFF"],
+  ["MIXTURE", "IDLE CUT-OFF"],
+  ["MAGNETO SWITCH", "OFF"],
+  ["BATT MASTR SWITCH", "ON"],
+  ["FUEL GAUGES", "CHECK QUANTITY"],
+  ["ANNUNCIATOR PANEL", "CHECK"],
+  ["BATT MASTR SWITCH", "OFF"],
+  ["PRIMARY FLIGHT CONTROLS", "CHECK OPERATION"],
+  ["FLAPS", "CHECK OPERATION"],
+  ["TRIM", "NEUTRAL"],
+  ["BAGGAGE DOOR", "CLOSED"],
+  ["FLAP AND AILERON", "CHECK"],
+  ["WING TIP AND LIGHTS", "UNDAMAGED"],
+  ["TIE-DOWN", "REMOVED"],
+  ["FUEL TANK", "CHECK LEVEL"],
+  ["CHOCKS", "REMOVED"],
+  ["TOWBAR", "REMOVED (NOSE GEAR)"],
+  ["OIL", "CHECK LEVEL"],
+  ["PROPELLER", "GOOD CONDITION"],
+  ["AIR INLETS", "CLEAR"],
+  ["LANDING LIGHT", "CHECK"],
+  ["FIN", "CHECK CONDITION"],
+  ["RUDDER", "CHECK CONTROLS"],
+  ["STABILATOR AND TRIM TAB", "CHECK CONTROLS"],
+  ["TAIL CONE", "CHECK CONDITION"],
+  ["THROTTLE", "2,000 RPM"],
+  ["MAGNETOS", "CHECK"],
+  ["VACUUM", "4.8-5.1 IN HG"],
+  ["OIL TEMPERATURE", "CHECK"],
+  ["OIL PRESSURE", "CHECK"],
+  ["AMMETER", "CHECK"],
+  ["ANNUNCIATOR PANEL", "PRESS-TO-TEST"],
+  ["CARBURETTOR HEAT", "CHECK"],
+  ["FUEL PUMP", "OFF"],
+  ["FUEL PRESSURE", "CHECK"],
+  ["THROTTLE", "RETARD"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FUEL REQUIRED", "CHECK"],
+  ["WEIGHT & BALANCE", "CHECK"],
+  ["PITOT TUBE COVER", "CHECK"],
+  ["CONTROL WHEEL LOCK", "CHECK"],
+  ["MAGNETOS SWITCH", "OFF"],
+  ["MASTER SWITCH", "ON"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["CONTROL SURFACES", "CHECK"],
+  ["FUEL TANK SUMPS", "CHECK"],
+  ["OIL LEVEL", "SECURE"],
+  ["PROPELLER AND SPINNER", "CHECK"],
+  ["TIRES", "CHECK"],
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["SEATS AND SEAT BELTS", "CHECK"],
+  ["CIRCUIT BREAKERS", "CHECK"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS SWITCH", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["BRAKES", "SET"],
+  ["CIRCUIT BREAKERS", "IN"],
+  ["CARBURETTOR HEAT", "OFF"],
+  ["AVIONICS", "OFF"],
+  ["FUEL SELECTOR", "DESIRED TANK"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["THROTTLE", "1/4 INCH OPEN"],
+  ["ALTR SWITCH", "ON"],
+  ["BATT MASTR SWITCH", "ON"],
+  ["FUEL PUMP", "ON"],
+  ["MIXTURE", "FULL RICH"],
+  ["PROPELLER", "CLEAR"],
+  ["STARTER", "ENGAGE"],
+  ["MAGNETO SELECTOR", "BOTH"],
+  ["THROTTLE", "ADJUST"],
+  ["OIL PRESSURE", "CHECK"],
+  ["THROTTLE", "800-1,200 RPM"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["TAXI AREA", "CLEAR"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["THROTTLE", "APPLY SLOWLY"],
+  ["BRAKES", "CHECK"],
+  ["STEERING", "CHECK"],
+  ["GYROSCOPIC INSTRUMENTS", "CHECK IN ALTERNATE TURNS"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["BATT MASTR SWITCH", "ON"],
+  ["ALTR SWITCH", "ON"],
+  ["FLIGHT INSTRUMENTS", "CHECK"],
+  ["FUEL SELECTOR", "AS REQUIRED"],
+  ["FUEL PUMP", "ON"],
+  ["ENGINE GAUGES", "CHECK"],
+  ["CARBURETTOR HEAT", "OFF"],
+  ["MIXTURE", "SET"],
+  ["PRIMER", "LOCKED"],
+  ["FLAPS", "SET"],
+  ["TRIM", "SET"],
+  ["CONTROLS", "FREE"],
+  ["DOORS", "LATCHED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["LINED UP ON RUNWAY", "CHECK COMPASS"],
+  ["FLAPS", "SET"],
+  ["TRIM", "SET"],
+  ["ACCELERATE", "40-55 KIAS"],
+  ["YOKE", "BACK PRESSURE TO ROTATE SMOOTHLY TO CLIMB ATTITUDE"],
+  ["OBSTACLE CLEARANCE CLIMB", "52 KIAS UNTIL CLEAR, THEN 79 KIAS"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["BEST RATE OF CLIMB (FLAPS UP)", "79 KIAS"],
+  ["BEST ANGLE OF CLIMB (FLAPS UP)", "63 KIAS"],
+  ["EN ROUTE CLIMB", "87 KIAS"],
+  ["FUEL PUMP", "OFF"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE POWER", "75 PERCENT MAXIMUM"],
+  ["MIXTURE", "LEAN AT 75 PERCENT POWER OR LESS"],
+  ["CARBURETTOR HEAT", "ON IF ICING IS EXPECTED"],
+  ["FUEL TANKS", "ALTERNATE EVERY 15 MINUTES"],
+  ["FUEL PUMP", "ON BEFORE SWITCHING TANKS"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["THROTTLE (NORMAL DESCENT)", "2,000 RPM"],
+  ["AIRSPEED (NORMAL DESCENT)", "100 KIAS"],
+  ["MIXTURE (NORMAL DESCENT)", "FULL RICH"],
+  ["CARBURETTOR HEAT", "ON IF REQUIRED"],
+  ["THROTTLE (POWER-OFF DESCENT)", "CLOSED"],
+  ["ENGINE POWER", "APPLY EVERY 1,500 FT"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["FUEL SELECTOR", "FULLEST TANK"],
+  ["FUEL PUMP", "ON"],
+  ["MIXTURE", "SET"],
+  ["FLAPS", "SET"],
+  ["TRIM", "70 KIAS"],
+  ["FINAL APPROACH SPEED (FLAPS 40 DEGREES)", "63 KIAS"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["FLAPS", "RETRACT"],
+  ["FUEL PUMP", "OFF"],
+  ["AVIONICS", "OFF"],
+  ["ELECTRICAL SWITCHES", "OFF"],
+  ["THROTTLE", "CLOSED"],
+  ["MIXTURE", "IDLE CUT-OFF"],
+  ["MAGNETOS", "OFF"],
+  ["ALTR SWITCH", "OFF"],
+  ["BATT MASTR SWITCH", "OFF"],
+  ["PARKING BRAKE", "SET"],
+]

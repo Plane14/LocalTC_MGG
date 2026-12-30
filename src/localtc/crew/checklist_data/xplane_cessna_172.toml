@@ -1,0 +1,200 @@
+# X-Plane 12 Cessna 172 Skyhawk SP manual checklists (x-plane.com/support/manuals/), mapped onto the standard names. The manual's own words, adapted to the model; checks only where the state publishes the variable.
+[set]
+name = "Cessna 172"
+source = "flightchecklist.app/xplane12/cessna-172-xp"
+match = ["cessna 172", "cessna-172", "172s", "skyhawk", "c172"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  ["TAXI FUEL", "CALCULATED"],
+  ["TRIP FUEL", "CALCULATED"],
+  ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  ["AIRCRAFT CONFIGURATION", "G1000 VARIANT SELECTED"],
+  ["PARKING BRAKE", "ON"],
+  ["MASTER SWITCH", "ON"],
+  ["BATTERY VOLTAGE", "CHECK 24+"],
+  ["LANDING LIGHTS", "ON"],
+  ["TAXI LIGHTS", "ON"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["BEACON", "ON"],
+  ["STROBES", "ON"],
+  ["FLAPS", "EXTENDED"],
+  ["AILERONS", "CHECK MOVEMENT"],
+  ["ELEVATORS", "CHECK MOVEMENT"],
+  ["RUDDER", "CHECK MOVEMENT"],
+  ["FLAPS", "CHECK EXTENDED"],
+  ["EXTERIOR LIGHTS", "CHECK"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["EXTERIOR INSPECTION", "COMPLETED"],
+  ["FUEL SELECTOR", "BOTH"],
+  ["PARKING BRAKE", "ON"],
+  ["LIGHTS", "OFF"],
+  ["FUEL QUANTITY", "CHECK"],
+  ["POWER", "IDLE"],
+  ["MIXTURE", "RICH (FULL FORWARD)"],
+  ["AVIONICS BUS 1 & BUS 2", "CHECK OFF"],
+  ["AVIONICS BUS ONE AND TWO", "OFF"],
+  ["THROTTLE", "QUARTER INCH OPEN"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["THROTTLE", "OPEN 1/4 TO 1/2 INCH"],
+  ["MASTER SWITCH", "ON"],
+  ["FUEL PUMP", "ON"],
+  ["MIXTURE", "RICH THEN LEAN"],
+  ["BEACON", "ON"],
+  ["PROPELLER AREA", "CLEAR"],
+  ["IGNITION SWITCH", "START"],
+  ["MIXTURE", "RICH (ADVANCE WHEN ENGINE STARTS)"],
+  ["IGNITION SWITCH", "BOTH"],
+  ["OIL PRESSURE", "CHECK"],
+  ["AVIONICS BUS 1 & BUS 2", "ON"],
+  ["RADIOS", "ON AND SET"],
+  ["TRANSPONDER", "ON"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["BRAKES", "CHECK"],
+  ["GYRO INSTRUMENTS & COMPASS", "CHECK & SET"],
+  ["AVIONICS BUS ONE AND TWO", "ON"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["DOORS AND WINDOWS", "CLOSED"],
+  ["FLIGHT CONTROLS", "FREE & CORRECT"],
+  ["FLIGHT INSTRUMENTS", "CHECK"],
+  ["ALTIMETER", "SET"],
+  ["ALT SEL", "SET"],
+  ["FUEL SELECTOR VALVE", "BOTH"],
+  ["MIXTURE", "RICH"],
+  ["AUTOPILOT", "ENGAGE AND CHECK"],
+  ["FLIGHT DIRECTOR", "OFF"],
+  ["ELEVATOR/RUDDER TRIM", "TAKEOFF"],
+  ["THROTTLE", "1700 RPM"],
+  ["MAGNETOS", "CHECK"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["AMMETER", "CHECK"],
+  ["VACUUM PRESSURE", "CHECK"],
+  ["THROTTLE", "IDLE"],
+  ["RADIOS", "AS REQUIRED"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["TRANSPONDER", "ALT"],
+  ["PARKING BRAKE", "RELEASE"],
+  ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  ["ELEVATOR AND RUDDER TRIM", "TAKEOFF"],
+  ["THROTTLE", "SEVENTEEN HUNDRED RPM"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["THROTTLE", "FULL OPEN"],
+  ["ELEVATOR", "ROTATE AT 55 KIAS"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["AIRSPEED", "VY (74 KIAS)"],
+  ["THROTTLE", "FULL OPEN"],
+  ["MIXTURE", "SET FOR MAX RPM"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["RPM", "2100 TO 2700"],
+  ["ELEVATOR TRIM", "ADJUST FOR DESIRED AIRSPEED"],
+  ["MIXTURE", "LEAN AS REQUIRED"],
+  ["RPM", "TWENTY-ONE HUNDRED TO TWENTY-SEVEN HUNDRED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["FUEL SELECTOR VALVE", "BOTH"],
+  ["MIXTURE", "RICHEN"],
+  ["POWER", "AS REQUIRED"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["FUEL SELECTOR VALVE", "BOTH"],
+  ["MIXTURE", "RICH"],
+  ["FLAPS", "EXTENDED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["STROBE LIGHTS", "OFF"],
+  ["TRIM", "RESET"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET"],
+  ["THROTTLE", "800 TO 1000 RPM"],
+  ["AVIONICS", "OFF"],
+  ["ELECTRICAL SWITCHES (EXCEPT BEACON)", "OFF"],
+  ["MIXTURE", "IDLE CUTOFF"],
+  ["IGNITION SWITCH", "OFF"],
+  ["MASTER SWITCH", "OFF"],
+  ["FUEL SELECTOR VALVE", "RIGHT TANK"],
+  ["HOBBS AND TACH TIMES", "RECORD"],
+  ["THROTTLE", "EIGHT HUNDRED TO ONE THOUSAND RPM"],
+]
+
+[[list]]
+id = "taxi"
+name = "Before taxi"
+phase = "taxi"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["BRAKES", "CHECK"],
+  ["GYRO INSTRUMENTS AND COMPASS", "CHECK AND SET"],
+]

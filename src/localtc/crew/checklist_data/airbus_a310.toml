@@ -1,0 +1,289 @@
+# Converted from StormATC data/flightchecklists/airbus-a310.json (Airbus A310). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Airbus A310"
+source = "flightchecklist.app/msfs/airbus-a310"
+match = ["a310", "airbus a310", "airbus-a310", "a310 300", "a310-300"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED"],
+  ["FUEL PLANNING", "VERIFIED"],
+  ["WEIGHT AND BALANCE / LOADSHEET", "WITHIN LIMITS"],
+  ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  ["AIRPORT LIMITS", "CHECKED"],
+  ["PERFORMANCE AND TAKEOFF SPEEDS", "CALCULATED"],
+  ["BATTERIES", "AUTO"],
+  ["HYDRAULIC PANEL", "CHECK - ELEC PUMPS OFF"],
+  ["WIPER SWITCHES", "OFF"],
+  ["GEAR LEVER", "DOWN"],
+  ["SLATS-FLAPS HANDLE", "IN AGREEMENT"],
+  ["REVERSER LEVERS", "DOWN"],
+  ["FUEL LEVERS", "OFF"],
+  ["WEATHER RADAR", "OFF"],
+  ["EXTERNAL POWER", "ESTABLISH (IF AVAILABLE)"],
+  ["APU FIRE SYSTEM", "TEST"],
+  ["APU", "AS REQUIRED"],
+  ["IRS MODE SELECTORS", "NAV"],
+  ["ISDU", "SET"],
+  ["OXYGEN LO PR SUPPLY SWITCHES", "ON"],
+  ["ANN LIGHT TEST", "PERFORM"],
+  ["VHF RADIOS", "AS REQUIRED"],
+  ["FMC", "INITIALISE"],
+  ["NO SMOKING", "AUTO"],
+  ["SEAT BELTS", "ON"],
+  ["HYD PWR PANEL", "SET / CHECK"],
+  ["SERVO CTL PANEL", "CHECK"],
+  ["FLT RCDR GND CTL", "ON"],
+  ["EXT LIGHTS", "SET"],
+  ["ATS LEVER", "ON"],
+  ["PITCH TRIM AND YAW DAMPER LEVERS", "ON"],
+  ["ELEC PWR PANEL", "CHECK"],
+  ["ENG 1 FIRE PANEL", "CHECK / TEST"],
+  ["ELEC IND PANEL", "CHECK"],
+  ["ENG PANEL", "CHECK"],
+  ["FUEL PANEL", "SET"],
+  ["APU FIRE", "CHECK / TEST IF NOT ALREADY DONE"],
+  ["CABIN PRESS PANEL", "CHECK"],
+  ["WINDOW HEATER SWITCHES", "ON"],
+  ["PROBE HEAT SWITCHES", "ON"],
+  ["CARGO COMPT SMOKE DET", "CHECK / TEST"],
+  ["MAIN DECK CARGO SMOKE DET", "CHECK / TEST"],
+  ["ENG 2 FIRE PANEL", "CHECK / TEST"],
+  ["VENT PANEL", "CHECK"],
+  ["EMER EXIT LT", "ARM"],
+  ["AIR BLEED PANEL", "CHECK"],
+  ["COND TEMP PANEL", "SET / CHECK"],
+  ["PACK TEMP PANEL", "CHECK"],
+  ["OXYGEN PANEL", "CHECK"],
+  ["EFIS CONTROL PANEL", "CHECK"],
+  ["FCP", "CHECK"],
+  ["CAPT SW PANEL", "CHECK"],
+  ["STANDBY AIRSPEED INDICATOR", "CHECK"],
+  ["RMI AND ADF RMI", "CHECK"],
+  ["PFD AND ND", "CHECK"],
+  ["ALTIMETER AND IVSI", "CHECK"],
+  ["EGPWS BUTTON", "PUSH-TEST"],
+  ["CLOCK", "SET / CHECK"],
+  ["STANDBY HORIZON", "CHECK"],
+  ["STANDBY ALTIMETER", "SET / CHECK"],
+  ["SLAT-FLAP POSITION INDICATOR (SFPI)", "CHECK"],
+  ["BRAKES PRESSURE GAUGE", "CHECK"],
+  ["ALTERNATE BRAKING SYSTEM", "CHECK"],
+  ["PARKING BRAKE", "SET"],
+  ["AUTO BRK SWITCHES", "EXTINGUISHED"],
+  ["REV AND REV UNLK LIGHTS", "EXTINGUISHED"],
+  ["ENGINE INSTRUMENTS AND LIGHTS", "EXTINGUISHED"],
+  ["LANDING ELEVATION", "SET"],
+  ["LDG GEAR WARN", "TEST"],
+  ["BRK FAN", "AS REQUIRED"],
+  ["SPEED BRAKE HANDLE", "RETRACTED AND DISARMED"],
+  ["TAKEOFF WARNING", "CHECK"],
+  ["WARNING SYS AND EMER CANCEL SWITCHES", "SAFETIED"],
+  ["ATC TRANSPONDER / TCAS", "SET"],
+  ["ADFS", "CHECK"],
+  ["RUD TRIM", "ZERO"],
+  ["WEATHER RADAR", "TEST"],
+  ["FMS ROUTE", "PROGRAM"],
+  ["PERFORMANCE DATA", "CALCULATE"],
+  ["TRP", "SET"],
+  ["BEFORE START CHECKLIST", "COMPLETE"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["FLIGHT PLAN", "CHECK"],
+  ["FUEL PLANNING", "CHECK"],
+  ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
+  ["BATTERY", "ON"],
+  ["APU MASTER SWITCH", "ON"],
+  ["APU START", "ON"],
+  ["ADIRS", "NAV"],
+  ["NAVIGATION LIGHTS", "ON"],
+  ["SEAT BELTS SIGN", "ON"],
+  ["FUEL PUMPS", "ON"],
+  ["FMC - INIT PAGE", "CHECK"],
+  ["FMC - FROM/TO", "CHECK"],
+  ["FMC - ROUTE", "CHECK"],
+  ["FMC - PERFORMANCE", "CHECK"],
+  ["FMC - TAKEOFF", "CHECK"],
+  ["FCU ALTITUDE", "CHECK"],
+  ["TRANSPONDER", "STANDBY"],
+  ["BEACON LIGHT", "ON"],
+  ["DOORS", "CLOSED"],
+  ["THRUST LEVERS", "IDLE"],
+  ["PACK SWITCHES", "OFF"],
+  ["ENGINE MODE SELECTOR", "CHECK"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["AREA CLEAR TO START", "CONFIRM"],
+  ["IGNITION SELECTOR", "A OR B"],
+  ["ENGINE 2 START SWITCH", "PRESS"],
+  ["ENGINE 2 FUEL LEVER", "ON AT 20% N2"],
+  ["BLUE OPEN LIGHT", "CONFIRM EXTINGUISHED"],
+  ["ENGINE 1", "REPEAT START SEQUENCE"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["IGNITION", "AS REQUIRED"],
+  ["APU BLEED", "AS REQUIRED"],
+  ["APU MASTER", "AS REQUIRED"],
+  ["ANTI-ICE", "AS REQUIRED"],
+  ["SPEEDBRAKE", "ARM"],
+  ["RUDDER TRIM", "RESET - CHECK ZERO"],
+  ["SLATS-FLAPS", "SET FOR TAKEOFF"],
+  ["TRIM", "SET FOR TAKEOFF"],
+  ["AFTER START CHECKLIST", "COMPLETE"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["TAXI CLEARANCE", "OBTAIN"],
+  ["NOSE LIGHT", "TAXI"],
+  ["BRAKES", "RELEASE"],
+  ["FLIGHT CONTROLS", "CHECK"],
+  ["FCU / GLARESHIELD", "AS REQUIRED"],
+  ["AUTOBRAKE", "MAX"],
+  ["TRANSPONDER", "SET"],
+  ["WEATHER RADAR", "ON"],
+  ["TAKEOFF CONFIG", "TEST"],
+  ["BEFORE TAKEOFF CHECKLIST", "COMPLETE TO THE LINE"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["LINE-UP OR TAKEOFF CLEARANCE", "OBTAIN"],
+  ["BRAKE FANS", "OFF"],
+  ["LIGHTS", "SET"],
+  ["IGNITION", "AS REQUIRED"],
+  ["PACKS", "AS REQUIRED"],
+  ["TCAS", "TA/RA"],
+  ["BEFORE TAKEOFF CHECKLIST", "COMPLETE BELOW THE LINE"],
+  ["TAKEOFF", "ANNOUNCE"],
+  ["CLOCK", "START"],
+  ["THROTTLES", "ADVANCE TO AT LEAST 40% N1"],
+  ["BRAKES", "RELEASE"],
+  ["GO-LEVERS", "TRIGGER"],
+  ["FMA INDICATIONS", "ANNOUNCE"],
+  ["AIRSPEED AND ENGINE INSTRUMENTS", "SCAN"],
+  ["SPEEDS", "ANNOUNCE 100 KTS, V1, ROTATE"],
+  ["ROTATION", "PERFORM"],
+  ["LANDING GEAR", "ORDER UP"],
+  ["AUTOPILOT", "AS REQUIRED"],
+  ["THRUST REDUCTION", "PERFORM"],
+  ["SLATS / FLAPS", "RETRACT ON SCHEDULE"],
+  ["SPOILERS", "DISARM"],
+  ["LANDING GEAR", "OFF"],
+  ["PACKS", "ON"],
+  ["ANTI-ICE", "AS REQUIRED"],
+  ["APU", "OFF"],
+  ["AFTER TAKEOFF CHECKLIST", "COMPLETE"],
+  ["ALTIMETERS", "SET ABOVE 10,000 FT"],
+  ["LANDING LIGHTS", "RETRACT / OFF"],
+  ["SEAT BELTS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["TRP", "CHECK"],
+  ["ECAM MEMO / STATUS PAGES", "REVIEW"],
+  ["ECAM SYS PAGES", "REVIEW"],
+  ["FLIGHT PROGRESS", "CHECK"],
+  ["MANOEUVRING LIMITS", "OBSERVE"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["ECAM MEMO", "CHECK"],
+  ["WEATHER AND LANDING INFORMATION", "OBTAIN"],
+  ["LANDING ELEVATION", "SET"],
+  ["FUEL", "CHECK"],
+  ["FMS", "PROGRAM"],
+  ["DH", "SET ON FCU"],
+  ["AUTOBRAKE", "AS REQUIRED"],
+  ["GPWS FLAPS/SLATS SWITCH", "AS REQUIRED"],
+  ["APPROACH BRIEFING", "PERFORM"],
+  ["DESCENT", "INITIATE"],
+  ["ANTI-ICE", "AS REQUIRED"],
+  ["ALTIMETERS", "SET"],
+  ["SEAT BELTS", "ON BEFORE REACHING 10,000 FT"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED AT OR BELOW 10,000 FT"],
+  ["IGNITION", "AS REQUIRED"],
+  ["APPROACH CHECKLIST", "COMPLETE"],
+  ["APPROACH", "MONITOR"],
+  ["LANDING CHECKLIST", "COMPLETE"],
+  ["AUTOLAND LIMITS", "CONFIRM IF APPLICABLE"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["LIGHTS", "SET"],
+  ["ANTI-ICE", "OFF / AS REQUIRED"],
+  ["IGNITION", "OFF"],
+  ["APU", "START"],
+  ["GROUND SPOILERS", "RETRACTED / DISARMED"],
+  ["TRANSPONDER / TCAS", "STBY / OFF"],
+  ["RADAR", "OFF"],
+  ["PITCH TRIM", "SET 1 DEGREE NOSE UP"],
+  ["SLATS / FLAPS", "RETRACT TO 0/0"],
+  ["BRAKE TEMPERATURE", "MONITOR"],
+  ["AFTER LANDING CHECKLIST", "COMPLETE"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["NOSE LIGHT", "OFF APPROACHING STAND"],
+  ["PARKING BRAKE", "ON"],
+  ["APU BLEED", "ON"],
+  ["ENGINE FUEL LEVERS", "OFF"],
+  ["ELAPSED TIME", "STOP"],
+  ["BEACON", "OFF BELOW 20% N2"],
+  ["CABIN PRESSURE", "CHECK"],
+  ["SEAT BELT SIGNS", "OFF"],
+  ["PARK BRAKE", "AS REQUIRED"],
+  ["FUEL PUMPS", "OFF"],
+  ["PROBE HEAT", "OFF"],
+  ["IRS", "CHECK / AS REQUIRED"],
+  ["BRAKE FANS", "AS REQUIRED"],
+  ["PARKING CHECKLIST", "COMPLETE"],
+  ["IRS", "OFF"],
+  ["CREW OXYGEN", "OFF"],
+  ["EXTERIOR LIGHTS", "ALL OFF"],
+  ["CRTS", "ALL OFF"],
+  ["APU BLEED", "OFF"],
+  ["EXTERNAL POWER", "AS REQUIRED"],
+  ["APU", "OFF"],
+  ["EMERGENCY EXIT LIGHTS", "DISARM"],
+  ["BATTERIES", "OFF"],
+  ["SECURING AIRCRAFT CHECKLIST", "COMPLETE"],
+]

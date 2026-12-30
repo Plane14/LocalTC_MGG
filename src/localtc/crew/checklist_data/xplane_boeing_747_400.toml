@@ -1,0 +1,138 @@
+# X-Plane 12 Boeing 747-400 manual checklists (x-plane.com/support/manuals/), mapped onto the standard names. The manual notes the checklist applies to the X-Plane model and may not be accurate for the real aircraft.
+[set]
+name = "Boeing 747 400"
+source = "X-Plane 12 Boeing 747-400 manual, checklists section"
+match = ["boeing 747 400", "boeing-747 400", "boeing 747-400", "boeing-747-400", "747 400", "747-400"]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["BATTERY MASTER", "ON"],
+  ["STANDBY POWER", "AUTO"],
+  ["EXTERNAL POWER", "ON"],
+  ["APU", "START, THEN ON; WAIT FOR APU GENERATOR LIGHT"],
+  ["BUS TIES", "AUTO"],
+  ["HYDRAULIC PUMP DEMANDS", "OFF"],
+  ["HYDRAULIC ENGINE PUMPS AND UTILITY PUMPS", "ON"],
+  ["YAW DAMPERS", "ON"],
+  ["PACK SELECTORS", "NORMAL"],
+  ["PACK ISOLATION VALVES", "OPEN"],
+  ["APU BLEED", "ON"],
+  ["ENGINE BLEEDS", "ON"],
+  ["APU GENERATORS", "ON"],
+  ["EXTERNAL POWER", "OFF"],
+  ["FUEL PUMPS", "ON"],
+  ["FUEL CROSSFEEDS", "ON"],
+  ["HYDRAULIC PUMP DEMANDS", "AUTO, AUTO, AUTO, AUXILIARY"],
+  ["PACK SELECTORS", "OFF"],
+  ["BEACON", "BOTH"],
+  ["ENGINE FOUR", "START; FUEL CONTROL ON AT FIFTEEN PERCENT N-TWO; REPEAT ENGINES ONE THROUGH THREE"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["APU BLEED", "OFF"],
+  ["APU", "OFF"],
+  ["PACK SELECTORS", "NORMAL"],
+  ["HYDRAULIC PUMP DEMANDS", "AUTO ALL"],
+  ["GENERATOR CONTROLS", "ON"],
+]
+
+[[list]]
+id = "taxi"
+name = "Before taxi"
+phase = "taxi"
+items = [
+  ["SEATBELT SIGN", "ON"],
+  ["ELEVATOR TRIM", "TAKEOFF"],
+  ["FLAPS", "SET, FIVE DEGREES"],
+  ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
+  ["TAXI LIGHTS", "ON"],
+  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "OFF"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["ALTIMETER", "SET"],
+  ["TRANSPONDER", "TRANSPONDER"],
+  ["LANDING LIGHTS", "ON"],
+  ["TAXI LIGHTS", "OFF"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP"],
+  ["FLAPS", "RETRACTED"],
+  ["THRUST", "SET AS REQUIRED"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["SEATBELT SIGN", "OFF"],
+  ["LANDING LIGHTS", "OFF"],
+  ["ALTIMETER", "SET"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["SEATBELT SIGN", "ON"],
+  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "ON"],
+  ["SPEED BRAKES", "SET AS REQUIRED"],
+  ["FLAPS", "SET AS REQUIRED"],
+  ["LANDING GEAR", "DOWN"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "RETRACTED"],
+  ["SPEED BRAKES", "RETRACTED"],
+  ["LANDING LIGHTS", "OFF"],
+  ["TAXI LIGHTS", "ON"],
+  ["TRANSPONDER", "ON"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Parking"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "ON"],
+  ["TAXI LIGHTS", "OFF"],
+  ["SEATBELT SIGN", "OFF"],
+  ["TRANSPONDER", "STANDBY"],
+  ["FUEL CONTROL LEVERS", "DOWN, OFF"],
+  ["EXTERNAL POWER", "ON"],
+  ["BEACON", "OFF"],
+  ["HYDRAULIC PUMP DEMANDS", "OFF, ALL"],
+  ["FUEL CROSSFEEDS", "OFF"],
+  ["FUEL PUMPS", "OFF"],
+  ["UTILITY PUMPS", "OFF"],
+  ["HYDRAULIC PUMPS ENGINE", "OFF"],
+  ["GENERATOR CONTROLS", "OFF"],
+  ["BUS TIES", "OFF"],
+  ["BATTERY MASTER", "OFF"],
+  ["EXTERNAL POWER", "OFF"],
+]

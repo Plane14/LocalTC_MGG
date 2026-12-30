@@ -1,0 +1,255 @@
+# ToLiss Airbus family (A319/A320/A321/A339/A346) for X-Plane 12.
+[set]
+name = "Toliss A319"
+source = "flightchecklist.app/xplane12/toliss-a321"
+match = ["toliss", "toliss a319", "toliss-a319", "toliss a320", "toliss-a320", "toliss a321", "toliss-a321", "toliss a339", "toliss-a339", "toliss a346", "toliss-a346"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["SIMBRIEF OFP", "IMPORTED"],
+  ["ISCS (EFB) - FUEL AND PAYLOAD", "SET"],
+  ["ENGINE AND WINGTIP OPTION", "CONFIRMED"],
+  ["ADDITIONAL CENTRE TANKS (ACT)", "CONFIGURED AS REQUIRED"],
+  ["CERTIFICATED WEIGHTS", "CHECKED"],
+  ["OPERATING LIMITS", "REVIEWED"],
+  ["WIND LIMITS", "CHECKED"],
+  ["TAKEOFF PERFORMANCE (EFB)", "CALCULATED"],
+  ["ATIS", "OBTAINED"],
+  ["STARTUP CONFIGURATION", "COLD & DARK"],
+  ["BATTERIES 1 AND 2", "ON"],
+  ["EXTERNAL POWER", "ON (IF AVAILABLE)"],
+  ["AVIONICS WARM-UP", "ALLOW TO COMPLETE"],
+  ["CIRCUIT BREAKER PANELS", "CHECKED"],
+  ["ADIRS 1 / 2 / 3", "NAV"],
+  ["MCDU - INIT / F-PLN / PERF", "ENTERED"],
+  ["INTERACTIVE CHECKLIST PAGE (EFB)", "AS REQUIRED"],
+  ["AUDIO CONTROL PANEL (ACP)", "AS REQUIRED"],
+  ["THRUST LEVERS", "IDLE"],
+  ["WX RADAR", "OFF"],
+  ["PWS SWITCH", "OFF"],
+  ["FLIGHT DECK DOOR OPEN LIGHT", "VERIFY ON"],
+  ["GRAVITY GEAR EXTENSION HANDLE", "STOWED"],
+  ["PASSENGER ADDRESS SYSTEM", "CHECK"],
+  ["ACARS / FMGC", "INITIALIZE AND PROGRAM"],
+  ["PARKING BRAKE", "SET, PRESSURE NORMAL"],
+  ["ATC CLEARANCE", "OBTAIN"],
+  ["FCU - SPEED WINDOW", "MANAGED"],
+  ["FCU - HEADING WINDOW", "NAV OR HEADING"],
+  ["FCU - ALTITUDE WINDOW", "SET"],
+  ["FCU - VERTICAL SPEED WINDOW", "DASHED"],
+  ["PFD", "CHECK"],
+  ["EGPWS / RADAR DISPLAYS", "AS REQUIRED"],
+  ["PILOT AND FLIGHT ATTENDANT BRIEFINGS", "COMPLETE"],
+  ["PREFLIGHT CHECKLIST", "ACCOMPLISH"],
+  ["APU", "START"],
+  ["EXTERNAL POWER", "OFF"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["FUEL QUANTITY (BOTH)", "REQUIRED AND ON BOARD"],
+  ["ADIRS", "NAV"],
+  ["PASSENGER SIGNS", "ON AND AUTO"],
+  ["BARO REF (BOTH)", "SET"],
+  ["PARKING BRAKE", "ON / OFF"],
+  ["DEPARTURE BRIEF", "COMPLETE"],
+  ["LOGBOOK (BOTH)", "CHECKED"],
+  ["BEACON", "ON"],
+  ["NWS (NOSE WHEEL STEERING)", "DISCON / CON"],
+  ["DOORS AND SLIDES (BOTH)", "CLOSED AND ARMED"],
+  ["TAKEOFF DATA (BOTH)", "SET"],
+  ["THRUST LEVERS", "IDLE"],
+  ["COCKPIT DOOR", "CLOSED AND NORM"],
+  ["FUEL PUMPS", "ON"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ENG MODE SELECTOR", "IGN / START"],
+  ["ENG MASTER 2", "ON"],
+  ["EGT", "MONITOR"],
+  ["N2 VIBRATION", "MONITOR"],
+  ["ENGINE 2", "STABILISED AT IDLE"],
+  ["ENG MASTER 1", "ON"],
+  ["ENGINE 1", "STABILISED AT IDLE"],
+  ["ENG MODE SELECTOR", "NORM"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ANTI ICE", "ON OR OFF"],
+  ["ECAM STATUS", "CHECKED"],
+  ["PITCH TRIM", "SET UP / DOWN"],
+  ["RUDDER TRIM", "ZERO"],
+  ["APU BLEED", "AS REQUIRED"],
+  ["THRUST LEVER HARDWARE AXIS", "CHECKED AT IDLE"],
+  ["ENGINE ANTI-ICE", "AS REQUIRED"],
+  ["FLAPS", "TAKEOFF SETTING"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["PARKING BRAKE", "RELEASE"],
+  ["BRAKES", "CHECKED"],
+  ["FLIGHT CONTROLS", "CHECKED"],
+  ["FLAPS", "SET FOR TAKEOFF"],
+  ["SPOILERS", "ARMED"],
+  ["TRANSPONDER", "AS REQUIRED"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["TAKEOFF BRIEFING", "COMPLETE"],
+  ["FCU - SPD WINDOW", "DISPLAYS DASHES"],
+  ["FCU - HDG / NAV", "VERIFY"],
+  ["FCU - ALT", "VERIFY"],
+  ["FMGC (F-PLN)", "VERIFY DEPARTURE PROGRAMMING"],
+  ["PWS", "AUTO"],
+  ["WEATHER RADAR", "AS REQUIRED"],
+  ["RADAR / TERRAIN", "AS REQUIRED"],
+  ["BEFORE TAKEOFF CHECKLIST", "ANNOUNCE"],
+  ["FINAL WEIGHTS", "GROSS WEIGHT AND TAKEOFF WEIGHT CHANGE"],
+  ["FLIGHT CONTROLS (BOTH)", "CHECKED"],
+  ["T.O CONFIG", "NORMAL"],
+  ["STROBES AND LANDING LIGHTS", "ON"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["REJECT DECISION CRITERIA", "BRIEFED"],
+  ["CAPTAIN'S HAND ON THRUST LEVERS", "UNTIL V1"],
+  ["CROSSWIND TECHNIQUE", "SMALL LATERAL INPUT ONLY"],
+  ["TYRE LIMIT SPEED", "195.5 KT GROUNDSPEED"],
+  ["TYRE FAILURE BETWEEN V1 MINUS 20 KT AND V1", "CONTINUE"],
+  ["POSITIVE RATE", "GEAR UP"],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["SLAT AND FLAP RETRACTION", "ON SCHEDULE"],
+  ["LANDING GEAR", "UP AND LOCKED"],
+  ["CLIMB SPEED", "MANAGED"],
+  ["ALTIMETERS", "STD AT TRANSITION ALTITUDE"],
+  ["ANTI-ICE", "AS REQUIRED"],
+  ["MAXIMUM OPERATING ALTITUDE", "39,100 FT"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["SPEED", "WITHIN VMO / MMO"],
+  ["FUEL CHECK", "COMPARE TO OFP"],
+  ["FUEL BALANCE", "MONITOR"],
+  ["ENGINE PARAMETERS", "MONITOR"],
+  ["ECAM", "NO WARNINGS"],
+  ["VIBRATION ADVISORY", "MONITOR"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["LANDING PERFORMANCE", "COMPUTED"],
+  ["ARRIVAL ATIS", "OBTAINED"],
+  ["APPROACH BRIEFING", "COMPLETE"],
+  ["MCDU ARRIVAL / STAR", "SELECTED"],
+  ["ALTIMETERS", "QNH AT TRANSITION LEVEL"],
+  ["STABILISED APPROACH PLAN", "BRIEFED"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["APPROACH BRIEF", "COMPLETE"],
+  ["SEAT BELTS SIGN", "ON"],
+  ["BARO, MDA / DH (BOTH)", "SET"],
+  ["ECAM STATUS", "CHECKED"],
+  ["CONF 1", "BELOW 230 KT"],
+  ["CONF 2", "BELOW 205 KT"],
+  ["LANDING GEAR", "DOWN"],
+  ["CONF 3", "BELOW 195 KT"],
+  ["CONF FULL", "BELOW 190 KT"],
+  ["SPOILERS", "ARMED"],
+  ["LANDING CLEARANCE", "OBTAINED"],
+  ["APPROACH THRUST", "EXPECT MOMENTARY IDLE"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["CABIN CREW", "ADVISED"],
+  ["A/THR", "SPEED OR OFF"],
+  ["ECAM LANDING MEMO", "LDG NO BLUE"],
+  ["APPROACH PITCH ATTITUDE", "APPROX 3 DEG CONF FULL / 4 DEG CONF 3"],
+  ["AT THE THIRTY CALL", "RAISE PITCH APPROX 2 DEG"],
+  ["AT THE RETARD CALL (20 FT)", "THRUST LEVERS TO IDLE"],
+  ["FLARE PITCH LIMIT", "DO NOT EXCEED APPROX 8 DEG"],
+  ["AFTER A BOUNCE", "5 TO 6 DEG PITCH"],
+  ["REVERSE THRUST", "AT LEAST IDLE REVERSE AT MAIN GEAR TOUCHDOWN"],
+  ["NOSEWHEEL", "DOWN WITHIN 4 TO 5 SECONDS"],
+  ["AUTOBRAKE", "UNTIL 40 TO 60 KT"],
+  ["CROSSWIND ROLLOUT", "NEUTRALISE LATERAL INPUT"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["WX RADAR", "OFF"],
+  ["WINDSHEAR (PWS)", "OFF"],
+  ["SPOILERS", "DISARMED"],
+  ["ENGINE MODE SELECTOR", "NORM"],
+  ["FLAPS", "AS REQUIRED"],
+  ["BRAKE TEMPERATURES", "CHECK"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["FUEL PUMPS", "OFF"],
+  ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  ["SEAT BELTS SIGN", "OFF"],
+  ["ENGINES 1 AND 2", "OFF"],
+  ["PARKING BRAKE", "SET"],
+  ["DOORS AND SLIDES", "DISARMED"],
+  ["APU / EXTERNAL POWER", "AS REQUIRED"],
+  ["ADIRS", "OFF"],
+  ["BATTERIES", "OFF"],
+  ["SITUATION SAVE", "AS REQUIRED"],
+]

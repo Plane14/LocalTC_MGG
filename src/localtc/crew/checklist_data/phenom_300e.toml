@@ -1,0 +1,270 @@
+# Converted from StormATC data/flightchecklists/phenom-300e.json (Embraer Phenom 300E (FSReborn)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
+[set]
+name = "Phenom 300E"
+source = "flightchecklist.app/msfs/phenom-300e"
+match = ["300e", "fsreborn", "phenom", "phenom 300e", "phenom-300e"]
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  ["NOTAMS", "REVIEWED"],
+  ["FLIGHT PLAN / SIMBRIEF OFP", "LOADED"],
+  ["FUEL PLANNING", "BLOCK FUEL CALCULATED"],
+  ["WEIGHT AND BALANCE", "ZFW, TOW AND CG SET"],
+  ["TAKEOFF PERFORMANCE", "V1, VR, V2 AND VFS CALCULATED"],
+  ["LANDING PERFORMANCE", "VREF, VAC AND VFS NOTED"],
+  ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  ["SINGLE-PILOT CONSIDERATIONS", "BRIEFED"],
+  ["EMERGENCY DOOR LOCKING PIN", "REMOVE"],
+  ["EMERGENCY DOOR", "SECURED AND LOCKED"],
+  ["DOCUMENTS, MANUALS AND CHARTS", "CHECK ON BOARD"],
+  ["MAINTENANCE STATUS", "CHECK"],
+  ["EMERGENCY EQUIPMENT", "CHECK"],
+  ["OXYGEN BOTTLE VALVE HANDLE", "PUSH TO RESTORE"],
+  ["SUPPLY CONTROL KNOB", "PAX AUTO"],
+  ["OXYGEN MASK REGULATOR", "CHECK 100 PERCENT"],
+  ["ELECTRICAL PANEL", "CHECK"],
+  ["BLEED 1 AND 2 SWITCHES", "AUTO"],
+  ["XBLEED KNOB", "AUTO"],
+  ["TEST PANEL", "OFF"],
+  ["CIRCUIT BREAKERS", "CHECK IN"],
+  ["FUEL PUMP 1 AND 2 SWITCHES", "AUTO"],
+  ["XFEED KNOB", "OFF"],
+  ["HYD PUMP SOV 1 AND 2 SWITCHES", "OPEN"],
+  ["ELT SWITCH", "ARMED"],
+  ["PUSHER CUTOUT BUTTON", "PUSHED OUT"],
+  ["GUST LOCK PIN", "REMOVE"],
+  ["RUDDER PEDALS", "CHECK UNLOCKED"],
+  ["HEATING PANEL", "CHECK"],
+  ["ICE PROTECTION PANEL", "CHECK"],
+  ["LDG GEAR LEVER", "DN"],
+  ["PRESSURIZATION PANEL", "CHECK"],
+  ["AIR CONDITIONING PANEL", "AS REQUIRED"],
+  ["ENG FIRE EXTINGUISHER PANEL", "CHECK"],
+  ["START / STOP KNOBS", "STOP"],
+  ["FLAP LEVER", "ZERO"],
+  ["SPEED BRAKE SWITCH", "CLOSE"],
+  ["PARKING BRAKE", "SET"],
+  ["SEATS AND BELTS", "CONDITION"],
+  ["EXTERNAL LIGHTS", "CHECK"],
+  ["IASP", "CONDITION, NO OBSTRUCTION"],
+  ["OXYGEN DISCHARGE INDICATOR", "GREEN DISK IN PLACE"],
+  ["ICE DETECTOR", "CHECK"],
+  ["ANTENNAS", "CONDITION"],
+  ["RED BEACON LIGHT", "CONDITION"],
+  ["NLG DOORS, WHEEL AND TIRE", "CONDITION"],
+  ["NLG TORQUE LINK", "CONNECTED AND SECURED"],
+  ["NLG SAFETY PIN", "REMOVED"],
+  ["FORWARD LH BAGGAGE COMPARTMENT DOOR", "LATCHED"],
+  ["RADOME", "CONDITION"],
+  ["FORWARD RH BAGGAGE COMPARTMENT DOOR", "LATCHED"],
+  ["STAND-BY PITOT TUBE", "CONDITION, NO OBSTRUCTION"],
+  ["REFUELING PANEL", "CLOSED"],
+  ["LDG / TAXI LIGHTS", "CONDITION"],
+  ["FUSELAGE AIR INLET", "NO OBSTRUCTION"],
+  ["ENGINE FAN", "CONDITION"],
+  ["ENGINE AIR INLET", "NO OBSTRUCTION"],
+  ["STARTER / GENERATOR AIR INLETS", "CLEAR"],
+  ["FUEL DRAINS", "DRAIN AND CHECK"],
+  ["RIGHT WING LEADING EDGE", "CONDITION"],
+  ["MLG DOORS, WHEELS, BRAKES AND TIRES", "CONDITION"],
+  ["MLG SAFETY PIN", "REMOVED"],
+  ["FUEL CAP (RIGHT)", "CLOSED AND LOCKED"],
+  ["NAVIGATION / STROBE LIGHTS", "CONDITION"],
+  ["RIGHT WINGLET", "CONDITION"],
+  ["RIGHT AILERON", "CHECK FREE"],
+  ["RIGHT SPOILERS", "CONDITION"],
+  ["RIGHT FLAP", "CONDITION"],
+  ["COWLINGS", "LATCHED"],
+  ["ENGINE EXHAUSTS", "CLEAR"],
+  ["ENGINE OIL LEVEL", "CHECK"],
+  ["VERTICAL STABILIZER", "CONDITION"],
+  ["RUDDER", "CONDITION"],
+  ["HORIZONTAL STABILIZER", "CONDITION"],
+  ["ELEVATOR", "CONDITION"],
+  ["AFT BAGGAGE COMPARTMENT DOOR", "LATCHED"],
+  ["LEFT FLAP", "CONDITION"],
+  ["LEFT SPOILERS", "CONDITION"],
+  ["LEFT AILERON", "CHECK FREE"],
+  ["LEFT WINGLET", "CONDITION"],
+  ["LEFT WING LEADING EDGE", "CONDITION"],
+  ["FUEL CAP (LEFT)", "CLOSED AND LOCKED"],
+  ["MLG (LEFT)", "CONDITION"],
+  ["BATT 1 AND 2 SWITCHES", "ON"],
+  ["GPU BUTTON", "AS REQUIRED"],
+  ["CVDR PANEL", "CHECK"],
+  ["TRANSPONDER / TCAS II", "CHECK"],
+  ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  ["NOTAMS", "CHECK"],
+  ["WEIGHT, FUEL AND PERFORMANCE", "CHECK"],
+  ["EMERGENCY / PARKING BRAKE", "SET"],
+  ["BATTERIES 1 AND 2", "ON"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["OXYGEN MASK FLOW AND MICROPHONE", "CHECK"],
+  ["TEST PANEL", "TEST"],
+  ["SIGNS / OUTLET SWITCH", "BELTS / ON"],
+  ["EXTERNAL LIGHTS", "AS REQUIRED"],
+  ["EMER LT SWITCH", "ARM"],
+  ["FUEL QUANTITY AND BALANCE", "CHECK"],
+  ["OXYGEN PRESSURE", "CHECK MIN FOR DISPATCH"],
+  ["ENG IGNITION SWITCHES", "AUTO"],
+  ["THRUST LEVERS", "IDLE"],
+  ["PARKING BRAKE", "SET"],
+  ["DOORS", "CLOSED"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ASSOCIATED START / STOP KNOB", "START, THEN RUN"],
+  ["ENGINE PARAMETERS", "MONITOR"],
+  ["OTHER ENGINE", "REPEAT THE SEQUENCE"],
+  ["IDLE PERIOD", "MINIMUM 2 MINUTES"],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["GPU", "DISCONNECT"],
+  ["ELEC EMER BUTTON", "PUSH IN"],
+  ["BATTERY 1 AND 2 VOLTAGE", "CHECK"],
+  ["ELEC EMER BUTTON", "PUSH OUT"],
+  ["STALL PROTECTION SYSTEM (TEST PANEL)", "TEST"],
+  ["AFCS CONTROL UNIT", "SET"],
+  ["ENGINE TAKEOFF DATA (OAT / ATR)", "SET"],
+  ["LANDING FIELD ELEVATION", "SET"],
+  ["TAKEOFF SPEEDS (V1, VR, V2, VFS)", "SET"],
+  ["TRANSPONDER / TCAS II", "SET"],
+  ["ALTIMETERS (PILOTS AND IESI)", "SET AND X-CHECK"],
+  ["FLIGHT CONTROLS", "CHECK FREE"],
+  ["TRIMS (ROLL, YAW, PITCH NORM AND BKP)", "CHECK / SET"],
+  ["FLAP", "SET FOR TAKEOFF"],
+  ["EXTERNAL LIGHTS", "AS REQUIRED"],
+  ["ICE PROTECTION", "AS REQUIRED"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["TAKEOFF CONFIGURATION", "CHECK"],
+  ["CAS MESSAGES", "CHECK"],
+  ["SIGNS / OUTLET SWITCH", "PED-BELTS / OFF"],
+  ["YAW DAMPER", "OFF"],
+  ["PASSENGERS", "ADVISE"],
+  ["LIGHTS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["THRUST LEVERS", "TO / GA"],
+  ["ENGINE PARAMETERS", "MONITOR"],
+  ["ROTATE AT VR", "FLAP 1: 10.5 DEGREES / FLAP 2: 8 DEGREES"],
+  ["LDG GEAR LEVER", "UP"],
+  ["AIRSPEED", "V2 + 10 KIAS MINIMUM"],
+  ["LDG GEAR LEVER", "CHECK UP"],
+  ["FLAP", "ZERO"],
+  ["THRUST LEVERS", "CON / CLB"],
+  ["ALTIMETERS (PILOTS AND IESI)", "SET AND X-CHECK"],
+  ["YAW DAMPER", "ON"],
+  ["ICING CONDITIONS", "VERIFY"],
+  ["SIGNS / OUTLET SWITCH", "AS REQUIRED"],
+  ["EXTERNAL LIGHTS", "AS REQUIRED"],
+  ["WEATHER RADAR", "AS REQUIRED"],
+  ["AIRSPEED", "AS REQUIRED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["WINDSHIELD HEATING", "ON"],
+  ["PRESSURIZATION", "CHECK LFE"],
+  ["LANDING SPEEDS (VREF, VAC, VFS)", "SET"],
+  ["ICING CONDITIONS", "VERIFY"],
+  ["SIGNS / OUTLET SWITCH", "PED-BELTS / OFF"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["EXTERNAL LIGHTS", "AS REQUIRED"],
+  ["PASSENGERS", "ADVISE"],
+  ["XFEED KNOB", "OFF"],
+  ["ALTIMETERS (PILOTS AND IESI)", "SET AND X-CHECK"],
+  ["ICING CONDITIONS", "VERIFY"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["YAW DAMPER", "OFF"],
+  ["LDG GEAR LEVER", "DN AND CHECK"],
+  ["FLAP", "SET FOR LANDING"],
+  ["AIRSPEED", "VREF"],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["THRUST LEVERS", "IDLE"],
+  ["BRAKES", "APPLY MAXIMUM"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAP", "ZERO"],
+  ["LIGHTS", "AS REQUIRED"],
+  ["TRANSPONDER", "AS REQUIRED"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["THRUST LEVERS", "IDLE"],
+  ["EMERGENCY / PARKING BRAKE", "APPLY"],
+  ["HEATING PANEL", "CHECK"],
+  ["ICE PROTECTION PANEL", "CHECK"],
+  ["START / STOP KNOBS", "STOP"],
+  ["MFD STATUS PAGES", "CHECK"],
+  ["SIGNS / OUTLET SWITCH", "OFF / ON"],
+  ["OXYGEN BOTTLE VALVE HANDLE", "PULL TO CUTOUT"],
+  ["EMER LT SWITCH", "OFF"],
+  ["BATT 1 AND 2 SWITCHES", "OFF"],
+  ["GUST LOCK PIN", "INSTALL"],
+  ["RUDDER PEDALS", "LOCK"],
+  ["LIGHTS", "OFF"],
+  ["HEATING AND ICE PROTECTION", "OFF"],
+  ["START / STOP KNOBS", "OFF"],
+  ["EXTERIOR LIGHTS", "OFF"],
+  ["BATTERIES 1 AND 2", "OFF"],
+]
