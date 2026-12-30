@@ -726,6 +726,26 @@ def test_auto_checklist_fix_uses_the_aircrafts_own_switch_command_when_its_profi
     assert any("complete" in w.lower() for w in said(out))
 
 
+def test_auto_checklist_on_a_trapped_brake_sends_the_pedals_and_does_not_ask_forever():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Test", phase="before_start",
+                     lines=(Line("PARKING BRAKE", "RELEASED", condition=("parking_brake", "eq", False)),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    # A trapped-pressure hydraulic (the King Air's): the trapped pressure still shows the brake set -- nothing a
+    # handle write can release -- so the fix is the toe pedals, and the check it can never satisfy is taken as read.
+    out = fly(pm, [own(1.0, parking_brake=True, parking_brake_trap=True)])
+    out += pm.observe(IntercomHeard(t=2, text="before start checklist"))
+    assert any(isinstance(o, SendSimEvent) and o.name == "AXIS_LEFT_BRAKE_SET" and o.value == 0 for o in out)
+    assert any(isinstance(o, SendSimEvent) and o.name == "AXIS_RIGHT_BRAKE_SET" and o.value == 0 for o in out)
+    assert any(isinstance(o, SendSimEvent) and o.name == "PARKING_BRAKE_SET" and o.value == 0 for o in out)
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    out = fly(pm, [own(6.0, parking_brake=True, parking_brake_trap=True), own(8.0)])
+    assert pm.monitor.progress is None
+    assert any("complete" in w.lower() for w in said(out))
+
+
 def test_auto_checklist_skips_the_other_rules_items_and_resolves_the_expected_frequency():
     from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
 

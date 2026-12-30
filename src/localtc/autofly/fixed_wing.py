@@ -1358,7 +1358,7 @@ class FixedWingFlight:
         await self.director.seatbelt(True)
         await self.director.pitot_heat(True)
         await self.director.yaw_damper(True)
-        await self.director.parking_brake(True)
+        await self._ground_brake(ctx, True, t)
         await self._manage_apu_start(ctx, t)
         if not await self._fuel_for_departure(ctx, t):
             return
@@ -1478,7 +1478,7 @@ class FixedWingFlight:
             self.state.push_gsx_seen = True
         if not clearance_ok(ctx.engine, "pushback") and not self.state.push_started:
             await self.director.throttle(0.0)
-            await self.director.parking_brake(True)
+            await self._ground_brake(ctx, True, t)
             self.state.detail = "waiting for the pushback clearance"
             return
         if not self.state.push_started:
@@ -1514,14 +1514,15 @@ class FixedWingFlight:
         # inconsistent across aircraft and simulators, so displacement below remains the real test.
         brake_delay = 8.0 if use_ground else 3.0
         if t - self.state.push_started_t > brake_delay and not self.state.push_stop_sent:
-            await self.director.parking_brake(False)
+            await self._ground_brake(ctx, False, t)
+        await self._trap_release_done(t)  # a trap release's press lets go once the pawl has had its moment
         if use_ground:
             if not self.state.push_gsx_seen and t - self.state.push_started_t >= 45.0:
                 self._transition(AutonomousPhase.ERROR, t, "the ground crew could not start the pushback")
                 return
             if self.state.push_gsx_seen and service is not None and not service.active:
                 if own.gs_kt < 0.5:
-                    await self.director.parking_brake(True)
+                    await self._ground_brake(ctx, True, t)
                     self._transition(AutonomousPhase.TAXI_OUT, t, "pushback complete")
                     return
                 self.state.detail = "pushback complete, stopping"
@@ -1550,7 +1551,7 @@ class FixedWingFlight:
             self.state.detail = "pushback complete, setting the brake"
             return
         if self.state.push_stop_sent and (own.gs_kt < 0.5 or t - self.state.push_stop_t > 5.0):
-            await self.director.parking_brake(True)
+            await self._ground_brake(ctx, True, t)
             self._transition(AutonomousPhase.TAXI_OUT, t, "pushback complete")
             return
         if not self.state.push_stop_sent:
@@ -1592,11 +1593,40 @@ class FixedWingFlight:
         await self.director.steering(0.0, t)
         self.state.detail = f"holding short of runway {runway}, waiting to cross"
 
+    async def _ground_brake(self, ctx: FlightContext, on: bool, t: float) -> None:
+        """Set the holding brake -- or, on a trapped-pressure hydraulic aeroplane (King Air, Baron), hold the toe
+        brakes instead. The handle is a ratchet nothing outside can release: it is never set. Its release is the
+        pedals themselves -- pressed over the trapped pressure (the pawl trips, as on the real aeroplane), held
+        till ``_trap_release_until`` and let go by the next tick's ``_trap_release_done``."""
+        if ctx.own is not None and ctx.own.parking_brake_trap:
+            if on:
+                self._trap_held = True
+                await self.director.brakes(0.6)
+            else:
+                if getattr(self, "_trap_held", True) or not getattr(self, "_trap_released", False):
+                    # Pressed over the trapped pressure -- the pawl trips, as on the real aeroplane -- held till
+                    # _trap_release_until, then let go. Once per hold, not every tick the phase asks for it.
+                    await self.director.brakes(0.6)
+                    self._trap_release_until = t + 0.8
+                    self._trap_released = True
+                    self._trap_held = False
+            await self.director.parking_brake(False)
+            return
+        await self.director.parking_brake(on)
+
+    async def _trap_release_done(self, t: float) -> bool:
+        """A trapped-pressure release's press has been held long enough: let the pedals go."""
+        if not getattr(self, "_trap_release_until", 0.0) or t < self._trap_release_until:
+            return False
+        self._trap_release_until = 0.0
+        await self.director.brakes(0.0)
+        return True
+
     async def _taxi_out(self, ctx: FlightContext, t: float, dt: float) -> None:
         if not self._all_running(ctx):
             # The gate push is made cold; the start comes once the aircraft is stopped and the tug is clear.
             await self.director.throttle(0.0)
-            await self.director.parking_brake(True)
+            await self._ground_brake(ctx, True, t)
             if not self._before_start_checklist_ready(ctx, t):
                 # The card belongs before the start even when the cold push came first: a gate pushed before the
                 # checklist was ready may not have its engines lit merely because the tug has cleared.
@@ -1626,7 +1656,12 @@ class FixedWingFlight:
         if not self._prepare_taxi_out(ctx, t):
             await self.director.throttle(0.0)
             return
-        await self.director.parking_brake(False)
+        await self._ground_brake(ctx, False, t)
+        if getattr(self, "_trap_release_until", 0.0) and not await self._trap_release_done(t):
+            # The trap-release press is still on the pedals: nothing moves while the pawl trips.
+            await self.director.throttle(0.0)
+            self.state.detail = "releasing the brakes"
+            return
         await self.director.taxi_light(True)
         flight = self._flight(ctx)
         geo = self._geometry(ctx, flight.origin if flight is not None else None)
@@ -3164,13 +3199,15 @@ class FixedWingFlight:
         if done:
             await self.director.throttle(0.0)
             await self.director.brakes(0.8)
-            await self.director.parking_brake(True)
+            await self._ground_brake(ctx, True, t)
             self._transition(AutonomousPhase.PARKED, t, "parked")
 
     async def _parked(self, ctx: FlightContext, t: float) -> None:
         await self.director.throttle(0.0)
-        await self.director.brakes(0.0)
-        await self.director.parking_brake(True)
+        # On a trapped-pressure aeroplane the toes ARE the holding brake: the "brakes off" would release them.
+        if ctx.own is None or not ctx.own.parking_brake_trap:
+            await self.director.brakes(0.0)
+        await self._ground_brake(ctx, True, t)
         await self.director.taxi_light(False)
         await self.director.strobe(False)
         await self.director.landing_lights(False)

@@ -2092,8 +2092,14 @@ the card reached the line, so an authored copilot action waits for the engine it
                     if fixes and mode != "read":
                         # Set it, then hold on the same check: a sim control can miss as a real one can, so the
                         # evidence that moved the card on is the aircraft showing it, not the command having been sent.
-                        cmds.extend(fixes)
-                        lines.append(run.done(line, values, "set"))
+                        if pr.index in pr.fix_spoken:
+                            # A resend: the same switch again, said the first time already -- quietly now,
+                            # or the speech queue keeps a "...set." line for every four-second retry.
+                            self.direct_commands.extend(fixes)
+                        else:
+                            cmds.extend(fixes)
+                            lines.append(run.done(line, values, "set"))
+                            pr.fix_spoken.add(pr.index)
                         pr.fix_sent.add(pr.index)
                         pr.held, pr.asked_t = True, t
                         self._checklist_event(t, "held")
@@ -2269,7 +2275,11 @@ the card reached the line, so an authored copilot action waits for the engine it
                 self._advance(t)
                 return
             if pr.index in pr.fix_sent:
-                if shown is not None and shown[1] is False:
+                # A trapped-pressure parking brake never shows its handle move: the toe brakes it sent are the
+                # only evidence such a check can ever have, so after the grace the card takes it as read.
+                trapped = self.c.own is not None and self.c.own.parking_brake_trap \
+                    and all(check[0] == "parking_brake" for check in run._conditions(line))
+                if shown is not None and shown[1] is False and not trapped:
                     if t - pr.asked_t < 4.0:
                         return  # the fix is in flight; the sim hasn't shown it yet
                     pr.fix_sent.discard(pr.index)
@@ -2277,7 +2287,7 @@ the card reached the line, so an authored copilot action waits for the engine it
                     self._advance(t)  # the item again: the still-failed check produces the same fix
                     return
                 pr.fix_sent.discard(pr.index)
-                if shown is None:
+                if shown is None or trapped:
                     # Nothing left in the sim to read: the sent fix is the only evidence there is.
                     pr.held = False
                     pr.results[pr.index] = "read"

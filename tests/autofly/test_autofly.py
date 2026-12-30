@@ -210,6 +210,45 @@ def test_taxi_steering_takes_a_fraction_of_the_tiller_damped_by_the_turn():
     asyncio.run(run())
 
 
+def test_a_trapped_pressure_brake_is_held_and_released_on_the_pedals():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        ownship = own(parking_brake=True, parking_brake_trap=True)
+        ctx = FlightContext(own=ownship, systems=None, identity=None, engine=None)
+        # The handle is never set on a trap aeroplane: the toe brakes do the holding, the handle stays out.
+        await flight._ground_brake(ctx, True, 1.0)
+        assert any(c.name == "AXIS_LEFT_BRAKE_SET" and c.value == round(0.6 * 16383) for c in sent.commands)
+        assert not any(c.name == "PARKING_BRAKE_SET" and c.value == 1 for c in sent.commands)
+        # Release: the pedals press over the trapped pressure (the pawl trips), then let go when their window ends.
+        # (An identical pedal position is already there from the hold -- the director won't send the same axis twice.)
+        sent.commands.clear()
+        await flight._ground_brake(ctx, False, 2.0)
+        assert getattr(flight, "_trap_release_until", 0.0) > 2.0
+        assert not any(c.name == "PARKING_BRAKE_SET" and c.value == 1 for c in sent.commands)
+        sent.commands.clear()
+        assert not await flight._trap_release_done(2.3)
+        assert not sent.commands
+        assert await flight._trap_release_done(3.0)
+        assert any(c.name == "AXIS_LEFT_BRAKE_SET" and c.value == 0 for c in sent.commands)
+        # The release press fires once per hold -- the phase asks every tick, the pedals press once.
+        sent.commands.clear()
+        await flight._ground_brake(ctx, False, 3.5)
+        assert getattr(flight, "_trap_release_until", 0.0) == 0.0
+        await flight._ground_brake(ctx, True, 4.0)
+        sent.commands.clear()
+        await flight._ground_brake(ctx, False, 5.0)
+        assert getattr(flight, "_trap_release_until", 0.0) > 5.0
+        # And on an ordinary aeroplane the same calls move the handle.
+        sent.commands.clear()
+        ctx = FlightContext(own=own(parking_brake=False, parking_brake_trap=False), systems=None,
+                            identity=None, engine=None)
+        await flight._ground_brake(ctx, True, 4.0)
+        assert any(c.name == "PARKING_BRAKE_SET" and c.value == 1 for c in sent.commands)
+
+    asyncio.run(run())
+
+
 def test_preflight_fuels_for_the_leg_and_never_departs_short():
     async def run():
         sent = Recorder()

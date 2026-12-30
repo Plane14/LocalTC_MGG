@@ -516,6 +516,15 @@ def _plan(cmd: Command, c: Cockpit) -> Plan | str:  # noqa: C901 - one branch pe
         return Plan(a, v, writes, lambda c2: None, said.replace(" set.", f" set{side[1]}."), spoken + side[0])
     if a == "parking_brake":
         on = v == "on"
+        if c.own is not None and c.own.parking_brake_trap:
+            # A trapped-pressure hydraulic (King Air, Baron): the "handle" is a ratchet the trapped line pressure
+            # answers and nothing outside can release. The toe brakes are the only holding brake it has, and the
+            # handle is only ever kept out -- never set, never verified.
+            pedal = int(round((0.6 if on else 0.0) * 16383))
+            writes = (SendSimEvent(name="AXIS_LEFT_BRAKE_SET", value=pedal),
+                      SendSimEvent(name="AXIS_RIGHT_BRAKE_SET", value=pedal),
+                      _write(p, "parking_brake_off", SendSimEvent(name="PARKING_BRAKE_SET", value=0), on=False))
+            return Plan(a, v, writes, lambda _c: None, "Toe brakes held." if on else "Toe brakes off.")
         event = SendSimEvent(name="PARKING_BRAKE_SET", value=int(on))
         return Plan(a, v, (_write(p, f"parking_brake_{v}", event, on=on),), _own(lambda o: o.parking_brake == on),
                     "Parking brake set." if on else "Parking brake released.",

@@ -48,6 +48,8 @@ OWNSHIP = {
     "flap_deploy": "sim/cockpit2/controls/flap_system_deploy_ratio",
     "flap_detents": "sim/aircraft/controls/acf_flap_detents",
     "parking_brake": "sim/cockpit2/controls/parking_brake_ratio",
+    "parking_brake_trap": "sim/aircraft/gear/acf_park_brake_trap",
+    "parking_brake_valve": "sim/cockpit2/controls/park_brake_valve",
     "engines": "sim/flightmodel/engine/ENGN_running",
     "engine_count": "sim/aircraft/engine/acf_num_engines",
     "engine_type": "sim/aircraft/prop/acf_en_type",
@@ -285,7 +287,13 @@ def ownship(v: dict[str, Any], t: float) -> OwnshipState | None:
         com1_tx=tx == 6, com2_tx=tx == 7, com2_rx=bool(_num(v, "com2_rx")),
         gear_down=bool(_num(v, "gear_handle", 1)),
         flaps_index=flaps_index(_num(v, "flap_handle"), _num(v, "flap_detents")),
-        parking_brake=_num(v, "parking_brake") > 0.5,
+        # XP12's ratio reads the master cylinder's request: toe braking leaves it non-zero without a parking
+        # brake selected. On a trapped-pressure system the valve is the parking control and the ratio its
+        # pressure, so there the brake is set when either shows; anywhere else the pressure alone says.
+        parking_brake=_num(v, "parking_brake") >= 0.5
+            or (_num(v, "parking_brake_trap") > 0.5 and _num(v, "parking_brake_valve") > 0.5
+                and _num(v, "parking_brake") >= 0.1),
+        parking_brake_trap=_num(v, "parking_brake_trap") > 0.5,
         engine_running=running,
         wind_dir_true=round(_num(v, "wind_dir") % 360, 1), wind_kt=round(_num(v, "wind_ms") * KT_PER_MS, 1),
         magvar=round(-_num(v, "magvar"), 1),  # (X-Plane's is west-positive: true = magnetic - variation)

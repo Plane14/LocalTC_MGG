@@ -48,6 +48,7 @@ class Progress:
     skipped: dict[int, str] = field(default_factory=dict)  # line -> why
     actions_sent: set[int] = field(default_factory=set)  # physical copilot actions already commanded on their line
     fix_sent: set[int] = field(default_factory=set)  # lines where a failed check's fix was commanded and held
+    fix_spoken: set[int] = field(default_factory=set)  # ...and its "set." line said: resends go silently
     procedure_hold: bool = False  # held for the procedure's own time/threshold, not for a control verification
     procedure_done: set[int] = field(default_factory=set)  # procedure-time gates already satisfied on their line
     control_sweep_step: int = -1  # the free-and-correct control sweep's step; -1 none/not started

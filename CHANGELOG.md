@@ -189,7 +189,22 @@ a new minor version adds features, a patch fixes them.
 - **"Contact E Ground 121.755," and nobody there:** a radio write that never reached the sim left the autonomous
   first officer silent after two tries. It now keeps the transmit radio on the frequency ATC last sent the flight
   to — after the copilot's own tune has had its grace, and again every few seconds until the sim shows the channel.
-  The captain on the knob still wins for a while.
+  The captain on the knob still wins for a while. The tune's own grace is longer too: a write can sit behind the
+  checklist's own command traffic for seconds, and the copilot used to give up and skip the call a breath before
+  the frequency actually changed.
+- **Full throttle against the parking brake on the King Air:** a trapped-pressure hydraulic aeroplane (King Air,
+  Baron and friends) parks on pressure caught in the lines — its "handle" is a ratchet nothing outside can move
+  or release, so the autonomous taxi powered against a brake that was never coming off. On those aeroplanes the
+  toe brakes are the only holding brake anywhere in ground ops: set holds the pedals at sixty percent, the release
+  presses them over the trapped pressure a moment — the real aeroplane's way of tripping the pawl — and the handle
+  itself is always left out. The checklist's parking-brake item reads the pressure the same way, the copilot's fix
+  for it presses pedals rather than the dead handle, and a check that can never show on such a system is taken as
+  read once its fix has been sent rather than re-asked every four seconds. The brake's reading itself is closer
+  too: X-Plane 12's ratio is the master cylinder's request, so toe braking alone no longer reports a parking
+  brake where none is set.
+- **"...set." every four seconds, forever:** a checklist fix the sim wouldn't show was re-sent with its whole
+  spoken line again each retry — the speech queue kept a backlog of them long after the card had finished. The
+  first fix is still said; the resends go straight to the hands, silent.
 - **A taxi that weaves along the taxiway — and one that spun in circles:** two faults under the erratic taxi. The
   control-axis slew that smooths every write restarted its clock whenever the demanded position changed, so a
   steering demand that moved each tick never moved the axis at all — steering and rudder sat at zero while the

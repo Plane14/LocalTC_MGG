@@ -50,6 +50,10 @@ class OwnshipState(Event, tag="ownship_state"):
     gear_down: bool = True
     flaps_index: int = 0
     parking_brake: bool = False
+    # The parking brake is a trapped-pressure hydraulic ratchet (King Air, Baron): its ratio reads the
+    # pressure caught in the lines, not a handle anything outside can move, and nothing releases it from
+    # the dataref side -- the toe brakes are the only holding brake it has.
+    parking_brake_trap: bool = False
     engine_running: bool = False
     # Added in Phase 1; defaults keep Phase 0 recordings loadable.
     on_runway: bool = False

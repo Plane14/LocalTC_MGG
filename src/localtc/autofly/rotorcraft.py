@@ -534,7 +534,9 @@ class RotorcraftFlight:
             await self.director.collective(0.0)
             await self.director.cyclic(0.0, 0.0, t)
             await self.director.pedals(0.0, t)
-            await self.director.parking_brake(True)
+            # A trapped-pressure brake's handle is a ratchet nothing can release again: on those it's left alone.
+            if ctx.own is None or not ctx.own.parking_brake_trap:
+                await self.director.parking_brake(True)
             self.state.detail = "cooling at flat pitch before shutdown"
             return
         rotor = float(getattr(ctx.systems, "rotor_rpm_pct", 100.0) or 0.0) if ctx.systems is not None else 100.0
