@@ -934,7 +934,8 @@ async def run_session(
 
             autofly = AutonomousService(bus, source, cfg.autofly, lambda: engine, chain_reset=prepare_chain,
                                         emergency_want=deck.want, ground_getter=lambda: ground,
-                                        aircraft_config_loader=msfs_aircraft_config, profiles=aircraft_profiles)
+                                        aircraft_config_loader=msfs_aircraft_config, profiles=aircraft_profiles,
+                                        deck=deck)
             consumers.append(asyncio.create_task(autofly.run()))
             if cfg.autofly.enabled:
                 log.info("Autonomous first officer: on%s", " with chained flights" if cfg.autofly.chained else "", extra=CONSOLE)

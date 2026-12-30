@@ -1532,6 +1532,47 @@ def test_chained_leg_rules_follow_operation_weather_and_night():
     assert service._vfr_level(6000, low_ceiling) == 5500
 
 
+def test_autonomous_service_backstops_the_frequency_atc_sent_the_flight_to():
+    from localtc.autofly.service import AutonomousService, RADIO_TUNE_GRACE_S, RADIO_TUNE_RETRY_S
+    from localtc.bus import EventBus
+    from localtc.config import AutoflyConfig
+    from localtc.sim_api.clock import SessionClock
+    from localtc.sim_api.commands import SetComFrequency
+
+    class Source:
+        clock = SessionClock()
+
+        def __init__(self):
+            self.commands = []
+
+        async def send(self, command):
+            self.commands.append(command)
+
+    async def run():
+        facility = SimpleNamespace(mhz=121.755, station="E Ground")
+        engine = SimpleNamespace(state=SimpleNamespace(comms=SimpleNamespace(expected=facility)))
+        source = Source()
+        service = AutonomousService(EventBus(), source, AutoflyConfig(enabled=True), lambda: engine)
+        radio = own(com1_mhz=130.355, com1_tx=True)  # still on delivery: the copilot's write never landed
+        tunes = lambda: [c for c in source.commands if isinstance(c, SetComFrequency)]  # noqa: E731
+        await service._watch_radio(radio, 1.0)
+        assert not tunes()  # armed only: the copilot's own tune and check-in get the grace period
+        await service._watch_radio(radio, 1.0 + RADIO_TUNE_GRACE_S)
+        assert tunes() and tunes()[-1].hz == 121755000 and tunes()[-1].radio == 1
+        # A write the sim still hasn't taken is written again, then the watcher goes quiet once tuned.
+        await service._watch_radio(radio, 1.0 + RADIO_TUNE_GRACE_S + RADIO_TUNE_RETRY_S)
+        assert len(tunes()) == 2
+        await service._watch_radio(own(com1_mhz=121.755, com1_tx=True), 30.0)
+        await service._watch_radio(own(com1_mhz=121.755, com1_tx=True), 40.0)
+        assert len(tunes()) == 2
+        # The captain reaching for the knob mid-hold is not a frequency to snatch back, for a while.
+        await service._watch_radio(own(com1_mhz=118.500, com1_tx=True), 41.0)
+        await service._watch_radio(own(com1_mhz=118.500, com1_tx=True), 70.0)
+        assert len(tunes()) == 2
+
+    asyncio.run(run())
+
+
 def test_autonomous_service_publishes_a_status_on_its_first_tick():
     from localtc.autofly.service import AutonomousService
     from localtc.bus import EventBus

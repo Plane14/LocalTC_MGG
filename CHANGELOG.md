@@ -161,6 +161,10 @@ a new minor version adds features, a patch fixes them.
   were unreliable and could take LocalTC down. The EFB's Charts tab is ChartFox's again.
 
 ### Fixed
+- **"Contact E Ground 121.755," and nobody there:** a radio write that never reached the sim left the autonomous
+  first officer silent after two tries. It now keeps the transmit radio on the frequency ATC last sent the flight
+  to — after the copilot's own tune has had its grace, and again every few seconds until the sim shows the channel.
+  The captain on the knob still wins for a while.
 - **A taxi that weaves along the taxiway:** the autonomous first officer steered at each taxi point with a command
   sized to the heading error alone, so the nose wheel hunted either side of the line. It now steers back onto the
   taxi line, takes only the degrees of wheel the correction calls for, eases off as the turn comes in — and once

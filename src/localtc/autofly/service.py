@@ -7,10 +7,11 @@ import json
 import logging
 from collections.abc import Callable
 
+from localtc.atc_core.facilities import channel_khz
 from localtc.bus import EventBus
 from localtc.config import AutoflyConfig
 from localtc.crew.profiles import for_aircraft
-from localtc.sim_api import AircraftIdentity, AircraftSystems, AircraftVars, BusEvent, ChecklistState, CrewSpeech, NavaidData, OwnshipState, SimLifecycle, SimSource, TrafficSnapshot, WatchVars
+from localtc.sim_api import AircraftIdentity, AircraftSystems, AircraftVars, BusEvent, ChecklistState, CrewSpeech, NavaidData, OwnshipState, SetComFrequency, SimLifecycle, SimSource, TrafficSnapshot, WatchVars
 
 from .director import FlightDirector
 from .fixed_wing import AutonomousPhase, ChainPlan, FixedWingFlight, FlightContext, aircraft_type_code, choose_chain_destination
@@ -18,6 +19,10 @@ from .performance import apply_msfs_aircraft_config, classify, is_helicopter, is
 from .rotorcraft import RotorcraftFlight
 
 log = logging.getLogger(__name__)
+
+RADIO_TUNE_GRACE_S = 8.0    # the radio copilot's own tune and check-in go first; the FO is the backstop
+RADIO_TUNE_RETRY_S = 4.0    # a write the sim didn't take is written again
+RADIO_PILOT_HOLD_S = 90.0   # the captain on the knob wins for a while, not forever: the flight needs the radio
 
 
 class AutonomousService:
@@ -38,6 +43,7 @@ class AutonomousService:
         ground_getter: Callable[[], object | None] | None = None,
         aircraft_config_loader: Callable[[str], object] | None = None,
         profiles: tuple = (),
+        deck: object | None = None,
     ) -> None:
         self.bus = bus
         self.source = source
@@ -48,6 +54,7 @@ class AutonomousService:
         self.ground_getter = ground_getter
         self.aircraft_config_loader = aircraft_config_loader
         self.profiles = tuple(profiles or ())
+        self.deck = deck
         self._profile_watch: tuple[str, ...] = ()
         self.director = FlightDirector(source.send)
         self.enabled = cfg.enabled
@@ -77,6 +84,11 @@ class AutonomousService:
         self._chain_service_asked_t: dict[str, float] = {}
         self._handoff_ap_was_on = False
         self._emergency_declared = ""
+        # The radio the calls go out on, kept on the frequency ATC last sent the flight to.
+        self._radio_want: tuple[float, float] | None = None  # (wanted mhz, armed t)
+        self._radio_try_t = 0.0
+        self._radio_seen_khz: int | None = None
+        self._radio_pilot_t = 0.0
 
     async def set_enabled(self, enabled: bool) -> None:
         was_enabled = self.enabled
@@ -196,6 +208,7 @@ class AutonomousService:
                 self._publish_status(True, "init", f"waiting for {missing}" if missing else "reading the aircraft")
                 return
         await self._watch_emergency(own)
+        await self._watch_radio(own, own.t)
         controller = self._controller
         self.director.observe(own, self._systems)
         ctx = FlightContext(
@@ -209,6 +222,41 @@ class AutonomousService:
         self._publish_status(True, controller.state.phase, controller.state.detail)
         if controller.state.phase is AutonomousPhase.COMPLETE:
             await self._after_complete(own)
+
+    async def _watch_radio(self, own: OwnshipState, t: float) -> None:
+        """Keep the radio the calls go out on tuned to the facility ATC last sent the flight to.
+
+        The radio copilot gets the first grace period (its tune and check-in are the polite sequence); this is
+        the backstop for a write that never reached the sim or no copilot at all. The captain on the knob wins:
+        a change that isn't ours holds the retune off for a while, not forever — the flight needs the frequency.
+        """
+        engine = self.engine_getter() if self.engine_getter is not None else None
+        comms = getattr(getattr(engine, "state", None), "comms", None)
+        expected = getattr(comms, "expected", None)
+        want_mhz = float(getattr(expected, "mhz", 0.0) or 0.0)
+        tx_mhz = float(getattr(own, "tx_mhz", 0.0) or 0.0)
+        khz_now = round(tx_mhz * 1000)
+        if self._radio_seen_khz is not None and khz_now != self._radio_seen_khz:
+            if not (self._radio_try_t and t - self._radio_try_t < 3.0
+                    and abs(khz_now - channel_khz(want_mhz)) <= 5):
+                self._radio_pilot_t = t  # a change we didn't just write: the captain tuned
+        self._radio_seen_khz = khz_now
+        if want_mhz <= 0.0 or tx_mhz <= 0.0 or channel_khz(tx_mhz) == channel_khz(want_mhz):
+            self._radio_want = None
+            return
+        if self._radio_want is None or self._radio_want[0] != want_mhz:
+            self._radio_want = (want_mhz, t)
+        if self._radio_pilot_t >= self._radio_want[1] and t - self._radio_pilot_t < RADIO_PILOT_HOLD_S:
+            return
+        if t - self._radio_want[1] < RADIO_TUNE_GRACE_S or t - self._radio_try_t < RADIO_TUNE_RETRY_S:
+            return
+        self._radio_try_t = t
+        if self.deck is not None:
+            self.deck.expect_tune(want_mhz, t)  # ours, not the captain's, when it shows in the sim
+        await self.source.send(SetComFrequency(hz=channel_khz(want_mhz) * 1000,
+                                               radio=int(getattr(own, "tx_radio", 0) or 1)))
+        log.info("Autonomous: tuning COM%s to %.3f (%s)", int(getattr(own, "tx_radio", 0) or 1), want_mhz,
+                 getattr(expected, "station", "") or expected)
 
     async def _watch_emergency(self, own: OwnshipState) -> None:
         """Declare what a crew could no longer keep to itself: total engine failure, or fuel inside final reserve.
