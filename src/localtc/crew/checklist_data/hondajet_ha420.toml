@@ -2,7 +2,10 @@
 [set]
 name = "Hondajet Ha420"
 source = "flightchecklist.app/msfs/hondajet-ha420"
-match = ["420", "flightfx", "ha420", "honda", "hondajet", "hondajet ha420", "hondajet-ha420"]
+match = ["420", "flightfx", "ha420", "hondajet", "hondajet ha420", "hondajet-ha420"]
+meridian = true
+vendors = ["flightfx"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

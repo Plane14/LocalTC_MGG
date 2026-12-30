@@ -3,6 +3,7 @@
 name = "Jas4"
 source = "eVTOL electric vertical flight operating flows"
 match = ["jas4", "mdnt", "joby", "archer midnight", "archer-midnight", "volocity", "jetson one", "jetson-one"]
+meridian = true
 
 [[list]]
 id = "before_start"

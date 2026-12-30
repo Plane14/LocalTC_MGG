@@ -3,6 +3,7 @@
 name = "Cessna 152"
 source = "flightchecklist.app/msfs/cessna-152"
 match = ["152", "cessna 152", "cessna-152"]
+meridian = true
 
 [[list]]
 id = "preflight"

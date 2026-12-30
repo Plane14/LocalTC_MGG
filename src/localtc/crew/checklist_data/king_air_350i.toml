@@ -3,6 +3,7 @@
 name = "King Air 350I"
 source = "flightchecklist.app/msfs/king-air-350i"
 match = ["350i", "king air 350i", "king-air 350i", "king air-350i", "king-air-350i"]
+meridian = true
 
 [[list]]
 id = "preflight"

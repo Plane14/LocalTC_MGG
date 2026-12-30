@@ -2,7 +2,11 @@
 [set]
 name = "Blacksquare Commander 114"
 source = "flightchecklist.app/msfs/blacksquare-commander-114"
-match = ["114", "black", "blacksquare", "blacksquare commander 114", "blacksquare-commander 114", "blacksquare commander-114", "blacksquare-commander-114", "commander", "square"]
+match = ["114", "blacksquare", "blacksquare commander 114", "blacksquare-commander 114", "blacksquare commander-114", "blacksquare-commander-114", "commander"]
+meridian = true
+simulator = "msfs"
+vendors = ["blacksquare"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

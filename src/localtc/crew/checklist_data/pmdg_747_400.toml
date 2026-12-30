@@ -2,7 +2,11 @@
 [set]
 name = "Pmdg 747 400"
 source = "StormATC PMDG 747-400 checklist set"
-match = ["400", "747", "pmdg", "pmdg 747 400", "pmdg-747 400", "pmdg 747-400", "pmdg-747-400"]
+match = ["400", "747", "pmdg 747 400", "pmdg-747 400", "pmdg 747-400", "pmdg-747-400"]
+meridian = true
+simulator = "msfs"
+vendors = ["pmdg"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

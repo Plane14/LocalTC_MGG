@@ -3,6 +3,8 @@
 name = "King Air C90"
 source = "flightchecklist.app/xplane12/king-air-c90b-xp"
 match = ["king air c90", "king-air c90", "king air-c90", "king-air-c90", "c90b", "be9l"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

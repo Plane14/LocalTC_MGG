@@ -2,7 +2,10 @@
 [set]
 name = "P180 Avanti"
 source = "flightchecklist.app/msfs/p180-avanti"
-match = ["avanti", "flightfx", "p180", "p180 avanti", "p180-avanti", "piaggio"]
+match = ["avanti", "flightfx", "p180", "p180 avanti", "p180-avanti"]
+meridian = true
+vendors = ["flightfx"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

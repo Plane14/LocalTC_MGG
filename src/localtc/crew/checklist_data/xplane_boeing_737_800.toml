@@ -3,6 +3,8 @@
 name = "Boeing 737 800"
 source = "flightchecklist.app/xplane12/boeing-737-800-xp"
 match = ["boeing 737 800", "boeing-737 800", "boeing 737-800", "boeing-737-800", "737 800", "737-800"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

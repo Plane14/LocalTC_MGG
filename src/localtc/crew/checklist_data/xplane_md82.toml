@@ -3,6 +3,8 @@
 name = "Mcdonnell Douglas Md 82"
 source = "flightchecklist.app/xplane12/md-82-xp"
 match = ["mcdonnell douglas md 82", "mcdonnell-douglas md 82", "mcdonnell douglas-md 82", "mcdonnell-douglas-md 82", "mcdonnell douglas md-82", "mcdonnell-douglas md-82", "mcdonnell douglas-md-82", "mcdonnell-douglas-md-82", "md 82", "md-82"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

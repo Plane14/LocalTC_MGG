@@ -3,6 +3,8 @@
 name = "Ask 21"
 source = "Schleicher ASK 21 Flight Manual normal procedures"
 match = ["ask21", "ask 21", "ask-21", "schleicher ask", "schleicher-ask"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

@@ -2,7 +2,11 @@
 [set]
 name = "Ifly 737 Max"
 source = "flightchecklist.app/msfs/ifly-737-max"
-match = ["737", "737 max", "737-max", "ifly", "ifly 737 max", "ifly-737 max", "ifly 737-max", "ifly-737-max", "max"]
+match = ["737", "737 max", "737-max", "ifly 737 max", "ifly-737 max", "ifly 737-max", "ifly-737-max", "max"]
+meridian = true
+simulator = "msfs"
+vendors = ["ifly"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

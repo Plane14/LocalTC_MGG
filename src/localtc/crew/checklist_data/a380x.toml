@@ -2,7 +2,10 @@
 [set]
 name = "A380X"
 source = "flightchecklist.app/msfs/a380x"
-match = ["a380x", "flybywire"]
+match = ["a380x"]
+meridian = true
+vendors = ["flybywire"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

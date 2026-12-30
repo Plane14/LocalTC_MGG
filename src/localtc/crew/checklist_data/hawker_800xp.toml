@@ -3,6 +3,9 @@
 name = "Hawker 800Xp"
 source = "flightchecklist.app/msfs/hawker-800xp"
 match = ["800xp", "flightfx", "hawker", "hawker 800xp", "hawker-800xp"]
+meridian = true
+vendors = ["flightfx"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

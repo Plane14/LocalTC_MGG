@@ -3,6 +3,8 @@
 name = "Cessna 400"
 source = "flightchecklist.app/msfs/cessna-400-corvalis-tt"
 match = ["cessna 400", "cessna-400", "corvalis", "c400", "col4"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

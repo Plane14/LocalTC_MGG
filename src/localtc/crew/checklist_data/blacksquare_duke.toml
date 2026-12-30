@@ -2,7 +2,11 @@
 [set]
 name = "Duke B60"
 source = "flightchecklist.app/msfs/blacksquare-duke"
-match = ["b60", "black", "blacksquare", "blacksquare duke", "blacksquare-duke", "duke", "duke b60", "duke-b60", "piston duke", "piston-duke", "square"]
+match = ["b60", "blacksquare", "blacksquare duke", "blacksquare-duke", "duke", "duke b60", "duke-b60", "piston duke", "piston-duke"]
+meridian = true
+simulator = "msfs"
+vendors = ["blacksquare"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

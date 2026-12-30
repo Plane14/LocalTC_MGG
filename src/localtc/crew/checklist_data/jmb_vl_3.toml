@@ -3,6 +3,8 @@
 name = "Jmb Aircraft Vl 3"
 source = "flightchecklist.app/msfs/jmb-vl-3"
 match = ["jmb vl 3", "jmb-vl 3", "jmb vl-3", "jmb-vl-3", "vl 3", "vl-3", "vl3", "jmb aircraft vl 3", "jmb-aircraft vl 3", "jmb aircraft-vl 3", "jmb-aircraft-vl 3", "jmb aircraft vl-3", "jmb-aircraft vl-3", "jmb aircraft-vl-3", "jmb-aircraft-vl-3", "vl 3 g3x", "vl-3 g3x", "vl 3-g3x", "vl-3-g3x"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

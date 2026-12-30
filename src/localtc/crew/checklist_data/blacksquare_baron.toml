@@ -2,7 +2,11 @@
 [set]
 name = "Baron"
 source = "flightchecklist.app/msfs/blacksquare-baron"
-match = ["baron", "black", "blacksquare", "blacksquare baron", "blacksquare-baron", "square"]
+match = ["baron", "blacksquare", "blacksquare baron", "blacksquare-baron"]
+meridian = true
+simulator = "msfs"
+vendors = ["blacksquare"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

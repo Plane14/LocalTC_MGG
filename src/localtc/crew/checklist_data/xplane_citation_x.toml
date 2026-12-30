@@ -3,6 +3,8 @@
 name = "Cessna Citation X"
 source = "flightchecklist.app/xplane12/citation-x-xp"
 match = ["cessna citation x", "cessna-citation x", "cessna citation-x", "cessna-citation-x"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

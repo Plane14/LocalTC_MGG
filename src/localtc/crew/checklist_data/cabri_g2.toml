@@ -3,6 +3,8 @@
 name = "Cabri G2"
 source = "Guimbal Cabri G2 Rotorcraft Flight Manual operating flows"
 match = ["cbri", "cabri g2", "cabri-g2", "guimbal cabri", "guimbal-cabri"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "before_start"

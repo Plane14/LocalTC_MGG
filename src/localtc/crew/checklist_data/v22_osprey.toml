@@ -3,6 +3,7 @@
 name = "Mv 22"
 source = "Tiltrotor NATOPS / Flight Manual conversion procedures"
 match = ["v22", "v 22", "v-22", "osprey", "mv 22", "mv-22", "aw609"]
+meridian = true
 
 [[list]]
 id = "before_start"

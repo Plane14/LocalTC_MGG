@@ -3,6 +3,7 @@
 name = "Dhc 2 Beaver"
 source = "flightchecklist.app/msfs/dhc-2-beaver"
 match = ["beaver", "dhc", "dhc 2 beaver", "dhc-2 beaver", "dhc 2-beaver", "dhc-2-beaver"]
+meridian = true
 
 [[list]]
 id = "preflight"

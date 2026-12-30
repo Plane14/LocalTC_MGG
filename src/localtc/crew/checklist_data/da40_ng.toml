@@ -2,7 +2,8 @@
 [set]
 name = "Da40 Ng"
 source = "flightchecklist.app/msfs/da40-ng"
-match = ["da40", "da40 ng", "da40-ng", "g1000", "nxi"]
+match = ["da40", "da40 ng", "da40-ng"]
+meridian = true
 
 [[list]]
 id = "preflight"

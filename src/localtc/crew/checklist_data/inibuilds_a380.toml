@@ -2,7 +2,11 @@
 [set]
 name = "Inibuilds A380"
 source = "flightchecklist.app/msfs/inibuilds-a380"
-match = ["800", "a380", "inibuilds", "inibuilds a380", "inibuilds-a380", "a380 800", "a380-800"]
+match = ["800", "a380", "inibuilds a380", "inibuilds-a380", "a380 800", "a380-800"]
+meridian = true
+simulator = "msfs"
+vendors = ["inibuilds"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

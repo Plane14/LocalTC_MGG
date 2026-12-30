@@ -3,6 +3,8 @@
 name = "Pa 18"
 source = "flightchecklist.app/xplane12/pa-18-super-cub-xp"
 match = ["pa 18", "pa-18", "pa18", "super cub", "super-cub"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

@@ -3,6 +3,7 @@
 name = "Pilatus Pc 12"
 source = "flightchecklist.app/msfs/pilatus-pc-12"
 match = ["pilatus pc 12", "pilatus-pc 12", "pilatus pc-12", "pilatus-pc-12"]
+meridian = true
 
 [[list]]
 id = "preflight"

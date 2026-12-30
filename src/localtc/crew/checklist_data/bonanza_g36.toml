@@ -3,6 +3,7 @@
 name = "Bonanza G36"
 source = "flightchecklist.app/msfs/bonanza-g36"
 match = ["bonanza", "bonanza g36", "bonanza-g36", "g36"]
+meridian = true
 
 [[list]]
 id = "preflight"

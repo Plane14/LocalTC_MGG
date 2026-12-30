@@ -2,7 +2,10 @@
 [set]
 name = "Pa 28R Arrow Iii"
 source = "flightchecklist.app/msfs/pa-28r-arrow-iii"
-match = ["201", "28r", "arrow", "flight", "iii", "just", "pa 28r arrow iii", "pa-28r arrow iii", "pa 28r-arrow iii", "pa-28r-arrow iii", "pa 28r arrow-iii", "pa-28r arrow-iii", "pa 28r-arrow-iii", "pa-28r-arrow-iii"]
+match = ["201", "28r", "arrow", "iii", "pa 28r arrow iii", "pa-28r arrow iii", "pa 28r-arrow iii", "pa-28r-arrow iii", "pa 28r arrow-iii", "pa-28r arrow-iii", "pa 28r-arrow-iii", "pa-28r-arrow-iii"]
+meridian = true
+vendors = ["justflight"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

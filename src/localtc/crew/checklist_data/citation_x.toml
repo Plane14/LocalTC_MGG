@@ -3,6 +3,9 @@
 name = "Citation"
 source = "flightchecklist.app/msfs/citation-x"
 match = ["citation", "citation x", "citation-x", "flightfx"]
+meridian = true
+vendors = ["flightfx"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

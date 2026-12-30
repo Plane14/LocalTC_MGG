@@ -2,7 +2,10 @@
 [set]
 name = "Pa 28 Warrior Ii"
 source = "flightchecklist.app/msfs/pa-28-warrior-ii"
-match = ["161", "flight", "just", "pa 28 warrior ii", "pa-28 warrior ii", "pa 28-warrior ii", "pa-28-warrior ii", "pa 28 warrior-ii", "pa-28 warrior-ii", "pa 28-warrior-ii", "pa-28-warrior-ii", "warrior"]
+match = ["161", "pa 28 warrior ii", "pa-28 warrior ii", "pa 28-warrior ii", "pa-28-warrior ii", "pa 28 warrior-ii", "pa-28 warrior-ii", "pa 28-warrior-ii", "pa-28-warrior-ii", "warrior"]
+meridian = true
+vendors = ["justflight"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

@@ -3,6 +3,7 @@
 name = "Pa 28R Turbo Arrow"
 source = "flightchecklist.app/msfs/pa-28r-turbo-arrow"
 match = ["pa 28r turbo arrow", "pa-28r turbo arrow", "pa 28r-turbo arrow", "pa-28r-turbo arrow", "pa 28r turbo-arrow", "pa-28r turbo-arrow", "pa 28r-turbo-arrow", "pa-28r-turbo-arrow", "turbo arrow", "turbo-arrow", "turbo"]
+meridian = true
 
 [[list]]
 id = "preflight"

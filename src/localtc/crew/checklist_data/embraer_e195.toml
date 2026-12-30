@@ -2,7 +2,10 @@
 [set]
 name = "Embraer E195"
 source = "flightchecklist.app/msfs/embraer-e195"
-match = ["e190", "e195", "embraer e195", "embraer-e195", "flightsim", "jets", "studio"]
+match = ["e190", "e195", "embraer e195", "embraer-e195"]
+meridian = true
+vendors = ["flightsimstudio"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

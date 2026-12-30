@@ -3,6 +3,8 @@
 name = "Sf 50"
 source = "flightchecklist.app/xplane12/vision-sf50-xp"
 match = ["sf50", "sf 50", "sf-50", "vision sf", "vision-sf", "vision jet", "vision-jet", "cirrus vision", "cirrus-vision"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

@@ -3,6 +3,8 @@
 name = "F 4"
 source = "McDonnell Douglas F-4 Flight Manual normal procedures"
 match = ["f4", "f 4", "f-4", "phantom"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "before_start"

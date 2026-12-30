@@ -3,6 +3,8 @@
 name = "Lancair Evolution"
 source = "flightchecklist.app/xplane12/lancair-evolution-xp"
 match = ["lancair evolution", "lancair-evolution", "evot"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

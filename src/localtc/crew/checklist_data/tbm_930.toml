@@ -2,7 +2,8 @@
 [set]
 name = "Tbm 930"
 source = "flightchecklist.app/msfs/tbm-930"
-match = ["930", "daher", "tbm", "tbm 930", "tbm-930"]
+match = ["930", "tbm", "tbm 930", "tbm-930"]
+meridian = true
 
 [[list]]
 id = "preflight"

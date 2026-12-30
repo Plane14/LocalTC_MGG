@@ -3,6 +3,10 @@
 name = "Aerostar 600"
 source = "flightchecklist.app/msfs/a2a-aerostar-600"
 match = ["aerostar 600", "aerostar-600", "a2a aerostar", "a2a-aerostar", "pa 60", "pa-60", "pa60"]
+meridian = true
+simulator = "msfs"
+vendors = ["a2a"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

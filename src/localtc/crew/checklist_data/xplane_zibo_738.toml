@@ -3,6 +3,11 @@
 name = "Boeing 737 800 Zibo Mod"
 source = "flightchecklist.app/xplane12/zibo-737-800"
 match = ["zibo", "zibo 737 800", "zibo-737 800", "zibo 737-800", "zibo-737-800", "zibo boeing 737 800", "zibo-boeing 737 800", "zibo boeing-737 800", "zibo-boeing-737 800", "zibo boeing 737-800", "zibo-boeing 737-800", "zibo boeing-737-800", "zibo-boeing-737-800", "b737 800x", "b737-800x", "737 800x", "737-800x", "737 800 zibo", "737-800 zibo", "737 800-zibo", "737-800-zibo", "zibo mod 737 800", "zibo-mod 737 800", "zibo mod-737 800", "zibo-mod-737 800", "zibo mod 737-800", "zibo-mod 737-800", "zibo mod-737-800", "zibo-mod-737-800", "boeing 737 800x", "boeing-737 800x", "boeing 737-800x", "boeing-737-800x", "boeing 737 800 zibo", "boeing-737 800 zibo", "boeing 737-800 zibo", "boeing-737-800 zibo", "boeing 737 800-zibo", "boeing-737 800-zibo", "boeing 737-800-zibo", "boeing-737-800-zibo", "boeing 737 800 zibo mod", "boeing-737 800 zibo mod", "boeing 737-800 zibo mod", "boeing-737-800 zibo mod", "boeing 737 800-zibo mod", "boeing-737 800-zibo mod", "boeing 737-800-zibo mod", "boeing-737-800-zibo mod", "boeing 737 800 zibo-mod", "boeing-737 800 zibo-mod", "boeing 737-800 zibo-mod", "boeing-737-800 zibo-mod", "boeing 737 800-zibo-mod", "boeing-737 800-zibo-mod", "boeing 737-800-zibo-mod", "boeing-737-800-zibo-mod"]
+meridian = true
+no_check = ["pack_left_on", "pack_right_on", "apu_bleed_on"]
+simulator = "xplane"
+vendors = ["zibo"]
+require_vendor = false
 
 [[list]]
 id = "preflight"

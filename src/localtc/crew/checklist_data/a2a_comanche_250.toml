@@ -2,7 +2,11 @@
 [set]
 name = "A2A Comanche 250"
 source = "flightchecklist.app/msfs/a2a-comanche-250"
-match = ["250", "a2a", "a2a comanche 250", "a2a-comanche 250", "a2a comanche-250", "a2a-comanche-250", "comanche"]
+match = ["250", "a2a comanche 250", "a2a-comanche 250", "a2a comanche-250", "a2a-comanche-250", "comanche"]
+meridian = true
+simulator = "msfs"
+vendors = ["a2a"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

@@ -3,6 +3,9 @@
 name = "A220 300"
 source = "flightchecklist.app/msfs/a220"
 match = ["300", "a220", "synaptic", "a220 300", "a220-300"]
+meridian = true
+vendors = ["synaptic"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

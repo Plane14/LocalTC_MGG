@@ -1,0 +1,260 @@
+# The class flows for a business jet, the items in English as the operators' checklists are.
+[set]
+name = "Business Jet"
+source = "Cessna Citation CJ4 and Embraer Phenom 300 normal checklists for the items; airline SOP conventions (a challenge, its response, one checklist per phase) as in the Airbus A320 and Boeing 737 FCOMs; FAA Airplane Flying Handbook (FAA-H-8083-3C) chapter 15 (transition to jet-powered airplanes)."
+match = []
+meridian = true
+class = "business_jet"
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["DOCUMENTS, WEATHER AND NOTAMS", "CHECKED"],
+  ["WEIGHT, BALANCE AND PERFORMANCE", "CHECKED"],
+  ["FUEL QUANTITY", "CHECKED"],
+  ["EXTERIOR WALK-AROUND", "COMPLETE"],
+  ["FLIGHT DECK PREPARATION", "COMPLETE"],
+  ["DOORS AND PASSENGER BRIEF", "COMPLETE"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  ["FUEL QUANTITY", "CHECKED"],
+  # note: The speeds are the pilot's, from the AFM: the first officer never says a figure.
+  ["TAKEOFF DATA", "SET"],
+  # note: Against the QNH the controller gave, else the field's.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["CLEARANCE", "RECEIVED AND SET", [], "ifr"],
+  # note: Anti-collision lights on before the engines start: 14 CFR 91.209(b), the FAA Airplane Flying Handbook ch. 2.
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["GENERATORS", "ON", ["generator_on", "eq", true]],
+  ["ENGINE INSTRUMENTS", "CHECKED"],
+  ["AVIONICS MASTER", "ON", ["avionics_master", "eq", true]],
+  ["TRANSPONDER CODE", "SET", ["transponder_code", "eq", "$squawk"], "ifr"],
+  ["TRANSPONDER", "VFR CODE SET", ["transponder_code", "eq", "$squawk"], "vfr"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["BRAKES", "CHECKED", ["brake_left_pct", "min", 10]],
+  ["FLIGHT CONTROLS", "CHECKED"],
+  ["FLIGHT INSTRUMENTS", "CHECKED"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  # note: Up or the takeoff stage on a CJ4: not checked.
+  ["FLAPS", "SET"],
+  ["TRIMS", "SET FOR TAKEOFF"],
+  ["SPEED BRAKES", "RETRACTED"],
+  ["TAKEOFF SPEEDS", "SET"],
+  # note: UNVERIFIED: on for every takeoff on the CJ4 and most jets; the type's AFM says.
+  ["PROBE HEAT", "ON", ["pitot_heat", "eq", true]],
+  ["CLEARANCE", "CONFIRMED", [], "ifr"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+  ["TRANSPONDER", "VFR CODE SET", ["transponder_code", "eq", "$squawk"], "vfr"],
+  # note: Set on the altimeter bug; nothing reads the bug.
+  ["CIRCUIT HEIGHT", "SET", [], "vfr"],
+  # note: UNVERIFIED: TRANSPONDER STATE is defined by this program and not yet measured on a running 2024; without an answer nothing is checked.
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
+  # note: FAA Airplane Flying Handbook: lights on in the terminal area ('operation lights on').
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["YAW DAMPER", "ON", ["yaw_damper_on", "eq", true]],
+  ["PRESSURISATION", "CHECKED", ["cabin_altitude_goal_ft", "min", 100]],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["ALTIMETERS", "STANDARD"],
+  ["FUEL", "CHECKED"],
+  ["PRESSURISATION", "CHECKED", ["cabin_altitude_goal_ft", "min", 100]],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["PRESSURISATION", "SET", ["cabin_altitude_goal_ft", "max", 14000]],
+  ["LANDING DATA", "SET"],
+  # note: Against the frequency the controller gave; with none given, nothing is checked.
+  ["NEXT FREQUENCY", "SET", ["com1_standby", "eq", "$frequency"], "vfr"],
+  ["APPROACH BRIEFING", "COMPLETE", [], "ifr"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  # note: Against the QNH the controller gave, else the field's.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Not checked: DECISION HEIGHT is the model's design figure on most aeroplanes, not the bug the pilot sets.
+  ["MINIMUMS", "SET", ["minimums_ft", "min", 1], "ifr"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+  ["APPROACH BRIEFING", "COMPLETE", [], "ifr"],
+  # note: Set on the altimeter bug; nothing reads the bug.
+  ["CIRCUIT HEIGHT", "SET", [], "vfr"],
+  ["CIRCUIT JOINING", "BRIEFED", [], "vfr"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["LANDING GEAR", "DOWN, THREE GREEN", ["gear_down", "eq", true]],
+  ["FLAPS", "AS REQUIRED"],
+  ["SPEED BRAKES", "RETRACTED"],
+  # note: FAA Airplane Flying Handbook: lights on in the terminal area ('operation lights on').
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+  ["AUTOPILOT", "OFF", ["autopilot", "eq", false], "vfr"],
+  ["AUTOPILOT", "AS REQUIRED", [], "ifr"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  # note: Off on the ground so as not to dazzle (AIM 4-3-23).
+  ["STROBES", "OFF", ["strobe_light", "eq", false]],
+  ["SPEED BRAKES", "RETRACTED"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
+  ["ENGINE COOL-DOWN", "COMPLETE"],
+  ["ENGINES / THRUST LEVERS", "CUT-OFF", ["engines_running", "eq", false]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
+]
+
+[[list]]
+id = "emergency_engine"
+name = "Engine failure"
+phase = "emergency_engine"
+items = [
+  ["AIRCRAFT CONTROL", "MAINTAIN"],
+  ["AFFECTED ENGINE", "IDENTIFY AND VERIFY"],
+  ["FAILED ENGINE THRUST LEVER", "IDLE"],
+  ["DRIFT-DOWN SPEED", "ESTABLISH"],
+  ["LAND", "AT THE NEAREST SUITABLE AIRPORT"],
+]
+
+[[list]]
+id = "emergency_engine_out"
+name = "Engine failure"
+phase = "emergency_engine_out"
+items = [
+  ["AIRCRAFT CONTROL", "MAINTAIN"],
+  ["AFFECTED ENGINE", "IDENTIFY AND VERIFY"],
+  ["FAILED ENGINE THRUST LEVER", "IDLE"],
+  ["DRIFT-DOWN SPEED", "ESTABLISH"],
+  ["LAND", "AT THE NEAREST SUITABLE AIRPORT"],
+]
+
+[[list]]
+id = "emergency_fire"
+name = "Engine fire"
+phase = "emergency_fire"
+items = [
+  ["AFFECTED THRUST LEVER", "IDLE, THEN CUT OFF"],
+  ["AFFECTED ENGINE FUEL", "CUT OFF"],
+  ["FIRE EXTINGUISHING", "DISCHARGE AS REQUIRED"],
+  ["LAND", "AS SOON AS POSSIBLE"],
+]
+
+[[list]]
+id = "emergency_electrical"
+name = "Electrical failure"
+phase = "emergency_electrical"
+items = [
+  ["ELECTRICAL LOAD", "REDUCE"],
+  ["ALTERNATORS AND GENERATORS", "CHECK, RESET AS REQUIRED"],
+  ["NONESSENTIAL EQUIPMENT", "OFF"],
+  ["LAND", "AS SOON AS PRACTICABLE"],
+]
+
+[[list]]
+id = "emergency_fuel"
+name = "Fuel emergency"
+phase = "emergency_fuel"
+items = [
+  ["FUEL PUMPS", "ON"],
+  ["FUEL BALANCE", "CROSSFEED AS REQUIRED"],
+  ["POWER", "REDUCE FOR ENDURANCE"],
+  ["LAND", "AS SOON AS POSSIBLE"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ENGINE START OR IGNITION", "START"],
+  ["N2", "MOTORING"],
+  ["FUEL LEVER", "ON AT THE PUBLISHED N2"],
+  ["ENGINE", "RUNNING", ["engines_running", "eq", true]],
+  ["STARTER", "DISENGAGED", ["starter_active", "eq", false]],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["TAKEOFF POWER", "SET"],
+  ["ENGINE INSTRUMENTS", "NORMAL"],
+  ["AIRSPEED", "ALIVE", ["indicated_airspeed_kt", "min", 40]],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLARE", "AT THE CORRECT HEIGHT"],
+  ["TOUCHDOWN", "ON THE RUNWAY"],
+  ["BRAKES AND REVERSE", "AS REQUIRED"],
+]

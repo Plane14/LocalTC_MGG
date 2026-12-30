@@ -3,6 +3,8 @@
 name = "Aerolite 103"
 source = "Aerolite 103 Part 103 Pilot Operating Guide"
 match = ["a103", "aerolite 103", "aerolite-103"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

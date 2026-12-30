@@ -2,7 +2,11 @@
 [set]
 name = "Fenix A321"
 source = "flightchecklist.app/msfs/fenix-a321"
-match = ["a321", "fenix", "fenix a321", "fenix-a321"]
+match = ["a321", "fenix a321", "fenix-a321"]
+meridian = true
+simulator = "msfs"
+vendors = ["fenix"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

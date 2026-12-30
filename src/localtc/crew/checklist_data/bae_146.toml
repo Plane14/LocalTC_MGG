@@ -3,6 +3,8 @@
 name = "Bae 146"
 source = "flightchecklist.app/msfs/bae-146"
 match = ["bae 146", "bae-146", "146 100", "146-100", "146 200", "146-200", "146 300", "146-300", "b461", "b462", "b463"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

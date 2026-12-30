@@ -3,6 +3,7 @@
 name = "Ec135 T1"
 source = "flightchecklist.app/msfs/ec135-t1"
 match = ["ec135", "ec135 t1", "ec135-t1", "h135", "ec35"]
+meridian = true
 
 [[list]]
 id = "preflight"

@@ -1,0 +1,286 @@
+# The class flows for an airliner, the items in English as every airline's checklist is.
+[set]
+name = "Airliner"
+source = "Airbus A320 FCOM normal checklist (PRO-NOR-SOP) and Boeing 737NG FCOM normal checklist: the items both have, worded as they are, the Airbus wording where they differ. The VFR items are this program's: an airline checklist has none."
+match = []
+meridian = true
+class = "airliner"
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["DOCUMENTS, WEATHER AND NOTAMS", "CHECKED"],
+  ["LOADSHEET, PERFORMANCE AND FUEL", "CHECKED"],
+  ["EXTERIOR WALK-AROUND", "COMPLETE"],
+  ["FLIGHT DECK SAFETY INSPECTION", "COMPLETE"],
+  ["DOORS AND SLIDES", "ARMED AS REQUIRED"],
+  ["PASSENGER BRIEF", "COMPLETE"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["COCKPIT PREPARATION", "COMPLETED"],
+  ["GEAR PINS AND COVERS", "REMOVED"],
+  # note: Not checked: many airliners do not drive the simulator's seatbelt variable.
+  ["SIGNS", "ON"],
+  ["ADIRS", "NAV"],
+  ["FUEL QUANTITY", "CHECKED"],
+  ["TAKEOFF DATA", "SET"],
+  # note: Against the QNH the controller gave, else the field's.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["CLEARANCE", "RECEIVED AND SET", [], "ifr"],
+  ["WINDOWS AND DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  # note: Anti-collision lights on before the engines start: 14 CFR 91.209(b), the FAA Airplane Flying Handbook ch. 2.
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ANTI-ICE", "AS REQUIRED"],
+  ["ECAM STATUS", "CHECKED"],
+  ["PITCH TRIM", "SET"],
+  ["RUDDER TRIM", "ZERO"],
+  ["TRANSPONDER CODE", "SET", ["transponder_code", "eq", "$squawk"], "ifr"],
+  ["TRANSPONDER", "VFR CODE SET", ["transponder_code", "eq", "$squawk"], "vfr"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["FLIGHT CONTROLS", "CHECKED"],
+  # note: 0 is RTO (Boeing), 1 is off, 2-5 are landing levels/MAX in both MSFS and X-Plane.
+  ["AUTOBRAKE", "SET", ["autobrake_pos", "ne", 1]],
+  # note: The 737's before-taxi item; on the A320 the probes heat themselves. UNVERIFIED per type.
+  ["PROBE HEAT", "ON", ["pitot_heat", "eq", true]],
+  ["GROUND EQUIPMENT", "CLEAR"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["FLIGHT INSTRUMENTS", "CHECKED"],
+  ["BRIEFING", "CONFIRMED"],
+  # note: Any takeoff stage; the figure is the pilot's.
+  ["FLAPS", "SET"],
+  ["TAKEOFF SPEEDS", "SET"],
+  ["CABIN", "READY"],
+  ["CLEARANCE", "CONFIRMED", [], "ifr"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+  ["TRANSPONDER", "VFR CODE SET", ["transponder_code", "eq", "$squawk"], "vfr"],
+  # note: Set on the altimeter bug; nothing reads the bug.
+  ["CIRCUIT HEIGHT", "SET", [], "vfr"],
+  # note: UNVERIFIED: TRANSPONDER STATE, as for the other classes.
+  ["TCAS", "TA RA", ["transponder_state", "eq", 4]],
+  ["PACKS", "AS REQUIRED"],
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
+  # note: FAA Airplane Flying Handbook: lights on in the terminal area ('operation lights on').
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["PACKS", "ON", ["pack_left_on", "eq", true]],
+  # note: Standard above the transition altitude: not checked.
+  ["BARO REFERENCE", "SET"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["ALTIMETERS", "STANDARD"],
+  ["FUEL", "CHECKED"],
+  # note: UNVERIFIED: neither FCOM has a cruise checklist; these are the cruise flow's checks.
+  ["PRESSURISATION", "CHECKED", ["cabin_altitude_goal_ft", "min", 100]],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["PRESSURISATION", "LANDING ALTITUDE SET", ["cabin_altitude_goal_ft", "max", 14000]],
+  ["AUTOBRAKE", "SET", ["autobrake_pos", "min", 2]],
+  ["LANDING DATA", "SET"],
+  # note: Against the frequency the controller gave; with none given, nothing is checked.
+  ["NEXT FREQUENCY", "SET", ["com1_standby", "eq", "$frequency"], "vfr"],
+  ["APPROACH BRIEFING", "COMPLETE", [], "ifr"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["BRIEFING", "CONFIRMED"],
+  ["ECAM STATUS", "CHECKED"],
+  ["SEAT BELTS", "ON"],
+  # note: Against the QNH the controller gave, else the field's.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Not checked: DECISION HEIGHT is the model's design figure on most aeroplanes, not the bug the pilot sets.
+  ["MINIMUMS", "SET", ["minimums_ft", "min", 1], "ifr"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+  ["APPROACH BRIEFING", "COMPLETE", [], "ifr"],
+  # note: Set on the altimeter bug; nothing reads the bug.
+  ["CIRCUIT HEIGHT", "SET", [], "vfr"],
+  ["CIRCUIT JOINING", "BRIEFED", [], "vfr"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["CABIN", "READY"],
+  ["SPEEDBRAKE", "ARMED", ["spoilers_armed", "eq", true]],
+  ["LANDING GEAR", "DOWN, THREE GREEN", ["gear_down", "eq", true]],
+  ["FLAPS", "SET"],
+  # note: FAA Airplane Flying Handbook: lights on in the terminal area ('operation lights on').
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+  ["AUTOPILOT", "OFF", ["autopilot", "eq", false], "vfr"],
+  ["AUTOPILOT", "AS REQUIRED", [], "ifr"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["SPOILERS", "DISARMED", ["spoilers_armed", "eq", false]],
+  ["APU", "STARTED", ["apu_pct", "min", 80]],
+  ["RADAR", "OFF"],
+  # note: Off on the ground so as not to dazzle (AIM 4-3-23).
+  ["STROBES", "OFF", ["strobe_light", "eq", false]],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: Only where the aircraft uses bleed-air pneumatics; no-bleed electric aircraft leave it off.
+  ["APU BLEED", "ON"],
+  ["ENGINE COOL-DOWN", "COMPLETE"],
+  ["ENGINES", "OFF", ["engines_running", "eq", false]],
+  ["SEAT BELTS", "OFF"],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
+  # note: After the type's APU cooling time where one is published.
+  ["APU", "OFF", ["apu_on", "eq", false]],
+  # note: Unchecked: no generic simulator variable exposes the IRS mode selectors.
+  ["ADIRS", "OFF"],
+  # note: Unchecked on types without a simulator-accessible switch.
+  ["EMERGENCY EXIT LIGHTS", "OFF"],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
+]
+
+[[list]]
+id = "emergency_engine"
+name = "Engine failure"
+phase = "emergency_engine"
+items = [
+  ["AIRCRAFT CONTROL", "MAINTAIN"],
+  ["AFFECTED ENGINE", "IDENTIFY AND VERIFY"],
+  ["FAILED ENGINE THRUST LEVER", "IDLE"],
+  ["DRIFT-DOWN SPEED", "ESTABLISH"],
+  ["LAND", "AT THE NEAREST SUITABLE AIRPORT"],
+]
+
+[[list]]
+id = "emergency_engine_out"
+name = "Engine failure"
+phase = "emergency_engine_out"
+items = [
+  ["AIRCRAFT CONTROL", "MAINTAIN"],
+  ["AFFECTED ENGINE", "IDENTIFY AND VERIFY"],
+  ["FAILED ENGINE THRUST LEVER", "IDLE"],
+  ["DRIFT-DOWN SPEED", "ESTABLISH"],
+  ["LAND", "AT THE NEAREST SUITABLE AIRPORT"],
+]
+
+[[list]]
+id = "emergency_fire"
+name = "Engine fire"
+phase = "emergency_fire"
+items = [
+  ["AFFECTED THRUST LEVER", "IDLE, THEN CUT OFF"],
+  ["AFFECTED ENGINE FUEL", "CUT OFF"],
+  ["FIRE EXTINGUISHING", "DISCHARGE AS REQUIRED"],
+  ["LAND", "AS SOON AS POSSIBLE"],
+]
+
+[[list]]
+id = "emergency_electrical"
+name = "Electrical failure"
+phase = "emergency_electrical"
+items = [
+  ["ELECTRICAL LOAD", "REDUCE"],
+  ["ALTERNATORS AND GENERATORS", "CHECK, RESET AS REQUIRED"],
+  ["NONESSENTIAL EQUIPMENT", "OFF"],
+  ["LAND", "AS SOON AS PRACTICABLE"],
+]
+
+[[list]]
+id = "emergency_fuel"
+name = "Fuel emergency"
+phase = "emergency_fuel"
+items = [
+  ["FUEL PUMPS", "ON"],
+  ["FUEL BALANCE", "CROSSFEED AS REQUIRED"],
+  ["POWER", "REDUCE FOR ENDURANCE"],
+  ["LAND", "AS SOON AS POSSIBLE"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ENGINE START OR IGNITION", "START"],
+  ["N2", "MOTORING"],
+  ["FUEL LEVER", "ON AT THE PUBLISHED N2"],
+  ["ENGINE", "RUNNING", ["engines_running", "eq", true]],
+  ["STARTER", "DISENGAGED", ["starter_active", "eq", false]],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["TAKEOFF POWER", "SET"],
+  ["ENGINE INSTRUMENTS", "NORMAL"],
+  ["AIRSPEED", "ALIVE", ["indicated_airspeed_kt", "min", 40]],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLARE", "AT THE CORRECT HEIGHT"],
+  ["TOUCHDOWN", "ON THE RUNWAY"],
+  ["BRAKES AND REVERSE", "AS REQUIRED"],
+]

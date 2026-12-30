@@ -3,6 +3,8 @@
 name = "Cessna 172"
 source = "flightchecklist.app/xplane12/cessna-172-xp"
 match = ["cessna 172", "cessna-172", "172s", "skyhawk", "c172"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

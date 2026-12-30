@@ -3,6 +3,7 @@
 name = "Boeing 747 8I"
 source = "flightchecklist.app/msfs/boeing-747-8i"
 match = ["747", "boeing 747 8i", "boeing-747 8i", "boeing 747-8i", "boeing-747-8i"]
+meridian = true
 
 [[list]]
 id = "preflight"

@@ -3,6 +3,8 @@
 name = "Alia 250"
 source = "X-Plane 12 ALIA-250 operating guide"
 match = ["alia", "a250", "alia 250", "alia-250", "beta alia", "beta-alia"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

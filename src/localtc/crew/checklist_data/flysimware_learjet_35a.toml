@@ -3,6 +3,8 @@
 name = "Learjet 35A"
 source = "flightchecklist.app/msfs/flysimware-learjet-35a"
 match = ["learjet 35", "learjet-35", "learjet 35a", "learjet-35a", "lj35"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

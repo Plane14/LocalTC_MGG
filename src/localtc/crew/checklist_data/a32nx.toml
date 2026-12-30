@@ -2,7 +2,10 @@
 [set]
 name = "A32Nx"
 source = "flightchecklist.app/msfs/a32nx"
-match = ["a32nx", "flybywire"]
+match = ["a32nx"]
+meridian = true
+vendors = ["flybywire"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

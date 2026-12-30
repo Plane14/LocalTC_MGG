@@ -2,7 +2,11 @@
 [set]
 name = "Blacksquare Tbm 850"
 source = "flightchecklist.app/msfs/blacksquare-tbm-850"
-match = ["850", "black", "blacksquare", "blacksquare tbm 850", "blacksquare-tbm 850", "blacksquare tbm-850", "blacksquare-tbm-850", "daher", "square", "tbm", "tbm 850", "tbm-850"]
+match = ["850", "blacksquare", "blacksquare tbm 850", "blacksquare-tbm 850", "blacksquare tbm-850", "blacksquare-tbm-850", "tbm", "tbm 850", "tbm-850"]
+meridian = true
+simulator = "msfs"
+vendors = ["blacksquare"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

@@ -2,7 +2,10 @@
 [set]
 name = "Avro Rj85"
 source = "flightchecklist.app/msfs/avro-rj85"
-match = ["avro rj85", "avro-rj85", "flight", "just", "rj85"]
+match = ["avro rj85", "avro-rj85", "rj85"]
+meridian = true
+vendors = ["justflight"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

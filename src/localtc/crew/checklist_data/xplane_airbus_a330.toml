@@ -3,6 +3,8 @@
 name = "Airbus A330"
 source = "flightchecklist.app/xplane12/a330-300-xp"
 match = ["a330 300", "a330-300", "airbus a330", "airbus-a330", "a330 343", "a330-343"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

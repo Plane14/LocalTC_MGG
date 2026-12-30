@@ -3,6 +3,7 @@
 name = "Dhc 6 Twin Otter"
 source = "flightchecklist.app/msfs/dhc-6-twin-otter"
 match = ["dhc", "dhc 6 twin otter", "dhc-6 twin otter", "dhc 6-twin otter", "dhc-6-twin otter", "dhc 6 twin-otter", "dhc-6 twin-otter", "dhc 6-twin-otter", "dhc-6-twin-otter", "otter", "twin"]
+meridian = true
 
 [[list]]
 id = "preflight"

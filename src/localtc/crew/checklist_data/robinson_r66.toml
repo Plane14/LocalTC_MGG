@@ -3,6 +3,8 @@
 name = "Robinson R66"
 source = "Robinson R66 Pilot Operating Handbook operating flows"
 match = ["r66", "robinson r66", "robinson-r66", "r66 beta", "r66-beta"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "before_start"

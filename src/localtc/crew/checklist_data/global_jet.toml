@@ -3,6 +3,8 @@
 name = "Global 6000"
 source = "flightchecklist.app/msfs/inibuilds-global-jet-msfs-2024"
 match = ["global 6000", "global-6000", "global jet", "global-jet", "global 7500", "global-7500", "global 8000", "global-8000", "global express", "global-express", "gl7t", "glex"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

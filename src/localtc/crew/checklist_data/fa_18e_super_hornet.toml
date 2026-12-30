@@ -2,7 +2,8 @@
 [set]
 name = "Fa 18E Super Hornet"
 source = "flightchecklist.app/msfs/fa-18e-super-hornet"
-match = ["18e", "fa 18e super hornet", "fa-18e super hornet", "fa 18e-super hornet", "fa-18e-super hornet", "fa 18e super-hornet", "fa-18e super-hornet", "fa 18e-super-hornet", "fa-18e-super-hornet", "hornet", "super"]
+match = ["18e", "fa 18e super hornet", "fa-18e super hornet", "fa 18e-super hornet", "fa-18e-super hornet", "fa 18e super-hornet", "fa-18e super-hornet", "fa 18e-super-hornet", "fa-18e-super-hornet", "hornet"]
+meridian = true
 
 [[list]]
 id = "preflight"

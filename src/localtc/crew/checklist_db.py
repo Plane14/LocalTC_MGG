@@ -19,7 +19,7 @@ import logging
 import re
 import tomllib
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -58,6 +58,7 @@ class Line:
     action: tuple[str, int] | None = None
     note: bool = False  # a line to read, nothing to answer
     rules: str | None = None  # a converted card's "ifr"/"vfr": the item applies to that flight only
+    blind: tuple | None = None  # checks an add-on does not publish: move their controls, never hold on their evidence
 
 
 @dataclass(frozen=True)
@@ -75,6 +76,12 @@ class ChecklistSet:
     origin: str  # "aircraft" (its own package) or "manufacturer" (LocalTC's copy of the type's normal checklist)
     checklists: tuple[Checklist, ...]
     match: tuple[str, ...] = ()
+    class_name: str = ""  # a class card set ("piston_single"); "": a type's own overlay or the aircraft package's
+    no_check: tuple[str, ...] = ()  # variables a matched add-on does not publish: their checks come off its book
+    simulator: str = ""
+    vendors: tuple[str, ...] = ()
+    require_vendor: bool = False
+    meridian: bool = False  # converted from Meridian's checklist files: a type overlay; false: a standalone family book
 
     def get(self, key: str) -> Checklist | None:
         """By its id, its name or its phase ("before takeoff", "line_up")."""
@@ -260,8 +267,131 @@ def bundled(folder: Path = BUNDLED) -> list[ChecklistSet]:
         s = data.get("set", {})
         lists = tuple(Checklist(c["id"], c["name"], c["phase"],
                                 tuple(_line(item) for item in c["items"])) for c in data.get("list", []))
-        out.append(ChecklistSet(s["name"], s["source"], "manufacturer", lists, tuple(s.get("match", ()))))
+        out.append(ChecklistSet(s["name"], s["source"], "manufacturer", lists, tuple(s.get("match", ())),
+                                str(s.get("class", "")), tuple(s.get("no_check", ())),
+                                str(s.get("simulator", "")), tuple(s.get("vendors", ())),
+                                bool(s.get("require_vendor", False)), bool(s.get("meridian", False))))
     return out
+
+
+def _condition_entries(cond: tuple | None) -> tuple[tuple, ...]:
+    if cond is None:
+        return ()
+    if cond and not isinstance(cond[0], str):
+        return tuple(tuple(c) for c in cond)
+    return (tuple(cond),)
+
+
+def _base_condition_var(var: str) -> str:
+    match = re.match(r"^eng\d{1,2}_(.+)$", var)
+    return match.group(1) if match else var
+
+
+def _without_unchecked(cond: tuple | None, variables: frozenset[str]) -> tuple | None:
+    """A condition with the add-on-unpublished variables taken out; None where nothing checkable remains."""
+    entries = _condition_entries(cond)
+    remaining = tuple(c for c in entries if _base_condition_var(str(c[0])) not in variables)
+    if len(remaining) == len(entries):
+        return cond
+    if not remaining:
+        return None
+    if cond and not isinstance(cond[0], str):
+        return remaining
+    return remaining[0]
+
+
+def _uncheck_book(book: ChecklistSet, variables: frozenset[str]) -> ChecklistSet:
+    if not variables:
+        return book
+    cards = []
+    for card in book.checklists:
+        lines = []
+        for line in card.lines:
+            removed = tuple(c for c in _condition_entries(line.condition)
+                            if _base_condition_var(str(c[0])) in variables)
+            existing = line.blind
+            if existing and isinstance(existing[0], str):
+                existing = (existing,)
+            blind = tuple(existing or ()) + removed if removed else line.blind
+            lines.append(replace(line, condition=_without_unchecked(line.condition, variables), blind=blind or None))
+        cards.append(replace(card, lines=tuple(lines)))
+    return replace(book, checklists=tuple(cards), no_check=variables)
+
+
+def merged_class_book(class_book: ChecklistSet, type_books: list[ChecklistSet]) -> ChecklistSet:
+    """A stack of type overlays over its class's cards.
+
+    As in Meridian's checklist files, a type file replaces each checklist it names whole and leaves the class's
+    other cards in place. Several add-on files may match one aircraft: the more specific later file wins its cards,
+    while every file's ``no_check`` applies to the shipped result because those variables are simply unpublished.
+    """
+    cards = list(class_book.checklists)
+    by_id = {card.id: i for i, card in enumerate(cards)}
+    unchecked: set[str] = set(class_book.no_check)
+    sources = [class_book.source]
+    for type_book in type_books:
+        unchecked.update(type_book.no_check)
+        sources.append(type_book.source)
+        for card in type_book.checklists:
+            if card.id in by_id:
+                cards[by_id[card.id]] = card
+            else:
+                by_id[card.id] = len(cards)
+                cards.append(card)
+    named = next((book for book in reversed(type_books) if book.checklists), type_books[-1])
+    merged = ChecklistSet(named.name, "; ".join(dict.fromkeys(sources)), named.origin, tuple(cards), named.match,
+                          class_book.class_name)
+    return _uncheck_book(merged, frozenset(unchecked))
+
+
+def _compact(text: str) -> str:
+    return "".join(ch for ch in (text or "").lower() if ch.isalnum())
+
+
+_KNOWN_VENDOR_KEYS = frozenset({
+    "blacksquare", "flightfx", "pmdg", "fenix", "flybywire", "ifly", "a2a", "fsreborn", "inibuilds",
+    "toliss", "aerosoft", "nemeth", "taog", "justflight", "flightsimstudio", "carenado", "synaptic",
+    "devinci", "leonardo", "zibo",
+})
+
+
+def _simulator_matches(declared: str, simulator: str) -> bool:
+    if not declared or not simulator:
+        return True
+    said = _compact(declared)
+    running = _compact(simulator)
+    if running.startswith("simconnect"):
+        running = "msfs"
+    if running.startswith(("xp", "xplane")):
+        running = "xplane"
+    return (said.startswith(("msfs", "simconnect")) and running == "msfs") or         (said.startswith(("xp", "xplane")) and running == "xplane")
+
+
+def matching_type_books(typed: list[ChecklistSet], title: str, model: str, simulator: str = "") -> list[ChecklistSet]:
+    """The type files that match this aircraft, generic before specific."""
+    words = f"{title} {model}".upper()
+    compact_words = _compact(f"{title} {model}")
+    ranked = []
+    for book in typed:
+        if not _simulator_matches(book.simulator, simulator):
+            continue
+        vendor_keys = {_compact(v) for v in book.vendors}
+        keys = [_compact(m) for m in book.match]
+        bare_families = {key for key in keys if key and key[-1].isdigit()
+                         and any(other != key and other.startswith(key) for other in keys)}
+        code_key = _compact(model)
+        hits = [len(m) for m, key in zip(book.match, keys)
+                if m.upper() in words and key not in vendor_keys and key not in bare_families
+                and (len(key) >= 4 or key == code_key)]
+        if not hits:
+            continue
+        vendor_hit = any(_compact(v) in compact_words for v in book.vendors)
+        if book.vendors and book.require_vendor and not vendor_hit:
+            continue
+        poh = "poh" in book.name.lower()
+        ranked.append(((max(hits), len(hits), int(vendor_hit), int(poh), book.name), book))
+    ranked.sort(key=lambda pair: pair[0])
+    return [book for _score, book in ranked]
 
 
 # --- finding an aircraft's -------------------------------------------------------------------------------------------
@@ -303,8 +433,9 @@ class Library:
         log.info("Checklists: %d aircraft on this PC have their own", len(found))
         return found
 
-    def for_aircraft(self, title: str, model: str = "") -> ChecklistSet | None:
-        """The aircraft's own checklists if its package has them, else its family's normal checklist; None: none."""
+    def for_aircraft(self, title: str, model: str = "", *, engine_type: int | None = None,
+                     engines: int = 0, category: str = "", simulator: str = "") -> ChecklistSet | None:
+        """The aircraft's own checklists if its package has them, else its type overlay on its class's cards."""
         words = f"{title} {model}".upper()
         # The surest first; of a package's, its EFB's (FlyByWire's, Synaptic's: their conditions) before the sim's.
         rank = {"fbw": 0, "synaptic": 1, "msfs": 2}
@@ -324,11 +455,37 @@ class Library:
                 return got
         if self._bundled is None:
             self._bundled = bundled()
-        best = max(self._bundled, key=lambda s: max((len(m) for m in s.match if m.upper() in words), default=0),
-                   default=None)
-        if best is not None and any(m.upper() in words for m in best.match):
-            return best
-        return None
+        typed = [s for s in self._bundled if not s.class_name]
+        legacy = [s for s in typed if not s.meridian]
+        legacy_scored = []
+        for book in legacy:
+            hits = [len(m) for m in book.match
+                    if m.upper() in words and _compact(m) not in _KNOWN_VENDOR_KEYS]
+            if hits:
+                legacy_scored.append(((max(hits), len(hits), book.name), book))
+        legacy_best = max(legacy_scored, key=lambda pair: pair[0], default=(None, None))[1]
+
+        type_books = matching_type_books([s for s in typed if s.meridian], title, model, simulator)
+        if legacy_best is not None:
+            legacy_hits = [len(m) for m in legacy_best.match
+                           if m.upper() in words and _compact(m) not in _KNOWN_VENDOR_KEYS]
+            legacy_score = (max(legacy_hits), len(legacy_hits))
+            meridian_score = (0, 0)
+            if type_books:
+                hits = [len(m) for m in type_books[-1].match if m.upper() in words]
+                meridian_score = (max(hits), len(hits)) if hits else (0, 0)
+            if legacy_score > meridian_score:
+                return legacy_best
+        from localtc.crew.aircraft_class import classify
+
+        class_name = classify(model, engine_type=engine_type, engines=engines, category=category, title=title).name
+        class_book = next((s for s in self._bundled if s.class_name == class_name), None)
+        if class_book is not None and type_books:
+            return merged_class_book(class_book, type_books)
+        if type_books:
+            merged = type_books[-1]
+            return _uncheck_book(merged, frozenset(merged.no_check))
+        return class_book
 
 
 def _package_checklists(package: Path) -> list[tuple[tuple[str, ...], tuple[str, ...], Path, str]]:

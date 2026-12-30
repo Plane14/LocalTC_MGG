@@ -3,6 +3,7 @@
 name = "Bell 407"
 source = "flightchecklist.app/msfs/bell-407"
 match = ["407", "bell 407", "bell-407", "b407"]
+meridian = true
 
 [[list]]
 id = "preflight"

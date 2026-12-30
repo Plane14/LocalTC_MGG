@@ -2,7 +2,8 @@
 [set]
 name = "Boeing 737 Max"
 source = "flightchecklist.app/msfs/boeing-737-max"
-match = ["737", "asobo", "boeing 737 max", "boeing-737 max", "boeing 737-max", "boeing-737-max", "max"]
+match = ["737", "boeing 737 max", "boeing-737 max", "boeing 737-max", "boeing-737-max", "max"]
+meridian = true
 
 [[list]]
 id = "preflight"

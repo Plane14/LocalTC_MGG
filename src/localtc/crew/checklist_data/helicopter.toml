@@ -1,0 +1,302 @@
+# The class flows for a helicopter. A type that differs (a twin, a run-up, a specific start sequence) is a file of your own or one of types/: see README.md.
+[set]
+name = "Helicopter"
+source = "The rotary profiles of flightchecklist.app/msfs (Airbus H125 / CowanSim, Bell 407 / Nemeth Designs, Eurocopter EC135 T1 / Asobo, Bell UH-1H / Taog's Hangar), which follow each model's flight manual: the items all four have, worded as they are. Where a sim variable exists the item is checked; where it does not the answer is taken on trust."
+match = []
+meridian = true
+class = "helicopter"
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["DOCUMENTS, WEATHER AND NOTAMS", "CHECKED"],
+  ["WEIGHT, BALANCE AND HOVER PERFORMANCE", "CHECKED"],
+  ["ROTOR BLADES, TIE-DOWNS AND MAST", "FREE AND SECURE"],
+  ["TAIL ROTOR AND DRIVE SHAFT", "CHECKED"],
+  ["FLIGHT CONTROLS, COLLECTIVE AND PEDALS", "FREE AND CORRECT"],
+  ["FUEL, OIL AND TRANSMISSION", "CHECKED"],
+  ["LIGHTS, PITOT AND STATIC PORTS", "CHECKED"],
+  ["ROTOR BRAKE", "CHECKED"],
+  ["DOORS AND PASSENGER BRIEF", "COMPLETE"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  # note: Walk-around, fuel and oil levels, rotor blades: the model's exterior check.
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Every rotary profile has it; nothing reads it.
+  ["PERFORMANCE AND HEIGHT-VELOCITY DIAGRAM", "REVIEWED"],
+  ["RADIO FREQUENCIES", "SET"],
+  # note: Released before engine start on skid helicopters; unchecked on models without a rotor brake.
+  ["ROTOR BRAKE", "RELEASED", ["rotor_brake_active", "eq", false]],
+  ["BATTERY", "CONNECTED", ["battery_master", "eq", true]],
+  ["CIRCUIT BREAKERS", "IN"],
+  # note: Anti-collision lights on before engine start: 14 CFR 91.209(b).
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  # note: Ng, T4/MGT/TOT, oil pressure and temperature in their green arcs; on a twin, both engines.
+  ["ENGINE INSTRUMENTS", "WITHIN LIMITS"],
+  # note: Piston helicopters: engage the clutch smoothly as the rotor spools up; turbines have no clutch.
+  ["ROTOR CLUTCH", "ENGAGED AS REQUIRED"],
+  # note: UNVERIFIED: ROTOR RPM PCT is percent of rated RPM; 90 with tolerance 5 stands in for 'in the green'. A model that does not publish it is unchecked.
+  ["MAIN ROTOR", "AT FLIGHT RPM", ["rotor_rpm_pct", "min", 90, 5]],
+  # note: Governor switch on for piston helicopters; the turbine governor/FADEC holds Nr automatically.
+  ["GOVERNOR", "ON, 100 PERCENT", ["rotor_governor_on", "eq", true]],
+  ["CAUTION AND WARNING PANEL", "CLEAR"],
+  # note: Cyclic, collective and pedals move the right way; friction clamps as the model has them.
+  ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  # note: Volts and amps in limits; generator on where the model has one.
+  ["ELECTRICAL SYSTEM", "CHECKED"],
+  ["AVIONICS MASTER", "ON", ["avionics_master", "eq", true]],
+  ["RADIOS", "SET"],
+  # note: Against the QNH the controller gave, else the field's.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["TRANSPONDER CODE", "SET", ["transponder_code", "eq", "$squawk"], "ifr"],
+  ["TRANSPONDER", "VFR CODE SET", ["transponder_code", "eq", "$squawk"], "vfr"],
+]
+
+[[list]]
+id = "taxi"
+name = "Hover taxi"
+phase = "taxi"
+items = [
+  # note: Cyclic and pedals checked in the hover; the UH-1H profile's hover/taxi check. A wheeled model taxis on its wheels instead, and this is simply 'taxi'.
+  ["HOVER CHECK", "COMPLETE"],
+  ["FLIGHT INSTRUMENTS", "CHECKED"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["DOORS AND WINDOWS", "CLOSED AND LATCHED", ["exits_open_pct", "max", 5]],
+  ["SEATS AND BELTS", "SECURE"],
+  # note: Collective and cyclic friction as the model has it; pedals centred.
+  ["FLIGHT CONTROLS AND FRICTION", "FREE AND SET"],
+  ["ENGINE AND TRANSMISSION INSTRUMENTS", "WITHIN LIMITS"],
+  # note: As required for conditions; a verified check would object when heat is correctly off in warm air.
+  ["ANTI-ICE AND PITOT HEAT", "AS REQUIRED"],
+  ["FUEL QUANTITY", "CHECKED"],
+  ["RADIOS AND NAVIGATION", "SET AND TESTED"],
+  ["WARNING AND CAUTION LIGHTS", "CLEAR"],
+  ["CLEARANCE", "CONFIRMED", [], "ifr"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+  ["TRANSPONDER", "VFR CODE SET", ["transponder_code", "eq", "$squawk"], "vfr"],
+  # note: Lights on in the terminal area, as for the fixed-wing classes.
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  # note: Out of ground effect at the profile's transition speed (~40 kt on the light singles), then to Vy.
+  ["TRANSITION", "COMPLETE"],
+  # note: Max takeoff for five minutes or max continuous, as the model's profile says.
+  ["CLIMB POWER", "SET"],
+  ["CLIMB SPEED", "CHECKED"],
+  ["ENGINE LIMITS", "MONITORED"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["POWER", "MAX CONTINUOUS"],
+  # note: VNE falls with altitude and temperature; the placard's figure, not a number the program knows.
+  ["AIRSPEED", "WITHIN VNE"],
+  ["MAIN ROTOR SPEED", "MONITORED", ["rotor_rpm_pct", "min", 90]],
+  ["FUEL", "CHECKED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["POWER", "AS REQUIRED"],
+  # note: Against the QNH the controller gave, else the field's.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Against the frequency the controller gave; with none given, nothing is checked.
+  ["NEXT FREQUENCY", "SET", ["com1_standby", "eq", "$frequency"], "vfr"],
+  ["APPROACH BRIEFING", "COMPLETE", [], "ifr"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  # note: Every rotary profile's first approach item; nothing reads the wind.
+  ["INTO WIND", "ESTABLISHED"],
+  # note: ~65 kt on the light singles; the type's figure otherwise.
+  ["AIRSPEED", "AT APPROACH SPEED, LOW SINK RATE"],
+  ["ENGINE LIMITS", "MONITORED"],
+  # note: Against the QNH the controller gave, else the field's.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Not checked: the bug is the model's design figure on most rotorcraft.
+  ["MINIMUMS", "SET", ["minimums_ft", "min", 1], "ifr"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["AIRSPEED", "AT APPROACH SPEED"],
+  ["INTO WIND", "ESTABLISHED"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+  ["SEATS AND BELTS", "SECURE"],
+  ["APPROACH LIGHTS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  # note: UNVERIFIED: collective_position is per cent depressed; 'full down' reads near zero on models that publish it. Reduced very gradually from the hover and cancelled only after touchdown, as every rotary profile has it.
+  ["COLLECTIVE", "FULL DOWN AFTER TOUCHDOWN", ["collective_position", "max", 10, 5]],
+  # note: Neutral for the shutdown, as the profiles have it.
+  ["CYCLIC", "CENTRED"],
+  ["STROBES", "OFF", ["strobe_light", "eq", false]],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["UNNECESSARY SYSTEMS", "OFF"],
+  # note: Two minutes at idle on the 407's profile, thirty seconds before the start selector on the H125's; the model's figure.
+  ["IDLE COOL-DOWN", "COMPLETE"],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
+  ["ENGINE", "OFF", ["engines_running", "eq", false]],
+  # note: UNVERIFIED: applied below ~40% NR on the 407, below ~140-170 rpm on the H125; models without one are unchecked.
+  ["ROTOR BRAKE", "APPLIED AT LOW ROTOR SPEED", ["rotor_brake_active", "eq", true]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
+  ["TIE-DOWNS OR ROTOR BLADES TIED", "AS REQUIRED"],
+]
+
+[[list]]
+id = "emergency_engine"
+name = "Engine failure and autorotation"
+phase = "emergency_engine"
+items = [
+  ["AUTOROTATION", "ESTABLISH: COLLECTIVE AS REQUIRED, CYCLIC AFT, PEDALS"],
+  ["AIRSPEED", "65 KNOTS, OR THE POH AUTOROTATION SPEED"],
+  ["ROTOR RPM", "MAINTAIN WITHIN LIMITS"],
+  ["ENGINE AND THROTTLE", "CHECK; ATTEMPT RELIGHT AS REQUIRED"],
+  ["LANDING AREA", "SELECT, MANOEUVRE INTO WIND"],
+  ["FLARE", "AT 40 TO 50 FEET; LEVEL AND CUSHION AT ABOUT 8 FEET"],
+  ["PASSENGERS", "BRIEF AND BRACE"],
+]
+
+[[list]]
+id = "emergency_engine_out"
+name = "Engine failure and autorotation"
+phase = "emergency_engine_out"
+items = [
+  ["AUTOROTATION", "ESTABLISH: COLLECTIVE AS REQUIRED, CYCLIC AFT, PEDALS"],
+  ["AIRSPEED", "65 KNOTS, OR THE POH AUTOROTATION SPEED"],
+  ["ROTOR RPM", "MAINTAIN WITHIN LIMITS"],
+  ["ENGINE AND THROTTLE", "CHECK; ATTEMPT RELIGHT AS REQUIRED"],
+  ["LANDING AREA", "SELECT, MANOEUVRE INTO WIND"],
+  ["FLARE", "AT 40 TO 50 FEET; LEVEL AND CUSHION AT ABOUT 8 FEET"],
+  ["PASSENGERS", "BRIEF AND BRACE"],
+]
+
+[[list]]
+id = "emergency_fire"
+name = "Engine fire"
+phase = "emergency_fire"
+items = [
+  ["AIRCRAFT CONTROL", "MAINTAIN; AUTOROTATE IF POWER IS LOST"],
+  ["THROTTLE", "IDLE, THEN OFF"],
+  ["FUEL VALVE", "OFF"],
+  ["FIRE EXTINGUISHER", "DISCHARGE AS REQUIRED"],
+  ["LAND", "IMMEDIATELY, INTO WIND"],
+  ["PASSENGERS", "BRIEF AND BRACE"],
+]
+
+[[list]]
+id = "emergency_electrical"
+name = "Electrical failure"
+phase = "emergency_electrical"
+items = [
+  ["ELECTRICAL LOAD", "REDUCE"],
+  ["ALTERNATORS AND GENERATORS", "CHECK, RESET AS REQUIRED"],
+  ["NONESSENTIAL EQUIPMENT", "OFF"],
+  ["LAND", "AS SOON AS PRACTICABLE"],
+]
+
+[[list]]
+id = "emergency_fuel"
+name = "Fuel emergency"
+phase = "emergency_fuel"
+items = [
+  ["FUEL QUANTITY", "CHECKED; LANDING SITE SELECTED"],
+  ["FUEL VALVE AND PUMPS", "ON, AS REQUIRED"],
+  ["POWER", "REDUCE FOR ENDURANCE"],
+  ["LAND", "AS SOON AS POSSIBLE"],
+  ["PASSENGERS", "BRIEF"],
+]
+
+[[list]]
+id = "confined_area"
+name = "Confined area"
+phase = "confined_area"
+items = [
+  ["LANDING SITE", "ASSESSED: SIZE, SURFACE, SLOPE, OBSTACLES, WIND"],
+  ["APPROACH AND ESCAPE PATH", "SELECTED, INTO WIND, ESCAPE ROUTE CLEAR"],
+  ["HOVER PERFORMANCE", "CHECKED, WITHIN LIMITS"],
+  ["TOUCHDOWN POINT", "IDENTIFIED, CLEAR OF OBSTACLES"],
+  ["ABORT OR GO-AROUND", "BRIEFED"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ENGINE START OR IGNITION", "START"],
+  ["ENGINE", "RUNNING", ["engines_running", "eq", true]],
+  ["STARTER", "DISENGAGED", ["starter_active", "eq", false]],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["TAKEOFF POWER", "SET"],
+  ["ENGINE INSTRUMENTS", "NORMAL"],
+  ["AIRSPEED", "ALIVE", ["indicated_airspeed_kt", "min", 40]],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLARE", "AT THE CORRECT HEIGHT"],
+  ["TOUCHDOWN", "ON THE RUNWAY"],
+  ["BRAKES AND REVERSE", "AS REQUIRED"],
+]

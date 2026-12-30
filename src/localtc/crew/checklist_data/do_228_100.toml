@@ -2,7 +2,10 @@
 [set]
 name = "Do 228 100"
 source = "flightchecklist.app/msfs/do-228-100"
-match = ["100", "228", "carenado", "do 228 100", "do-228 100", "do 228-100", "do-228-100", "dornier"]
+match = ["100", "228", "carenado", "do 228 100", "do-228 100", "do 228-100", "do-228-100"]
+meridian = true
+vendors = ["carenado"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

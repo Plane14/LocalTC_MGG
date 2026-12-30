@@ -3,6 +3,7 @@
 name = "Citation"
 source = "flightchecklist.app/msfs/citation-longitude"
 match = ["citation", "citation longitude", "citation-longitude", "longitude"]
+meridian = true
 
 [[list]]
 id = "preflight"

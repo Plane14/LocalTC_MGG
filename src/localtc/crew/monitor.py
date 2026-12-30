@@ -2173,6 +2173,23 @@ the card reached the line, so an authored copilot action waits for the engine it
                     pr.held, pr.procedure_hold, pr.asked_t = True, False, t
                     self._checklist_event(t, "held")
                     break
+                if line.blind and mode == "auto" and self.hands and self._may_move_card(pr):
+                    # An add-on can withhold the variable while still exposing the control. These checks were taken
+                    # off the card as evidence, but their movement remains physical: send it once, then the sent
+                    # fix itself is the only evidence the line can have.
+                    pairs = run.fix_pairs(line, self.c, values, phase=pr.checklist.phase,
+                                          once=pr.toggle_sent.get(pr.index, frozenset()))
+                    fixes = tuple(cmd for _v, cmd in pairs) if pairs is not None else ()
+                    if fixes:
+                        pr.toggle_sent.setdefault(pr.index, set()).update(
+                            k for v, cmd in pairs for k in (run.once_key(v, cmd, self.c),) if k is not None)
+                        cmds.extend(fixes)
+                        lines.append(run.done(line, values, "set"))
+                        pr.fix_spoken.add(pr.index)
+                        pr.fix_sent.add(pr.index)
+                        pr.held, pr.asked_t = True, t
+                        self._checklist_event(t, "held")
+                        break
                 if shown is not None and shown[1] is False and (mine or mode != "challenge"):
                     # (Challenge and response: the captain's item is asked all the same; the answer's checked.)
                     fixes = ()

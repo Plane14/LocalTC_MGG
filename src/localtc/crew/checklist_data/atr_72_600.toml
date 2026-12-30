@@ -3,6 +3,7 @@
 name = "Atr 72 600"
 source = "flightchecklist.app/msfs/atr-72-600"
 match = ["600", "atr", "atr 72 600", "atr-72 600", "atr 72-600", "atr-72-600"]
+meridian = true
 
 [[list]]
 id = "preflight"

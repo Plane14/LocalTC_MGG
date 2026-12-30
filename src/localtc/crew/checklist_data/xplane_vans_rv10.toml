@@ -3,6 +3,8 @@
 name = "Rv 10"
 source = "flightchecklist.app/xplane12/rv-10-xp"
 match = ["rv 10", "rv-10", "rv10", "van's rv", "van's-rv"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

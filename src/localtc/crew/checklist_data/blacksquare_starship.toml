@@ -1,8 +1,12 @@
 # Converted from StormATC data/flightchecklists/blacksquare-starship.json (Beechcraft Starship (Black Square)). Verification steps keep their challenge and note rather than a guessed simvar check. The source flattened every flight phase into one list; items from engine start onward are deliberately not kept in preflight, so the correct class phase cards own them.
 [set]
-name = "Black"
+name = "Blacksquare"
 source = "flightchecklist.app/msfs/blacksquare-starship"
-match = ["black", "blacksquare", "blacksquare starship", "blacksquare-starship", "square", "starship"]
+match = ["blacksquare", "blacksquare starship", "blacksquare-starship", "starship"]
+meridian = true
+simulator = "msfs"
+vendors = ["blacksquare"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

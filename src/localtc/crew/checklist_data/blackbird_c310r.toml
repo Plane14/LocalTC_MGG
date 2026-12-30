@@ -3,6 +3,8 @@
 name = "Cessna 310"
 source = "flightchecklist.app/msfs/blackbird-c310r"
 match = ["c310r", "310r", "cessna 310", "cessna-310", "c310"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

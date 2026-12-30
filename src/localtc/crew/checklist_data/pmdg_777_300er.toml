@@ -2,7 +2,11 @@
 [set]
 name = "Pmdg 777 300Er"
 source = "flightchecklist.app/msfs/pmdg-777-300er"
-match = ["300er", "777", "pmdg", "pmdg 777 300er", "pmdg-777 300er", "pmdg 777-300er", "pmdg-777-300er"]
+match = ["300er", "777", "pmdg 777 300er", "pmdg-777 300er", "pmdg 777-300er", "pmdg-777-300er"]
+meridian = true
+simulator = "msfs"
+vendors = ["pmdg"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

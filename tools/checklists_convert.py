@@ -11,6 +11,7 @@ check — appended to the item's conditions).
 Writes one .toml per JSON into src/localtc/crew/checklist_data/.
 """
 
+import hashlib
 import json
 import re
 import sys
@@ -54,10 +55,36 @@ PHASES = {
     "gear_alternate_extension": "gear_alternate_extension",
 }
 
+CLASS_FILES = {"piston_single", "piston_twin", "turboprop_single", "turboprop_twin", "business_jet", "airliner",
+               "helicopter", "powered_lift"}
+
 # A bare maker or half a type's name is a substring hit on every aircraft of that make ("airbus" on Airbus
 # Helicopters' H125, "beechcraft" on the Baron): no card beats the wrong card, so they never match.
-GENERIC = {"air", "airbus", "avro", "bae", "beechcraft", "bell", "boeing", "bombardier", "cessna", "cirrus",
-           "diamond", "embraer", "fokker", "king", "leonardo", "mcdonnell", "pilatus", "piper", "robinson"}
+GENERIC = {"a2a", "aerosoft", "air", "airbus", "asobo", "avro", "bae", "beechcraft", "bell", "black", "boeing",
+           "bombardier", "cessna", "cirrus", "diamond", "douglas", "embraer", "fenix", "flight", "flightsim",
+           "flybywire", "fokker", "fsreborn", "grumman", "ifly", "inibuilds", "jets", "just", "king", "leonardo",
+           "mcdonnell", "microsoft", "nemeth", "pilatus", "piper", "pmdg", "robinson", "square", "studio",
+           "taog", "toliss", "xplane", "super", "g1000", "nxi", "preflight", "daher", "avro", "piaggio", "honda",
+           "dornier", "eurocopter"}
+
+VENDORS = ("blacksquare", "flightfx", "pmdg", "fenix", "flybywire", "ifly", "a2a", "fsreborn", "inibuilds",
+           "toliss", "aerosoft", "nemeth", "taog", "justflight", "flightsimstudio", "carenado", "synaptic",
+           "devinci", "leonardo", "zibo")
+
+
+def compact(text: str) -> str:
+    return "".join(ch for ch in str(text or "").lower() if ch.isalnum())
+
+
+def vendors_of(path: Path, data: dict) -> list[str]:
+    keys = {compact(m) for m in data.get("match") or []}
+    stem = compact(path.stem)
+    out = {v for v in VENDORS if stem.startswith(v) or any(k == v or k.startswith(v) for k in keys)}
+    if {"just", "flight"} <= keys:
+        out.add("justflight")
+    if {"flightsim", "studio"} <= keys:
+        out.add("flightsimstudio")
+    return sorted(out)
 
 
 def matches(data: dict) -> list[str]:
@@ -144,7 +171,8 @@ def name_of(path: Path, data: dict) -> str:
 def convert(path: Path) -> str | None:
     data = json.loads(path.read_text(encoding="utf-8"))
     match = matches(data)
-    if not match:
+    class_name = path.stem if path.stem in CLASS_FILES else ""
+    if not match and not class_name:
         return None
     lists = []
     for key, cl in (data.get("checklists") or {}).items():
@@ -171,7 +199,7 @@ def convert(path: Path) -> str | None:
                           f"  # note: {' '.join(note.split())}" if note else ""))
         if items:
             lists.append((key, title, phase, items))
-    if not lists:
+    if not lists and not data.get("no_check"):
         return None
     head = [f"# {data.get('_comment') or 'Converted from MeridianATC ' + path.name}"]
     src = data.get("source") or ""
@@ -180,8 +208,19 @@ def convert(path: Path) -> str | None:
         f"name = {q(name_of(path, data))}",
         f"source = {q(src or ('MeridianATC ' + path.name))}",
         f"match = {json.dumps(match, ensure_ascii=False)}",
-        "",
+        "meridian = true",
     ]
+    if class_name:
+        lines.append(f"class = {q(class_name)}")
+    if data.get("no_check"):
+        lines.append(f"no_check = {json.dumps(data.get('no_check') or [], ensure_ascii=False)}")
+    if data.get("simulator"):
+        lines.append(f"simulator = {q(data.get('simulator'))}")
+    vendors = vendors_of(path, data)
+    if vendors:
+        lines.append(f"vendors = {json.dumps(vendors, ensure_ascii=False)}")
+        lines.append(f"require_vendor = {str(bool(data.get('require_vendor', True))).lower()}")
+    lines.append("")
     for key, title, phase, items in lists:
         lines += ["[[list]]", f"id = {q(key)}", f"name = {q(title.capitalize())}", f"phase = {q(phase)}",
                   "items = ["]
@@ -195,15 +234,20 @@ def convert(path: Path) -> str | None:
 
 def main() -> None:
     out = 0
-    for arg in sys.argv[1:]:
-        folder = Path(arg)
-        for path in sorted(folder.glob("*.json")):
-            text = convert(path)
-            if text is None:
-                print(f"  (skipped, no normal checklists: {path.name})")
-                continue
-            (OUT / (path.stem.replace("-", "_") + ".toml")).write_text(text, encoding="utf-8")
-            out += 1
+    paths = [path for arg in sys.argv[1:] for path in sorted(Path(arg).glob("*.json"))]
+    names = {}
+    for path in paths:
+        names.setdefault(path.stem.replace("-", "_"), []).append(path.stem)
+    for path in paths:
+        text = convert(path)
+        if text is None:
+            print(f"  (skipped, no normal checklists: {path.name})")
+            continue
+        stem = path.stem.replace("-", "_")
+        if len(set(names[stem])) > 1 and path.stem != stem:
+            stem += "_" + hashlib.sha1(path.stem.encode()).hexdigest()[:6]
+        (OUT / (stem + ".toml")).write_text(text, encoding="utf-8")
+        out += 1
     print(f"{out} checklists written to {OUT}")
 
 

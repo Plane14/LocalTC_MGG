@@ -182,7 +182,7 @@ class PilotMonitoring:
     def __init__(self, engine: Any = None, *, profiles: list[Profile] | None = None, model: Any = None,
                  verbosity: str = "standard", hands: str = "pm", perf: PlanPerf | None = None, plan_source: str = "",
                  radio_mode=lambda: "off", alternate: str = "", repeat_atc: bool = False,
-                 deck: FlightDeck | None = None, voice_sex: str = "", checklists: Any = None,
+                 deck: FlightDeck | None = None, voice_sex: str = "", checklists: Any = None, simulator: str = "",
                  checklist_setting: str = "offer", checklist_mode: str = "challenge", personality: str = "neutral",
                  language: str = "", callouts: bool = True, talks_first: bool = True) -> None:
         self.engine = engine  # the ATC engine, read only: what's been cleared, the stations, the callsign
@@ -196,6 +196,7 @@ class PilotMonitoring:
         # Where the checklists come from (crew.checklist_db.Library: the aircraft's own on this PC, else its family's);
         # None: the family's only.
         self.checklists = checklists
+        self._simulator = simulator
         self._book = None
         self._generation = self.deck.generation
         self.voice_sex = voice_sex  # the copilot's voice ("male"/"female"): its name goes with it
@@ -1020,7 +1021,12 @@ class PilotMonitoring:
         from localtc.crew.checklist_db import Library
 
         library = self.checklists if self.checklists is not None else Library()
-        book = library.for_aircraft(title or "", model or "")
+        systems = self.cockpit.systems
+        book = library.for_aircraft(title or "", model or "",
+                                    engine_type=getattr(systems, "engine_type", None),
+                                    engines=int(getattr(systems, "engine_count", 0) or 0),
+                                    category=str(getattr(systems, "category", "") or ""),
+                                    simulator=self._simulator or str(getattr(self.cockpit.profile, "sim", "") or ""))
         log.info("Copilot: checklists %s", f"from {book.source}" if book is not None else
                  f"none for {title or model} (none of its own here, and no family's): it won't make any up")
         return book

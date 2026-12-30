@@ -2,7 +2,10 @@
 [set]
 name = "Crj 700"
 source = "flightchecklist.app/msfs/crj-700"
-match = ["700", "aerosoft", "crj", "crj 700", "crj-700"]
+match = ["700", "crj", "crj 700", "crj-700"]
+meridian = true
+vendors = ["aerosoft"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

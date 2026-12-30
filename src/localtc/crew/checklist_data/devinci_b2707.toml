@@ -3,6 +3,11 @@
 name = "B2707"
 source = "Devinci B2707-300 Complete Handbook v0.16.0 Edition 4"
 match = ["2707", "b2707", "devinci"]
+meridian = true
+no_check = ["beacon_light", "landing_light", "nav_light", "strobe_light", "taxi_light", "transponder_code", "transponder_state", "kohlsman_hpa"]
+simulator = "xplane"
+vendors = ["devinci"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

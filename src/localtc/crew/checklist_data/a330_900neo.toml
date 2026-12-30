@@ -3,6 +3,8 @@
 name = "A330 900Neo"
 source = "flightchecklist.app/msfs/a330-900neo"
 match = ["900neo", "a330", "a330 900neo", "a330-900neo"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

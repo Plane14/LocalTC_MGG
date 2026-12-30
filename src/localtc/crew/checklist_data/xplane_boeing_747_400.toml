@@ -3,6 +3,8 @@
 name = "Boeing 747 400"
 source = "X-Plane 12 Boeing 747-400 manual, checklists section"
 match = ["boeing 747 400", "boeing-747 400", "boeing 747-400", "boeing-747-400", "747 400", "747-400"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "before_start"

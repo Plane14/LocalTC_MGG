@@ -3,6 +3,7 @@
 name = "Cessna 208 Caravan"
 source = "flightchecklist.app/msfs/cessna-208-caravan"
 match = ["208", "caravan", "cessna 208 caravan", "cessna-208 caravan", "cessna 208-caravan", "cessna-208-caravan"]
+meridian = true
 
 [[list]]
 id = "preflight"

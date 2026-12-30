@@ -3,6 +3,8 @@
 name = "Cirrus Sr22"
 source = "flightchecklist.app/msfs/cirrus-sr22"
 match = ["cirrus sr22", "cirrus-sr22", "sr22"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

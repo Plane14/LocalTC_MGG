@@ -193,13 +193,14 @@ def test_not_configured_at_a_thousand_and_not_cleared_at_five_hundred():
     assert "We're not cleared to land!" in words
 
 
-def test_an_aircraft_without_a_checklist_gets_none_made_up():
+def test_an_aircraft_without_a_type_checklist_gets_its_class_flow():
+    """Meridian's class cards are the floor: a type with no card of its own is not left without checklist discipline."""
     pm = PilotMonitoring(FakeEngine(), profiles=PROFILES)
     pm.observe(AircraftIdentity(t=0.0, title="Concorde", atc_model="CONC"))
     pm.observe(PhaseChanged(t=0.5, previous="TAXI_OUT", phase="RUNWAY_HOLD"))
-    out = fly(pm, [own(1 + i) for i in range(40)])
-    assert not [w for w in said(out) if "checklist" in w.lower()]  # none offered
-    assert said(pm.observe(IntercomHeard(t=50, text="before takeoff checklist"))) ==         ["I don't have a checklist for this aircraft."]
+    fly(pm, [own(1 + i) for i in range(40)])
+    answer = said(pm.observe(IntercomHeard(t=50, text="before takeoff checklist")))
+    assert answer and answer != ["I don't have a checklist for this aircraft."]
 
 
 def test_an_aircrafts_own_type_checklist_beats_the_family_one():
@@ -1114,3 +1115,59 @@ def test_an_engine_start_threshold_holds_even_without_an_authored_action():
                    own(4.0), own(5.0)])
     assert pm.monitor.progress is None
     assert any("complete" in w.lower() for w in said(out))
+
+
+def test_a_type_overlay_replaces_its_own_cards_and_keeps_the_classs_missing_ones():
+    from localtc.crew.checklist_db import Library, bundled
+
+    typed = next(s for s in bundled() if s.name == "Cessna 172" and s.simulator == "msfs")
+    book = Library().for_aircraft("Cessna 172 Skyhawk", "C172", simulator="msfs")
+
+    assert book is not None
+    assert book.get("before_start") == typed.get("before_start")
+    assert typed.get("after_start") is None
+    assert book.get("after_start") is not None
+    assert book.get("after_start").phase == "after_start"
+
+
+def test_a_rotorcraft_type_gets_the_rotary_class_cards_its_overlay_does_not_carry():
+    from localtc.crew.checklist_db import Library
+
+    book = Library().for_aircraft("Robinson R66", "R66", engine_type=3, engines=1, category="Helicopter")
+
+    assert book is not None
+    assert book.class_name == "helicopter"
+    assert book.get("confined_area") is not None
+
+
+def test_a_jet_type_overlay_uses_the_simulators_engine_count_for_its_class():
+    from localtc.crew.checklist_db import Library
+
+    book = Library().for_aircraft("FSReborn Phenom 300E", "E55P", engine_type=1, engines=2, simulator="msfs")
+
+    assert book is not None
+    assert book.class_name == "business_jet"
+
+
+def test_an_addon_type_marker_takes_checks_the_addon_does_not_publish_off_the_merged_book():
+    from localtc.crew.checklist_db import Library
+
+    stock = Library().for_aircraft("Airbus A320neo Asobo", "A20N", engine_type=1, engines=2, simulator="msfs")
+    fenix = Library().for_aircraft("FenixA320 IAE WF SD", "A320", engine_type=1, engines=2, simulator="msfs")
+
+    assert any("parking_brake" in str(line.condition) for card in stock.checklists for line in card.lines)
+    assert fenix.no_check
+    assert not any("parking_brake" in str(line.condition) for card in fenix.checklists for line in card.lines)
+    assert any("parking_brake" in str(line.blind) for card in fenix.checklists for line in card.lines)
+    assert fenix.get("after_start") is not None
+
+
+def test_an_unpublished_addon_check_moves_its_control_without_holding_for_evidence():
+    from localtc.crew.actions import Cockpit
+    from localtc.crew.checklist_db import Line
+    from localtc.crew.checklist_run import fix_pairs
+
+    line = Line("PARKING BRAKE", "SET", blind=("parking_brake", "eq", True))
+    pairs = fix_pairs(line, Cockpit(), {}, phase="before_start")
+
+    assert pairs and pairs[0][1].action == "parking_brake" and pairs[0][1].value == "on"

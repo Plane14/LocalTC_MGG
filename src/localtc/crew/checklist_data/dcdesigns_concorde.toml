@@ -3,6 +3,9 @@
 name = "Dcdesigns Concorde"
 source = "DC Designs Concorde cockpit behavior implementation"
 match = ["dcdesigns concorde", "dcdesigns-concorde", "dcdesigns_concorde", "dc designs concorde", "dc-designs concorde", "dc designs-concorde", "dc-designs-concorde", "concorde dcdesigns", "concorde-dcdesigns"]
+meridian = true
+no_check = ["landing_light", "taxi_light", "nav_light", "strobe_light", "kohlsman_hpa", "transponder_state"]
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

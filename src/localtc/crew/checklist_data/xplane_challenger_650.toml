@@ -3,6 +3,8 @@
 name = "Bombardier Challenger 650"
 source = "flightchecklist.app/xplane12/challenger-650"
 match = ["bombardier challenger 650", "bombardier-challenger 650", "bombardier challenger-650", "bombardier-challenger-650", "challenger 650", "challenger-650", "cl60"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

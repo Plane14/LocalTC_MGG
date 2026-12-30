@@ -3,6 +3,8 @@
 name = "L 5 Sentinel"
 source = "AAF Stinson L-5 Pilot Training Manual normal procedures"
 match = ["stinson l 5", "stinson-l 5", "stinson l-5", "stinson-l-5", "stinson l5", "stinson-l5", "l 5 sentinel", "l-5 sentinel", "l 5-sentinel", "l-5-sentinel"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

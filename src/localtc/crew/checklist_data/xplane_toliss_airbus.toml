@@ -2,7 +2,12 @@
 [set]
 name = "Toliss A319"
 source = "flightchecklist.app/xplane12/toliss-a321"
-match = ["toliss", "toliss a319", "toliss-a319", "toliss a320", "toliss-a320", "toliss a321", "toliss-a321", "toliss a339", "toliss-a339", "toliss a346", "toliss-a346"]
+match = ["toliss a319", "toliss-a319", "toliss a320", "toliss-a320", "toliss a321", "toliss-a321", "toliss a339", "toliss-a339", "toliss a346", "toliss-a346"]
+meridian = true
+no_check = ["pack_left_on", "pack_right_on", "apu_bleed_on", "speedbrake_pct"]
+simulator = "xplane"
+vendors = ["toliss"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

@@ -3,6 +3,7 @@
 name = "A400M"
 source = "flightchecklist.app/msfs/a400m"
 match = ["a400m", "atlas"]
+meridian = true
 
 [[list]]
 id = "preflight"

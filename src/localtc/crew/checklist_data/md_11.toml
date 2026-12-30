@@ -2,7 +2,8 @@
 [set]
 name = "Md 11"
 source = "flightchecklist.app/msfs/md-11"
-match = ["douglas", "md 11", "md-11"]
+match = ["md 11", "md-11"]
+meridian = true
 
 [[list]]
 id = "preflight"

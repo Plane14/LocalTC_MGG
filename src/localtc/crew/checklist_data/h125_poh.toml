@@ -3,6 +3,7 @@
 name = "Airbus H125"
 source = "flightchecklist.app/msfs/h125"
 match = ["h125", "as350", "airbus h125", "airbus-h125", "as50"]
+meridian = true
 
 [[list]]
 id = "preflight"

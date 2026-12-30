@@ -2,7 +2,9 @@
 [set]
 name = "Md 82"
 source = "flightchecklist.app/msfs/md-82"
-match = ["douglas", "md 82", "md-82"]
+match = ["md 82", "md-82"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

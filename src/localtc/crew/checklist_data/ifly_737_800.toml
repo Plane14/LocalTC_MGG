@@ -2,7 +2,11 @@
 [set]
 name = "Ifly 737 800"
 source = "StormATC Boeing 737-800 (iFly) checklist set"
-match = ["737", "737 800", "737-800", "800", "ifly", "ifly 737 800", "ifly-737 800", "ifly 737-800", "ifly-737-800"]
+match = ["737", "737 800", "737-800", "800", "ifly 737 800", "ifly-737 800", "ifly 737-800", "ifly-737-800"]
+meridian = true
+simulator = "msfs"
+vendors = ["ifly"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

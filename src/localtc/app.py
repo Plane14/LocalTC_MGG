@@ -904,6 +904,7 @@ async def run_session(
                                      repeat_atc=cfg.crew.repeat_atc, deck=deck, personality=cfg.crew.personality,
                                      language=cfg.crew.language,
                                      voice_sex=copilot_personality(cfg.crew.personality).voice_sex(cfg.crew.voice_sex),
+                                     simulator="xplane" if is_xplane(session) else "msfs",
                                      radio_mode=lambda: service.copilot.mode if service.copilot is not None else "off")
                 if ground is not None:
                     ground.as_read = pm.as_read  # (the FSLabs's brake lever: the sim's variable doesn't follow it)

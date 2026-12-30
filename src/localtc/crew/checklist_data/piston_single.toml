@@ -1,0 +1,295 @@
+# The class flows for a single piston aeroplane. A type that differs (a retractable, a carburettor) is a file of your own: see README.md.
+[set]
+name = "Piston Single"
+source = "Cessna 172S Information Manual, section 4 (normal procedures) checklists; FAA Airplane Flying Handbook (FAA-H-8083-3C) chapters 2 (ground operations, the before-takeoff check), 7 (traffic patterns) and 8 (approaches and landings)."
+match = []
+meridian = true
+class = "piston_single"
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["DOCUMENTS AND EQUIPMENT", "ON BOARD"],
+  ["WEATHER AND NOTAMS", "CHECKED"],
+  ["WEIGHT, BALANCE AND FUEL", "CHECKED"],
+  ["FUEL AND OIL LEVELS", "CHECKED"],
+  ["FLIGHT CONTROLS AND SURFACES", "FREE AND CORRECT"],
+  ["PITOT COVER, CHOCKS AND TIE-DOWNS", "REMOVED"],
+  ["LIGHTS AND BRAKES", "CHECKED"],
+  ["PASSENGER BRIEF", "COMPLETE"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["PASSENGER BRIEFING", "COMPLETE"],
+  ["SEATS AND BELTS", "ADJUSTED AND LOCKED"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["CIRCUIT BREAKERS", "IN"],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
+  # note: Checked only for not being off: the right tank is the type's (both on a C172, fullest on a PA-28).
+  ["FUEL SELECTOR", "ON", ["fuel_selector", "ne", 0]],
+  # note: Anti-collision lights on before the engines start: 14 CFR 91.209(b), the FAA Airplane Flying Handbook ch. 2.
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["OIL PRESSURE", "GREEN", ["oil_pressure_psi", "min", 10]],
+  ["AMMETER", "CHARGING", ["battery_amps", "min", 0]],
+  ["AVIONICS MASTER", "ON", ["avionics_master", "eq", true]],
+  ["RADIOS", "SET"],
+  # note: Against the QNH the controller gave, else the field's.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["CLEARANCE", "RECEIVED AND SET", [], "ifr"],
+  ["TRANSPONDER CODE", "SET", ["transponder_code", "eq", "$squawk"], "ifr"],
+  ["TRANSPONDER", "VFR CODE SET", ["transponder_code", "eq", "$squawk"], "vfr"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["BRAKES", "CHECKED", ["brake_left_pct", "min", 10]],
+  # note: Turn coordinator, heading and attitude moving the right way in the turns (Airplane Flying Handbook ch. 2).
+  ["FLIGHT INSTRUMENTS", "CHECKED"],
+  ["HEADING INDICATOR", "SET"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["SEATS, BELTS AND DOORS", "SECURE", ["exits_open_pct", "max", 5]],
+  ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  ["FLIGHT INSTRUMENTS", "CHECKED AND SET"],
+  ["FUEL QUANTITY", "CHECKED"],
+  # note: Leaned for a high field, as the POH says: so not checked against the lever.
+  ["MIXTURE", "RICH", ["mixture_pct", "min", 90]],
+  # note: Checked only for not being off: the right tank is the type's (both on a C172, fullest on a PA-28).
+  ["FUEL SELECTOR", "ON", ["fuel_selector", "ne", 0]],
+  ["ELEVATOR TRIM", "SET FOR TAKEOFF"],
+  # note: At the run-up RPM the POH gives; the drop within its limits.
+  ["MAGNETOS", "CHECKED"],
+  ["ENGINE INSTRUMENTS", "GREEN"],
+  ["THROTTLE", "IDLE CHECKED", ["throttle_pct", "max", 10]],
+  ["RADIOS AND AVIONICS", "SET"],
+  ["AUTOPILOT", "OFF", ["autopilot", "eq", false]],
+  # note: Up to the first stage, the C172's 0 to 10 degrees. UNVERIFIED for other types.
+  ["FLAPS", "SET FOR TAKEOFF"],
+  ["CLEARANCE", "CONFIRMED", [], "ifr"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+  ["TRANSPONDER", "VFR CODE SET", ["transponder_code", "eq", "$squawk"], "vfr"],
+  # note: Set on the altimeter bug; nothing reads the bug.
+  ["CIRCUIT HEIGHT", "SET", [], "vfr"],
+  # note: UNVERIFIED: TRANSPONDER STATE is defined by this program and not yet measured on a running 2024; without an answer nothing is checked.
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
+  # note: FAA Airplane Flying Handbook: lights on in the terminal area ('operation lights on').
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["CLIMB SPEED", "CHECKED"],
+  ["THROTTLE", "FULL"],
+  # note: Leaned above 3,000 feet as the POH says.
+  ["MIXTURE", "RICH", ["mixture_pct", "min", 90]],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["POWER", "SET"],
+  ["ELEVATOR TRIM", "ADJUSTED"],
+  ["MIXTURE", "LEANED", ["mixture_pct", "max", 95]],
+  ["FUEL", "CHECKED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["POWER", "AS REQUIRED"],
+  ["MIXTURE", "ENRICHED AS REQUIRED"],
+  # note: Against the QNH the controller gave, else the field's.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Checked only for not being off: the right tank is the type's (both on a C172, fullest on a PA-28).
+  ["FUEL SELECTOR", "ON", ["fuel_selector", "ne", 0]],
+  # note: Against the frequency the controller gave; with none given, nothing is checked.
+  ["NEXT FREQUENCY", "SET", ["com1_standby", "eq", "$frequency"], "vfr"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+  ["APPROACH BRIEFING", "COMPLETE", [], "ifr"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["APPROACH BRIEFING", "COMPLETE", [], "ifr"],
+  # note: Not checked: DECISION HEIGHT is the model's design figure on most aeroplanes, not the bug the pilot sets.
+  ["MINIMUMS", "SET", ["minimums_ft", "min", 1], "ifr"],
+  ["NAVIGATION SOURCE", "SET", [], "ifr"],
+  # note: Against the QNH the controller gave, else the field's.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Set on the altimeter bug; nothing reads the bug.
+  ["CIRCUIT HEIGHT", "SET", [], "vfr"],
+  ["CIRCUIT JOINING", "BRIEFED", [], "vfr"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["SEATS AND BELTS", "SECURE"],
+  # note: Checked only for not being off: the right tank is the type's (both on a C172, fullest on a PA-28).
+  ["FUEL SELECTOR", "ON", ["fuel_selector", "ne", 0]],
+  ["MIXTURE", "RICH", ["mixture_pct", "min", 90]],
+  # note: FAA Airplane Flying Handbook: lights on in the terminal area ('operation lights on').
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+  ["AUTOPILOT", "OFF", ["autopilot", "eq", false], "vfr"],
+  ["AUTOPILOT", "AS REQUIRED", [], "ifr"],
+  ["FLAPS", "AS REQUIRED"],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  # note: Off on the ground so as not to dazzle (AIM 4-3-23).
+  ["STROBES", "OFF", ["strobe_light", "eq", false]],
+  ["TAXI LIGHT", "ON"],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
+  ["ELECTRICAL EQUIPMENT", "OFF"],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
+  ["MIXTURE", "IDLE CUT-OFF", ["mixture_pct", "max", 5]],
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
+  ["MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["CONTROL LOCK", "INSTALLED"],
+]
+
+[[list]]
+id = "emergency_engine"
+name = "Engine failure"
+phase = "emergency_engine"
+items = [
+  ["AIRSPEED", "BEST GLIDE"],
+  ["FUEL SELECTOR", "ON, FULLEST TANK"],
+  ["MIXTURE", "RICH"],
+  ["CARBURETOR HEAT", "ON"],
+  ["MAGNETOS", "BOTH"],
+  ["LAND", "AS SOON AS POSSIBLE"],
+]
+
+[[list]]
+id = "emergency_engine_out"
+name = "Engine failure"
+phase = "emergency_engine_out"
+items = [
+  ["AIRSPEED", "BEST GLIDE"],
+  ["FUEL SELECTOR", "ON, FULLEST TANK"],
+  ["MIXTURE", "RICH"],
+  ["CARBURETOR HEAT", "ON"],
+  ["MAGNETOS", "BOTH"],
+  ["LAND", "AS SOON AS POSSIBLE"],
+]
+
+[[list]]
+id = "emergency_fire"
+name = "Engine fire"
+phase = "emergency_fire"
+items = [
+  ["THROTTLE", "CLOSED"],
+  ["MIXTURE", "IDLE CUT-OFF"],
+  ["FUEL SELECTOR", "OFF"],
+  ["MASTER SWITCH", "OFF"],
+  ["LAND", "IMMEDIATELY"],
+]
+
+[[list]]
+id = "emergency_electrical"
+name = "Electrical failure"
+phase = "emergency_electrical"
+items = [
+  ["ELECTRICAL LOAD", "REDUCE"],
+  ["ALTERNATORS AND GENERATORS", "CHECK, RESET AS REQUIRED"],
+  ["NONESSENTIAL EQUIPMENT", "OFF"],
+  ["LAND", "AS SOON AS PRACTICABLE"],
+]
+
+[[list]]
+id = "emergency_fuel"
+name = "Fuel emergency"
+phase = "emergency_fuel"
+items = [
+  ["FUEL PUMPS", "ON"],
+  ["FUEL SELECTOR", "FULLEST TANK"],
+  ["POWER", "REDUCE FOR ENDURANCE"],
+  ["LAND", "AS SOON AS POSSIBLE"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["THROTTLE", "ONE QUARTER OPEN"],
+  ["MIXTURE", "PRIME, THEN IDLE CUTOFF"],
+  ["MAGNETOS OR IGNITION", "START"],
+  ["ENGINE", "RUNNING", ["engines_running", "eq", true]],
+  ["MIXTURE", "SMOOTHLY RICH", ["mixture_pct", "min", 90]],
+  ["MAGNETOS OR IGNITION", "BOTH", ["magneto_pos", "eq", 3]],
+  ["STARTER", "DISENGAGED", ["starter_active", "eq", false]],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["TAKEOFF POWER", "SET"],
+  ["ENGINE INSTRUMENTS", "NORMAL"],
+  ["AIRSPEED", "ALIVE", ["indicated_airspeed_kt", "min", 40]],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLARE", "AT THE CORRECT HEIGHT"],
+  ["TOUCHDOWN", "ON THE RUNWAY"],
+  ["BRAKES AND REVERSE", "AS REQUIRED"],
+]

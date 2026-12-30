@@ -1,0 +1,240 @@
+# Generic powered-lift normal flows. They are deliberately sparse: a tiltrotor, STOVL jet and eVTOL do not share one exact POH, so type files override the type-specific conversion sequence.
+[set]
+name = "Powered Lift"
+source = "Class synthesis from FAA powered-lift/rotorcraft operating principles and manufacturer conversion-aircraft operating conventions; not a substitute for the aircraft AFM/POH."
+match = []
+meridian = true
+class = "powered_lift"
+
+[[list]]
+id = "preflight"
+name = "Preflight"
+phase = "cockpit_prep"
+items = [
+  ["DOCUMENTS, WEATHER AND NOTAMS", "CHECKED"],
+  ["WEIGHT, BALANCE AND PERFORMANCE", "CHECKED"],
+  ["PROPS, ROTORS AND NACELLES", "FREE AND SECURE"],
+  ["PROPULSION AND BATTERY CHARGE", "CHECKED"],
+  ["FLIGHT CONTROLS AND CONVERSION SYSTEM", "CHECKED"],
+  ["LIGHTS AND PITOT AND STATIC PORTS", "CHECKED"],
+  ["EMERGENCY LANDING AND EGRESS BRIEF", "COMPLETE"],
+]
+
+[[list]]
+id = "before_start"
+name = "Before start"
+phase = "before_start"
+items = [
+  ["PREFLIGHT INSPECTION", "COMPLETE"],
+  ["WEIGHT, BALANCE AND VERTICAL PERFORMANCE", "CHECKED"],
+  ["PARKING BRAKE OR ROTOR BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BATTERY OR ENERGY SYSTEM", "ON", ["battery_master", "eq", true]],
+  ["FUEL OR ENERGY QUANTITY", "CHECKED"],
+  ["CONVERSION SURFACES AND NACELLES", "CHECKED"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+]
+
+[[list]]
+id = "after_start"
+name = "After start"
+phase = "after_start"
+items = [
+  ["ENGINE OR MOTOR INSTRUMENTS", "CHECKED"],
+  ["GEARBOX, TRANSMISSION AND CONVERSION WARNINGS", "CLEAR"],
+  ["AVIONICS MASTER", "ON", ["avionics_master", "eq", true]],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["TRANSPONDER CODE", "SET", ["transponder_code", "eq", "$squawk"]],
+  ["TRANSPONDER", "STANDBY"],
+]
+
+[[list]]
+id = "taxi"
+name = "Taxi"
+phase = "taxi"
+items = [
+  ["BRAKES OR HOVER CHECK", "CHECKED"],
+  ["FLIGHT INSTRUMENTS", "CHECKED"],
+  ["NAVIGATION SOURCE", "SET"],
+]
+
+[[list]]
+id = "before_takeoff"
+name = "Before takeoff"
+phase = "line_up"
+items = [
+  ["CONVERSION MODE OR NACELLE POSITION", "TAKEOFF SETTING"],
+  ["FLAPS AND TRIM", "TAKEOFF SETTING"],
+  ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  ["ENGINE OR MOTOR LIMITS", "CHECKED"],
+  ["CLEARANCE", "RECEIVED"],
+  ["TRANSPONDER", "ALTITUDE", ["transponder_state", "eq", 4]],
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+]
+
+[[list]]
+id = "after_takeoff"
+name = "After takeoff"
+phase = "after_takeoff"
+items = [
+  ["LANDING GEAR", "UP OR CONFIRMED FIXED"],
+  ["CONVERSION SEQUENCE", "COMPLETE", ["thrust_vector_ratio", "max", 0.1]],
+  ["CLIMB POWER", "SET"],
+]
+
+[[list]]
+id = "cruise"
+name = "Cruise"
+phase = "cruise"
+items = [
+  ["CRUISE CONFIGURATION", "SET"],
+  ["POWER", "SET"],
+  ["FUEL OR ENERGY", "CHECKED"],
+]
+
+[[list]]
+id = "descent"
+name = "Descent"
+phase = "descent"
+items = [
+  ["CONVERSION AND LANDING BRIEFING", "COMPLETE"],
+  ["FUEL OR ENERGY", "CHECKED"],
+  ["LANDING DATA", "SET"],
+  ["NEXT FREQUENCY", "NOTED"],
+]
+
+[[list]]
+id = "approach"
+name = "Approach"
+phase = "approach"
+items = [
+  ["APPROACH BRIEFING", "COMPLETE"],
+  ["MINIMUMS", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["NAVIGATION SOURCE", "SET"],
+]
+
+[[list]]
+id = "before_landing"
+name = "Before landing"
+phase = "approach"
+items = [
+  ["CONVERSION MODE OR NACELLE POSITION", "LANDING SETTING"],
+  ["LANDING GEAR", "DOWN OR CONFIRMED FIXED", ["gear_down", "eq", true]],
+  ["FLAPS", "LANDING SETTING"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+]
+
+[[list]]
+id = "after_landing"
+name = "After landing"
+phase = "after_landing"
+items = [
+  ["CONVERSION MODE OR NACELLE POSITION", "NORMAL GROUND SETTING"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["STROBES", "OFF", ["strobe_light", "eq", false]],
+]
+
+[[list]]
+id = "shutdown"
+name = "Shutdown"
+phase = "parking"
+items = [
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["POWER", "IDLE OR OFF"],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
+  ["BATTERY OR ENERGY SYSTEM", "OFF", ["battery_master", "eq", false]],
+]
+
+[[list]]
+id = "emergency_engine"
+name = "Propulsion failure"
+phase = "emergency_engine"
+items = [
+  ["AIRCRAFT CONTROL", "MAINTAIN"],
+  ["FAILED PROPULSION", "IDENTIFY AND VERIFY"],
+  ["POWER AVAILABLE", "MANAGE REMAINING MOTORS OR BATTERY"],
+  ["CONVERSION OR NACELLE", "AS REQUIRED FOR THE FLIGHT MODE"],
+  ["LANDING CAPABILITY", "GLIDING, AUTOROTATION, OR EQUIVALENT AS REQUIRED"],
+  ["LANDING AREA", "CHOOSE DIRECTION AND AREA, INTO WIND"],
+  ["LAND", "CONTROLLED EMERGENCY LANDING"],
+]
+
+[[list]]
+id = "emergency_engine_out"
+name = "Propulsion failure"
+phase = "emergency_engine_out"
+items = [
+  ["AIRCRAFT CONTROL", "MAINTAIN"],
+  ["FAILED PROPULSION", "IDENTIFY AND VERIFY"],
+  ["POWER AVAILABLE", "MANAGE REMAINING MOTORS OR BATTERY"],
+  ["CONVERSION OR NACELLE", "AS REQUIRED FOR THE FLIGHT MODE"],
+  ["LANDING CAPABILITY", "GLIDING, AUTOROTATION, OR EQUIVALENT AS REQUIRED"],
+  ["LANDING AREA", "CHOOSE DIRECTION AND AREA, INTO WIND"],
+  ["LAND", "CONTROLLED EMERGENCY LANDING"],
+]
+
+[[list]]
+id = "emergency_fire"
+name = "Propulsion fire"
+phase = "emergency_fire"
+items = [
+  ["AFFECTED MOTOR OR THRUST LEVER", "IDLE, THEN OFF"],
+  ["AFFECTED POWER SOURCE", "OFF"],
+  ["FIRE EXTINGUISHING", "DISCHARGE AS REQUIRED"],
+  ["LAND", "IMMEDIATELY"],
+]
+
+[[list]]
+id = "emergency_electrical"
+name = "Electrical failure"
+phase = "emergency_electrical"
+items = [
+  ["ELECTRICAL LOAD", "REDUCE"],
+  ["GENERATORS OR BATTERY", "CHECK, RESET AS REQUIRED"],
+  ["NONESSENTIAL EQUIPMENT", "OFF"],
+  ["LAND", "AS SOON AS PRACTICABLE"],
+]
+
+[[list]]
+id = "emergency_fuel"
+name = "Fuel or energy emergency"
+phase = "emergency_fuel"
+items = [
+  ["FUEL OR BATTERY REMAINING", "CHECKED"],
+  ["POWER", "REDUCE FOR ENDURANCE"],
+  ["LANDING SITE", "SELECT"],
+  ["LAND", "AS SOON AS POSSIBLE"],
+]
+
+[[list]]
+id = "engine_start"
+name = "Engine start"
+phase = "before_start"
+items = [
+  ["ENGINE START OR IGNITION", "START"],
+  ["N2", "MOTORING"],
+  ["FUEL LEVER", "ON AT THE PUBLISHED N2"],
+  ["ENGINE", "RUNNING", ["engines_running", "eq", true]],
+  ["STARTER", "DISENGAGED", ["starter_active", "eq", false]],
+]
+
+[[list]]
+id = "takeoff"
+name = "Takeoff"
+phase = "line_up"
+items = [
+  ["TAKEOFF POWER", "SET"],
+  ["ENGINE INSTRUMENTS", "NORMAL"],
+  ["AIRSPEED", "ALIVE", ["indicated_airspeed_kt", "min", 40]],
+]
+
+[[list]]
+id = "landing"
+name = "Landing"
+phase = "landing"
+items = [
+  ["FLARE", "AT THE CORRECT HEIGHT"],
+  ["TOUCHDOWN", "ON THE RUNWAY"],
+  ["BRAKES AND REVERSE", "AS REQUIRED"],
+]

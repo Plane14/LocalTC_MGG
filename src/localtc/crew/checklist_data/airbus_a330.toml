@@ -3,6 +3,8 @@
 name = "A330 200"
 source = "flightchecklist.app/msfs/inibuilds-a330"
 match = ["a330 200", "a330-200", "a330 300", "a330-300", "a330 743", "a330-743"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

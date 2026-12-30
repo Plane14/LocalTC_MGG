@@ -2,7 +2,10 @@
 [set]
 name = "A340 600"
 source = "flightchecklist.app/msfs/a340-600"
-match = ["600", "a340", "a340 600", "a340-600", "aerosoft", "toliss"]
+match = ["600", "a340", "a340 600", "a340-600"]
+meridian = true
+vendors = ["aerosoft", "toliss"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

@@ -2,7 +2,10 @@
 [set]
 name = "Phenom 300E"
 source = "flightchecklist.app/msfs/phenom-300e"
-match = ["300e", "fsreborn", "phenom", "phenom 300e", "phenom-300e"]
+match = ["300e", "phenom", "phenom 300e", "phenom-300e"]
+meridian = true
+vendors = ["fsreborn"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

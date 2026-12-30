@@ -3,6 +3,8 @@
 name = "F 14"
 source = "flightchecklist.app/xplane12/f-14-xp"
 match = ["f 14", "f-14", "tomcat"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

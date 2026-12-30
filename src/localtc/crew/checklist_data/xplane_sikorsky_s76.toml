@@ -3,6 +3,8 @@
 name = "Sikorsky S 76"
 source = "Sikorsky S-76C+ Rotorcraft Flight Manual operating flows"
 match = ["s76", "s 76", "s-76", "sikorsky s 76", "sikorsky-s 76", "sikorsky s-76", "sikorsky-s-76", "s76c"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

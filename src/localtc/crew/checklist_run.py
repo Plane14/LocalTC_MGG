@@ -613,11 +613,19 @@ def fix_pairs(line: Line, c: Cockpit, values: dict[str, str], phase: str = "",
     if phase in GROUND_PHASES and c.own is not None and not c.own.on_ground:
         return []
     checks = _conditions(line)
-    if checks:
+    raw_blind = line.blind
+    if raw_blind and not isinstance(raw_blind[0], str):
+        blind = [tuple(one) + (0.0,) * (4 - len(one)) for one in raw_blind]
+    else:
+        blind = [tuple(raw_blind) + (0.0,) * (4 - len(raw_blind))] if raw_blind else []
+    if checks or blind:
         out: list[tuple[str, Command]] = []
-        for var, op, want, tol in checks:
+        entries = [(one, False) for one in checks] + [(one, True) for one in blind]
+        for (var, op, want, tol), is_blind in entries:
             actual = check_value(var, c)
-            if actual is None or _holds(var, op, actual, _ref(want, c, values), tol):
+            if actual is None and not is_blind:
+                continue  # a published check with no reading is neither evidence nor a reason to move blindly
+            if actual is not None and _holds(var, op, actual, _ref(want, c, values), tol):
                 continue
             cmd = _fix_command(var, op, _ref(want, c, values), c, phase)
             if cmd is None:

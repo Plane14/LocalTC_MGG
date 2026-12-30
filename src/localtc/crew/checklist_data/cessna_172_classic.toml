@@ -3,6 +3,8 @@
 name = "Cessna 172 Classic"
 source = "flightchecklist.app/msfs/cessna-172-classic"
 match = ["cessna 172 classic", "cessna-172 classic", "cessna 172-classic", "cessna-172-classic", "172 classic", "172-classic", "skyhawk classic", "skyhawk-classic"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

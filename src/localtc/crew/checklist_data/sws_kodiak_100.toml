@@ -3,6 +3,8 @@
 name = "Kodiak 100"
 source = "flightchecklist.app/msfs/sws-kodiak-100"
 match = ["kodiak 100", "kodiak-100", "kodiak", "k100"]
+meridian = true
+simulator = "msfs"
 
 [[list]]
 id = "preflight"

@@ -3,6 +3,7 @@
 name = "Bell Uh 1H Huey"
 source = "flightchecklist.app/msfs/bell-uh-1h-huey"
 match = ["bell uh 1h huey", "bell-uh 1h huey", "bell uh-1h huey", "bell-uh-1h huey", "bell uh 1h-huey", "bell-uh 1h-huey", "bell uh-1h-huey", "bell-uh-1h-huey", "uh 1h", "uh-1h", "uh1h", "huey", "uh1"]
+meridian = true
 
 [[list]]
 id = "preflight"

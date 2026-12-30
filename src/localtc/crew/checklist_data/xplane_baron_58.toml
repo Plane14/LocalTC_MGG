@@ -3,6 +3,8 @@
 name = "B58 Baron"
 source = "flightchecklist.app/xplane12/baron-58-xp"
 match = ["beechcraft baron", "beechcraft-baron", "baron 58", "baron-58", "baron58", "be58", "b58 baron", "b58-baron"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

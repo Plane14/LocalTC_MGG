@@ -3,6 +3,9 @@
 name = "Concorde Fxp"
 source = "Colimata Concorde FXP manuals and published short guide"
 match = ["concorde_fxp", "concorde fxp", "concorde-fxp", "colimata concorde", "colimata-concorde"]
+meridian = true
+no_check = ["flaps_index", "landing_light", "taxi_light", "nav_light", "strobe_light", "kohlsman_hpa", "transponder_code", "transponder_state"]
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

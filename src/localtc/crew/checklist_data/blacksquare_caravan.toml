@@ -2,7 +2,11 @@
 [set]
 name = "208B"
 source = "flightchecklist.app/msfs/blacksquare-caravan"
-match = ["208b", "black", "blacksquare", "blacksquare caravan", "blacksquare-caravan", "caravan", "grand", "square"]
+match = ["208b", "blacksquare", "blacksquare caravan", "blacksquare-caravan", "caravan", "grand"]
+meridian = true
+simulator = "msfs"
+vendors = ["blacksquare"]
+require_vendor = true
 
 [[list]]
 id = "preflight"

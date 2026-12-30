@@ -3,6 +3,8 @@
 name = "Robinson R22"
 source = "flightchecklist.app/xplane12/robinson-r22-xp"
 match = ["r22", "robinson r22", "robinson-r22", "r22 beta", "r22-beta"]
+meridian = true
+simulator = "xplane"
 
 [[list]]
 id = "preflight"

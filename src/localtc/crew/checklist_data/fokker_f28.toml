@@ -3,6 +3,7 @@
 name = "Fokker F28"
 source = "flightchecklist.app/msfs/fokker-f28"
 match = ["f28", "fellowship", "fokker f28", "fokker-f28"]
+meridian = true
 
 [[list]]
 id = "preflight"
