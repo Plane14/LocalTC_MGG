@@ -107,7 +107,8 @@ def steering_limit_deg(raw_limit) -> float:
     return max(0.5, min(75.0, limit))
 
 
-def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0, steer_deg: float = 60.0) -> list[Op]:
+def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0, steer_deg: float = 60.0,
+              turbine: bool = False) -> list[Op]:
     """What X-Plane is asked to do for one of LocalTC's commands ([] for one it has nothing for: the AI traffic's,
     MSFS's own input events and clickspots)."""
     if isinstance(command, SetComFrequency):
@@ -284,7 +285,8 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
             if engine <= 8:
                 writes.append(Hold(f"sim/starters/engage_starter_{engine}"))
             return writes
-        out: list[Op] = [Write(ACT + "ignition_key", 3, index)]
+        # 3 is the piston's "both"; a turbine's key resting position is 0 — its igniters are the contin pair.
+        out: list[Op] = [Write(ACT + "ignition_key", 0 if turbine else 3, index)]
         if engine <= 8:
             out.append(Release(f"sim/starters/engage_starter_{engine}"))
         return out
@@ -292,7 +294,8 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
         count = max(1, min(16, engine_count or 1))
         if name == "TOGGLE_ALL_STARTERS" or value:
             return [Write(ACT + "ignition_key", 4, i) for i in range(count)] + [Hold("sim/engines/engage_starters")]
-        return [Write(ACT + "ignition_key", 3, i) for i in range(count)] + [Release("sim/engines/engage_starters")]
+        return [Write(ACT + "ignition_key", 0 if turbine else 3, i) for i in range(count)] \
+               + [Release("sim/engines/engage_starters")]
     if name.startswith("TURBINE_IGNITION_SWITCH_SET"):
         try:
             engine = int(name[len("TURBINE_IGNITION_SWITCH_SET"):])

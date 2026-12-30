@@ -1,12 +1,23 @@
-# X-Plane 12's Laminar King Air C90B. Starting remains the stock ignition detent; cutting the combined
-# ignition/start switch has to use the aircraft's own down command or XLua keeps its sustained starter alive.
-# The same up/down commands fix the checklists' "ignition and engine start switch" items: each press moves the
-# combined switch one detent the right way (0 off, 1 on and cranking, -1 a starter pulse that springs back to
-# off), and the checklist's re-send converges a switch a detent away.
+# X-Plane 12's Laminar King Air C90B. Its combined ignition/start switch is XLua's own: one press up from off
+# cranks and lights the igniter, one down cuts both (0 off, 1 on and cranking, -1 a starter pulse that springs
+# back to off). The checklists' "ignition and engine start switch" items check and fix that switch: each press
+# moves it one detent the right way and the checklist's re-send converges a switch a detent away.
 [aircraft]
 name = "Beechcraft King Air C90B (X-Plane)"
 sim = "xplane"
 match = ["King Air C90", "C90B", "BE90", "BE9L"]
+
+# "Left/right ignition and engine start switch ... off" means this switch, not the sim's ignition key (which a
+# stock start leaves at start): the checks read its own position.
+[check_vars]
+eng1_ignition_on = "D:laminar/c90/powerplant/switch/ign_start_pos_L != 0"
+eng2_ignition_on = "D:laminar/c90/powerplant/switch/ign_start_pos_R != 0"
+
+[actions.starter1_on]
+event = "laminar/c90/powerplant/switch/ign_start_up_L"
+
+[actions.starter2_on]
+event = "laminar/c90/powerplant/switch/ign_start_up_R"
 
 [actions.starter1_off]
 event = "laminar/c90/powerplant/switch/ign_start_dn_L"
@@ -14,14 +25,16 @@ event = "laminar/c90/powerplant/switch/ign_start_dn_L"
 [actions.starter2_off]
 event = "laminar/c90/powerplant/switch/ign_start_dn_R"
 
+# The off fixes also clear the sim's continuous igniter: the switch's down command only fires it on its own
+# one-to-zero move, while an igniter left latched by another path stays lit.
 [actions.fix_eng1_ignition_on]
 event = "laminar/c90/powerplant/switch/ign_start_up_L"
 
 [actions.fix_eng1_ignition_off]
-event = "laminar/c90/powerplant/switch/ign_start_dn_L"
+event = "laminar/c90/powerplant/switch/ign_start_dn_L, sim/igniters/igniter_contin_off_1"
 
 [actions.fix_eng2_ignition_on]
 event = "laminar/c90/powerplant/switch/ign_start_up_R"
 
 [actions.fix_eng2_ignition_off]
-event = "laminar/c90/powerplant/switch/ign_start_dn_R"
+event = "laminar/c90/powerplant/switch/ign_start_dn_R, sim/igniters/igniter_contin_off_2"

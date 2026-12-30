@@ -179,6 +179,13 @@ a new minor version adds features, a patch fixes them.
 - **Five X-Plane aircraft profiles that never loaded:** the 747-400, King Air C90B, Citation X, MD-82 and Vision Jet
   profiles carried their matching names where the loader never looks, so the stock profile answered for all of
   them — and their starter switches were never pressed. They now carry the sections the loader reads.
+- **A starter left latched under the running engines:** where an aircraft's profile gave the starter cut its own
+  switch but not the engage, the stock start's held starter and ignition key were never released — the sim showed
+  the starter cranking the whole taxi, and a checklist's ignition-off item held forever because the sim's key
+  never came back. A mixed profile now sends the stock release beside the aircraft's own cut, and a turbine's key
+  returns to off rather than a piston's "both". Checklist checks can also read the aircraft's own variable where
+  the sim's answer doesn't follow its switch (`[check_vars]`: the C90B's ignition item watches its combined
+  ignition/start switch's own position), and its start and cut both move that switch now.
 - **"Contact E Ground 121.755," and nobody there:** a radio write that never reached the sim left the autonomous
   first officer silent after two tries. It now keeps the transmit radio on the frequency ATC last sent the flight
   to — after the copilot's own tune has had its grace, and again every few seconds until the sim shows the channel.

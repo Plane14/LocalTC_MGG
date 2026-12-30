@@ -47,7 +47,7 @@ from localtc.crew.answers import Picture, answer, facts
 from localtc.crew.commands import ASK_ATC, Command
 from localtc.crew.model import ACTION_WORDS, ACTIONS
 from localtc.crew.monitor import SAFETY, Call, Monitor
-from localtc.crew.profiles import Profile, for_aircraft, load_all
+from localtc.crew.profiles import Profile, for_aircraft, load_all, read_var
 from localtc.flightdeck import FlightDeck
 from localtc.markup import unmarked
 from localtc.sim_api import (
@@ -334,6 +334,12 @@ class PilotMonitoring:
         elif isinstance(ev, AircraftVars):
             # The aircraft's own switches read: what the copilot sees is as they say, until the sim says otherwise.
             self.cockpit.vars.update(ev.values)
+            for name, expr in self.cockpit.profile.check_vars.items():
+                # A checklist check answered by the aircraft's own variable (the C90B's ignition switch position,
+                # not the sim's ignition key) is kept under the check's name where check_value looks first.
+                value = read_var(expr, self.cockpit.vars)
+                if value is not None:
+                    self.cockpit.vars[name] = float(value)
             if self._raw_own is not None:
                 self.cockpit.own = self._as_read(self._raw_own)
             if self._raw_systems is not None:

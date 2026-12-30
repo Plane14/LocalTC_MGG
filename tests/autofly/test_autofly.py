@@ -909,7 +909,28 @@ def test_profile_custom_starter_cut_replaces_the_stock_event():
         director = FlightDirector(sent.send)
         director.profile = Profile(name="test", actions={"starter1_off": Write(event="laminar/B738/knob/starter1_up")})
         await director.starter(1, False)
-        assert [c.name for c in sent.commands if isinstance(c, SendSimEvent)] == ["laminar/B738/knob/starter1_up"]
+        # The aircraft's own switch cut, and the stock release too: the stock on-path's held starter and ignition
+        # key still have to come back, or they stay latched under the running engine.
+        assert [c.name for c in sent.commands if isinstance(c, SendSimEvent)] == [
+            "laminar/B738/knob/starter1_up", "SET_STARTER1_HELD"]
+    asyncio.run(run())
+
+
+def test_profile_starter_pair_uses_only_the_aircrafts_commands():
+    from localtc.crew.profiles import Profile, Write
+
+    async def run():
+        sent = Recorder()
+        director = FlightDirector(sent.send)
+        director.profile = Profile(name="test", actions={
+            "starter1_on": Write(event="laminar/c90/powerplant/switch/ign_start_up_L"),
+            "starter1_off": Write(event="laminar/c90/powerplant/switch/ign_start_dn_L"),
+        })
+        await director.starter(1, True)
+        await director.starter(1, False)
+        # Both directions are the aircraft's own switch: no stock starter hold or ignition key is ever written.
+        assert [c.name for c in sent.commands if isinstance(c, SendSimEvent)] == [
+            "laminar/c90/powerplant/switch/ign_start_up_L", "laminar/c90/powerplant/switch/ign_start_dn_L"]
     asyncio.run(run())
 
 

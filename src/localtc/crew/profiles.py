@@ -83,13 +83,13 @@ class Write:
 # optionally an operator and a number.
 # An L:var, or one of the sim's own variables as a number ("A:CABIN SEATBELTS ALERT SWITCH == 0": the stock 737 MAX's
 # three-way switch, read as on/off, had its sign on when it was off and off when it was on)
-READ = re.compile(r"^\s*(L:[\w.]+|A:[A-Za-z0-9_: ]+?)\s*(?:(>=|<=|==|!=|>|<|/|\*)\s*(-?[\d.]+))?\s*$")
+READ = re.compile(r"^\s*(L:[\w.]+|A:[A-Za-z0-9_: ]+?|D:[A-Za-z0-9_./]+)\s*(?:(>=|<=|==|!=|>|<|/|\*)\s*(-?[\d.]+))?\s*$")
 
 
 def var_name(read: str) -> str:
     """The name a variable of a ``reads`` expression is asked for (and comes back) by: an L:var as written, one of the
-    sim's own without its "A:"."""
-    return read[2:].strip() if read.startswith("A:") else read
+    sim's own without its "A:", an X-Plane dataref without its "D:"."""
+    return read[2:].strip() if read.startswith(("A:", "D:")) else read
 OPS = {">=": operator.ge, "<=": operator.le, "==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
        "/": operator.truediv, "*": operator.mul}
 
@@ -158,11 +158,16 @@ class Profile:
     # sim's don't follow its switches: what the copilot checks and watches by. A field of OwnshipState or
     # AircraftSystems; a bool field takes a comparison, a number field the variable (divided or multiplied).
     reads: dict[str, str] = field(default_factory=dict)
+    # A checklist check variable the sim doesn't answer as the aircraft does (``[check_vars]``: the C90B's
+    # "eng1_ignition_on" is its combined ignition/start switch's own position, not the sim's ignition key):
+    # checked and verified on the aircraft's variable the expression reads.
+    check_vars: dict[str, str] = field(default_factory=dict)
 
     @property
     def watch(self) -> tuple[str, ...]:
         """The variables to read for this aircraft: its ``reads``, and the switches its actions look at first."""
-        names = [var_name(m.group(1)) for expr in self.reads.values() if (m := READ.match(expr))]
+        names = [var_name(m.group(1)) for expr in (*self.reads.values(), *self.check_vars.values())
+                 if (m := READ.match(expr))]
         names += [w.fine_var for w in self.actions.values() if w.fine_var]
         return tuple(dict.fromkeys(names))
 
@@ -236,6 +241,7 @@ def parse(data: dict) -> Profile:
         reads_flaps=bool(a.get("reads_flaps", True)), reads_autopilot=bool(a.get("reads_autopilot", True)),
         cannot=tuple(str(x) for x in a.get("cannot", ())), unread=tuple(str(x) for x in a.get("unread", ())),
         altitude_index=int(a.get("altitude_index", 0)), reads={str(k): str(v) for k, v in data.get("reads", {}).items()},
+        check_vars={str(k): str(v) for k, v in data.get("check_vars", {}).items()},
     )
 
 

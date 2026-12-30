@@ -712,14 +712,16 @@ def test_auto_checklist_fix_uses_the_aircrafts_own_switch_command_when_its_profi
     card = Checklist(id="test", name="Test", phase="before_start",
                      lines=(Line("IGNITION AND ENGINE START", "OFF", condition=("eng1_ignition_on", "eq", False)),))
     pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
-    out = fly(pm, [systems(1.0, engine_ignition=(1, 0), engine_type=1), own(2.0)])
+    # On the C90B the check reads the aircraft's own switch position (the profile's check_vars), which the sim's
+    # ignition key does not follow: switch at 1 cranks, so the card's "off" fails and the profile's own down
+    # command goes out.
+    out = fly(pm, [AircraftVars(t=1.0, values={"laminar/c90/powerplant/switch/ign_start_pos_L": 1.0}), own(2.0)])
     out += pm.observe(IntercomHeard(t=3, text="before start checklist"))
-    # The C90B's XLua owns the switch: the profile's own down command goes out, not a stock ignition event.
-    assert any(isinstance(o, SendSimEvent) and o.name == "laminar/c90/powerplant/switch/ign_start_dn_L" for o in out)
+    assert any(isinstance(o, SendSimEvent) and "laminar/c90/powerplant/switch/ign_start_dn_L" in o.name for o in out)
     assert not any(isinstance(o, SendSimEvent) and "TURBINE_IGNITION" in o.name for o in out)
     assert pm.monitor.progress is not None and pm.monitor.progress.held
-    out = fly(pm, [systems(8.0, engine_ignition=(0, 0), engine_type=1), own(9.0)])
-    out += fly(pm, [systems(12.0, engine_ignition=(0, 0), engine_type=1), own(13.0)])
+    out = fly(pm, [AircraftVars(t=8.0, values={"laminar/c90/powerplant/switch/ign_start_pos_L": 0.0}), own(9.0)])
+    out += fly(pm, [own(12.0), own(13.0)])
     assert pm.monitor.progress is None
     assert any("complete" in w.lower() for w in said(out))
 

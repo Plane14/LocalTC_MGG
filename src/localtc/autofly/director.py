@@ -342,6 +342,10 @@ class FlightDirector:
             writes = _write(self.profile, key, SendSimEvent(name=f"STARTER{engine}_SET", value=int(on)), on=on)
             for write in (writes if isinstance(writes, tuple) else (writes,)):
                 await self.send_command(write)
+            if not on and f"starter{engine}_on" not in self.profile.actions:
+                # The stock on-path wrote the key and held the sim's starter; the aircraft's own off moved only
+                # its switch, so the stock release still has to go out or the starter stays engaged.
+                await self.send(f"SET_STARTER{engine}_HELD", 0, force=True)
             return
         await self.send(f"SET_STARTER{engine}_HELD", 1 if on else 0, force=True)
         if not on:

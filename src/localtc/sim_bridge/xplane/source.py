@@ -391,7 +391,8 @@ class XPlaneSource:
             # a panel toggle, so it is pressed only while the switch's own enum says off.
             await api.command("sim/autopilot/fdir_on")
         steer_deg = dr._num(self._values, "steer_deg", 60.0)
-        for op in translate(command, detents, engine_count, steer_deg):
+        turbine = dr.simconnect_engine_type(dr._first(self._values.get("engine_type"), -1)) in (1, 3, 5)
+        for op in translate(command, detents, engine_count, steer_deg, turbine):
             if isinstance(op, Press):
                 guard = GUARDED_PRESSES.get(op.command)
                 if guard is not None and dr._num(self._values, guard) > 0.0:
