@@ -493,3 +493,27 @@ def test_coordinateless_cr_leg_is_kept_with_its_radial_reference(tmp_path):
     assert fix.ident == "SEQ010" and fix.lat is None and fix.leg_type == 6
     assert (fix.rec_navaid, fix.theta_deg, fix.course_deg) == ("TST", 90.0, 45.0)
     assert fix.arc_center_lat == 47.0 and fix.arc_center_lon == -122.0
+
+
+def test_helicopter_cifp_rows_are_parsed_with_helipad_transitions(tmp_path):
+    root = install(tmp_path)
+    path = root / "Resources" / "default data" / "CIFP" / "KTST.dat"
+    sid = [""] * 38
+    sid[0] = "010"
+    sid[1] = "5"
+    sid[2] = "COPTER1"
+    sid[3] = "H1"
+    sid[4] = "ALPHA"
+    sid[5] = "K1"
+    sid[11] = "TF"
+    app = [""] * 38
+    app[0] = "010"
+    app[1] = "R"
+    app[2] = "R352"
+    app[4] = "ALPHA"
+    app[5] = "K1"
+    app[11] = "TF"
+    path.write_text("HSID:" + ",".join(sid) + ";\nHAPPCH:" + ",".join(app) + ";\n", encoding="utf-8")
+    p = procedures(root, "KTST")
+    assert p.departures[0].name == "COPTER1" and p.departures[0].runways == ("H1",)
+    assert p.approaches[0].kind == "rnav" and p.approaches[0].runway == ""

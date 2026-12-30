@@ -163,8 +163,11 @@ class Procedures:
 
 
 def _runway_of(name: str) -> str:
-    """ "RW05" -> "05", "RW24L" -> "24L", "RW06B" (both 06L and 06R) -> "06"."""
-    m = re.fullmatch(r"RW(\d{2})([LRC]?)B?", name.strip())
+    """ "RW05" -> "05", "RW24L" -> "24L", "RW06B" (both 06L and 06R) -> "06"; "H1" stays the helipad "H1"."""
+    text = name.strip()
+    if re.fullmatch(r"H\d+[LRC]?", text):
+        return text
+    m = re.fullmatch(r"RW(\d{2})([LRC]?)B?", text)
     return f"{m.group(1)}{m.group(2)}" if m else ""
 
 
@@ -195,20 +198,20 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
             if runway and len(f) > 5 and f[5]:
                 out.localizers[runway] = f[5]
             continue
-        if kind not in ("SID", "STAR", "APPCH") or len(f) < 28:
+        if kind not in ("SID", "STAR", "APPCH", "HSID", "HSTAR", "HAPPCH") or len(f) < 28:
             continue
         route, proc, transition, fix, region = f[1], f[2], f[3], f[4], f[5]
-        if kind == "SID":
+        if kind in ("SID", "HSID"):
             s = sids.setdefault(proc, {"runways": [], "enroute": [], "fixes": []})
-            if transition.startswith("RW") and route in SID_RUNWAY_TYPES | {"2", "5", "M"}:
-                rw = _runway_of(transition)
-                if rw and rw not in s["runways"]:
+            rw = _runway_of(transition)
+            if rw and route in SID_RUNWAY_TYPES | {"2", "5", "M"}:
+                if rw not in s["runways"]:
                     s["runways"].append(rw)
             elif route in SID_ENROUTE_TYPES and transition and transition not in s["enroute"]:
                 s["enroute"].append(transition)
             if fix and fix not in s["fixes"]:
                 s["fixes"].append(fix)
-        elif kind == "STAR":
+        elif kind in ("STAR", "HSTAR"):
             if not fix:
                 continue
             pos = nav.position(fix, region, icao) if nav is not None else None
