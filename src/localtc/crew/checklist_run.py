@@ -414,6 +414,9 @@ def _want_on(want) -> bool | None:
         return None
 
 
+_FIX_UNITS = re.compile(r"_(on|pct|pos|active|ratio|state|index|deg|psi|fpm|ft|mhz|hpa|volts|amps|inhg|gal|lb|pph|s)$")
+
+
 def _fix_command(var: str, op: str, want, c: Cockpit) -> Command | None:
     """The command that makes a failed check hold, or None when the variable is a gauge, not a control."""
     if want is None or op in ("ne", "!="):
@@ -423,6 +426,20 @@ def _fix_command(var: str, op: str, want, c: Cockpit) -> Command | None:
             return None
         want = want[0]  # "in": the first acceptable position
     base, index = _engine_slot(var)
+    base_stem = _FIX_UNITS.sub("", base)
+    eng_stem = f"eng{index + 1}_{base_stem}"
+    # This aircraft's own fix first ("fix_eng1_ignition_on" — a switch XLua owns): the explicitly-numbered stem for
+    # an engN_ variable, the bare stem for a bare one, then the other; on/off by the direction's action.
+    stems = (eng_stem, base_stem) if var.startswith("eng") else (base_stem, eng_stem)
+    want_on = _want_on(want)
+    for key in stems:
+        direction = f"_{'on' if want_on else 'off'}" if want_on is not None else ""
+        if f"fix_{key}{direction}" in c.profile.actions or f"fix_{key}" in c.profile.actions:
+            try:
+                value = f"{float(want):g}"
+            except (TypeError, ValueError):
+                value = str(want)
+            return Command("fix", value, key)
     if var in _SWITCH_EVENTS:
         on = _want_on(want)
         return Command("sim_event", "1" if on else "0", _SWITCH_EVENTS[var]) if on is not None else None
@@ -453,7 +470,12 @@ def _fix_command(var: str, op: str, want, c: Cockpit) -> Command | None:
         return Command("light", "on" if on else "off", var.removesuffix("_light"))
     if var == "seatbelt_sign" and on is not None:
         return Command("seatbelt", "on" if on else "off")
-    if var == "apu_on" and on is not None:
+    if var == "thrust_vector_ratio":
+        try:
+            return Command("sim_event", str(int(round(float(want) * 100.0))), "THRUST_VECTOR_SET")
+        except (TypeError, ValueError):
+            return None
+    if var in ("apu_on", "apu_pct") and on is not None:
         return Command("apu", "start" if on else "stop")
     if var == "autopilot" and on is not None:
         return Command("autopilot", "on" if on else "off")
@@ -509,7 +531,7 @@ def _fix_command(var: str, op: str, want, c: Cockpit) -> Command | None:
         except (TypeError, ValueError):
             return None
     if var == "ignition_on" or var in ("magneto1_left", "magneto1_right") or (
-            var not in _SYSTEM_VARS and base == "ignition_on"):
+            var not in _SYSTEM_VARS and base in ("ignition_on", "igniter")):
         # A turbine's switch is its continuous igniter; a piston's key position past "off" is "both".
         on = _want_on(want)
         if on is None:

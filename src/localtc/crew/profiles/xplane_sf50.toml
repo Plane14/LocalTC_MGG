@@ -1,5 +1,7 @@
 # X-Plane 12's Laminar Cirrus Vision SF50: ignition RUN, then the physical start/stop button. The aircraft
 # script owns the normal 54% N2 cut.
+[aircraft]
+name = "Cirrus Vision SF50 (X-Plane)"
 sim = "xplane"
 match = ["Vision Jet", "SF50", "Cirrus SF50"]
 

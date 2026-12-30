@@ -171,8 +171,14 @@ a new minor version adds features, a patch fixes them.
   moved the switch, so a before-start item like the boost pumps could hold the whole flight. A wrong switch, lever,
   selector, sign or rotor control the card can name now sends the sim's own event for it — the turbine types'
   igniters rather than a piston's magneto key — then the line waits for the aircraft to show it, re-sending every
-  few seconds while it doesn't, exactly as an authored action already did. An item no command can satisfy still
-  holds for the captain, and "no, they are" or "skip it" still moves on.
+  few seconds while it doesn't, exactly as an authored action already did. Where the switch belongs to the
+  aircraft's own script the profile names the fix instead ("fix_…" actions beside the existing ones): the King Air
+  C90B's combined ignition/start switch, the Zibo 737's spring-loaded start knobs and the Citation X's starter
+  buttons move their own way. An item no command can satisfy still holds for the captain, and "no, they are" or
+  "skip it" still moves on.
+- **Five X-Plane aircraft profiles that never loaded:** the 747-400, King Air C90B, Citation X, MD-82 and Vision Jet
+  profiles carried their matching names where the loader never looks, so the stock profile answered for all of
+  them — and their starter switches were never pressed. They now carry the sections the loader reads.
 - **"Contact E Ground 121.755," and nobody there:** a radio write that never reached the sim left the autonomous
   first officer silent after two tries. It now keeps the transmit radio on the frequency ATC last sent the flight
   to — after the copilot's own tune has had its grace, and again every few seconds until the sim shows the channel.

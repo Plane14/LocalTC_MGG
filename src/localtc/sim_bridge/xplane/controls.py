@@ -386,6 +386,8 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
                 for i in range(count)]
     if name == "APU_BLEED_AIR_SOURCE_SET":
         return [Write("sim/cockpit2/bleedair/actuators/apu_bleed", 1 if value else 0)]
+    if name == "THRUST_VECTOR_SET":
+        return [Write("sim/cockpit2/controls/thrust_vector_ratio", round(max(0.0, min(1.0, value / 100.0)), 3))]
     if name == "APU_GENERATOR_SET":
         return [Write("sim/cockpit2/electrical/APU_generator_on", 1 if value else 0)]
     if name == "HYDRAULIC_PUMP_SET":

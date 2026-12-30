@@ -704,6 +704,26 @@ def test_auto_checklist_fixes_a_failed_check_and_holds_until_the_aircraft_shows_
     assert any("complete" in w.lower() for w in said(out))
 
 
+def test_auto_checklist_fix_uses_the_aircrafts_own_switch_command_when_its_profile_says_so():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    pm.observe(AircraftIdentity(t=0.5, title="Beechcraft King Air C90B", atc_model="BE90"))
+    card = Checklist(id="test", name="Test", phase="before_start",
+                     lines=(Line("IGNITION AND ENGINE START", "OFF", condition=("eng1_ignition_on", "eq", False)),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    out = fly(pm, [systems(1.0, engine_ignition=(1, 0), engine_type=1), own(2.0)])
+    out += pm.observe(IntercomHeard(t=3, text="before start checklist"))
+    # The C90B's XLua owns the switch: the profile's own down command goes out, not a stock ignition event.
+    assert any(isinstance(o, SendSimEvent) and o.name == "laminar/c90/powerplant/switch/ign_start_dn_L" for o in out)
+    assert not any(isinstance(o, SendSimEvent) and "TURBINE_IGNITION" in o.name for o in out)
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    out = fly(pm, [systems(8.0, engine_ignition=(0, 0), engine_type=1), own(9.0)])
+    out += fly(pm, [systems(12.0, engine_ignition=(0, 0), engine_type=1), own(13.0)])
+    assert pm.monitor.progress is None
+    assert any("complete" in w.lower() for w in said(out))
+
+
 def test_auto_checklist_skips_the_other_rules_items_and_resolves_the_expected_frequency():
     from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
 

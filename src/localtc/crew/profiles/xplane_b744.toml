@@ -1,4 +1,6 @@
 # X-Plane 12's Laminar Boeing 747-400: the physical engine start switches and pneumatic start valves.
+[aircraft]
+name = "Boeing 747-400 (X-Plane)"
 sim = "xplane"
 match = ["Boeing 747-400", "747-400", "B744"]
 

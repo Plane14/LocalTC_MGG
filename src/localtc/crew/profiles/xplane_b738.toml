@@ -28,3 +28,17 @@ event = "laminar/B738/knob/starter1_up"
 
 [actions.starter2_off]
 event = "laminar/B738/knob/starter2_up"
+
+# The same knob-up command fixes the checklists' engine-start-switch items: toward OFF from CONT/FLT, and past OFF
+# toward CONT/FLT when a card wants the switch armed — each press a detent, the checklist's re-send converging it.
+[actions.fix_eng1_ignition_on]
+event = "laminar/B738/knob/starter1_up"
+
+[actions.fix_eng1_ignition_off]
+event = "laminar/B738/knob/starter1_up"
+
+[actions.fix_eng2_ignition_on]
+event = "laminar/B738/knob/starter2_up"
+
+[actions.fix_eng2_ignition_off]
+event = "laminar/B738/knob/starter2_up"

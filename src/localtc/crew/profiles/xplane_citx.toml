@@ -1,5 +1,7 @@
 # X-Plane 12's Laminar Cessna Citation X. Its XLua starter buttons must be held long enough to register;
 # the aircraft's script owns the normal 40% N2 automatic cut.
+[aircraft]
+name = "Cessna Citation X (X-Plane)"
 sim = "xplane"
 match = ["Citation X", "C750", "CITX"]
 
@@ -13,4 +15,17 @@ event = "laminar/CitX/engine/cmd_starter_right@0.3"
 event = "laminar/CitX/engine/cmd_starter_stop@0.2"
 
 [actions.starter2_off]
+event = "laminar/CitX/engine/cmd_starter_stop@0.2"
+
+# The checklist fixes use the same buttons: the start button for "start switch engaged", the disengage for off.
+[actions.fix_eng1_ignition_on]
+event = "laminar/CitX/engine/cmd_starter_left@0.3"
+
+[actions.fix_eng1_ignition_off]
+event = "laminar/CitX/engine/cmd_starter_stop@0.2"
+
+[actions.fix_eng2_ignition_on]
+event = "laminar/CitX/engine/cmd_starter_right@0.3"
+
+[actions.fix_eng2_ignition_off]
 event = "laminar/CitX/engine/cmd_starter_stop@0.2"

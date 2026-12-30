@@ -1,5 +1,7 @@
 # X-Plane 12's Laminar MD-82. Its starter must be held continuously, but shorter overlapping holds stop soon
 # after the procedure's cut; the aircraft helper latch would hold it six seconds longer.
+[aircraft]
+name = "McDonnell Douglas MD-82 (X-Plane)"
 sim = "xplane"
 match = ["MD-82", "MD82", "MD-83", "MD83", "MD-88", "MD88"]
 

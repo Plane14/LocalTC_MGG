@@ -1,5 +1,10 @@
 # X-Plane 12's Laminar King Air C90B. Starting remains the stock ignition detent; cutting the combined
 # ignition/start switch has to use the aircraft's own down command or XLua keeps its sustained starter alive.
+# The same up/down commands fix the checklists' "ignition and engine start switch" items: each press moves the
+# combined switch one detent the right way (0 off, 1 on and cranking, -1 a starter pulse that springs back to
+# off), and the checklist's re-send converges a switch a detent away.
+[aircraft]
+name = "Beechcraft King Air C90B (X-Plane)"
 sim = "xplane"
 match = ["King Air C90", "C90B", "BE90", "BE9L"]
 
@@ -7,4 +12,16 @@ match = ["King Air C90", "C90B", "BE90", "BE9L"]
 event = "laminar/c90/powerplant/switch/ign_start_dn_L"
 
 [actions.starter2_off]
+event = "laminar/c90/powerplant/switch/ign_start_dn_R"
+
+[actions.fix_eng1_ignition_on]
+event = "laminar/c90/powerplant/switch/ign_start_up_L"
+
+[actions.fix_eng1_ignition_off]
+event = "laminar/c90/powerplant/switch/ign_start_dn_L"
+
+[actions.fix_eng2_ignition_on]
+event = "laminar/c90/powerplant/switch/ign_start_up_R"
+
+[actions.fix_eng2_ignition_off]
 event = "laminar/c90/powerplant/switch/ign_start_dn_R"

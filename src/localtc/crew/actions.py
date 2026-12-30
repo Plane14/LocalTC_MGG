@@ -530,6 +530,25 @@ def _plan(cmd: Command, c: Cockpit) -> Plan | str:  # noqa: C901 - one branch pe
         except ValueError:
             value = 0
         return Plan(a, v, (SendSimEvent(name=cmd.target, value=value),), lambda _c: None, "Done.")
+    if a == "fix" and cmd.target:
+        # A checklist fix this aircraft does its own way ("fix_eng1_ignition_on", XLua's own switch command): an
+        # on/off fix by its direction's action where there is one, else the stem's; the checklist's check verifies.
+        try:
+            value = float(v)
+        except (TypeError, ValueError):
+            value = None
+        on = None if value is None else value != 0.0
+        stem = f"fix_{cmd.target}"
+        key = f"{stem}_{'on' if on else 'off'}" if on is not None and f"{stem}_{'on' if on else 'off'}" in p.actions \
+            else stem
+        if key not in p.actions:
+            return f"Unable, this aircraft's profile has no {key} action."
+        write = _write(p, key, None, value, on=on)
+        writes = write if isinstance(write, tuple) else (write,)
+        writes = tuple(w for w in writes if w is not None)
+        if not writes:
+            return f"Unable, this aircraft's {key} action writes nothing."
+        return Plan(a, v, writes, lambda _c: None, "Done.")
     return f"Unable, I can't do {cmd} yet."
 
 
