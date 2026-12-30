@@ -405,10 +405,11 @@ class PilotMonitoring:
         out: list[Any] = []
         commands = self.monitor.direct_commands
         self.monitor.direct_commands = []
-        for cmd in commands:
-            if isinstance(cmd, SimCommand):
-                out.append(cmd)
+        for item in commands:
+            if isinstance(item, SimCommand):
+                out.append(item)
                 continue
+            cmd, detail = item if isinstance(item, tuple) else (item, "checklist control sweep")
             if cmd.action in self.hands_off or cmd.action in self.cockpit.dead:
                 continue
             planned = plan(cmd, self.cockpit)
@@ -416,7 +417,7 @@ class PilotMonitoring:
                 continue
             out += planned.writes
             out.append(CrewAction(t=t, action=planned.action, value=planned.value, outcome="sent",
-                                  detail="checklist control sweep"))
+                                  detail=detail))
         return out
 
     def _callout(self, call: Call, t: float) -> list[Any]:

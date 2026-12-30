@@ -859,6 +859,119 @@ def test_auto_checklist_waits_for_a_clearance_derived_target():
     assert pm.monitor.progress is None
 
 
+def test_an_item_left_open_is_commanded_again_until_the_aircraft_shows_it():
+    """A card put down while still holding a wrong item: the item stays open and the copilot keeps driving it —
+    a before-takeoff transponder must not stay blocked because its card was set aside at 'line up now'."""
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    first = Checklist(id="one", name="Before start", phase="before_start",
+                      lines=(Line("PITOT HEAT", "ON", condition=("pitot_heat", "eq", True)),))
+    second = Checklist(id="two", name="After start", phase="after_start",
+                       lines=(Line("BEACON", "ON"),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft",
+                                         checklists=(first, second)))
+    out = fly(pm, [systems(1.0, pitot_heat=False), own(2.0)])
+    out += pm.observe(IntercomHeard(t=3, text="before start checklist"))
+    assert any(isinstance(o, SendSimEvent) and o.name == "PITOT_HEAT_SET" for o in out)
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    # The captain puts the card down for the next one: the still-wrong pitot heat is left open.
+    out = pm.observe(IntercomHeard(t=8, text="after start checklist"))
+    assert pm.monitor.progress is None or pm.monitor.progress.checklist.id == "two"
+    assert ("one", 0) in pm.monitor.open_items
+    assert pm.monitor.open_items[("one", 0)].reconcile
+    # And it is re-commanded on its own, silently, until the aeroplane shows it.
+    out = fly(pm, [systems(11.0, pitot_heat=False), own(12.0)])
+    assert any(isinstance(o, SendSimEvent) and o.name == "PITOT_HEAT_SET" for o in out)
+    out = fly(pm, [systems(15.0, pitot_heat=True), own(16.0), own(19.5)])
+    assert ("one", 0) not in pm.monitor.open_items
+
+
+def test_a_skipped_item_stays_open_but_is_not_recommanded():
+    """'Skip it' is the captain's word: the line stays open as a record but the copilot never re-asks the switch."""
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="one", name="Before start", phase="before_start",
+                     lines=(Line("PITOT HEAT", "ON", condition=("pitot_heat", "eq", True)),
+                            Line("BEACON", "ON"),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft",
+                                         checklists=(card,)))
+    out = fly(pm, [systems(1.0, pitot_heat=False), own(2.0)])
+    out += pm.observe(IntercomHeard(t=3, text="before start checklist"))
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    out = pm.observe(IntercomHeard(t=5, text="skip it"))
+    assert any("1 item open" in w for w in said(out))
+    assert pm.monitor.progress is None
+    assert ("one", 0) in pm.monitor.open_items
+    assert not pm.monitor.open_items[("one", 0)].reconcile
+    out = fly(pm, [own(t) for t in (6.0, 9.0, 12.0, 15.0)])
+    assert not any(isinstance(o, SendSimEvent) and o.name == "PITOT_HEAT_SET" for o in out)
+    # The record keeps the captain's call even once the switch is seen right.
+    out = fly(pm, [systems(16.0, pitot_heat=True), own(17.0), own(20.5)])
+    assert ("one", 0) in pm.monitor.open_items
+
+
+def test_a_ground_card_still_reading_airborne_moves_nothing():
+    """A before-start card still running because its words were slow: airborne, its switches are nobody's to move."""
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Before start", phase="before_start",
+                     lines=(Line("PITOT HEAT", "ON", condition=("pitot_heat", "eq", True)),
+                            Line("TEST SWITCH", "ON", action=("TEST_SWITCH_SET", 1))))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft",
+                                         checklists=(card,)))
+    out = fly(pm, [systems(1.0, pitot_heat=False), own(2.0, on_ground=False, alt_agl_ft=3000.0,
+                                                      ias_kt=140.0, gs_kt=140.0)])
+    out += pm.observe(IntercomHeard(t=3, text="before start checklist"))
+    assert not any(isinstance(o, SendSimEvent) and o.name in ("PITOT_HEAT_SET", "TEST_SWITCH_SET") for o in out)
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+
+
+def test_a_card_cannot_cut_the_electrics_or_the_levers_unless_parked():
+    """The securing asks are parked asks: on the roll, battery-off and mixture-cutoff produce no command."""
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="After landing", phase="after_landing",
+                     lines=(Line("MIXTURE", "CUTOFF", condition=("eng1_mixture_pct", "eq", 0)),
+                            Line("BATTERY", "OFF", condition=("battery_master", "eq", False)),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft",
+                                         checklists=(card,)))
+    out = fly(pm, [systems(1.0, battery=True, engine_mixture_pct=(80.0,)), own(2.0, gs_kt=15.0)])
+    out += pm.observe(IntercomHeard(t=3, text="after landing checklist"))
+    assert not any(isinstance(o, SendSimEvent) and o.name in ("MIXTURE1_SET", "MASTER_BATTERY_SET") for o in out)
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    # Parked, the same asks are the card's to give.
+    out = fly(pm, [own(9.0, gs_kt=0.0), own(10.0, gs_kt=0.0)])
+    assert any(isinstance(o, SendSimEvent) and o.name == "MIXTURE1_SET" and o.value == 0 for o in out)
+
+
+def test_a_toggle_fix_is_asked_once_not_every_four_seconds():
+    """The C90B's ignition switch is the profile's own command: sent once — a toggle asked again flips it back."""
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    pm.observe(AircraftIdentity(t=0.5, title="Beechcraft King Air C90B", atc_model="BE90"))
+    card = Checklist(id="test", name="Test", phase="before_start",
+                     lines=(Line("IGNITION AND ENGINE START", "OFF", condition=("eng1_ignition_on", "eq", False)),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft",
+                                         checklists=(card,)))
+    switch = {"laminar/c90/powerplant/switch/ign_start_pos_L": 1.0}
+    out = fly(pm, [AircraftVars(t=1.0, values=switch), own(2.0)])
+    out += pm.observe(IntercomHeard(t=3, text="before start checklist"))
+    sends = lambda out: [o for o in out if isinstance(o, SendSimEvent)
+                         and "laminar/c90/powerplant/switch/ign_start_dn_L" in o.name]
+    assert sends(out)
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    # Still disagreeing four seconds on: the same command is not re-asked — the card holds for the captain.
+    out = fly(pm, [AircraftVars(t=8.0, values=switch), own(9.0), own(13.0)])
+    assert not sends(out)
+    assert any("Holding the checklist" in w for w in said(out))
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+
+
 def test_control_surface_direction_verification():
     base = {"left": 1.0, "right": -2.0, "elevator": 0.5, "rudder": -1.0}
     roll_right = {"left": 11.0, "right": -12.0, "elevator": 0.5, "rudder": -1.0}

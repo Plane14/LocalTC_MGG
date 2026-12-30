@@ -205,6 +205,15 @@ a new minor version adds features, a patch fixes them.
 - **"...set." every four seconds, forever:** a checklist fix the sim wouldn't show was re-sent with its whole
   spoken line again each retry — the speech queue kept a backlog of them long after the card had finished. The
   first fix is still said; the resends go straight to the hands, silent.
+- **An item the card left behind stays serviced:** a line answered wrong, skipped or waved while the card moved
+  on is kept as an open item — the copilot's own wrong, skipped or pre-spoken lines, and a fix the moment never
+  let it send. Every few seconds the open item's switch is re-commanded straight to the hands until the
+  aeroplane shows it right; the card's ending says how many were left. A held item whose fix was gated by the
+  moment — a cutoff only lawful parked, or a ground card's control while the aircraft is in the air — is
+  quietly re-asked on the same cadence and sent the moment the gate opens rather than held forever. A fix sent
+  through a toggle rather than an explicit set — the seatbelt sign, an aircraft profile's own `fix_…` action —
+  goes once per item per card (a second send would only flip it back), and an authored action is never
+  re-issued where it could no longer lawfully move a control.
 - **A taxi that weaves along the taxiway — and one that spun in circles:** two faults under the erratic taxi. The
   control-axis slew that smooths every write restarted its clock whenever the demanded position changed, so a
   steering demand that moved each tick never moved the axis at all — steering and rudder sat at zero while the

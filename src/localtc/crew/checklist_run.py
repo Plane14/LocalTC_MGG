@@ -46,9 +46,11 @@ class Progress:
     paused: bool = False
     results: list[str] = field(default_factory=list)
     skipped: dict[int, str] = field(default_factory=dict)  # line -> why
+    opened: dict[int, str] = field(default_factory=dict)  # line -> why it went open ("skipped", "waved", "disagrees")
     actions_sent: set[int] = field(default_factory=set)  # physical copilot actions already commanded on their line
     fix_sent: set[int] = field(default_factory=set)  # lines where a failed check's fix was commanded and held
     fix_spoken: set[int] = field(default_factory=set)  # ...and its "set." line said: resends go silently
+    toggle_sent: dict[int, set] = field(default_factory=dict)  # line -> toggle vars already commanded on it
     procedure_hold: bool = False  # held for the procedure's own time/threshold, not for a control verification
     procedure_done: set[int] = field(default_factory=set)  # procedure-time gates already satisfied on their line
     control_sweep_step: int = -1  # the free-and-correct control sweep's step; -1 none/not started
@@ -406,6 +408,20 @@ _XPDR_FIX = {0: "standby", 1: "standby", 2: "on", 3: "on", 4: "alt", 5: "alt"}
 _RATIO_AXIS = {"rotor_collective_ratio": "HELICOPTER_COLLECTIVE_SET", "collective_position": "HELICOPTER_COLLECTIVE_SET",
                "elevator_trim_pct": "ELEVATOR_TRIM_SET"}
 
+# The checklist variables whose switch is a toggle rather than a set on enough aircraft that asking again risks
+# flipping it back: each is commanded once per item.
+TOGGLED_ONCE = {"seatbelt_sign", "fuel_pump_on", "generator_on", "alternator_on", "ignition_on", "igniter"}
+# Card phases whose items belong on the ground: one still reading because its words were slow moves nothing once
+# the aeroplane is airborne (low idle is right at twelve percent on the ramp, not in a go-around).
+GROUND_PHASES = {"cockpit_prep", "before_start", "after_start", "taxi", "line_up",
+                 "after_landing", "parking", "securing"}
+# Checks that may never be asked off except parked: cutting them while moving or airborne kills engines or power.
+_PARKED_CUT = {"battery_master", "avionics_master", "generator_on", "alternator_on", "magneto_pos", "ignition_on",
+               "igniter", "magneto1_left", "magneto1_right", "fuel_selector", "engines_running",
+               "rotor_governor_on", "rotor_clutch_active"}
+# ...and the levers whose zero travel is the same cutoff.
+_PARKED_CUT_LEVERS = {"mixture_pct", "condition_pct", "prop_pct"}
+
 
 def _want_on(want) -> bool | None:
     """The state a check wants of a switch, as True/False."""
@@ -418,8 +434,9 @@ def _want_on(want) -> bool | None:
 _FIX_UNITS = re.compile(r"_(on|pct|pos|active|ratio|state|index|deg|psi|fpm|ft|mhz|hpa|volts|amps|inhg|gal|lb|pph|s)$")
 
 
-def _fix_command(var: str, op: str, want, c: Cockpit) -> Command | None:
-    """The command that makes a failed check hold, or None when the variable is a gauge, not a control."""
+def _fix_command(var: str, op: str, want, c: Cockpit, phase: str = "") -> Command | None:
+    """The command that makes a failed check hold, or None when the variable is a gauge, not a control — or the
+    moment is wrong for it: a cutoff only parked, a throttle push only off the roll, the gear up only climbing."""
     if want is None or op in ("ne", "!="):
         return None
     if isinstance(want, (list, tuple)):
@@ -427,12 +444,45 @@ def _fix_command(var: str, op: str, want, c: Cockpit) -> Command | None:
             return None
         want = want[0]  # "in": the first acceptable position
     base, index = _engine_slot(var)
+    want_on = _want_on(want)
+    own = c.own
+    on_ground = own is None or bool(own.on_ground)
+    gs = float(own.gs_kt) if own is not None else 0.0
+    parked = on_ground and gs <= 5.0
+    if want_on is False and not parked and base in _PARKED_CUT:
+        return None  # an off ask while moving or airborne: the electrics and the fuel stay as they are
+    if base in _PARKED_CUT_LEVERS and not parked:
+        try:
+            if float(want) <= 5.0:
+                return None  # a lever to cutoff is a parked ask
+        except (TypeError, ValueError):
+            pass
+    if phase in ("cockpit_prep", "before_start") and want_on is False \
+            and base in ("mixture_pct", "condition_pct", "magneto_pos", "fuel_selector") \
+            and c.systems is not None and c.systems.engines_running > 0:
+        return None  # a pre-start card after the engines are running never cuts them
+    if base == "throttle_pct" and on_ground and gs > 30.0:
+        try:
+            blocked = float(want) > 20.0
+        except (TypeError, ValueError):
+            blocked = True
+        if blocked:
+            return None  # on the roll the only throttle a card may move is a pull
+    if var == "parking_brake" and (not on_ground or gs > 5.0):
+        return None  # the brake's moment is the stand, not the roll or the air
+    if var == "rotor_brake_active" and want_on is True and c.systems is not None \
+            and (c.systems.engines_running > 0 or float(c.systems.rotor_rpm_pct or 0.0) >= 40.0):
+        return None  # never the rotor brake against a running engine or a turning rotor
+    if var in ("autopilot", "autothrottle") and want_on is True and on_ground:
+        return None
+    if var == "gear_down" and want_on is False and own is not None \
+            and (own.on_ground or (float(own.vs_fpm) < 100.0 and float(own.alt_agl_ft) < 50.0)):
+        return None  # never raise the gear without positive climb, whatever the card wants there
     base_stem = _FIX_UNITS.sub("", base)
     eng_stem = f"eng{index + 1}_{base_stem}"
     # This aircraft's own fix first ("fix_eng1_ignition_on" — a switch XLua owns): the explicitly-numbered stem for
     # an engN_ variable, the bare stem for a bare one, then the other; on/off by the direction's action.
     stems = (eng_stem, base_stem) if var.startswith("eng") else (base_stem, eng_stem)
-    want_on = _want_on(want)
     for key in stems:
         direction = f"_{'on' if want_on else 'off'}" if want_on is not None else ""
         if f"fix_{key}{direction}" in c.profile.actions or f"fix_{key}" in c.profile.actions:
@@ -492,9 +542,6 @@ def _fix_command(var: str, op: str, want, c: Cockpit) -> Command | None:
         except (TypeError, ValueError):
             return None
     if var == "gear_down" and on is not None:
-        # Never raise the gear with a wheel on the ground, whatever the card wants there.
-        if not on and c.own is not None and c.own.on_ground:
-            return None
         return Command("gear", "down" if on else "up")
     if var == "flaps_index":
         try:
@@ -557,38 +604,60 @@ def _fix_command(var: str, op: str, want, c: Cockpit) -> Command | None:
     return None
 
 
-def fix_for(line: Line, c: Cockpit, values: dict[str, str]) -> tuple[Command, ...]:
-    """What the copilot sends to set a line of its own side that isn't right. Empty when some part of the item
-    isn't its hands': it holds for the captain rather than doing half of it."""
+def fix_pairs(line: Line, c: Cockpit, values: dict[str, str], phase: str = "",
+              once: "frozenset | set" = frozenset()) -> list[tuple[str, Command]] | None:
+    """(variable, command) for each check the aircraft fails and the copilot can set, minus the toggle vars in
+    ``once``; None when a failed check has no command — the item holds for the captain rather than doing half.
+    A ground card's items move nothing once the aeroplane is airborne."""
+    if phase in GROUND_PHASES and c.own is not None and not c.own.on_ground:
+        return []
     checks = _conditions(line)
     if checks:
-        out: list[Command] = []
+        out: list[tuple[str, Command]] = []
         for var, op, want, tol in checks:
             actual = check_value(var, c)
             if actual is None or _holds(var, op, actual, _ref(want, c, values), tol):
                 continue
-            cmd = _fix_command(var, op, _ref(want, c, values), c)
+            cmd = _fix_command(var, op, _ref(want, c, values), c, phase)
             if cmd is None:
-                return ()
-            out.append(cmd)
-        return tuple(out)
+                return None
+            key = once_key(var, cmd, c)
+            if key is not None and key in once:
+                continue  # asked once already; a toggle asked again flips it back
+            out.append((var, cmd))
+        return out
     key = sense_key(line.challenge)
     response = fill(line.response, values).upper()
-    if key == "seatbelt":
+    if key == "seatbelt" and "seatbelt_sign" not in once:
         on = wanted_on(response)
-        return (Command("seatbelt", "on" if on else "off"),) if on is not None else ()
+        return [("seatbelt_sign", Command("seatbelt", "on" if on else "off"))] if on is not None else []
     if key == "altimeter" and not ALTIMETER_BY_ITSELF:
-        return ()  # read, never set by the copilot (the knobs differ on every aircraft)
-    if key == "altimeter":
+        return []  # read, never set by the copilot (the knobs differ on every aircraft)
+    if key == "altimeter" and "kohlsman_hpa" not in once:
         wanted = values.get("altimeter", "")
         if wanted.upper() in ("STD", "STANDARD"):
-            return (Command("altimeter", "29.92"),)
+            return [("kohlsman_hpa", Command("altimeter", "29.92"))]
         try:
             n = float(wanted)
         except ValueError:
-            return ()
-        return (Command("altimeter", str(int(n)), "hpa"),) if n > 100 else (Command("altimeter", f"{n:.2f}"),)
-    return ()
+            return []
+        return [("kohlsman_hpa", Command("altimeter", str(int(n)), "hpa"))] if n > 100 \
+            else [("kohlsman_hpa", Command("altimeter", f"{n:.2f}"))]
+    return []
+
+
+def once_key(var: str, cmd: Command, c: Cockpit) -> str | None:
+    """The once-per-item dedupe key for a fix whose transport can toggle — a second send risks flipping it back
+    (a profile's own switch command, a blind toggle event, the trapped-pressure brake's pedals). An idempotent
+    ``*_SET`` event re-sent changes nothing, so it may be re-asked freely."""
+    if cmd.action == "sim_event" and str(cmd.target).endswith("_SET"):
+        return None
+    base, _index = _engine_slot(var)
+    if base in TOGGLED_ONCE:
+        return var
+    if var == "parking_brake" and c.own is not None and c.own.parking_brake_trap:
+        return var
+    return None
 
 
 def side(line: Line) -> str:

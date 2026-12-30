@@ -39,7 +39,7 @@ from localtc.atc_core.phraseology import speech
 from localtc.config import PlanPerf
 from localtc.crew import checklist_run as run
 from localtc.crew import personalities
-from localtc.crew.checklist_db import Checklist, ChecklistSet
+from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
 from localtc.crew.checklist_run import Progress
 from localtc.crew.actions import Cockpit
 from localtc.crew.answers import LB_PER_KG, Picture, _hm
@@ -213,6 +213,21 @@ class _Run:
     since: float
 
 
+@dataclass
+class OpenItem:
+    """A checklist line its card moved past unresolved. One the aircraft still disagrees with is commanded again
+    until the aeroplane shows it right (``reconcile``); skipped or waved lines stay open as a record."""
+
+    checklist: str
+    checklist_name: str
+    phase: str
+    index: int
+    line: Line
+    reconcile: bool
+    sent: float = 0.0  # last (re)command time
+    once_sent: set = field(default_factory=set)  # toggle vars already commanded on it
+
+
 INSIST = re.compile(r"\b(?:they are|they're|it is|it's|is armed|are armed|checked|confirmed|continue|carry on|move on|"
                     r"go on|it's fine|they're fine)\b")
 CHALLENGE_REPEAT_S = 20.0  # no answer: the item asked again
@@ -285,6 +300,8 @@ class Monitor(WatchMixin):
         self.atis_said: dict[str, tuple] = {}  # airport: (runway, approach, setting) last told
         self.book: ChecklistSet | None = None  # the aircraft's checklists (None: it has none)
         self.progress: Progress | None = None  # the checklist being read
+        self.open_items: dict[tuple[str, int], OpenItem] = {}  # (checklist id, line): moved past unresolved
+        self._open_service_at = 0.0  # when the open items were last driven
         self._rolling_since: float | None = None
         self.paused_progress: Progress | None = None  # one put on hold, to resume
         self.minimums_ft: int | None = None  # the captain's minimum, above the touchdown zone
@@ -1675,6 +1692,7 @@ class Monitor(WatchMixin):
         """The aircraft's checklists (``checklist_db``): its own, or its family's; None: there are none."""
         self.book = book
         self.progress = None
+        self.open_items.clear()
 
     def values(self) -> dict[str, str]:
         """What a checklist's {placeholders} are now: the clearance, the plan, the ATIS, the aircraft."""
@@ -1763,6 +1781,9 @@ class Monitor(WatchMixin):
         return None
 
     def _start(self, cl: "Checklist", t: float) -> None:
+        if self.progress is not None:
+            self._collect_open(self.progress, t)  # the card being put down keeps what it left unresolved
+        self.open_items = {k: item for k, item in self.open_items.items() if k[0] != cl.id}  # this run owns them
         self.f.checklists.add(cl.id)
         self.progress = Progress(cl, asked_t=t)
         self._checklist_event(t, "started")
@@ -2075,7 +2096,8 @@ the card reached the line, so an authored copilot action waits for the engine it
                     pr.asked_t = pr.asked_t if self._cooldown_seconds(line) else t
                     self._checklist_event(t, "held")
                     break
-                if line.action is not None and mode == "auto" and self.hands and (shown is None or shown[1] is not True):
+                if line.action is not None and mode == "auto" and self.hands and self._may_move_card(pr) \
+                        and (shown is None or shown[1] is not True):
                     # The aircraft's own checklist has told its copilot exactly which control to use. Do it even when
                     # LocalTC cannot read the item back, then hold the line for the checklist's own evidence rather
                     # than narrating it complete before the simulator has moved.
@@ -2088,14 +2110,21 @@ the card reached the line, so an authored copilot action waits for the engine it
                     break
                 if shown is not None and shown[1] is False and (mine or mode != "challenge"):
                     # (Challenge and response: the captain's item is asked all the same; the answer's checked.)
-                    fixes = run.fix_for(line, self.c, values) if (mine or mode == "auto") and self.hands else ()
+                    fixes = ()
+                    if (mine or mode == "auto") and self.hands:
+                        pairs = run.fix_pairs(line, self.c, values, phase=pr.checklist.phase,
+                                              once=pr.toggle_sent.get(pr.index, frozenset()))
+                        if pairs is not None:
+                            fixes = tuple(cmd for _v, cmd in pairs)
                     if fixes and mode != "read":
+                        pr.toggle_sent.setdefault(pr.index, set()).update(
+                            k for v, cmd in pairs for k in (run.once_key(v, cmd, self.c),) if k is not None)
                         # Set it, then hold on the same check: a sim control can miss as a real one can, so the
                         # evidence that moved the card on is the aircraft showing it, not the command having been sent.
                         if pr.index in pr.fix_spoken:
                             # A resend: the same switch again, said the first time already -- quietly now,
                             # or the speech queue keeps a "...set." line for every four-second retry.
-                            self.direct_commands.extend(fixes)
+                            self.direct_commands.extend((cmd, "checklist fix resend") for cmd in fixes)
                         else:
                             cmds.extend(fixes)
                             lines.append(run.done(line, values, "set"))
@@ -2104,7 +2133,7 @@ the card reached the line, so an authored copilot action waits for the engine it
                         pr.held, pr.asked_t = True, t
                         self._checklist_event(t, "held")
                         break
-                    if line.action is not None and mode == "auto" and self.hands:
+                    if line.action is not None and mode == "auto" and self.hands and self._may_move_card(pr):
                         cmds.append(Command("sim_event", str(line.action[1]), line.action[0]))
                         lines.append(run.done(line, values, "done"))
                         pr.results[pr.index] = "ok"
@@ -2113,6 +2142,7 @@ the card reached the line, so an authored copilot action waits for the engine it
                     if mode == "read":
                         lines.append(f"{run._speakable(line.challenge)} shows {shown[0]}.")
                         pr.results[pr.index] = "wrong"
+                        pr.opened[pr.index] = "disagrees"
                         pr.index += 1
                         continue
                     # The captain's, and not right: said, and the checklist holds here till it is.
@@ -2134,7 +2164,9 @@ the card reached the line, so an authored copilot action waits for the engine it
                 self._checklist_event(t, "waiting")
                 break
             else:
-                lines.append(f"{pr.checklist.name} checklist complete.")
+                opened = self._collect_open(pr, t)
+                lines.append(f"{pr.checklist.name} checklist complete"
+                             + (f", {opened} {'item' if opened == 1 else 'items'} open." if opened else "."))
                 self._checklist_event(t, "completed")
                 self.progress = None
         if lines:
@@ -2165,6 +2197,7 @@ the card reached the line, so an authored copilot action waits for the engine it
             # Said once, and on: held, the answer went unheard and the checklist never moved again.
             pr.held = False
             pr.results[pr.index] = "ok"
+            pr.opened[pr.index] = "waved"
             pr.index += 1
             plan = values.get(run.sense_key(line.challenge) or "", "")
             self._advance(t, opener=f"{run._speakable(line.challenge)} {shown[0]}" + (f", the plan had {plan}." if plan else "."))
@@ -2174,6 +2207,7 @@ the card reached the line, so an authored copilot action waits for the engine it
             # spoilers never read armed, and the checklist held on them until it was skipped by hand).
             pr.held = False
             pr.results[pr.index] = "ok"
+            pr.opened[pr.index] = "waved"
             pr.index += 1
             self._advance(t, opener="Copy.")
             return True
@@ -2203,6 +2237,8 @@ the card reached the line, so an authored copilot action waits for the engine it
                 self._call(f"checklist:{what}:{t:.0f}", ROUTINE, t, "No checklist running.")
             return
         if what in ("pause", "stop"):
+            if self.paused_progress is not None:
+                self._collect_open(self.paused_progress, t)  # the shelved card is dropped: keep what it left
             pr.paused = True
             self.paused_progress, self.progress = pr, None
             self._checklist_event(t, "paused")
@@ -2210,6 +2246,7 @@ the card reached the line, so an authored copilot action waits for the engine it
         elif what == "skip" and pr.index < len(pr.checklist.lines):
             pr.results[pr.index] = "skipped"
             pr.skipped[pr.index] = "skipped by the captain"
+            pr.opened[pr.index] = "skipped"
             pr.index += 1
             pr.held = False
             self._checklist_event(t, "skipped")
@@ -2221,6 +2258,7 @@ the card reached the line, so an authored copilot action waits for the engine it
     def _checklist_tick(self, t: float) -> None:
         """A held item goes on by itself once the aircraft shows it right; an item asked and not answered is asked
         once more, then the checklist is put on hold (said), to resume when asked."""
+        self._service_open_items(t)
         pr = self.progress
         if pr is None or pr.index >= len(pr.checklist.lines):
             return
@@ -2295,6 +2333,21 @@ the card reached the line, so an authored copilot action waits for the engine it
                     self._advance(t)
                     return
                 # the generic re-check below completes it once the sim shows the item right
+            elif shown is not None and shown[1] is False and self.hands \
+                    and (run.side(line) == "copilot" or self.checklist_mode == "auto") \
+                    and t - pr.asked_t >= 4.0:
+                # Held without a fix because the moment was wrong for it (a cutoff only parked, a ground card's
+                # control in the air): the gate is re-checked quietly, and opening it sends the fix at once.
+                pairs = run.fix_pairs(line, self.c, self.values(), phase=pr.checklist.phase,
+                                      once=pr.toggle_sent.get(pr.index, frozenset()))
+                if pairs:
+                    pr.toggle_sent.setdefault(pr.index, set()).update(
+                        k for v, cmd in pairs for k in (run.once_key(v, cmd, self.c),) if k is not None)
+                    self.direct_commands.extend((cmd, "checklist fix resend") for _v, cmd in pairs)
+                    pr.fix_sent.add(pr.index)
+                    pr.fix_spoken.add(pr.index)  # said already: every send after the first stays silent
+                    pr.asked_t = t
+                    return
             if line.action is not None and self.checklist_mode == "auto" and self.hands:
                 if shown is not None and shown[1] is not False:
                     # Visible evidence agreeing with the card is the evidence the line was waiting for: complete it,
@@ -2330,6 +2383,67 @@ the card reached the line, so an authored copilot action waits for the engine it
             pr.repeats += 1
             with regions.speaking(self._region()):
                 self._call(f"run:{pr.checklist.id}:again:{t:.0f}", ROUTINE, t, f"{run._speakable(line.challenge)}?")
+
+    def _may_move_card(self, pr: Progress) -> bool:
+        """Whether the running card may move controls now: a ground card still reading once airborne moves nothing."""
+        return self.c.own is None or self.c.own.on_ground or pr.checklist.phase not in run.GROUND_PHASES
+
+    def _collect_open(self, pr: Progress, t: float) -> int:
+        """Record the card's unresolved lines as open items; returns how many the card has. A disagreement line
+        stays reconcile-able — the copilot keeps driving it and the aircraft showing it right closes it; a
+        skipped or waved line stays as the record of the captain's call."""
+        for i, why in pr.opened.items():
+            self._open_line(pr, i, reconcile=(why == "disagrees"))
+        i = pr.index
+        if pr.held and i < len(pr.checklist.lines) and i not in pr.opened:
+            # The card ends or is put down still holding a wrong item: that disagreement stays open.
+            shown = run.seen(pr.checklist.lines[i], self.c, self.values())
+            if shown is not None and shown[1] is False:
+                self._open_line(pr, i, reconcile=True)
+        return sum(1 for item in self.open_items.values() if item.checklist == pr.checklist.id)
+
+    def _open_line(self, pr: Progress, i: int, reconcile: bool) -> None:
+        if not (0 <= i < len(pr.checklist.lines)):
+            return
+        line = pr.checklist.lines[i]
+        checks = run._conditions(line)
+        if self.c.own is not None and self.c.own.parking_brake_trap and checks \
+                and all(check[0] == "parking_brake" for check in checks):
+            return  # a trapped-pressure check can never show: its pedals were sent, nothing is open
+        key = (pr.checklist.id, i)
+        if key not in self.open_items:
+            self.open_items[key] = OpenItem(checklist=pr.checklist.id, checklist_name=pr.checklist.name,
+                                            phase=pr.checklist.phase, index=i, line=line, reconcile=reconcile,
+                                            once_sent=set(pr.toggle_sent.get(i, ())))
+
+    def _service_open_items(self, t: float) -> None:
+        """A physical item left open after its card finished is commanded again, until the aircraft shows it
+        right — a switch can miss here as a real one can (the before-takeoff transponder must not stay blocked
+        because one write didn't land)."""
+        if not self.open_items or t - self._open_service_at < 3.0:
+            return
+        self._open_service_at = t
+        values = self.values()
+        for key, item in list(self.open_items.items()):
+            if not item.reconcile or self.checklist_mode == "read":
+                continue  # a skipped or waved line is a record, never re-commanded
+            shown = run.seen(item.line, self.c, values)
+            if shown is not None and shown[1] is True:
+                del self.open_items[key]  # put right: the aeroplane agrees now
+                continue
+            if not self.hands or (run.side(item.line) != "copilot" and self.checklist_mode != "auto"):
+                continue
+            if t - item.sent < 4.0:
+                continue
+            pairs = run.fix_pairs(item.line, self.c, values, phase=item.phase, once=item.once_sent)
+            if pairs is None:
+                continue  # a part of it isn't the copilot's: it stays open
+            fixes = [cmd for _v, cmd in pairs]
+            if not fixes:
+                continue
+            item.sent = t
+            item.once_sent.update(k for v, cmd in pairs for k in (run.once_key(v, cmd, self.c),) if k is not None)
+            self.direct_commands.extend((cmd, "checklist open item") for cmd in fixes)
 
     def _checklist_event(self, t: float, status: str) -> None:
         pr = self.progress or self.paused_progress
