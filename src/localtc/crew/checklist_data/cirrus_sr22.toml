@@ -285,6 +285,18 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["AUTOPILOT", "DISENGAGE", ["autopilot", "eq", false]],
+  ["POWER LEVER", "FULL FORWARD", ["throttle_pct", "min", 95]],
+  ["FLAPS", "50%"],
+  ["AIRSPEED", "80-85 KIAS"],
+  ["FLAPS (AFTER CLEAR OF OBSTACLES)", "UP", ["flaps_index", "eq", 0]],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

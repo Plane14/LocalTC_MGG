@@ -317,3 +317,17 @@ items = [
   # note: Governor on and rotor RPM at flight speed.
   ["GOVERNOR", "ON, 100 PERCENT", ["rotor_governor_on", "eq", true]],
 ]
+
+[[list]]
+id = "emergency_engine"
+name = "Engine failure and autorotation"
+phase = "emergency_engine"
+items = [
+  ["AIRCRAFT CONTROL", "MAINTAIN"],
+  ["COLLECTIVE", "LOWER TO MAINTAIN ROTOR RPM"],
+  ["AIRSPEED", "65 KNOTS, OR THE POH AUTOROTATION SPEED"],
+  ["ROTOR RPM", "MAINTAIN AT NINETY TO ONE HUNDRED PERCENT"],
+  ["LANDING SITE", "SELECT, MANEUVER INTO WIND"],
+  ["FLARE AND CUSHION", "FLARE, THEN CUSHION TOUCHDOWN"],
+  ["LAND", "CONTROLLED AUTOROTATION LANDING"],
+]

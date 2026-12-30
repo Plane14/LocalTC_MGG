@@ -223,3 +223,81 @@ items = [
   ["CREW OXYGEN MASKS", "STOWED, SUPPLY RESET", ["oxygen_on", "eq", false]],
   ["SLIDING WINDOWS", "CLOSED AND LATCHED", ["exits_open_pct", "max", 5]],
 ]
+
+[[list]]
+id = "engine_fire"
+name = "Engine fire"
+phase = "engine_fire"
+items = [
+  ["ENGINE FIRE HANDLE, AFFECTED ENGINE", "PULLED"],
+  ["FUEL SPAR VALVE ISOLATION", "CLOSED, ISOLATED"],
+  ["GENERATOR BUS ISOLATION", "TRIPPED, OFF", ["generator_on", "eq", false]],
+  ["HYDRAULIC PUMP ISOLATION", "ISOLATED"],
+  ["ENGINE CORE SPOOL-DOWN", "RUN DOWN, BELOW TEN PERCENT N TWO"],
+  ["BOTTLE SELECTOR", "BOTTLE ONE"],
+  # note: conditional: only if discharging is required.
+  ["FIRE DISCHARGE BOTTLE ONE, IF REQUIRED", "DISCHARGED"],
+  # note: conditional: only when the fire warning persists after the first bottle.
+  ["IF WARNING PERSISTS, BOTTLE TWO DISCHARGE", "SECOND BOTTLE DISCHARGED"],
+]
+
+[[list]]
+id = "engine_failure"
+name = "Engine failure in flight"
+phase = "engine_failure"
+items = [
+  ["ENGINE CORE SPEED DECAY", "DECAYING, BELOW FIFTY PERCENT N TWO"],
+  ["THRUST LEVER, AFFECTED ENGINE", "IDLE", ["throttle_pct", "max", 5]],
+  ["GENERATOR OFF, AUTO BUS TRANSFER", "OFF AND TRANSFERRED", ["generator_on", "eq", false]],
+  ["ENGINE FUEL SHUTOFF VALVE", "CLOSED"],
+  ["ENGINE BLEED AIR VALVE", "OFF", ["bleed_air_on", "eq", false]],
+]
+
+[[list]]
+id = "hydraulic_failure"
+name = "Hydraulic system failure"
+phase = "hydraulic_failure"
+items = [
+  ["UTILITY CIRCUIT PRESSURE", "UNAVAILABLE, BELOW ONE THOUSAND FIVE HUNDRED"],
+  ["LANDING GEAR ACTUATOR SUPPLY", "STARVED, CONSUMER WARNING"],
+  ["NOSEWHEEL STEERING ACTUATOR SUPPLY", "STARVED, FREE CASTOR"],
+  ["BRAKE ACCUMULATOR RESERVE PRESSURE", "CHECKED, MINIMUM TWO THOUSAND", ["hydraulic_pressure", "min", 500]],
+  ["ALTERNATE GEAR EXTENSION CHECKLIST", "REVIEWED AND BRIEFED"],
+]
+
+[[list]]
+id = "generator_failure"
+name = "Electrical generator failure"
+phase = "generator_failure"
+items = [
+  ["GENERATOR OFF ANNUNCIATOR", "ILLUMINATED, OFF", ["generator_on", "eq", false]],
+  ["SWITCHED BUS AUTO TRANSFER", "ACTIVE, TRANSFERRED"],
+  ["MAIN BUS POWER STATUS", "ENERGIZED, OFF LIGHT EXTINGUISHED"],
+  ["GALLEY BUS SHEDDING", "SHED, OFF"],
+  ["GENERATOR CONTROL SWITCH", "OFF THEN RESET", ["generator_on", "eq", false]],
+]
+
+[[list]]
+id = "depressurisation"
+name = "Rapid depressurisation"
+phase = "depressurisation"
+items = [
+  ["CABIN ALTITUDE WARNING ANNUNCIATOR", "ILLUMINATED, HORN"],
+  ["PASSENGER OXYGEN MASKS", "DEPLOYED"],
+  ["CREW OXYGEN MASKS", "DONNED, EMERGENCY SELECTED"],
+  ["CREW OXYGEN SUPPLY", "BOTTLE ABOVE DISPATCH MINIMUM"],
+  ["THRUST LEVERS ONE THROUGH FOUR", "FLIGHT IDLE, BELOW SIXTY-FIVE PERCENT N ONE", ["throttle_pct", "max", 5]],
+  ["PRESSURIZATION MODE CONTROLLER", "MANUAL"],
+]
+
+[[list]]
+id = "gear_alternate_extension"
+name = "Landing gear alternate extension"
+phase = "gear_alternate_extension"
+items = [
+  ["LANDING GEAR NORMAL UNSAFE INDICATION", "UNSAFE, IN TRANSIT"],
+  ["LANDING GEAR HANDLE", "DOWN", ["gear_down", "eq", true]],
+  ["ALTERNATE GEAR EXTENSION LEVER", "PULLED, MECHANICAL UPLOCK RELEASE"],
+  ["LANDING GEAR DOWNLOCK INDICATION", "DOWN AND LOCKED, THREE GREEN", ["gear_down", "eq", true]],
+  ["NOSE STRUT MECHANICAL DOWNLOCK", "LOCKED"],
+]

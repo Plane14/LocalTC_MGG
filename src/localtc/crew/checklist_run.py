@@ -66,7 +66,8 @@ class Progress:
         return {"id": self.checklist.id, "name": self.checklist.name, "phase": self.checklist.phase, "index": self.index,
                 "held": self.held, "paused": self.paused,
                 "lines": [{"challenge": ln.challenge, "response": fill(ln.response, values), "result": r,
-                           "why": self.skipped.get(i, "")} for i, (ln, r) in enumerate(zip(self.checklist.lines, self.results))]}
+                           "why": self.skipped.get(i, ""), "open": self.opened.get(i, "")}
+                          for i, (ln, r) in enumerate(zip(self.checklist.lines, self.results))]}
 
 
 # --- the converted cards' conditions (Meridian's variable names on LocalTC's readings) --------------------------------

@@ -284,6 +284,21 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["THRUST", "SELECT TOGA"],
+  ["PITCH ATTITUDE TARGET", "+10"],
+  ["SLAT/FLAP", "OUT/6"],
+  ["POSITIVE RATE OF CLIMB", "LANDING GEAR UP", ["gear_down", "eq", false]],
+  # note: Select a vertical mode to commence acceleration.
+  ["VERTICAL MODE", "SET"],
+  ["AT VFTO -30 KT", "SLAT/FLAP OUT/0"],
+  ["AT VFTO -10 KT", "SLAT/FLAP IN/0"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

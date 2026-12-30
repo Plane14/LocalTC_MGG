@@ -460,6 +460,25 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["THRUST LEVERS", "TOGA", ["throttle_pct", "min", 95]],
+  # note: All engines operative.
+  ["PITCH", "ROTATE TO 12.5 DEGREES"],
+  # note: From CONF 3 the flaps go to CONF 2 only, unlike the CONF 3 take-off retraction which goes straight to 1.
+  ["FLAPS", "RETRACT ONE STEP"],
+  # note: Engages MAN GA SOFT with all engines operative, targeting +2000 fpm.
+  ["THRUST LEVERS", "FLC/MCT DETENT", ["throttle_pct", "min", 95]],
+  ["POSITIVE RATE OF CLIMB", "GEAR UP", ["gear_down", "eq", false]],
+  ["FMA", "CONFIRM"],
+  # note: Intervene with the FCU and selected modes if it is not adequate.
+  ["GUIDANCE", "MONITOR"],
+  ["AT GO-AROUND THRUST REDUCTION ALTITUDE", "CONTINUE AS CLIMB"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

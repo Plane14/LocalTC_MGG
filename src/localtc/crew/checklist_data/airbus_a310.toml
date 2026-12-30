@@ -277,6 +277,25 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["GO AROUND FLAPS", "ANNOUNCE"],
+  ["GO LEVERS", "TRIGGER"],
+  ["THROTTLE LEVERS", "ADVANCE TO GO AROUND THRUST"],
+  ["ROTATION", "PERFORM"],
+  ["FLAPS", "RETRACT ONE STEP"],
+  ["FMA", "ANNOUNCE"],
+  ["POSITIVE CLIMB", "ANNOUNCE"],
+  ["GEAR", "ORDER UP", ["gear_down", "eq", false]],
+  ["NAV OR HEADING MODE", "SELECT AS REQUIRED"],
+  ["THROTTLES", "CHECK SYMMETRICAL RETARD AT THRUST REDUCTION ALTITUDE"],
+  ["LVL/CH", "SELECT AT ACCELERATION ALTITUDE"],
+  ["FLAPS AND SLATS", "RETRACT ON SCHEDULE"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

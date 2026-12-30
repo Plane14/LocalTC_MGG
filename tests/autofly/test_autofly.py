@@ -148,7 +148,8 @@ def test_fixed_wing_waits_for_taxi_readback():
         flight.state.phase = flight.state.phase.TAXI_OUT
         engine = SimpleNamespace(state=SimpleNamespace(clearances={}, assignments=SimpleNamespace(departure_runway=None),
                                                        flight=SimpleNamespace(origin="KPAE", destination="KSEA", cruise_ft=3000)))
-        ctx = FlightContext(own=own(engine_running=True), systems=None, identity=None, engine=engine)
+        ctx = FlightContext(own=own(engine_running=True), systems=None, identity=None, engine=engine,
+                            checklists={"engine_start": "completed", "after_start": "completed"})
         await flight._taxi_out(ctx, 1.0, 0.25)
         assert "waiting for the taxi clearance" in flight.state.detail
         assert not any(c.name == "THROTTLE_SET" and c.value > 0 for c in sent.commands)
@@ -1927,7 +1928,8 @@ def test_rotorcraft_start_releases_brake_engages_governor_then_clutch():
         sent = Recorder()
         flight = RotorcraftFlight(FlightDirector(sent.send), ROTORCRAFT)
         systems = AircraftSystems(t=1.0, engine_count=1, engine_type=3, engines_running=0, rotor_rpm_pct=0.0)
-        ctx = FlightContext(own=own(t=1.0, engine_running=False), systems=systems, identity=None, engine=None)
+        ctx = FlightContext(own=own(t=1.0, engine_running=False), systems=systems, identity=None, engine=None,
+                            checklists={"preflight": "completed", "before_start": "completed"})
         await flight._preflight(ctx, 1.0)
         names = [c.name for c in sent.commands if isinstance(c, SendSimEvent)]
         assert "ROTOR_BRAKE_OFF" in names and "ROTOR_GOV_SWITCH_SET" in names
@@ -2192,3 +2194,119 @@ def test_course_intercept_is_measured_at_the_course_lines_not_the_next_fix():
     after = own(lat=47.0, lon=-121.99, on_ground=False)
     assert not course_intercept_reached(start, before, 90.0, end, 0.0)
     assert course_intercept_reached(start, after, 90.0, end, 0.0)
+
+
+def test_fixed_wing_lines_up_only_after_before_takeoff_is_complete():
+    async def run():
+        flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+        engine = SimpleNamespace(
+            state=SimpleNamespace(clearances={"takeoff": SimpleNamespace(readback="correct")},
+                                  flight=SimpleNamespace(origin="KPAE", destination="KSEA")),
+            _staffed=lambda *args: True)
+        ctx = FlightContext(own=own(), systems=None, identity=None, engine=engine,
+                            checklists={"taxi": "completed", "before_takeoff": "held"})
+        flight.state.phase = AutonomousPhase.HOLDING_SHORT
+        await flight._holding_short(ctx, 10.0)
+        assert flight.state.phase is AutonomousPhase.HOLDING_SHORT
+        assert "before-takeoff checklist" in flight.state.detail
+
+        ctx.checklists["before_takeoff"] = "completed"
+        await flight._holding_short(ctx, 11.0)
+        assert flight.state.phase is AutonomousPhase.LINE_UP
+
+    asyncio.run(run())
+
+
+def test_shutdown_cutoff_waits_for_the_cards_cutoff_step():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    lines = (
+        {"challenge": "PARKING BRAKE", "response": "SET", "result": "ok"},
+        {"challenge": "SEAT BELTS", "response": "OFF", "result": ""},
+        {"challenge": "CONDITION LEVERS", "response": "CUTOFF", "result": ""},
+    )
+    ctx = FlightContext(own=own(), systems=None, identity=None, engine=None,
+                        checklists={"shutdown": "started"},
+                        checklist_cards={"shutdown": ("parking", lines)})
+    from localtc.autofly.fixed_wing import shutdown_cutoff_allowed
+    assert not shutdown_cutoff_allowed(flight, ctx, 10.0)
+
+    lines = (
+        {"challenge": "PARKING BRAKE", "response": "SET", "result": "ok"},
+        {"challenge": "SEAT BELTS", "response": "OFF", "result": "ok"},
+        {"challenge": "CONDITION LEVERS", "response": "CUTOFF", "result": ""},
+    )
+    ctx.checklist_cards["shutdown"] = ("parking", lines)
+    assert shutdown_cutoff_allowed(flight, ctx, 10.0)
+
+
+def test_a_completed_checklist_with_open_items_is_not_ready():
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    lines = ({"challenge": "TRANSPONDER", "response": "ALT", "result": "skipped", "open": "skipped"},)
+    ctx = FlightContext(own=own(), systems=None, identity=None, engine=None,
+                        checklists={"before_takeoff": "completed"},
+                        checklist_cards={"before_takeoff": ("line_up", lines)})
+    from localtc.autofly.fixed_wing import checklist_ready
+    assert not checklist_ready(flight, ctx, "before_takeoff", 10.0)
+
+    ctx.checklist_cards["before_takeoff"] = ("line_up", (
+        {"challenge": "TRANSPONDER", "response": "ALT", "result": "ok"},))
+    assert checklist_ready(flight, ctx, "before_takeoff", 10.0)
+
+
+def test_rotorcraft_waits_for_after_start_before_lifting():
+    from localtc.autofly.rotorcraft import RotorcraftFlight
+    from localtc.autofly.performance import ROTORCRAFT
+
+    async def run():
+        flight = RotorcraftFlight(FlightDirector(Recorder().send), ROTORCRAFT)
+        flight.state.phase = AutonomousPhase.PREFLIGHT
+        systems = AircraftSystems(t=1.0, engine_count=1, engines_running=1, rotor_rpm_pct=100.0)
+        ctx = FlightContext(own=own(engine_running=True), systems=systems, identity=None, engine=None,
+                            checklists={"after_start": "held"})
+        await flight._preflight(ctx, 10.0)
+        assert flight.state.phase is AutonomousPhase.PREFLIGHT
+        assert flight.state.detail == "running the after-start checklist"
+
+        ctx.checklists["after_start"] = "completed"
+        await flight._preflight(ctx, 11.0)
+        assert flight.state.phase is AutonomousPhase.TAXI_OUT
+
+    asyncio.run(run())
+
+
+def test_rotorcraft_departure_waits_for_before_takeoff():
+    from localtc.autofly.rotorcraft import RotorcraftFlight
+    from localtc.autofly.performance import ROTORCRAFT
+
+    async def run():
+        flight = RotorcraftFlight(FlightDirector(Recorder().send), ROTORCRAFT)
+        flight.state.phase = AutonomousPhase.HOLDING_SHORT
+        ctx = FlightContext(own=own(), systems=None, identity=None, engine=None,
+                            checklists={"taxi": "completed", "before_takeoff": "held"})
+        await flight._holding_short(ctx, 10.0, 0.1)
+        assert flight.state.phase is AutonomousPhase.HOLDING_SHORT
+        assert flight.state.detail == "running the before-takeoff checklist"
+
+    asyncio.run(run())
+
+
+def test_rotorcraft_shutdown_cutoff_waits_for_the_shutdown_card():
+    from localtc.autofly.rotorcraft import RotorcraftFlight
+    from localtc.autofly.performance import ROTORCRAFT
+
+    async def run():
+        sent = Recorder()
+        flight = RotorcraftFlight(FlightDirector(sent.send), ROTORCRAFT)
+        systems = AircraftSystems(t=1.0, rotor_rpm_pct=96.0)
+        ctx = FlightContext(own=own(t=1.0, engine_running=True), systems=systems, identity=None, engine=None,
+                            checklists={"shutdown": "started"})
+        await flight._shutdown(ctx, 1.0)
+        await flight._shutdown(ctx, 121.1)
+        assert flight.state.detail == "running the shutdown checklist"
+        assert not any(getattr(c, "name", "") == "ENGINE_AUTO_SHUTDOWN" for c in sent.commands)
+
+        ctx.checklists["shutdown"] = "completed"
+        await flight._shutdown(ctx, 122.0)
+        assert any(getattr(c, "name", "") == "ENGINE_AUTO_SHUTDOWN" for c in sent.commands)
+
+    asyncio.run(run())

@@ -302,6 +302,19 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["DECISION", "DECIDE EARLY IN APPROACH TO GO AROUND"],
+  ["THROTTLE LEVER", "OPEN SLOWLY TO FULL TAKE-OFF POWER"],
+  # note: Maintain normal flap-down airspeeds: 65 mph for TAKE-OFF flap, 75 to 90 mph for CLIMB or CRUISE flap settings.
+  ["ATTITUDE", "KEEP NOSE DOWN, RE-TRIM IF NECESSARY"],
+  ["FLAPS", "RETRACT SLOWLY WHEN SAFE ALTITUDE IS REACHED"],
+  ["TRIM", "RE-TRIM AS REQUIRED"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

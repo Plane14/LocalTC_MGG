@@ -18,8 +18,8 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "src/localtc/crew/checklist_data"
 
-# Meridian's list names to LocalTC's flight phases. Abnormal cards (emergencies, go-around, confined-area work) are
-# deliberately not mapped: they are not the flow, and under a normal phase they would run unasked.
+# Meridian's list names to LocalTC's flight phases. Abnormal cards keep their own non-flow phase: they can be asked
+# for by name, but no normal flight-phase trigger reads them unasked.
 PHASES = {
 
     "preflight": "cockpit_prep",
@@ -39,6 +39,19 @@ PHASES = {
     "after_landing": "after_landing",
     "shutdown": "parking",
     "securing": "securing",
+    "go_around": "go_around",
+    "confined_area": "confined_area",
+    "emergency_engine": "emergency_engine",
+    "emergency_engine_out": "emergency_engine_out",
+    "emergency_fire": "emergency_fire",
+    "emergency_electrical": "emergency_electrical",
+    "emergency_fuel": "emergency_fuel",
+    "engine_failure": "engine_failure",
+    "engine_fire": "engine_fire",
+    "hydraulic_failure": "hydraulic_failure",
+    "generator_failure": "generator_failure",
+    "depressurisation": "depressurisation",
+    "gear_alternate_extension": "gear_alternate_extension",
 }
 
 # A bare maker or half a type's name is a substring hit on every aircraft of that make ("airbus" on Airbus

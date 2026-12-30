@@ -161,6 +161,7 @@ a new minor version adds features, a patch fixes them.
   were unreliable and could take LocalTC down. The EFB's Charts tab is ChartFox's again.
 
 ### Fixed
+- Automatic checklist running now treats cards that share a converted phase as a sequence rather than alternatives, defers interrupted cards, waits for unresolved clearance references and engine-start procedure thresholds, keeps completed cards with open items from satisfying the autofly gates, and carries the converted go-around and type-specific abnormal cards for the pilot to run by name. Autofly now hard-gates the pre/start, after-start, before-takeoff, before-landing and shutdown flows in fixed-wing aircraft and helicopters, including cutoff-step ownership before fuel is cut and electrics-off after the card is finished.
 - **Checklist cards that read but never checked:** the converted type cards carried only their challenge and
   response, so every line was "read" and none was ever verified. The cards now carry each item's checks — the
   switch, lever or gauge it names — and the copilot reads the aircraft back against them, per engine, with the

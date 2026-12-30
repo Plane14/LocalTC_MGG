@@ -87,9 +87,106 @@ class FlightContext:
     ground: object | None = None
     want: object | None = None  # flight-deck radio want callback: want(name, sim_time)
     navaids: dict | None = None  # (ident, runway) -> NavaidData, fetched through the sim bridge
-    checklists: dict[str, str] | None = None  # checklist phase -> latest copilot checklist status
+    checklists: dict[str, str] | None = None  # checklist id -> latest copilot checklist status
     checklist_cards: dict[str, tuple[str, tuple[dict, ...]]] | None = None  # checklist id -> phase and rendered lines
+    checklist_phase_cards: dict[str, dict[str, str]] | None = None  # converted phase -> checklist id -> status
     sim: str = ""  # which bridge is connected ("msfs" / "xplane"); empty = unknown
+
+
+_CHECKLIST_PHASE = {
+    "preflight": "cockpit_prep", "before_start": "before_start", "engine_start": "before_start",
+    "after_start": "after_start", "taxi": "taxi", "before_takeoff": "line_up",
+    "before_landing": "approach", "shutdown": "parking", "securing": "securing",
+}
+_CHECKLIST_ORDER = ("preflight", "before_start", "engine_start", "after_start", "taxi", "before_takeoff",
+                    "before_landing", "shutdown", "securing")
+
+
+def checklist_status(ctx: FlightContext, name: str) -> str:
+    """The latest runner status for one source checklist, independent of the phase its conversion shares."""
+    statuses = ctx.checklists or {}
+    if name in statuses:
+        return statuses[name]
+    phase = _CHECKLIST_PHASE.get(name, name)
+    cards = (ctx.checklist_phase_cards or {}).get(phase, {})
+    if name in cards:
+        return cards[name]
+    return statuses.get(phase, "")  # legacy tests/hand-built contexts keyed a single card by its phase
+
+
+def _checklist_lines(ctx: FlightContext, name: str) -> tuple[dict, ...]:
+    cards = ctx.checklist_cards or {}
+    if name in cards:
+        return cards[name][1]
+    phase = _CHECKLIST_PHASE.get(name, name)
+    matches = [lines for key, (card_phase, lines) in cards.items() if card_phase == phase and key == name]
+    return matches[0] if matches else ()
+
+
+def checklist_open_items(ctx: FlightContext, name: str) -> bool:
+    """Whether the completed card still has skipped/waved/open disagreement items the gates must not credit."""
+    for line in _checklist_lines(ctx, name):
+        if line.get("open") or line.get("why") or line.get("result") in ("skipped", "waved"):
+            return True
+    return False
+
+
+def checklist_ready(controller, ctx: FlightContext, name: str, t: float, timeout: float = 45.0) -> bool:
+    """Whether a flight phase may treat the named card as complete.
+
+    Completion with open items is not readiness. With no copilot checklist evidence at all the controller does not
+    trap a flight forever on an aircraft that simply has no card: the established forty-five second fallback is kept.
+    """
+    status = checklist_status(ctx, name)
+    if status == "completed":
+        return not checklist_open_items(ctx, name)
+    if status:
+        return False
+    if name in _CHECKLIST_ORDER:
+        later = _CHECKLIST_ORDER[_CHECKLIST_ORDER.index(name) + 1:]
+        if any(checklist_status(ctx, one) == "completed" for one in later):
+            return True  # a later card in the ordered flow could not have run if this one existed and was skipped
+    waits = getattr(controller.state, "checklist_waits", None)
+    if waits is None:
+        waits = controller.state.checklist_waits = {}
+    legacy = getattr(controller.state, "checklist_wait_t", -1e9)
+    first = waits.get(name, legacy if legacy >= 0.0 else None)
+    if first is None:
+        waits[name] = t
+        return False
+    return t - first >= timeout
+
+
+def checklists_ready(controller, ctx: FlightContext, t: float, *names: str) -> bool:
+    # Every card's no-evidence fallback clock starts together; a generator inside all() would start the second only
+    # after the first had timed out and double a missing book's delay.
+    results = [checklist_ready(controller, ctx, name, t) for name in names if name]
+    return all(results)
+
+
+def shutdown_cutoff_allowed(controller, ctx: FlightContext, t: float) -> bool:
+    """Whether the shutdown card has reached the step at which the controller may help with fuel cutoff."""
+    if checklist_ready(controller, ctx, "shutdown", t):
+        return True
+    status = checklist_status(ctx, "shutdown")
+    if not status:
+        return False
+    lines = _checklist_lines(ctx, "shutdown")
+    pending = next((line for line in lines if not line.get("result")), None)
+    if pending is None:
+        return status == "completed"
+    challenge = str(pending.get("challenge", "")).lower()
+    response = str(pending.get("response", "")).lower()
+    text = f"{challenge} {response}"
+    if (("cooldown" in text or "cool down" in text) and not re.search(r"cut\s*-?\s*off|cutoff", text)):
+        return False
+    if re.search(r"cut\s*-?\s*off|cutoff|shut\s*-?\s*down", text):
+        return True
+    if re.search(r"\b(start|fuel control|condition)\s+levers?\b", text):
+        return True
+    if "mixture" in challenge and re.search(r"off|idle|cut", response):
+        return True
+    return bool(re.search(r"\b(magnetos?|ignition)\b", challenge) and re.search(r"\boff\b", response))
 
 
 @dataclass
@@ -124,6 +221,8 @@ class FixedWingState:
     hold_entry: str = ""
     procedure_key: str = ""
     checklist_wait_t: float = -1e9
+    checklist_waits: dict[str, float] = field(default_factory=dict)
+    shutdown_cutoff_t: float = 0.0
     intercept_altitude_ft: float = 0.0
     procedure_points: list[tuple[float, float, str]] = field(default_factory=list)
     procedure_index: int = 0
@@ -1302,20 +1401,17 @@ class FixedWingFlight:
             self.state.apu_bleed_sent = True
 
     def _before_start_checklist_ready(self, ctx: FlightContext, t: float) -> bool:
-        """Engines are started after the aircraft's real before-start checklist, where there is one.
+        """Engines are started after the aircraft's real preflight and before-start cards, where it has them.
 
         An active or held automatic checklist is authoritative: the first officer waits even if that takes minutes.
         With no checklist event at all (an aircraft with no real checklist on this PC), autonomous operation falls
         back after a bounded wait rather than silently skipping the discipline or parking forever.
         """
-        status = (ctx.checklists or {}).get("before_start", "")
-        if status == "completed":
-            return True
-        if status:
-            return False
-        if self.state.checklist_wait_t < 0:
-            self.state.checklist_wait_t = t
-        return t - self.state.checklist_wait_t >= 45.0
+        return checklists_ready(self, ctx, t, "preflight", "before_start")
+
+    def _engine_start_checklists_ready(self, ctx: FlightContext, t: float) -> bool:
+        """Whether the start card and the after-start flow have finished before the aircraft may taxi away."""
+        return checklists_ready(self, ctx, t, "engine_start", "after_start")
 
     def _ifr_required_on_departure(self, ctx: FlightContext) -> bool:
         """Whether the leg cannot honestly leave VFR: transport operation, or the exact field below control-zone VMC."""
@@ -1431,6 +1527,9 @@ class FixedWingFlight:
             self.state.detail = "starting the engines"
             return
         await self.director.throttle(0.0)
+        if not self._engine_start_checklists_ready(ctx, t):
+            self.state.detail = "running the engine-start and after-start checklists"
+            return
         pushback = self._needs_pushback(ctx)
         if pushback is None:
             self.state.detail = "checking the stand"
@@ -1677,6 +1776,11 @@ class FixedWingFlight:
                 self.state.engine_start_sent = False
             self.state.detail = "starting the engines after pushback"
             return
+        if not self._engine_start_checklists_ready(ctx, t):
+            await self.director.throttle(0.0)
+            await self._ground_brake(ctx, True, t)
+            self.state.detail = "running the engine-start and after-start checklists"
+            return
         if not clearance_ok(ctx.engine, "taxi"):
             self.state.detail = "waiting for the taxi clearance readback"
             await self.director.throttle(0.0)
@@ -1719,6 +1823,9 @@ class FixedWingFlight:
         end = self.state.runway_end
         if end is not None and (wind := self._runway_wind_bad(ctx, end.heading_true)):
             self.state.detail = f"holding short: {wind}"
+            return
+        if not checklists_ready(self, ctx, t, "taxi", "before_takeoff"):
+            self.state.detail = "holding short, running the before-takeoff checklist"
             return
         self._transition(AutonomousPhase.LINE_UP, t, "lining up")
 
@@ -3004,7 +3111,10 @@ class FixedWingFlight:
         runway_traffic = self._runway_traffic(ctx, geo, end) if dist_m < 2.5 * 1852.0 and own.alt_agl_ft < 800.0 else None
         no_clearance = dist_m < 3.0 * 1852.0 and not clearance_ok(ctx.engine, "landing")
         terrain = self._terrain_closing_fast(ctx, t, dist_m)
-        if unstable or no_clearance or runway_traffic is not None or no_visual or terrain:
+        before_landing_ready = checklist_ready(self, ctx, "before_landing", t)
+        checklist_low = (0.0 < own.alt_agl_ft < 300.0 and not before_landing_ready
+                         and not self.state.circle_active and not self.state.circle_done)
+        if unstable or no_clearance or runway_traffic is not None or no_visual or terrain or checklist_low:
             self.state.go_arounds += 1
             if no_visual:
                 self.state.weather_go_arounds += 1
@@ -3013,10 +3123,14 @@ class FixedWingFlight:
             self._transition(AutonomousPhase.GO_AROUND, t,
                              "runway occupied" if runway_traffic is not None
                              else "no landing clearance" if no_clearance
+                             else "before-landing checklist incomplete" if checklist_low
                              else "no visual reference at minima" if no_visual
                              else "terrain closing faster than the descent" if terrain else "approach not stable")
             return
-        if own.alt_agl_ft < 80.0 or (ctx.systems is not None and 0.0 < ctx.systems.radio_height_ft < 70.0):
+        if not before_landing_ready and own.alt_agl_ft < 500.0:
+            self.state.detail = "running the before-landing checklist"
+        if (before_landing_ready
+                and (own.alt_agl_ft < 80.0 or (ctx.systems is not None and 0.0 < ctx.systems.radio_height_ft < 70.0))):
             self._transition(AutonomousPhase.LANDING, t, "flare")
 
     def _unstable_approach(self, own, across_m: float, path_alt_ft: float, vapp_kt: float) -> bool:
@@ -3137,6 +3251,11 @@ class FixedWingFlight:
             self._transition(AutonomousPhase.ERROR, t, "no landing runway")
             return
         if not own.on_ground:
+            if not checklist_ready(self, ctx, "before_landing", t):
+                if callable(ctx.want):
+                    ctx.want("go_around", t)
+                self._transition(AutonomousPhase.GO_AROUND, t, "before-landing checklist incomplete")
+                return
             await self.director.autopilot(False)
             self.state.manual_flight = True
             await self.director.throttle(0.0)
@@ -3254,20 +3373,33 @@ class FixedWingFlight:
             self._transition(AutonomousPhase.SHUTDOWN, t, "shutting down")
 
     async def _shutdown(self, ctx: FlightContext, t: float) -> None:
+        # The shutdown card is authoritative. The controller waits until its cutoff step, then may help that step
+        # physically; electrics stay on until the card and anything queued behind it are finished.
+        if not shutdown_cutoff_allowed(self, ctx, t):
+            self.state.detail = "running the shutdown checklist"
+            return
         if not self.state.shutdown_sent:
             await self.director.engine_shutdown()
             self.state.shutdown_sent = True
+            self.state.shutdown_cutoff_t = t
         if ctx.own.engine_running:
             kind = int(getattr(ctx.systems, "engine_type", -1) or -1) if ctx.systems is not None else -1
-            if t - self.state.phase_t > 8.0 and kind in (0, 5):
+            if t - self.state.shutdown_cutoff_t > 8.0 and kind in (0, 5):
                 # Piston mixture and turboprop condition levers are the physical cutoff when a model's auto-shutdown
                 # command only moves the cockpit control without starving the engine.
                 await self.director.throttle(0.0)
                 await self.director.mixture(0.0)
-            if t - self.state.phase_t > 35.0:
+            if t - self.state.shutdown_cutoff_t > 35.0:
                 self._transition(AutonomousPhase.ERROR, t, "the engines did not shut down")
                 return
             self.state.detail = "engines shutting down"
+            return
+        if not checklist_ready(self, ctx, "shutdown", t):
+            self.state.detail = "finishing the shutdown checklist"
+            return
+        unfinished = [status for status in (ctx.checklists or {}).values() if status not in ("completed", "skipped")]
+        if unfinished:
+            self.state.detail = "waiting for the remaining checklist items"
             return
         engines = int(getattr(ctx.systems, "engine_count", 0) or 1) if ctx.systems is not None else 1
         await self.director.anti_ice(False, engines)

@@ -269,6 +269,21 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["TO / GA BUTTON", "PRESS"],
+  ["THRUST LEVERS", "TO / GA"],
+  ["ROTATE", "FLAP 3: 8 DEGREES / FLAP FULL: 6 DEGREES"],
+  ["FLAP", "FLAP 3 TO 1 / FLAP FULL TO 2"],
+  # note: With a positive rate of climb.
+  ["LDG GEAR LEVER", "UP", ["gear_down", "eq", false]],
+  ["MINIMUM AIRSPEED", "VAC"],
+  ["ACCELERATION ALTITUDE", "PROCEED AS A NORMAL TAKEOFF"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

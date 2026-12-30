@@ -392,6 +392,20 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["THROTTLE", "FULL (2,600 RPM)"],
+  ["SPEEDBRAKE SWITCH", "OFF / DOWN", ["speedbrake_pct", "max", 5]],
+  ["WING FLAPS", "TAKEOFF POSITION"],
+  ["AIRSPEED", "82 KIAS"],
+  ["CLIMB", "POSITIVE RATE"],
+  ["BACKUP FUEL PUMP", "ARM", ["fuel_pump_on", "eq", true]],
+  ["WING FLAPS", "RETRACT AT 400 FT AGL AND 95 KIAS OR ABOVE"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

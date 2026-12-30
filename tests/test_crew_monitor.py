@@ -1056,3 +1056,61 @@ def test_shutdown_battery_cutoff_waits_until_combustion_is_out():
     assert not pm.monitor._battery_cutoff_pending(line, "securing")
     pm.monitor.c.systems = systems(1.0, engines_running=0, engine_type=6, rotor_rpm_pct=20.0)
     assert pm.monitor._battery_cutoff_pending(line, "securing")
+
+
+def test_same_phase_checklists_queue_and_drain_in_order():
+    """Converted before-start and engine-start cards share one LocalTC phase but remain two cards, in book order."""
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_setting="run", checklist_mode="auto")
+    first = Checklist(id="before_start", name="Before start", phase="before_start", lines=(Line("TEST ONE", "DONE"),))
+    second = Checklist(id="engine_start", name="Engine start", phase="before_start", lines=(Line("TEST TWO", "DONE"),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft",
+                                           checklists=(first, second)))
+    pm.observe(own(1.0))
+    pm.monitor._prompt_checklist("before_start", t=1.0)
+    assert "before_start" in pm.monitor.f.checklists
+    assert [key for _due, key in pm.monitor.checklist_queue] == ["engine_start"]
+    assert pm.monitor.progress is None  # the one-line automatic card has already completed
+
+    fly(pm, [own(2.0), own(4.2)])
+    assert "engine_start" in pm.monitor.f.checklists
+    assert not pm.monitor.checklist_queue
+
+
+def test_a_dollar_clearance_reference_in_a_condition_holds_until_atc_has_it():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    pm.engine.state.assignments.squawk = None
+    card = Checklist(id="test", name="Before takeoff", phase="line_up",
+                     lines=(Line("TRANSPONDER CODE", "SET", condition=("transponder_code", "eq", "$squawk")),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    pm.observe(own(1.0, squawk="1200"))
+    out = pm.observe(IntercomHeard(t=2.0, text="before takeoff checklist"))
+    assert pm.monitor.progress is not None and pm.monitor.progress.procedure_hold
+    assert any("waiting for the clearance" in w for w in said(out))
+
+    pm.engine.state.assignments.squawk = "4553"
+    out = fly(pm, [own(3.0, squawk="4553"), own(4.0, squawk="4553")])
+    assert pm.monitor.progress is None
+    assert any("complete" in w.lower() for w in said(out))
+
+
+def test_an_engine_start_threshold_holds_even_without_an_authored_action():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="engine_start", name="Engine start", phase="before_start",
+                     lines=(Line("ENGINE ONE START LEVER", "IDLE AT TWENTY PERCENT N2"),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    pm.observe(systems(1.0, engine_type=1, engine_count=1, engines_running=0, engine_n2_pct=(0.0,)))
+    pm.observe(own(1.0))
+    out = pm.observe(IntercomHeard(t=2.0, text="engine start checklist"))
+    assert pm.monitor.progress is not None and pm.monitor.progress.procedure_hold
+    assert any("engine-start threshold" in w for w in said(out))
+
+    out = fly(pm, [systems(3.0, engine_type=1, engine_count=1, engines_running=0, engine_n2_pct=(24.0,)),
+                   own(4.0), own(5.0)])
+    assert pm.monitor.progress is None
+    assert any("complete" in w.lower() for w in said(out))

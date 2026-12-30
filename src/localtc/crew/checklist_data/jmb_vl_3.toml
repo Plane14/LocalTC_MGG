@@ -228,6 +228,20 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["THROTTLE", "FULL"],
+  ["FLAPS", "15° AT 90 KM/H (50 KTS)"],
+  ["TRIM", "ADJUST"],
+  ["FLAPS", "RETRACT AT 50 M (165 FT)"],
+  ["ENGINE SPEED", "MAX CONTINUOUS POWER"],
+  ["INSTRUMENTS", "WITHIN LIMITS"],
+  ["CLIMB", "120 KM/H (65 KTS)"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

@@ -276,3 +276,17 @@ items = [
   ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
   ["ROTOR RPM", "100 TO 104 PERCENT"],
 ]
+
+[[list]]
+id = "emergency_engine"
+name = "Engine failure and autorotation"
+phase = "emergency_engine"
+items = [
+  ["AIRCRAFT CONTROL", "MAINTAIN"],
+  ["COLLECTIVE", "ADJUST TO MAINTAIN ROTOR RPM"],
+  ["AIRSPEED", "65 KNOTS, OR THE POH AUTOROTATION SPEED"],
+  ["ROTOR RPM", "WITHIN POWER-OFF LIMITS"],
+  ["LANDING SITE", "SELECT, MANEUVER INTO WIND"],
+  ["FLARE AND CUSHION", "FLARE, THEN CUSHION TOUCHDOWN"],
+  ["LAND", "CONTROLLED AUTOROTATION LANDING"],
+]

@@ -232,6 +232,22 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["TO/GA BUTTON (EITHER THROTTLE)", "PUSH"],
+  ["THROTTLES", "TO"],
+  ["PITCH ATTITUDE", "7.5 DEGREES NOSE UP INITIALLY"],
+  ["FLAPS", "2"],
+  ["CLIMB AIRSPEED", "VAPP MINIMUM"],
+  ["LANDING GEAR", "UP AT POSITIVE RATE OF CLIMB", ["gear_down", "eq", false]],
+  ["FLAPS", "UP AT OR ABOVE VAPP + 10 KNOTS"],
+  ["SPD KNOB", "FMS"],
+  ["THROTTLES", "AS REQUIRED"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

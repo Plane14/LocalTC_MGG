@@ -624,6 +624,35 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  # note: Go-Around (iniBuilds manual p. 140-141)
+  ["THRUST LEVERS", "TOGA", ["throttle_pct", "min", 95]],
+  ["ROTATION", "PERFORM"],
+  ["GO-AROUND", "ANNOUNCE"],
+  ["FLAPS LEVER", "RETRACT ONE STAGE", ["flaps_index", "eq", 0]],
+  ["FMA", "ANNOUNCE"],
+  ["POSITIVE CLIMB", "ANNOUNCE"],
+  ["LANDING GEAR UP", "ORDER"],
+  ["LANDING GEAR", "SELECT"],
+  ["NAV OR HDG MODE", "AS REQD"],
+  ["AUTOPILOT", "AS REQD"],
+  # note: Go-Around (iniBuilds manual p. 140-141)
+  ["THRUST LEVERS", "CL", ["throttle_pct", "min", 95]],
+  ["AT F SPEED FLAPS 1", "ORDER"],
+  ["FLAPS 1", "SELECT"],
+  ["AT S SPEED FLAPS 0", "ORDER"],
+  ["FLAPS 0", "SELECT"],
+  ["GROUND SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
+  ["NOSE LIGHT", "OFF"],
+  ["RWY TURN OFF LIGHTS", "OFF"],
+  ["MISSED APPROACH PROCEDURE", "FOLLOW"],
+  ["CLIMB CHECKLIST (TO THE LINE)", "COMPLETE"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

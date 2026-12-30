@@ -67,7 +67,8 @@ class AutonomousService:
         self._identity: AircraftIdentity | None = None
         self._traffic: tuple = ()
         self._navaids: dict[tuple[str, str], NavaidData] = {}
-        self._checklists: dict[str, str] = {}
+        self._checklists: dict[str, str] = {}  # checklist id -> latest runner status
+        self._checklist_phase_cards: dict[str, dict[str, str]] = {}  # phase -> checklist id -> latest status
         self._checklist_cards: dict[str, tuple[str, tuple[dict, ...]]] = {}
         self._controller: FixedWingFlight | RotorcraftFlight | None = None
         self._kind = ""
@@ -130,8 +131,10 @@ class AutonomousService:
         elif isinstance(event, AircraftVars):
             self.director.aircraft_vars.update(event.values)
         elif isinstance(event, ChecklistState):
+            if event.checklist:
+                self._checklists[event.checklist] = event.status
             if event.phase:
-                self._checklists[event.phase] = event.status
+                self._checklist_phase_cards.setdefault(event.phase, {})[event.checklist or event.phase] = event.status
             try:
                 data = json.loads(event.data) if event.data else {}
                 lines = tuple(data.get("lines", ()) or ())
@@ -153,6 +156,7 @@ class AutonomousService:
             # The aircraft changing means the old control laws, chain and authored checklists are no longer valid.
             self._controller = None
             self._checklists.clear()
+            self._checklist_phase_cards.clear()
             self._checklist_cards.clear()
             self._emergency_declared = ""
             self.director.reset()
@@ -217,6 +221,7 @@ class AutonomousService:
             ground=self.ground_getter() if self.ground_getter is not None else None,
             want=self.emergency_want,
             navaids=self._navaids, checklists=self._checklists, checklist_cards=self._checklist_cards,
+            checklist_phase_cards=self._checklist_phase_cards,
             sim=("msfs" if type(self.source).__name__ == "SimConnectSource"
                  else "xplane" if type(self.source).__name__ == "XPlaneSource" else ""),
         )
@@ -555,6 +560,8 @@ class AutonomousService:
         self._chain_wait_started = 0.0
         self._emergency_declared = ""
         self._checklists.clear()
+        self._checklist_phase_cards.clear()
+        self._checklist_cards.clear()
         self.director.reset()
         self._controller = None  # a fresh leg, fresh trims/integrators and fresh taxi routes
         self.bus.publish(CrewSpeech(

@@ -306,6 +306,19 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["THROTTLE AND PROPELLER", "FULL FORWARD", ["throttle_pct", "min", 95]],
+  # note: Hold 80 kts until clear of obstacles, then trim to 110 kts.
+  ["AIRSPEED", "80 KTS"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["LANDING GEAR", "RETRACT"],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

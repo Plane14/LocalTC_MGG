@@ -234,3 +234,17 @@ items = [
   ["MAGNETOS", "LEFT ONLY CHECK, RIGHT ONLY CHECK, SET BOTH", ["magneto_pos", "eq", 3]],
   ["GOVERNOR", "ON", ["rotor_governor_on", "eq", true]],
 ]
+
+[[list]]
+id = "emergency_engine"
+name = "Engine failure and autorotation"
+phase = "emergency_engine"
+items = [
+  ["AUTOROTATION", "LOWER COLLECTIVE IMMEDIATELY TO MAINTAIN ROTOR RPM"],
+  ["AIRSPEED", "SIXTY-FIVE KNOTS"],
+  ["ROTOR RPM", "NINETY-SEVEN TO ONE HUNDRED TEN PERCENT, GREEN ARC"],
+  ["LANDING SITE", "SELECT, MANOEUVRE INTO WIND"],
+  ["RELIGHT", "ATTEMPT AS REQUIRED IF TIME PERMITS"],
+  ["FLARE", "AT ABOUT FORTY FEET, REDUCE RATE OF DESCENT AND SPEED"],
+  ["TOUCHDOWN", "LEVEL AT ABOUT EIGHT FEET, CUSHION WITH COLLECTIVE"],
+]

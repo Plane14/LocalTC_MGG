@@ -348,3 +348,17 @@ items = [
   # note: FADEC governor active at flight rotor RPM.
   ["GOVERNOR", "ON, 100 PERCENT", ["rotor_governor_on", "eq", true]],
 ]
+
+[[list]]
+id = "emergency_engine"
+name = "Engine failure and autorotation"
+phase = "emergency_engine"
+items = [
+  ["AIRCRAFT CONTROL", "MAINTAIN HEADING AND ATTITUDE"],
+  ["COLLECTIVE", "ADJUST TO CONTROL ROTOR RPM AND RATE OF DESCENT"],
+  ["AIRSPEED", "55 TO 80 KNOTS, PER THE POH"],
+  ["ROTOR RPM", "MAINTAIN 90 TO 100 PERCENT"],
+  ["LANDING SITE", "SELECT, MANEUVER INTO WIND"],
+  ["CUSHION", "RAISE COLLECTIVE BEFORE GROUND CONTACT"],
+  ["LAND", "CONTROLLED AUTOROTATION LANDING"],
+]

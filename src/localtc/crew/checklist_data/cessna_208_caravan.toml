@@ -383,6 +383,17 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["POWER LEVER", "ADVANCE FOR TAKEOFF POWER", ["throttle_pct", "min", 95]],
+  ["WING FLAPS", "RETRACT TO 20 DEG"],
+  ["CLIMB SPEED", "77 KIAS UNTIL OBSTACLES ARE CLEARED"],
+  ["WING FLAPS", "RETRACT AFTER REACHING SAFE ALTITUDE AND 90 KIAS"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

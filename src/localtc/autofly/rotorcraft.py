@@ -14,7 +14,8 @@ from dataclasses import dataclass, field
 from localtc.atc_core.airport.geometry import AirportGeometry, RunwayEndGeometry
 from localtc.atc_core.airport.taxi_route import TaxiGraph, TaxiRoute
 from localtc.autofly.control import Pid, PidTerms
-from localtc.autofly.fixed_wing import AutonomousPhase, FlightContext, clearance_ok, clamp, signed_diff
+from localtc.autofly.fixed_wing import (AutonomousPhase, FlightContext, checklist_ready, checklists_ready, clearance_ok,
+                                        clamp, shutdown_cutoff_allowed, signed_diff)
 from localtc.autofly.performance import Performance
 from localtc.sim_api.geo import angle_diff, bearing_deg, haversine_nm
 
@@ -42,6 +43,7 @@ class RotorcraftState:
     engine_stop_retry_t: float = -1e9
     engine_start_sent: bool = False
     engine_start_t: float = 0.0
+    checklist_waits: dict[str, float] = field(default_factory=dict)
     rotor_brake_release_sent: bool = False
     rotor_governor_sent: bool = False
     clutch_sent: bool = False
@@ -239,6 +241,9 @@ class RotorcraftFlight:
         await self.director.seatbelt(True)
         await self.director.pitot_heat(True)
         if not ctx.own.engine_running:
+            if not checklists_ready(self, ctx, t, "preflight", "before_start"):
+                self.state.detail = "running the before-start checklist"
+                return
             if not self.state.rotor_brake_release_sent:
                 # A rotor brake must be off before any start. The explicit MSFS event goes first; the older stepper
                 # fallback is harmless on models without the explicit control and X-Plane maps both to its switch.
@@ -270,6 +275,9 @@ class RotorcraftFlight:
             # Combustion is not rotor speed. Nr is the real gate where the sim publishes it; without that telemetry
             # the conservative constant keeps the machine on the deck instead of lifting on half-turning blades.
             self.state.detail = "rotor spinning up"
+            return
+        if not checklist_ready(self, ctx, "after_start", t):
+            self.state.detail = "running the after-start checklist"
             return
         self._transition(AutonomousPhase.TAXI_OUT, t, "ready to lift")
 
@@ -307,7 +315,8 @@ class RotorcraftFlight:
 
     def _field_elevation(self, ctx: FlightContext, *, out: bool) -> float:
         flight = self._flight(ctx)
-        geo = self._geometry(ctx, flight.origin if out else flight.destination)
+        icao = (flight.origin if out else flight.destination) if flight is not None else None
+        geo = self._geometry(ctx, icao)
         return geo.airport.elev_ft if geo is not None else ctx.own.alt_msl_ft - ctx.own.alt_agl_ft
 
     def _uncleared_crossing(self, ctx: FlightContext, geo: AirportGeometry | None) -> str:
@@ -360,6 +369,9 @@ class RotorcraftFlight:
     async def _holding_short(self, ctx: FlightContext, t: float, dt: float) -> None:
         height = self._field_elevation(ctx, out=True) + 12.0
         await self._fly_toward(ctx, None, height, 0.0, dt)
+        if not checklists_ready(self, ctx, t, "taxi", "before_takeoff"):
+            self.state.detail = "running the before-takeoff checklist"
+            return
         if clearance_ok(ctx.engine, "takeoff"):
             self._transition(AutonomousPhase.TAKEOFF, t, "cleared for takeoff")
 
@@ -466,11 +478,20 @@ class RotorcraftFlight:
                                    heading=end.heading_true)
             self.state.detail = "holding short of the runway, waiting for landing clearance"
             return
+        before_landing_ready = checklist_ready(self, ctx, "before_landing", t)
+        checklist_hold = not before_landing_ready and (dist_m < 350.0 or ctx.own.alt_agl_ft < 160.0)
+        if checklist_hold:
+            # A helicopter holds high on final instead of making a fixed-wing go-around merely because the card is
+            # still being worked. When it completes, the same final continues.
+            await self._fly_toward(ctx, (ctx.own.lat, ctx.own.lon), max(ctx.own.alt_msl_ft, path_alt), 0.0, dt,
+                                   heading=end.heading_true)
+            self.state.detail = "holding on final, running the before-landing checklist"
+            return
         await self._fly_toward(ctx, threshold, path_alt, speed, dt, heading=end.heading_true)
         if no_clearance:
             self.state.detail = "waiting for landing clearance"
             return
-        if dist_m < 180.0 and ctx.own.alt_agl_ft < 90.0:
+        if before_landing_ready and dist_m < 180.0 and ctx.own.alt_agl_ft < 90.0:
             self._transition(AutonomousPhase.LANDING, t, "landing")
 
     async def _landing(self, ctx: FlightContext, t: float, dt: float) -> None:
@@ -483,6 +504,11 @@ class RotorcraftFlight:
             target = geo.frame.to_latlon(*end.threshold)
             elevation = end.runway.runway.elev_ft or elevation
         if not ctx.own.on_ground:
+            if not checklist_ready(self, ctx, "before_landing", t):
+                await self._fly_toward(ctx, (ctx.own.lat, ctx.own.lon), max(ctx.own.alt_msl_ft, elevation + 80.0),
+                                       0.0, dt, heading=end.heading_true if end is not None else None)
+                self.state.detail = "holding on final, running the before-landing checklist"
+                return
             # Come to a hover over the threshold, then descend vertically. Collective control is the same loop with a
             # slowly sinking height target, so ground effect is absorbed by its integrator.
             if not self.state.sink_target_ft:
@@ -547,12 +573,16 @@ class RotorcraftFlight:
             # A trapped-pressure brake's handle is a ratchet nothing can release again: on those it's left alone.
             if ctx.own is None or not ctx.own.parking_brake_trap:
                 await self.director.parking_brake(True)
+            shutdown_cutoff_allowed(self, ctx, t)  # start the no-card fallback clock while the cooldown runs
             self.state.detail = "cooling at flat pitch before shutdown"
             return
         rotor = float(getattr(ctx.systems, "rotor_rpm_pct", 100.0) or 0.0) if ctx.systems is not None else 100.0
         cooled = t - self.state.shutdown_t >= 120.0 or 0.0 < rotor < 30.0
         if ctx.own.engine_running and not cooled:
             self.state.detail = f"cooling at flat pitch, {max(0, int(120.0 - (t - self.state.shutdown_t)))} seconds"
+            return
+        if ctx.own.engine_running and not shutdown_cutoff_allowed(self, ctx, t):
+            self.state.detail = "running the shutdown checklist"
             return
         if ctx.own.engine_running:
             # Stock shutdown events are not universal. The five-second retry is bounded evidence, not a toggle storm:
@@ -577,6 +607,13 @@ class RotorcraftFlight:
         timeout_stopped = self.state.engine_stop_t >= 0 and t - self.state.engine_stop_t >= 45.0
         if not (rotor_stopped or timeout_stopped):
             self.state.detail = "rotor winding down"
+            return
+        if not checklist_ready(self, ctx, "shutdown", t):
+            self.state.detail = "finishing the shutdown checklist"
+            return
+        unfinished = [status for status in (ctx.checklists or {}).values() if status not in ("completed", "skipped")]
+        if unfinished:
+            self.state.detail = "waiting for the remaining checklist items"
             return
         engines = int(getattr(ctx.systems, "engine_count", 0) or 1) if ctx.systems is not None else 1
         await self.director.anti_ice(False, engines)

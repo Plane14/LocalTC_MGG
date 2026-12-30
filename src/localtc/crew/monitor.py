@@ -300,7 +300,10 @@ class Monitor(WatchMixin):
         self.atis_said: dict[str, tuple] = {}  # airport: (runway, approach, setting) last told
         self.book: ChecklistSet | None = None  # the aircraft's checklists (None: it has none)
         self.progress: Progress | None = None  # the checklist being read
+        self.checklist_queue: list[tuple[float, str]] = []  # (due time, checklist id): same-phase cards in book order
+        self._checklist_finished_t = -1e9  # when the last card completed: the next in the queue follows it, not talks over it
         self.open_items: dict[tuple[str, int], OpenItem] = {}  # (checklist id, line): moved past unresolved
+        self.checklist_snapshots: dict[str, Progress] = {}  # completed card -> its last rendered state, for open-item closure
         self._open_service_at = 0.0  # when the open items were last driven
         self._rolling_since: float | None = None
         self.paused_progress: Progress | None = None  # one put on hold, to resume
@@ -733,9 +736,12 @@ class Monitor(WatchMixin):
                     self._prompt_checklist("line_up", t=t)
             elif phase == "TAXI_OUT":
                 self._prompt_checklist("after_start", "taxi", t=t + 5)
+            elif phase == "TAKEOFF":
+                self._prompt_checklist("line_up", t=t)
             elif phase == "ARRIVAL" and previous == "CRUISE":
                 self._prompt_checklist("descent", t=t + 5)
             elif phase == "CRUISE":
+                self._prompt_checklist("climb", "cruise", t=t + 5)
                 cruise = st.flight.cruise_ft if st is not None else None
                 here = round(self._altitude(self.c.own), -2) if self.c.own else None
                 # Where it levelled off: "Level at FL360" was said at FL290, cleared to FL360 and not climbing yet.
@@ -1241,7 +1247,7 @@ class Monitor(WatchMixin):
             elif not vfe and agl > 3000 and own.ias_kt > 210:
                 self._call("flaps_still_out", ROUTINE, t, "Flaps are still out.")
         if departing and not own.gear_down and flaps == 0 and agl > 1500:
-            self._prompt_checklist("after_takeoff", t=t)
+            self._prompt_checklist("after_takeoff", "climb", t=t)
         # Climbing and descending: the cleared altitude.
         target = st.assignments.altitude_ft if st is not None else None
         if target != self.cleared_alt:
@@ -1641,8 +1647,11 @@ class Monitor(WatchMixin):
             self._call("seatbelt_gate", ROUTINE, t, "Seatbelt sign off.", commands=(Command("seatbelt", "off"),))
         if shut and not own.parking_brake:
             self._call("park_brake", ROUTINE, t, "Parking brake?")
-        if shut:
-            self._prompt_checklist("parking", t=t + 2)
+        parked = stopped and own.parking_brake
+        if parked or shut:
+            # The shutdown card belongs ahead of the cutoff, not after the engines are already dead; securing
+            # follows it in the same queue. In a hand-flown aircraft the captain still controls when it starts.
+            self._prompt_checklist("parking", "securing", t=t + 2)
 
     def _summary(self, own: OwnshipState) -> str:
         """What a first officer says at the gate: a word on the landing and the flight, not a score sheet (the
@@ -1692,7 +1701,11 @@ class Monitor(WatchMixin):
         """The aircraft's checklists (``checklist_db``): its own, or its family's; None: there are none."""
         self.book = book
         self.progress = None
+        self.paused_progress = None
+        self.checklist_queue.clear()
+        self._checklist_finished_t = -1e9
         self.open_items.clear()
+        self.checklist_snapshots.clear()
 
     def values(self) -> dict[str, str]:
         """What a checklist's {placeholders} are now: the clearance, the plan, the ATIS, the aircraft."""
@@ -1735,16 +1748,53 @@ class Monitor(WatchMixin):
         return out
 
     def _prompt_checklist(self, *phases: str, t: float) -> None:
-        """A checklist due now (the first of ``phases`` this aircraft has one for, not yet done): offered ("Before
-        start checklist?"), or read straight away when the pilot's set it so, or nothing without one."""
-        if self.book is None or self.checklist_setting == "off" or self.progress is not None:
+        """Queue every checklist due in ``phases``, in book order, then work the queue one card at a time.
+
+        A converted type card keeps distinct procedures in one LocalTC phase (before start and engine start;
+        approach and before landing). They are a sequence, not alternatives: the first must not swallow the rest
+        merely because it was offered first or was still reading when its moment's trigger fired.
+        """
+        if self.book is None or self.checklist_setting == "off":
             return
+        queued = {key for _due, key in self.checklist_queue}
+        active = {self.progress.checklist.id if self.progress is not None else "",
+                  self.paused_progress.checklist.id if self.paused_progress is not None else ""}
         for cl in (c for phase in phases for c in self.book.due(phase)):
-            if cl.id in self.f.checklists:
+            if cl.id in self.f.checklists or cl.id in queued or cl.id in active:
+                continue
+            if cl.id == "takeoff" and self.phase not in ("TAKEOFF", "DEPARTURE"):
+                continue  # the takeoff procedure begins with the roll, not while the aircraft is still holding short
+            self.checklist_queue.append((t, cl.id))
+            queued.add(cl.id)
+        now = self.c.own.t if self.c.own is not None else t
+        self._pump_checklist_queue(now)
+
+    def _pump_checklist_queue(self, t: float) -> None:
+        """Start or offer the next queued card whose time has come.
+
+        In automatic running the cards chain directly. In offered mode each is asked once; a pilot who does not
+        answer leaves it to be asked for by name, and the queue moves on rather than letting one unanswered offer
+        erase every later card.
+        """
+        if self.book is None or self.checklist_setting == "off" or self.progress is not None \
+                or self.paused_progress is not None:
+            return
+        if self.offer is not None and self.offer.kind == "checklist" and t <= self.offer.until:
+            return
+        if t - self._checklist_finished_t < 3.0:
+            return
+        while self.checklist_queue:
+            due, key = self.checklist_queue[0]
+            if due > t:
+                return
+            self.checklist_queue.pop(0)
+            cl = self.book.get(key)
+            if cl is None or cl.id in self.f.checklists:
                 continue
             if self.checklist_setting == "run":
                 self._start(cl, t)
-            elif self._call(f"prompt:{cl.id}", ROUTINE, t, [f"{cl.name} checklist?", f"{cl.name} checklist when you're ready."]):
+            elif self._call(f"prompt:{cl.id}", ROUTINE, t,
+                            [f"{cl.name} checklist?", f"{cl.name} checklist when you're ready."]):
                 self.offer = Offer("checklist", cl.id, t + 45.0)
             return
 
@@ -1765,6 +1815,7 @@ class Monitor(WatchMixin):
                 self.which_asked_t = t
             return
         self.f.checklists.discard(cl.id)
+        self.checklist_queue = [entry for entry in self.checklist_queue if entry[1] != cl.id]
         self.hushed_t = -1e9  # a checklist asked for: talking wanted again
         self._start(cl, t)
 
@@ -1782,9 +1833,13 @@ class Monitor(WatchMixin):
 
     def _start(self, cl: "Checklist", t: float) -> None:
         if self.progress is not None:
-            self._collect_open(self.progress, t)  # the card being put down keeps what it left unresolved
+            old = self.progress
+            self._collect_open(old, t)  # the card being put down keeps what it left unresolved
+            if old.index < len(old.checklist.lines) and old.checklist.id != cl.id                     and old.checklist.id not in {key for _due, key in self.checklist_queue}:
+                # A displaced card is deferred, not done: it rejoins ahead of the remaining automatic queue.
+                self.checklist_queue.insert(0, (t, old.checklist.id))
         self.open_items = {k: item for k, item in self.open_items.items() if k[0] != cl.id}  # this run owns them
-        self.f.checklists.add(cl.id)
+        self.checklist_snapshots.pop(cl.id, None)
         self.progress = Progress(cl, asked_t=t)
         self._checklist_event(t, "started")
         self._advance(t, opener=f"{cl.name} checklist.")
@@ -1894,9 +1949,19 @@ the card reached the line, so an authored copilot action waits for the engine it
         return False
 
     def _reference_pending(self, line) -> bool:
-        """A clearance-derived target not yet issued: pending information, not a wrong cockpit setting."""
+        """A clearance reference this line means to verify but ATC hasn't filled.
+
+        Converted procedure cards carry the reference in the check itself (``$altitude``/``$squawk``), not in the
+        rendered words. Frequency is deliberately not a gate: a broadcast-only arrival must never wait forever for
+        a frequency it was never given.
+        """
         values = self.values()
         for key in ("altitude", "heading", "runway", "squawk"):
+            token = "$" + key
+            for _var, _op, expect, _tol in run._conditions(line):
+                expects = expect if isinstance(expect, (list, tuple)) else (expect,)
+                if any(isinstance(one, str) and one == token for one in expects) and not values.get(key):
+                    return True
             if re.search(r"\{" + key + r"\}", f"{line.challenge} {line.response}", flags=re.I) and not values.get(key):
                 return True
         return False
@@ -1979,7 +2044,7 @@ the card reached the line, so an authored copilot action waits for the engine it
         """Whether this line's own procedure time is still ahead: a start threshold or a shutdown cooldown."""
         if pr.index in pr.procedure_done:
             return False
-        if line.action is not None and self._start_threshold_pending(line):
+        if self._start_threshold_pending(line):
             return True
         if self._phase_pending(line, pr.checklist.phase):
             return True
@@ -2086,7 +2151,7 @@ the card reached the line, so an authored copilot action waits for the engine it
                         self._checklist_event(t, "held")
                         break
                 if self._procedure_pending(line, pr, t):
-                    what = ("engine-start threshold" if line.action is not None and self._start_threshold_pending(line)
+                    what = ("engine-start threshold" if self._start_threshold_pending(line)
                             else "turbine cooling time" if self._turbine_cutoff_pending(line, pr.checklist.phase, t)
                             else "cooldown time" if self._cooldown_seconds(line)
                             else "clearance" if self.checklist_mode != "challenge" and self._reference_pending(line)
@@ -2167,7 +2232,10 @@ the card reached the line, so an authored copilot action waits for the engine it
                 opened = self._collect_open(pr, t)
                 lines.append(f"{pr.checklist.name} checklist complete"
                              + (f", {opened} {'item' if opened == 1 else 'items'} open." if opened else "."))
+                self.f.checklists.add(pr.checklist.id)
+                self.checklist_snapshots[pr.checklist.id] = pr
                 self._checklist_event(t, "completed")
+                self._checklist_finished_t = t
                 self.progress = None
         if lines:
             self._call(f"run:{pr.checklist.id}:{pr.index}:{t:.2f}", ROUTINE, t, " ".join(lines), commands=tuple(cmds))
@@ -2261,6 +2329,7 @@ the card reached the line, so an authored copilot action waits for the engine it
         self._service_open_items(t)
         pr = self.progress
         if pr is None or pr.index >= len(pr.checklist.lines):
+            self._pump_checklist_queue(t)
             return
         line = pr.checklist.lines[pr.index]
         if pr.held:
@@ -2430,6 +2499,15 @@ the card reached the line, so an authored copilot action waits for the engine it
             shown = run.seen(item.line, self.c, values)
             if shown is not None and shown[1] is True:
                 del self.open_items[key]  # put right: the aeroplane agrees now
+                snapshot = self.checklist_snapshots.get(key[0])
+                if snapshot is not None and key[1] < len(snapshot.checklist.lines):
+                    snapshot.opened.pop(key[1], None)
+                    snapshot.results[key[1]] = "ok"
+                    self.checklist_events.append(ChecklistState(
+                        t=t, checklist=snapshot.checklist.id, phase=snapshot.checklist.phase, name=snapshot.checklist.name,
+                        status="completed", index=len(snapshot.checklist.lines),
+                        source=self.book.source if self.book is not None else "",
+                        data=json.dumps(snapshot.to_json(values))))
                 continue
             if not self.hands or (run.side(item.line) != "copilot" and self.checklist_mode != "auto"):
                 continue

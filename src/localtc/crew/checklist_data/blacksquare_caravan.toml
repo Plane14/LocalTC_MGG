@@ -360,6 +360,19 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["POWER LEVER", "SET FOR TAKEOFF (SEE POH)"],
+  ["FLAPS", "20 DEGREES"],
+  ["AIRSPEED", "80 KTS MINIMUM"],
+  # note: Amphibian model only.
+  ["LANDING GEAR", "UP - NO RUNWAY REMAINING", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACT WHEN SAFE"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"

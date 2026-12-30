@@ -33,3 +33,17 @@ items = [
   ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]
+
+[[list]]
+id = "emergency_engine"
+name = "Engine failure and autorotation"
+phase = "emergency_engine"
+items = [
+  ["AUTOROTATION", "LOWER COLLECTIVE IMMEDIATELY TO MAINTAIN ROTOR RPM"],
+  ["AIRSPEED", "SIXTY-FIVE KNOTS"],
+  ["ROTOR RPM", "EIGHTY-EIGHT TO ONE HUNDRED SIX PERCENT, POWER OFF"],
+  ["LANDING SITE", "SELECT, MANEUVER INTO WIND"],
+  ["RELIGHT", "ATTEMPT AS REQUIRED IF TIME PERMITS"],
+  ["FLARE", "AT ABOUT FORTY FEET, REDUCE RATE OF DESCENT AND SPEED"],
+  ["TOUCHDOWN", "LEVEL AND CUSHION WITH COLLECTIVE"],
+]

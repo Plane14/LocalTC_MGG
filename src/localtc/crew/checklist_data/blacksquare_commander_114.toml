@@ -302,6 +302,21 @@ items = [
 ]
 
 [[list]]
+id = "go_around"
+name = "Go around"
+phase = "go_around"
+items = [
+  ["MIXTURE", "MAX POWER", ["mixture_pct", "min", 95]],
+  ["PROPELLER", "2700 RPM"],
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
+  ["AIRSPEED", "69 KTS MIN"],
+  ["ENGINE INSTRUMENTS", "CHECK"],
+  ["LANDING GEAR", "UP - NO RWY REMAINING", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACT AT 70 KTS"],
+]
+
+[[list]]
 id = "after_landing"
 name = "After landing"
 phase = "after_landing"
