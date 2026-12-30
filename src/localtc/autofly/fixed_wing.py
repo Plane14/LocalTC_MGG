@@ -2037,13 +2037,18 @@ class FixedWingFlight:
         return points[self.state.procedure_index] if dist_final > 0.25 else None
 
     def _rf_arc_heading(self, ctx: FlightContext, procedure) -> float | None:
-        """Tangent steering on an RF constant-radius arc, with radial correction back onto its published radius."""
+        """Tangent steering on an RF/AF constant-radius arc, with radial correction back onto its published radius."""
         fix = procedure[3] if len(procedure) > 3 else None
-        if fix is None or getattr(fix, "leg_type", 0) != 17 or fix.arc_center_lat is None or fix.arc_center_lon is None:
+        leg_type = getattr(fix, "leg_type", 0) if fix is not None else 0
+        if fix is None or leg_type not in (1, 17) or fix.arc_center_lat is None or fix.arc_center_lon is None:
             return None
         own = ctx.own
         center_lat, center_lon = fix.arc_center_lat, fix.arc_center_lon
-        radius_nm = haversine_nm(center_lat, center_lon, procedure[0], procedure[1])
+        # RF carries its exact arc radius in thousandths of a mile. AF's constant radius is the terminating fix's
+        # rho from the recommended DME/VOR. Geometry from rounded endpoint coordinates is only a fallback.
+        radius_nm = float(getattr(fix, "arc_radius_nm", 0.0) or 0.0) if leg_type == 17 else float(getattr(fix, "rho_nm", 0.0) or 0.0)
+        if not radius_nm:
+            radius_nm = haversine_nm(center_lat, center_lon, procedure[0], procedure[1])
         dist_nm = haversine_nm(center_lat, center_lon, own.lat, own.lon)
         if radius_nm < 0.05 or dist_nm < 0.02:
             return None

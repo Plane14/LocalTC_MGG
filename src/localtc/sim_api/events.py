@@ -513,8 +513,13 @@ class ApproachFix(msgspec.Struct, frozen=True, kw_only=True):
     vertical_angle_deg: float = 0.0
     fly_over: bool = False
     turn_direction: int = 0  # 1 left, 2 right, 3 either
-    arc_center_lat: float | None = None
+    arc_center_lat: float | None = None  # RF arc-center fix, or an AF/CF/FC/FD leg's recommended navaid position
     arc_center_lon: float | None = None
+    arc_radius_nm: float = 0.0  # RF constant radius; zero where the procedure does not publish one
+    rec_navaid: str = ""
+    rec_navaid_region: str = ""
+    theta_deg: float = 0.0  # magnetic bearing from the recommended navaid to this fix, where coded
+    rho_nm: float = 0.0  # nautical miles from the recommended navaid to this fix, where coded
 
 
 class ApproachRoute(msgspec.Struct, frozen=True, kw_only=True):

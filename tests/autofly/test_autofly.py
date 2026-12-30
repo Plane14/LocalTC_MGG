@@ -902,6 +902,18 @@ def test_rf_arc_steering_is_tangent_and_corrects_toward_the_radius():
     assert 90.0 < heading < 120.0
 
 
+def test_af_arc_steering_uses_the_recommended_navaid_and_published_rho():
+    from localtc.sim_api import ApproachFix
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    fix = ApproachFix(ident="END", lat=47.02, lon=-122.0, leg_type=1, turn_direction=2,
+                      arc_center_lat=47.0, arc_center_lon=-122.0, rho_nm=1.38)
+    point = (fix.lat, fix.lon, fix.ident, fix)
+    state = own(lat=47.023, lon=-122.0, on_ground=False)  # 1.38 nm north of the reference, exactly on radius
+    ctx = FlightContext(own=state, systems=None, identity=None, engine=None)
+    assert flight._rf_arc_heading(ctx, point) == pytest.approx(90.0, abs=1.0)
+
+
 def test_piston_start_uses_fuel_path_and_a_starter_duty_cycle():
     async def run():
         sent = Recorder()

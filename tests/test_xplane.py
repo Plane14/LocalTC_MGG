@@ -399,6 +399,7 @@ def test_rf_arc_center_from_cifp(tmp_path):
     fields[8] = "XYAA"
     fields[9] = "R"
     fields[11] = "RF"
+    fields[17] = "005000"
     fields[20] = "0900T"
     fields[21] = "T010"
     fields[30] = "CTRFX"
@@ -415,6 +416,36 @@ def test_rf_arc_center_from_cifp(tmp_path):
     fix = app.final[0]
     assert fix.leg_type == 17 and fix.turn_direction == 2
     assert fix.fly_over and fix.course_true and fix.course_deg == 90.0 and fix.route_minutes and fix.route_distance_m == 1.0
+    assert fix.arc_center_lat == 47.0 and fix.arc_center_lon == -122.0 and fix.arc_radius_nm == 5.0
+
+
+def test_af_arc_reference_and_theta_rho_from_cifp(tmp_path):
+    from localtc.sim_bridge.xplane.cifp import procedures
+
+    root = install(tmp_path)
+    fields = [""] * 38
+    fields[0] = "010"
+    fields[1] = "I"
+    fields[2] = "I09"
+    fields[4] = "ENDAF"
+    fields[5] = "K1"
+    fields[9] = "L"
+    fields[11] = "AF"
+    fields[13] = "TST"
+    fields[14] = "K1"
+    fields[18] = "0900"
+    fields[19] = "0100"
+    path = root / "Resources" / "default data" / "CIFP" / "KTST.dat"
+    path.write_text("APPCH:" + ",".join(fields) + ";\n", encoding="utf-8")
+
+    class Nav:
+        @staticmethod
+        def position(ident, region, airport=""):
+            return {"ENDAF": (47.02, -122.0), "TST": (47.0, -122.0)}.get(ident)
+
+    fix = procedures(root, "KTST", Nav()).approaches[0].final[0]
+    assert fix.leg_type == 1 and fix.turn_direction == 1
+    assert (fix.rec_navaid, fix.rec_navaid_region, fix.theta_deg, fix.rho_nm) == ("TST", "K1", 90.0, 10.0)
     assert fix.arc_center_lat == 47.0 and fix.arc_center_lon == -122.0
 
 

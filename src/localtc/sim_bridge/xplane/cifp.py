@@ -232,13 +232,19 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
                 a1, a2 = max(a1, a2), min(a1, a2)
             speed = int(f[27]) if len(f) > 27 and f[27].isdigit() else 0
             center_pos = None
-            if len(f) > 31 and f[30] and nav is not None:
+            leg_type = LEG_TYPES.get(f[11], 0)
+            rec_navaid, rec_region = f[13].upper(), f[14].upper()
+            if leg_type == 17 and len(f) > 31 and f[30] and nav is not None:
                 # X-Plane reorganises the ARINC record: column 30 is the RF arc-center fix identifier and 31 its region.
                 center_pos = nav.position(f[30], f[31], icao)
+            elif leg_type in (1, 4, 9, 10) and rec_navaid and nav is not None:
+                # AF uses the recommended navaid as the DME arc centre; CF/FC/FD expose the same reference for
+                # radial/distance validation even though their path is a course or track rather than an arc.
+                center_pos = nav.position(rec_navaid, rec_region, icao)
             course_deg, course_true = _course(f[20])
             route_distance_m, route_minutes = _route_distance(f[21])
             point = ApproachFix(ident=fix, lat=pos[0] if pos else None, lon=pos[1] if pos else None,
-                                leg_type=LEG_TYPES.get(f[11], 0), course_deg=course_deg,
+                                leg_type=leg_type, course_deg=course_deg,
                                 route_distance_m=route_distance_m, route_minutes=route_minutes, course_true=course_true,
                                 altitude={"above": "at_or_above", "below": "at_or_below"}.get(alt_kind, alt_kind),
                                 alt1_ft=a1, alt2_ft=a2 if alt_kind == "between" else 0, speed_kt=speed,
@@ -246,7 +252,10 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
                                 fly_over=len(f) > 8 and f[8][1:2].upper() == "Y",
                                 turn_direction={"L": 1, "R": 2}.get(f[9].upper()[:1], 0),
                                 arc_center_lat=center_pos[0] if center_pos else None,
-                                arc_center_lon=center_pos[1] if center_pos else None)
+                                arc_center_lon=center_pos[1] if center_pos else None,
+                                arc_radius_nm=_scaled(f[17], 1000.0), rec_navaid=rec_navaid,
+                                rec_navaid_region=rec_region, theta_deg=_scaled(f[18], 10.0),
+                                rho_nm=_scaled(f[19], 10.0))
             if route == "A":
                 a["transitions"].setdefault(transition, []).append(point)
             elif a["final"] and a["final"][-1].ident.startswith("RW"):
@@ -274,6 +283,14 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
         out.published.append(ApproachProcedure(kind=kind, runway=runway, suffix=suffix, rnp_ar=name.startswith("H"),
                                                faf=a["faf"], faf_alt_ft=a["faf_alt"]))
     return out
+
+
+def _scaled(value: str, scale: float) -> float:
+    """An integer ARINC decimal-suppressed field in its real units, zero when absent or non-numeric."""
+    try:
+        return float(value) / scale if value else 0.0
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def _course(value: str) -> tuple[float, bool]:
