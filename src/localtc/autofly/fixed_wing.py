@@ -231,6 +231,29 @@ def clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
 
 
+def course_intercept_reached(start: tuple[float, float], own, course1_true: float,
+                             end: tuple[float, float], course2_true: float) -> bool:
+    """Whether the aircraft has passed the planar intersection of two published course lines.
+
+    ``start`` is where the intercept leg began; ``end`` anchors the line being intercepted. This is deliberately the
+    intersection of infinite procedure course lines, not proximity to the terminating fix: CI/VI terminate at the
+    intercept itself, often miles before the next fix.
+    """
+    scale = 60.0 * math.cos(math.radians(start[0]))
+    qx = (end[1] - start[1]) * scale
+    qy = (end[0] - start[0]) * 60.0
+    x = (own.lon - start[1]) * scale
+    y = (own.lat - start[0]) * 60.0
+    u1x, u1y = math.sin(math.radians(course1_true)), math.cos(math.radians(course1_true))
+    u2x, u2y = math.sin(math.radians(course2_true)), math.cos(math.radians(course2_true))
+    det = u1x * u2y - u1y * u2x
+    if abs(det) < 0.01:  # nearly parallel: there is no useful intercept terminator to measure
+        return False
+    along_first = (qx * u2y - qy * u2x) / det
+    progress = x * u1x + y * u1y
+    return along_first >= -0.5 and progress >= along_first - 0.2
+
+
 def end_along_across(end: RunwayEndGeometry, xy: tuple[float, float]) -> tuple[float, float]:
     """Meters along/across a runway direction (right positive), whichever of the runway's two ends it is."""
     ux, uy = unit(end.heading_true)
@@ -1983,6 +2006,29 @@ class FixedWingFlight:
                 if leg_type in (11, 22):  # FM/VM: time-terminated only when the record actually carries a time
                     minutes = float(getattr(fix, "route_distance_m", 0.0) or 0.0) if getattr(fix, "route_minutes", False) else 0.0
                     done = bool(minutes) and elapsed >= max(20.0, minutes * 60.0)
+                elif leg_type in (5, 21):  # CI/VI: terminate where the published course intercepts the next CF course line
+                    done = False
+                    if self.state.procedure_index + 1 < len(points) and self.state.procedure_leg_start is not None:
+                        following = points[self.state.procedure_index + 1]
+                        next_fix = following[3] if len(following) > 3 else None
+                        next_course = float(getattr(next_fix, "course_deg", 0.0) or 0.0) if next_fix is not None else 0.0
+                        if (following[0] is not None and following[1] is not None and next_course
+                                and getattr(next_fix, "leg_type", 0) == 4 and getattr(fix, "course_deg", 0.0)):
+                            course1 = float(fix.course_deg) + (0.0 if getattr(fix, "course_true", False) else (ctx.own.magvar or 0.0))
+                            course2 = next_course + (0.0 if getattr(next_fix, "course_true", False) else (ctx.own.magvar or 0.0))
+                            done = elapsed >= 5.0 and course_intercept_reached(
+                                self.state.procedure_leg_start, ctx.own, course1, (following[0], following[1]), course2)
+                    if not done and elapsed >= 120.0:
+                        done = True  # the line may be absent or nearly parallel; never trap the rest of the procedure
+                elif leg_type in (6, 23):  # CR/VR: terminate on the coded radial of the recommended navaid
+                    center_lat, center_lon = getattr(fix, "arc_center_lat", None), getattr(fix, "arc_center_lon", None)
+                    theta = float(getattr(fix, "theta_deg", 0.0) or 0.0)
+                    if center_lat is not None and center_lon is not None and theta:
+                        radial = bearing_deg(center_lat, center_lon, ctx.own.lat, ctx.own.lon)
+                        target = (theta + (ctx.own.magvar or 0.0)) % 360.0
+                        done = elapsed >= 5.0 and abs(signed_diff(radial, target)) <= 2.5
+                    else:
+                        done = elapsed >= 90.0
                 elif leg_type in (3, 8, 9, 10, 20):  # CD/FA/FC/FD/VD: distance-terminated, or the fallback without altitude
                     metres = float(getattr(fix, "route_distance_m", 0.0) or 0.0)
                     start = self.state.procedure_leg_start
@@ -2184,7 +2230,7 @@ class FixedWingFlight:
             return rf
         idx = self.state.procedure_index
         fix = procedure[3] if len(procedure) > 3 else None
-        if fix is not None and getattr(fix, "leg_type", 0) in (2, 3, 9, 10, 11, 19, 20, 22)                 and getattr(fix, "course_deg", 0.0):
+        if fix is not None and getattr(fix, "leg_type", 0) in (2, 3, 5, 6, 9, 10, 11, 19, 20, 21, 22, 23)                 and getattr(fix, "course_deg", 0.0):
             course = float(fix.course_deg) + (0.0 if getattr(fix, "course_true", False) else magvar)
             return course % 360.0
         if procedure[0] is None or procedure[1] is None or idx <= 0 or idx >= len(self.state.procedure_points):

@@ -465,3 +465,31 @@ def test_earth_nav_localizer_course_is_unwrapped_and_duplicate_idents_pick_the_r
     assert nav.navaid("ISNQ", "34R")[:3] == (47.5, -122.4, 109.5)
     assert abs(nav.navaid("ISNQ", "16L")[4] - 180.343) < 0.001
     assert nav.navaid("ISNQ", "34R", airport="KTST")[:3] == (47.6, -122.5, 108.5)
+
+
+def test_coordinateless_cr_leg_is_kept_with_its_radial_reference(tmp_path):
+    from localtc.sim_bridge.xplane.cifp import procedures
+
+    root = install(tmp_path)
+    fields = [""] * 38
+    fields[0] = "010"
+    fields[1] = "I"
+    fields[2] = "I09"
+    fields[9] = "R"
+    fields[11] = "CR"
+    fields[13] = "TST"
+    fields[14] = "K1"
+    fields[18] = "0900"
+    fields[20] = "0450"
+    path = root / "Resources" / "default data" / "CIFP" / "KTST.dat"
+    path.write_text("APPCH:" + ",".join(fields) + ";\n", encoding="utf-8")
+
+    class Nav:
+        @staticmethod
+        def position(ident, region, airport=""):
+            return {"TST": (47.0, -122.0)}.get(ident)
+
+    fix = procedures(root, "KTST", Nav()).approaches[0].final[0]
+    assert fix.ident == "SEQ010" and fix.lat is None and fix.leg_type == 6
+    assert (fix.rec_navaid, fix.theta_deg, fix.course_deg) == ("TST", 90.0, 45.0)
+    assert fix.arc_center_lat == 47.0 and fix.arc_center_lon == -122.0

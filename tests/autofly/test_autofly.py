@@ -1875,3 +1875,36 @@ def test_jet_start_threshold_written_in_n1_uses_the_fan_spool():
         assert any(isinstance(c, SendSimEvent) and c.name == "SET_FUEL_VALVE_ENG1" and c.value == 1 for c in sent.commands)
 
     asyncio.run(run())
+
+
+def test_course_to_radial_leg_sequences_when_the_radial_is_reached():
+    from localtc.sim_api import ApproachFix
+
+    flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+    fix = ApproachFix(ident="SEQ010", leg_type=6, course_deg=45.0, theta_deg=90.0,
+                      arc_center_lat=47.0, arc_center_lon=-122.0)
+    point = (None, None, fix.ident, fix)
+    nxt = (47.1, -121.9, "NEXT", None)
+    state = own(lat=47.0, lon=-121.98, t=10.0, magvar=0.0, on_ground=False)  # east of the centre: the 090 radial
+    end = SimpleNamespace(ident="09")
+    key = "|09"
+    flight.state.procedure_key = key
+    flight.state.procedure_points = [point, nxt]
+    flight.state.procedure_index = 0
+    flight.state.procedure_leg_t = 1.0
+    flight.state.procedure_leg_start = (47.0, -122.1)
+    ctx = FlightContext(own=state, systems=None, identity=None, engine=SimpleNamespace(
+        state=SimpleNamespace(assignments=SimpleNamespace(approach=""))))
+    assert flight._procedure_target(ctx, end) == nxt
+    assert flight.state.procedure_index == 1
+
+
+def test_course_intercept_is_measured_at_the_course_lines_not_the_next_fix():
+    from localtc.autofly.fixed_wing import course_intercept_reached
+
+    start = (47.0, -122.2)
+    end = (47.0, -122.0)  # the intercepted north/south course line through this point
+    before = own(lat=47.0, lon=-122.1, on_ground=False)
+    after = own(lat=47.0, lon=-121.99, on_ground=False)
+    assert not course_intercept_reached(start, before, 90.0, end, 0.0)
+    assert course_intercept_reached(start, after, 90.0, end, 0.0)

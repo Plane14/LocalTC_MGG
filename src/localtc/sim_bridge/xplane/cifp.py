@@ -223,21 +223,24 @@ def procedures(root: Path, icao: str, nav: NavData | None = None) -> Procedures:
                 alt1_ft=a1, alt2_ft=a2 if alt_kind == "between" else 0, speed_kt=speed, transition=trans))
         else:
             a = apps.setdefault(proc, {"transitions": {}, "final": [], "missed": [], "faf": "", "faf_alt": 0.0})
-            if not fix:
+            path_type = LEG_TYPES.get(f[11], 0)
+            if not fix and path_type not in (5, 6, 21, 23):
                 continue
-            pos = nav.position(fix, region, icao) if nav is not None else None
+            if not fix:
+                fix = f"SEQ{f[0]}"  # CI/CR/VI/VR terminate on an intercept/radial, not a database waypoint
+            pos = nav.position(fix, region, icao) if nav is not None and not fix.startswith("SEQ") else None
             alt_kind = ALTITUDES.get(f[22], "at") if f[23] or f[24] else ""
             a1, a2 = _alt(f[23]), _alt(f[24])
             if alt_kind == "between":
                 a1, a2 = max(a1, a2), min(a1, a2)
             speed = int(f[27]) if len(f) > 27 and f[27].isdigit() else 0
             center_pos = None
-            leg_type = LEG_TYPES.get(f[11], 0)
+            leg_type = path_type
             rec_navaid, rec_region = f[13].upper(), f[14].upper()
             if leg_type == 17 and len(f) > 31 and f[30] and nav is not None:
                 # X-Plane reorganises the ARINC record: column 30 is the RF arc-center fix identifier and 31 its region.
                 center_pos = nav.position(f[30], f[31], icao)
-            elif leg_type in (1, 4, 9, 10) and rec_navaid and nav is not None:
+            elif leg_type in (1, 4, 6, 9, 10, 23) and rec_navaid and nav is not None:
                 # AF uses the recommended navaid as the DME arc centre; CF/FC/FD expose the same reference for
                 # radial/distance validation even though their path is a course or track rather than an arc.
                 center_pos = nav.position(rec_navaid, rec_region, icao)
