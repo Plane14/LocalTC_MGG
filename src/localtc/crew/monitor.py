@@ -2088,13 +2088,16 @@ the card reached the line, so an authored copilot action waits for the engine it
                     break
                 if shown is not None and shown[1] is False and (mine or mode != "challenge"):
                     # (Challenge and response: the captain's item is asked all the same; the answer's checked.)
-                    fix = run.fix_for(line, self.c, values) if (mine or mode == "auto") and self.hands else None
-                    if fix is not None and mode != "read":
-                        cmds.append(fix)
+                    fixes = run.fix_for(line, self.c, values) if (mine or mode == "auto") and self.hands else ()
+                    if fixes and mode != "read":
+                        # Set it, then hold on the same check: a sim control can miss as a real one can, so the
+                        # evidence that moved the card on is the aircraft showing it, not the command having been sent.
+                        cmds.extend(fixes)
                         lines.append(run.done(line, values, "set"))
-                        pr.results[pr.index] = "ok"
-                        pr.index += 1
-                        continue
+                        pr.fix_sent.add(pr.index)
+                        pr.held, pr.asked_t = True, t
+                        self._checklist_event(t, "held")
+                        break
                     if line.action is not None and mode == "auto" and self.hands:
                         cmds.append(Command("sim_event", str(line.action[1]), line.action[0]))
                         lines.append(run.done(line, values, "done"))
@@ -2265,6 +2268,23 @@ the card reached the line, so an authored copilot action waits for the engine it
                 pr.held = False
                 self._advance(t)
                 return
+            if pr.index in pr.fix_sent:
+                if shown is not None and shown[1] is False:
+                    if t - pr.asked_t < 4.0:
+                        return  # the fix is in flight; the sim hasn't shown it yet
+                    pr.fix_sent.discard(pr.index)
+                    pr.held = False
+                    self._advance(t)  # the item again: the still-failed check produces the same fix
+                    return
+                pr.fix_sent.discard(pr.index)
+                if shown is None:
+                    # Nothing left in the sim to read: the sent fix is the only evidence there is.
+                    pr.held = False
+                    pr.results[pr.index] = "read"
+                    pr.index += 1
+                    self._advance(t)
+                    return
+                # the generic re-check below completes it once the sim shows the item right
             if line.action is not None and self.checklist_mode == "auto" and self.hands:
                 if shown is not None and shown[1] is not False:
                     # Visible evidence agreeing with the card is the evidence the line was waiting for: complete it,

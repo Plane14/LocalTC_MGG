@@ -167,6 +167,12 @@ a new minor version adds features, a patch fixes them.
   card's own tolerances, its "altitude"/"squawk"/"frequency"/"QNH" clearances and its flight-rules items kept for
   the flights they apply to. A wrong item is said and the card held till it's right; what the sim can't publish is
   never an objection.
+- **A held checklist item nobody set:** with the autonomous first officer, a failed check held the card but nothing
+  moved the switch, so a before-start item like the boost pumps could hold the whole flight. A wrong switch, lever,
+  selector, sign or rotor control the card can name now sends the sim's own event for it — the turbine types'
+  igniters rather than a piston's magneto key — then the line waits for the aircraft to show it, re-sending every
+  few seconds while it doesn't, exactly as an authored action already did. An item no command can satisfy still
+  holds for the captain, and "no, they are" or "skip it" still moves on.
 - **"Contact E Ground 121.755," and nobody there:** a radio write that never reached the sim left the autonomous
   first officer silent after two tries. It now keeps the transmit radio on the frequency ATC last sent the flight
   to — after the copilot's own tune has had its grace, and again every few seconds until the sim shows the channel.

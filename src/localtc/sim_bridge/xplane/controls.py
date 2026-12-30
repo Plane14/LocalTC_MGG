@@ -313,7 +313,101 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
         except ValueError:
             return []
         return [Write(ACT + "fuel_pump_on", 1 if value else 0, engine - 1)]
-    if name.startswith("FUEL_SELECTOR_"):
+    if name.startswith("GENERATOR") and name.endswith("_SET"):
+        tail = name.removeprefix("GENERATOR").removesuffix("_SET")
+        if not tail:
+            count = max(1, min(8, engine_count or 1))
+            return [Write("sim/cockpit2/electrical/generator_on", 1 if value else 0, i) for i in range(count)]
+        try:
+            engine = int(tail)
+        except ValueError:
+            return []
+        if not 1 <= engine <= 8:
+            return []
+        return [Write("sim/cockpit2/electrical/generator_on", 1 if value else 0, engine - 1)]
+    if name.startswith("MAGNETO") and name.endswith("_SET"):
+        try:
+            engine = int(name.removeprefix("MAGNETO").removesuffix("_SET"))
+        except ValueError:
+            return []
+        if not 1 <= engine <= 16:
+            return []
+        return [Write(ACT + "ignition_key", max(0, min(4, int(value))), engine - 1)]
+    if name.startswith("PROP_PITCH") and name.endswith("_SET"):
+        try:
+            engine = int(name.removeprefix("PROP_PITCH").removesuffix("_SET"))
+        except ValueError:
+            return []
+        if not 1 <= engine <= 16:
+            return []
+        ratio = max(0.0, min(1.0, value / 16383.0))
+        return [Write(OVR + "override_prop_pitch", 1), Write(ACT + "prop_ratio", round(ratio, 4), engine - 1)]
+    if name.startswith("CARB_HEAT") and name.endswith("_SET"):
+        try:
+            engine = int(name.removeprefix("CARB_HEAT").removesuffix("_SET"))
+        except ValueError:
+            return []
+        if not 1 <= engine <= 16:
+            return []
+        return [Write(ACT + "carb_heat_ratio", max(0.0, min(1.0, value / 16383.0)), engine - 1)]
+    if name.startswith("ENG_ANTI_ICE") and name.endswith("_SET"):
+        try:
+            engine = int(name.removeprefix("ENG_ANTI_ICE").removesuffix("_SET"))
+        except ValueError:
+            return []
+        if not 1 <= engine <= 16:
+            return []
+        on = int(bool(value))
+        return [Write("sim/cockpit2/ice/ice_inlet_heat_on_per_engine", on, engine - 1),
+                Write("sim/cockpit2/ice/cowling_thermal_anti_ice_per_engine", on, engine - 1)]
+    if name.startswith("PROP_DEICE") and name.endswith("_SET"):
+        try:
+            engine = int(name.removeprefix("PROP_DEICE").removesuffix("_SET"))
+        except ValueError:
+            return []
+        if not 1 <= engine <= 16:
+            return []
+        on = int(bool(value))
+        out = [Write("sim/cockpit2/ice/ice_prop_heat_on_per_engine", on, engine - 1)]
+        if engine == 1:
+            out.insert(0, Write("sim/cockpit2/ice/ice_prop_heat_on", on))
+        return out
+    if name.startswith("ENGINE_BLEED") and name.endswith("_SET") and name != "ENGINE_BLEED_AIR_SOURCE_SET":
+        try:
+            engine = int(name.removeprefix("ENGINE_BLEED").removesuffix("_SET"))
+        except ValueError:
+            return []
+        if not 1 <= engine <= 16:
+            return []
+        return [Write("sim/cockpit2/bleedair/actuators/engine_bleed_sov", 1 if value else 0, engine - 1)]
+    if name == "ENGINE_BLEED_AIR_SOURCE_SET":
+        count = max(1, min(16, engine_count or 1))
+        return [Write("sim/cockpit2/bleedair/actuators/engine_bleed_sov", 1 if value else 0, i)
+                for i in range(count)]
+    if name == "APU_BLEED_AIR_SOURCE_SET":
+        return [Write("sim/cockpit2/bleedair/actuators/apu_bleed", 1 if value else 0)]
+    if name == "APU_GENERATOR_SET":
+        return [Write("sim/cockpit2/electrical/APU_generator_on", 1 if value else 0)]
+    if name == "HYDRAULIC_PUMP_SET":
+        return [Write("sim/cockpit2/hydraulics/actuators/electric_hydraulic_pump_on", 1 if value else 0)]
+    if name == "SMOKING_SIGN_SET":
+        return [Write("sim/cockpit/switches/no_smoking", 1 if value else 0)]
+    if name == "WINDOW_HEAT_SET":
+        on = 1 if value else 0
+        return [Write("sim/cockpit2/ice/ice_window_heat_on", on)] + \
+            [Write("sim/cockpit2/ice/ice_window_heat_on_window", on, i) for i in range(4)]
+    if name in ("WING_DEICE_SET", "STRUCTURAL_DEICE_SET"):
+        on = 1 if value else 0
+        return [Write("sim/cockpit2/ice/ice_surface_hot_bleed_air_on", on),
+                Write("sim/cockpit2/ice/ice_surface_hot_bleed_air_left_on", on),
+                Write("sim/cockpit2/ice/ice_surface_hot_bleed_air_right_on", on)]
+    if name == "PACK_LEFT_SET":
+        return [Write("sim/cockpit2/bleedair/actuators/pack_left", 1 if value else 0)]
+    if name == "PACK_RIGHT_SET":
+        return [Write("sim/cockpit2/bleedair/actuators/pack_right", 1 if value else 0)]
+    if name == "PACK_CENTER_SET":
+        return [Write("sim/cockpit2/bleedair/actuators/pack_center", 1 if value else 0)]
+    if name.startswith("FUEL_SELECTOR_") and not name.endswith("_SET"):
         tail = name.removeprefix("FUEL_SELECTOR_")
         engine_text, _, position = tail.partition("_")
         try:
@@ -330,6 +424,25 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
                     Write("sim/cockpit2/fuel/fuel_tank_selector", value)]
         if engine == 2:
             return [Write("sim/cockpit2/fuel/fuel_tank_selector_right", value)]
+        return []
+    if name == "FUEL_SELECTOR_SET" or (name.startswith("FUEL_SELECTOR_") and name.endswith("_SET")):
+        # MSFS's selector enum (0 off, 1 all, 2 left, 3 right, ... 19/20 left/right main) onto X-Plane's positions
+        # (0 off, 1 left, 2 center, 3 right, 4 all): names without an X-Plane position go untranslated.
+        try:
+            engine = 1 if name == "FUEL_SELECTOR_SET" else int(name[len("FUEL_SELECTOR_"):-len("_SET")] or 0)
+        except ValueError:
+            return []
+        if not 1 <= engine <= 16:
+            return []
+        position = {0: 0, 1: 4, 2: 1, 3: 3, 4: 1, 5: 3, 6: 2, 7: 2, 8: 2, 11: 3, 12: 1, 16: 4,
+                    19: 1, 20: 3}.get(int(value))
+        if position is None:
+            return []
+        if engine == 1:
+            return [Write("sim/cockpit2/fuel/fuel_tank_selector_left", position),
+                    Write("sim/cockpit2/fuel/fuel_tank_selector", position)]
+        if engine == 2:
+            return [Write("sim/cockpit2/fuel/fuel_tank_selector_right", position)]
         return []
 
     if name == "NAV1_RADIO_SET_HZ":

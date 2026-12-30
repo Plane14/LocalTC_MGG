@@ -47,6 +47,7 @@ class Progress:
     results: list[str] = field(default_factory=list)
     skipped: dict[int, str] = field(default_factory=dict)  # line -> why
     actions_sent: set[int] = field(default_factory=set)  # physical copilot actions already commanded on their line
+    fix_sent: set[int] = field(default_factory=set)  # lines where a failed check's fix was commanded and held
     procedure_hold: bool = False  # held for the procedure's own time/threshold, not for a control verification
     procedure_done: set[int] = field(default_factory=set)  # procedure-time gates already satisfied on their line
     control_sweep_step: int = -1  # the free-and-correct control sweep's step; -1 none/not started
@@ -375,25 +376,196 @@ def seen(line: Line, c: Cockpit, values: dict[str, str]) -> tuple[str, bool | No
 ALTIMETER_BY_ITSELF = False  # the copilot sets the altimeter only when asked to
 
 
-def fix_for(line: Line, c: Cockpit, values: dict[str, str]) -> Command | None:
-    """What the copilot sends to set a line of its own side that isn't right."""
+# --- what the copilot can set when a check disagrees -----------------------------------------------------------------
+
+# Switch checks -> the MSFS-style key event that throws them (each sim translates it); value is 1 or 0.
+_SWITCH_EVENTS = {
+    "battery_master": "MASTER_BATTERY_SET", "avionics_master": "AVIONICS_MASTER_SET",
+    "pitot_heat": "PITOT_HEAT_SET", "yaw_damper_on": "YAW_DAMPER_SET",
+    "no_smoking_sign": "SMOKING_SIGN_SET", "window_heat_on": "WINDOW_HEAT_SET",
+    "wing_deice_on": "WING_DEICE_SET", "hydraulic_pump_on": "HYDRAULIC_PUMP_SET",
+    "apu_gen_on": "APU_GENERATOR_SET", "pack_left_on": "PACK_LEFT_SET", "pack_right_on": "PACK_RIGHT_SET",
+    "bleed_air_on": "ENGINE_BLEED_AIR_SOURCE_SET", "apu_bleed_on": "APU_BLEED_AIR_SOURCE_SET",
+    "rotor_governor_on": "ROTOR_GOV_SWITCH_SET", "rotor_clutch_active": "ROTOR_CLUTCH_SWITCH_SET",
+}
+# Per-engine switches: "{n}" is the engine's number; a bare name is engine one's, like the checks read it.
+_ENGINE_SWITCH_EVENTS = {
+    "fuel_pump_on": "ELECT_FUEL_PUMP{n}_SET", "generator_on": "GENERATOR{n}_SET",
+    "alternator_on": "GENERATOR{n}_SET", "bleed_air_on": "ENGINE_BLEED{n}_SET",
+    "engine_anti_ice_on": "ENG_ANTI_ICE{n}_SET", "prop_deice_on": "PROP_DEICE{n}_SET",
+    "magneto_pos": "MAGNETO{n}_SET",
+}
+# Per-engine levers: the check's percent as the events' 0..16383 axis travel.
+_ENGINE_LEVER_EVENTS = {
+    "throttle_pct": "THROTTLE{n}_SET", "mixture_pct": "MIXTURE{n}_SET",
+    "condition_pct": "AXIS_CONDITION_LEVER_{n}_SET", "prop_pct": "PROP_PITCH{n}_SET",
+    "carb_heat_pct": "CARB_HEAT{n}_SET", "eng_cowl_pct": "COWLFLAP{n}_SET",
+}
+_XPDR_FIX = {0: "standby", 1: "standby", 2: "on", 3: "on", 4: "alt", 5: "alt"}
+_RATIO_AXIS = {"rotor_collective_ratio": "HELICOPTER_COLLECTIVE_SET", "collective_position": "HELICOPTER_COLLECTIVE_SET",
+               "elevator_trim_pct": "ELEVATOR_TRIM_SET"}
+
+
+def _want_on(want) -> bool | None:
+    """The state a check wants of a switch, as True/False."""
+    try:
+        return float(want) != 0.0
+    except (TypeError, ValueError):
+        return None
+
+
+def _fix_command(var: str, op: str, want, c: Cockpit) -> Command | None:
+    """The command that makes a failed check hold, or None when the variable is a gauge, not a control."""
+    if want is None or op in ("ne", "!="):
+        return None
+    if isinstance(want, (list, tuple)):
+        if not want:
+            return None
+        want = want[0]  # "in": the first acceptable position
+    base, index = _engine_slot(var)
+    if var in _SWITCH_EVENTS:
+        on = _want_on(want)
+        return Command("sim_event", "1" if on else "0", _SWITCH_EVENTS[var]) if on is not None else None
+    if var not in _SYSTEM_VARS and base in _ENGINE_SWITCH_EVENTS:
+        if base == "magneto_pos":  # the key position itself; "start" (4) is fixed to "both" (3): it springs back
+            try:
+                pos = min(3, max(0, int(float(want))))
+            except (TypeError, ValueError):
+                return None
+            return Command("sim_event", str(pos), f"MAGNETO{index + 1}_SET")
+        on = _want_on(want)
+        return Command("sim_event", "1" if on else "0", _ENGINE_SWITCH_EVENTS[base].format(n=index + 1)) \
+            if on is not None else None
+    if var not in _SYSTEM_VARS and base in _ENGINE_LEVER_EVENTS:
+        try:
+            travel = int(round(float(want) * 163.83))
+        except (TypeError, ValueError):
+            return None
+        return Command("sim_event", str(travel), _ENGINE_LEVER_EVENTS[base].format(n=index + 1))
+    if var in _RATIO_AXIS:
+        try:
+            n = float(want)
+        except (TypeError, ValueError):
+            return None
+        return Command("sim_event", str(int(round(n * (163.83 if n > 1.5 else 16383.0)))), _RATIO_AXIS[var])
+    on = _want_on(want) if not isinstance(want, str) else None
+    if var in ("beacon_light", "nav_light", "strobe_light", "landing_light", "taxi_light") and on is not None:
+        return Command("light", "on" if on else "off", var.removesuffix("_light"))
+    if var == "seatbelt_sign" and on is not None:
+        return Command("seatbelt", "on" if on else "off")
+    if var == "apu_on" and on is not None:
+        return Command("apu", "start" if on else "stop")
+    if var == "autopilot" and on is not None:
+        return Command("autopilot", "on" if on else "off")
+    if var == "autothrottle" and on is not None:
+        return Command("autothrottle", "on" if on else "off")
+    if var == "parking_brake" and on is not None:
+        return Command("parking_brake", "on" if on else "off")
+    if var == "spoilers_armed" and on is not None:
+        return Command("spoilers", "arm" if on else "disarm")
+    if var == "speedbrake_pct":
+        try:
+            return Command("spoilers", "extend" if float(want) > 5.0 else "retract")
+        except (TypeError, ValueError):
+            return None
+    if var == "gear_down" and on is not None:
+        # Never raise the gear with a wheel on the ground, whatever the card wants there.
+        if not on and c.own is not None and c.own.on_ground:
+            return None
+        return Command("gear", "down" if on else "up")
+    if var == "flaps_index":
+        try:
+            return Command("flaps", str(int(float(want))))
+        except (TypeError, ValueError):
+            return None
+    if var == "autobrake_pos":
+        try:
+            return Command("autobrake", str(int(float(want))))
+        except (TypeError, ValueError):
+            return None
+    if var == "transponder_state":
+        try:
+            return Command("transponder", _XPDR_FIX[int(float(want))])
+        except (TypeError, ValueError, KeyError):
+            return None
+    if var == "transponder_code":
+        try:
+            return Command("squawk", f"{int(float(want)):04d}")
+        except (TypeError, ValueError):
+            return None
+    if var == "kohlsman_hpa":
+        try:
+            return Command("altimeter", str(int(round(float(want)))), "hpa")
+        except (TypeError, ValueError):
+            return None
+    if var == "ap_altitude_ft":
+        try:
+            return Command("altitude", str(int(float(want))))
+        except (TypeError, ValueError):
+            return None
+    if var == "com1_standby":
+        try:
+            return Command("com_standby", f"{float(want):.3f}".rstrip("0").rstrip("."))
+        except (TypeError, ValueError):
+            return None
+    if var == "ignition_on" or var in ("magneto1_left", "magneto1_right") or (
+            var not in _SYSTEM_VARS and base == "ignition_on"):
+        # A turbine's switch is its continuous igniter; a piston's key position past "off" is "both".
+        on = _want_on(want)
+        if on is None:
+            return None
+        kind = int(getattr(c.systems, "engine_type", 0) or 0) if c.systems is not None else 0
+        if kind in (1, 3, 5):
+            return Command("sim_event", "1" if on else "0", f"TURBINE_IGNITION_SWITCH_SET{index + 1}")
+        return Command("sim_event", "3" if on else "0", f"MAGNETO{index + 1}_SET")
+    if var not in _SYSTEM_VARS and base == "fuel_selector":
+        try:
+            # The sims' own SET event takes the selector enum; each bridge puts its position's name on it.
+            position = (FUEL_SELECTOR_INT.get(want) if isinstance(want, str)
+                        else int(float(want)))
+        except (TypeError, ValueError):
+            return None
+        if position is None:
+            return None
+        event = "FUEL_SELECTOR_SET" if index == 0 else f"FUEL_SELECTOR_{index + 1}_SET"
+        return Command("sim_event", str(position), event)
+    if var == "rotor_brake_active" and on is not None:
+        return Command("sim_event", "1", "ROTOR_BRAKE_ON" if on else "ROTOR_BRAKE_OFF")
+    return None
+
+
+def fix_for(line: Line, c: Cockpit, values: dict[str, str]) -> tuple[Command, ...]:
+    """What the copilot sends to set a line of its own side that isn't right. Empty when some part of the item
+    isn't its hands': it holds for the captain rather than doing half of it."""
+    checks = _conditions(line)
+    if checks:
+        out: list[Command] = []
+        for var, op, want, tol in checks:
+            actual = check_value(var, c)
+            if actual is None or _holds(var, op, actual, _ref(want, c, values), tol):
+                continue
+            cmd = _fix_command(var, op, _ref(want, c, values), c)
+            if cmd is None:
+                return ()
+            out.append(cmd)
+        return tuple(out)
     key = sense_key(line.challenge)
     response = fill(line.response, values).upper()
     if key == "seatbelt":
         on = wanted_on(response)
-        return Command("seatbelt", "on" if on else "off") if on is not None else None
+        return (Command("seatbelt", "on" if on else "off"),) if on is not None else ()
     if key == "altimeter" and not ALTIMETER_BY_ITSELF:
-        return None  # read, never set by the copilot (the knobs differ on every aircraft)
+        return ()  # read, never set by the copilot (the knobs differ on every aircraft)
     if key == "altimeter":
         wanted = values.get("altimeter", "")
         if wanted.upper() in ("STD", "STANDARD"):
-            return Command("altimeter", "29.92")
+            return (Command("altimeter", "29.92"),)
         try:
             n = float(wanted)
         except ValueError:
-            return None
-        return Command("altimeter", str(int(n)), "hpa") if n > 100 else Command("altimeter", f"{n:.2f}")
-    return None
+            return ()
+        return (Command("altimeter", str(int(n)), "hpa"),) if n > 100 else (Command("altimeter", f"{n:.2f}"),)
+    return ()
 
 
 def side(line: Line) -> str:
