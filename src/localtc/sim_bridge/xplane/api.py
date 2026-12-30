@@ -200,14 +200,28 @@ class XPlaneApi:
             item["index"] = index
         await self._send("dataref_set_values", {"datarefs": [item]})
 
-    async def command(self, name: str, duration_s: float = 0.0) -> bool:
-        """Press a command (and let it go after ``duration_s``; 0: at once). False when X-Plane has no such command."""
+    async def command(self, name: str, duration_s: float | None = 0.0) -> bool:
+        """Press a command (and let it go after ``duration_s``; 0: at once, None: held until ``release``).
+        False when X-Plane has no such command."""
         cid = self.commands.get(name)
         if cid is None:
             cid = (await asyncio.to_thread(self.lookup_commands, [name])).get(name)
         if not cid:
             return False
-        await self._send("command_set_is_active", {"commands": [{"id": cid, "is_active": True, "duration": duration_s}]})
+        item: dict[str, Any] = {"id": cid, "is_active": True}
+        if duration_s is not None:
+            item["duration"] = duration_s
+        await self._send("command_set_is_active", {"commands": [item]})
+        return True
+
+    async def release(self, name: str) -> bool:
+        """Let go of a command held with ``command(name, None)``. False when X-Plane has no such command."""
+        cid = self.commands.get(name)
+        if cid is None:
+            cid = (await asyncio.to_thread(self.lookup_commands, [name])).get(name)
+        if not cid:
+            return False
+        await self._send("command_set_is_active", {"commands": [{"id": cid, "is_active": False}]})
         return True
 
     async def receive(self) -> dict[str, Any]:

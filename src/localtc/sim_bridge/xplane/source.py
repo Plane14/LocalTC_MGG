@@ -50,7 +50,7 @@ from localtc.sim_bridge.xplane import datarefs as dr
 from localtc.sim_bridge.xplane.api import Ref, XPlaneApi, XPlaneTooOld, XPlaneUnavailable, data_values, decoded
 from localtc.sim_bridge.xplane.aptdat import AptIndex, install_path
 from localtc.sim_bridge.xplane.cifp import NavData, Procedures, procedures
-from localtc.sim_bridge.xplane.controls import Press, Write, translate
+from localtc.sim_bridge.xplane.controls import Hold, Press, Release, Write, translate
 
 log = logging.getLogger(__name__)
 
@@ -400,6 +400,12 @@ class XPlaneSource:
                     log.info("X-Plane has no command %s", op.command)
                 elif op.duration_s:
                     await asyncio.sleep(op.duration_s + PRESS_GAP_S)  # held, and let go, before the next
+            elif isinstance(op, Hold):
+                if not await api.command(op.command, None):
+                    log.info("X-Plane has no command %s", op.command)
+            elif isinstance(op, Release):
+                if not await api.release(op.command):
+                    log.info("X-Plane has no command %s", op.command)
             elif isinstance(op, Write):
                 ref = api.refs.get(op.dataref) or (await asyncio.to_thread(api.lookup, [op.dataref])).get(op.dataref)
                 if ref is None:

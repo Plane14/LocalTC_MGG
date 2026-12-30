@@ -197,12 +197,15 @@ class FlightDirector:
         await self.cyclic(0.0, 0.0, t)
         await self.send("CENTER_AILER_RUDDER", 0, force=True)
 
-    async def release_overrides(self) -> None:
+    async def release_overrides(self, engines: int = 0) -> None:
         """Centre the stick channels, then hand every overridden X-Plane channel back to the pilot's hardware.
 
         The centre writes happen before the flags drop: X-Plane otherwise applies one more frame of the last
         autonomous deflection as ownership changes, and the direct rudder channel would keep it longer still.
+        Held starters come first: a crank abandoned mid-start would motor until the connection dropped.
         """
+        for engine in range(1, max(0, min(8, engines)) + 1):
+            await self.send(f"SET_STARTER{engine}_HELD", 0, force=True)
         for path in (
             "sim/joystick/yoke_pitch_ratio", "sim/joystick/yoke_roll_ratio", "sim/joystick/yoke_heading_ratio",
             "sim/flightmodel2/controls/heading_ratio", "sim/flightmodel2/gear/tire_steer_command_deg",

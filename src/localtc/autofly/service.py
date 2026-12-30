@@ -87,7 +87,7 @@ class AutonomousService:
             if was_enabled:
                 if not self._handoff_ap_was_on:
                     await self.director.autopilot(False)
-                await self.director.release_overrides()
+                await self.director.release_overrides(int(getattr(self._systems, "engine_count", 0) or 0))
             self._controller = None
             self._publish_status(False, "off", "released to the pilot")
 

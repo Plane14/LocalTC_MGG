@@ -25,7 +25,19 @@ class Press:
     duration_s: float = 0.0
 
 
-Op = Write | Press
+@dataclass(frozen=True)
+class Hold:
+    """A command held down until a Release — a starter cranking, for one: pulsing it engages nothing."""
+
+    command: str
+
+
+@dataclass(frozen=True)
+class Release:
+    command: str
+
+
+Op = Write | Press | Hold | Release
 
 LIGHTS = {"LANDING_LIGHTS_SET": "sim/cockpit2/switches/landing_lights_on", "TAXI_LIGHTS_SET": "sim/cockpit2/switches/taxi_light_on",
           "STROBES_SET": "sim/cockpit2/switches/strobe_lights_on", "BEACON_LIGHTS_SET": "sim/cockpit2/switches/beacon_on",
@@ -267,17 +279,28 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
             return []
         index = engine - 1
         if value:
-            # The ignition key is spring-loaded at 4 (start); the numbered engage command covers the first crank.
-            writes = [Write(ACT + "ignition_key", 4, index)]
+            # The ignition key is spring-loaded at 4 (start); the engage command is held until the start is done.
+            writes: list[Op] = [Write(ACT + "ignition_key", 4, index)]
             if engine <= 8:
-                writes.append(Press(f"sim/starters/engage_starter_{engine}"))
+                writes.append(Hold(f"sim/starters/engage_starter_{engine}"))
             return writes
-        return [Write(ACT + "ignition_key", 3, index)]
+        out: list[Op] = [Write(ACT + "ignition_key", 3, index)]
+        if engine <= 8:
+            out.append(Release(f"sim/starters/engage_starter_{engine}"))
+        return out
     if name in ("STARTER_SET", "TOGGLE_ALL_STARTERS"):
         count = max(1, min(16, engine_count or 1))
         if name == "TOGGLE_ALL_STARTERS" or value:
-            return [Write(ACT + "ignition_key", 4, i) for i in range(count)] + [Press("sim/engines/engage_starters")]
-        return [Write(ACT + "ignition_key", 3, i) for i in range(count)]
+            return [Write(ACT + "ignition_key", 4, i) for i in range(count)] + [Hold("sim/engines/engage_starters")]
+        return [Write(ACT + "ignition_key", 3, i) for i in range(count)] + [Release("sim/engines/engage_starters")]
+    if name.startswith("TURBINE_IGNITION_SWITCH_SET"):
+        try:
+            engine = int(name[len("TURBINE_IGNITION_SWITCH_SET"):])
+        except ValueError:
+            return []
+        if not 1 <= engine <= 8:
+            return []
+        return [Press(f"sim/igniters/igniter_contin_{'on' if value else 'off'}_{engine}")]
     if name.startswith("COWLFLAP") and name.endswith("_SET"):
         try:
             engine = int(name.removeprefix("COWLFLAP").removesuffix("_SET"))

@@ -715,6 +715,11 @@ a new minor version adds features, a patch fixes them.
   queue, so it never knew what it was flying. The once-a-flight events now ride their own queue, the status carries
   the session time, a wait on the sim says what it's waiting for, and a session service that fails mid-flight is
   logged instead of vanishing without a word.
+- **X-Plane engine starts that never cranked:** the starter commands were sent as momentary presses — set and released
+  in the same instant — where every Laminar aircraft expects a starter held until the start is done, so nothing ever
+  motored. Starters are now held until the start releases them (and released as well when Autofly hands the aircraft
+  back), and the turbine ignition switches the start moves first are now sent at all — X-Plane has them as the
+  igniter commands, which were unmapped and silently dropped.
 
 ## [0.6.2] - 2026-12-08
 

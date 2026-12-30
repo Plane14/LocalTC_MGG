@@ -10,7 +10,7 @@ from localtc.atc_core.engine import AtcEngine, EngineConfig
 from localtc.autofly.fixed_wing import AutonomousPhase, ChainPlan, FixedWingFlight, FlightContext, aircraft_type_code, choose_chain_destination, clearance_ok
 from localtc.autofly.performance import LIGHT, classify
 from localtc.sim_api import AircraftSystems, OwnshipState, SendSimEvent, SetSimVar
-from localtc.sim_bridge.xplane.controls import Press, Write, translate
+from localtc.sim_bridge.xplane.controls import Hold, Press, Release, Write, translate
 from localtc.sim_bridge.xplane.datarefs import systems as xplane_systems
 
 
@@ -745,10 +745,14 @@ def test_detailed_jet_start_motors_introduces_fuel_and_cuts_the_starter():
 def test_xplane_engine_start_control_translation():
     start = translate(SendSimEvent(name="SET_STARTER1_HELD", value=1), engine_count=2)
     assert Write("sim/cockpit2/engine/actuators/ignition_key", 4, 0) in start
-    assert Press("sim/starters/engage_starter_1") in start
+    assert Hold("sim/starters/engage_starter_1") in start
 
     stop = translate(SendSimEvent(name="STARTER1_SET", value=0), engine_count=2)
-    assert stop == [Write("sim/cockpit2/engine/actuators/ignition_key", 3, 0)]
+    assert stop == [Write("sim/cockpit2/engine/actuators/ignition_key", 3, 0),
+                    Release("sim/starters/engage_starter_1")]
+
+    igniter = translate(SendSimEvent(name="TURBINE_IGNITION_SWITCH_SET2", value=1), engine_count=2)
+    assert igniter == [Press("sim/igniters/igniter_contin_on_2")]
 
     mixture = translate(SendSimEvent(name="MIXTURE2_SET", value=8191), engine_count=2)
     assert Write("sim/cockpit2/engine/actuators/mixture_ratio", 0.5, 1) in mixture
