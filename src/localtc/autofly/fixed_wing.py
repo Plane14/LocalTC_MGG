@@ -89,6 +89,7 @@ class FlightContext:
     navaids: dict | None = None  # (ident, runway) -> NavaidData, fetched through the sim bridge
     checklists: dict[str, str] | None = None  # checklist phase -> latest copilot checklist status
     checklist_cards: dict[str, tuple[str, tuple[dict, ...]]] | None = None  # checklist id -> phase and rendered lines
+    sim: str = ""  # which bridge is connected ("msfs" / "xplane"); empty = unknown
 
 
 @dataclass
@@ -229,6 +230,57 @@ def signed_diff(a: float, b: float) -> float:
 
 def clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
+
+
+_GS_BAND_EDGES = (8.0, 16.0, 26.0, 45.0, 80.0)
+
+
+def _gs_band(gs: float) -> int:
+    """The groundspeed band a learned steering authority is kept against, 0-5."""
+    band = 0
+    for edge in _GS_BAND_EDGES:
+        if gs >= edge:
+            band += 1
+    return band
+
+
+def _yaw_rate_cap(gs: float) -> float:
+    """The fastest turn the taxi steering may order, deg/s: brisk at walking pace, gentle once rolling."""
+    if gs <= 8.0:
+        return 15.0
+    if gs >= 26.0:
+        return 6.0
+    return 15.0 - (gs - 8.0) * 0.5
+
+
+def _nws_fade(gs: float) -> float:
+    """How much of the demanded tiller the nosewheel still gets at this groundspeed: all of it at taxi
+    pace, none once the rudder is the authority (20-70 kt fade, the transports' tiller schedule)."""
+    if gs <= 20.0:
+        return 1.0
+    if gs >= 70.0:
+        return 0.0
+    return 1.0 - (gs - 20.0) / 50.0
+
+
+_CASTORING_TYPES = frozenset({
+    "SR20", "SR22", "SR22T", "SF50", "AA1", "AA1A", "AA1B", "AA1C", "AA5", "AA5A", "AA5B",
+    "C162", "DA20", "COL3", "COL4", "MCR4", "ERCO",
+})
+_CASTORING_TITLES = (
+    "cirrus", "vision jet", "sf50", "sf-50", "yankee", "traveler", "cheetah", "grumman tiger",
+    "aa-5", "skycatcher", "katana", "ercoupe", "columbia", "castering", "castoring",
+)
+
+
+def _is_castoring(identity) -> bool:
+    """Whether this aeroplane's nosewheel swivels instead of steers: the type table then the title answer,
+    the way MeridianATC's tailwheel table classifies them."""
+    code = str(getattr(identity, "atc_model", "") or "").strip().upper()
+    if code in _CASTORING_TYPES:
+        return True
+    title = " ".join(str(getattr(identity, "title", "") or "").lower().split())
+    return any(fragment in title for fragment in _CASTORING_TITLES)
 
 
 def course_intercept_reached(start: tuple[float, float], own, course1_true: float,
@@ -440,6 +492,61 @@ class FixedWingFlight:
                 return target
         return None
 
+    def _reset_steer_memory(self) -> None:
+        """Clear the hand-flown steering memory a replaced route would otherwise inherit: stale pedal slew,
+        a held turn commitment, the rate filter and the authority-measurement streak."""
+        self._steer_pedal = 0.0
+        self._steer_want = None
+        self._turn_commit = 0
+        self._turn_rate_dps = None
+        self._steer_hdg = None
+        self._steer_hdg_at = 0.0
+        self._steer_dt = 0.2
+        self._pedal_streak = 0
+
+    def _yaw_authority_at(self, gs: float) -> float:
+        """Degrees/s of yaw per unit of pedal at this groundspeed: the band's learned figure, the nearest
+        band's where it has none, and a middling default until any band has evidence."""
+        bands = getattr(self, "_yaw_auth_bands", None) or {}
+        band = _gs_band(gs)
+        got = bands.get(band)
+        if got is None:
+            for off in range(1, 6):
+                got = bands.get(band - off) or bands.get(band + off)
+                if got is not None:
+                    break
+        if not got or got < 5.0:
+            got = 30.0
+        return float(got)
+
+    @staticmethod
+    def _brake_turn(castor: bool, direct_castor: bool, commit: int, turn: float, rejoining: bool) -> bool:
+        """Whether the inside wheel joins the steering this tick: a brake-steered castor always, a real
+        corner or a committed reversal on any gear. A direct-steered castor is the exception -- the
+        override flies its wheel, and a dragged inside brake was the weave."""
+        return bool(commit) or turn > 45.0 or rejoining or (castor and not direct_castor)
+
+    async def _taxi_brakes(self, base: float, pedal: float, gs: float, *, helping: bool) -> None:
+        """The symmetric speed brake plus the inside wheel a commanded turn is steered with -- a rolling
+        turn's tool only: braked on the inside wheel at a standstill it is a chock, not a pivot."""
+        if not helping or gs < 1.0 or gs >= 28.0 or abs(pedal) <= 0.35:
+            await self.director.brakes(base)
+            return
+        fade = 1.0 if gs <= 10.0 else max(0.0, 1.0 - (gs - 10.0) / 18.0)
+        amount = min(0.45, abs(pedal) - 0.35) * fade
+        add_l, add_r = (0.0, amount) if pedal > 0.0 else (amount, 0.0)
+        left = min(1.0, base + add_l)
+        right = min(1.0, base + add_r)
+        diff = abs(add_r - add_l)
+        if diff > 0.0 and max(left, right) >= 1.0:
+            # The additive side is clamped inside the pedal travel; when the clamp erases the difference
+            # the outside wheel comes off by it instead.
+            if add_r > add_l:
+                left = max(0.0, min(left, 1.0 - diff))
+            else:
+                right = max(0.0, min(right, 1.0 - diff))
+        await self.director.brakes_split(left, right)
+
     async def _follow_points(self, ctx: FlightContext, points: list[tuple[float, float]], index: int,
                              target_kt: float, dt: float, *, final_m: float = 15.0) -> tuple[int, bool]:
         """Taxi along lat/lon points; returns (new index, at the end)."""
@@ -458,41 +565,167 @@ class FixedWingFlight:
         # Steer onto the taxi line, not at the next point: the leg's heading corrected by the cross-track
         # distance converges onto the pavement; chasing the point alone weaves either side of it.
         prev = points[index - 1] if index > 0 else None
+        off_m = 0.0
         if prev is not None and haversine_nm(prev[0], prev[1], *target) * 1852.0 > 8.0:
             leg = bearing_deg(prev[0], prev[1], *target)
             xte_m = (haversine_nm(prev[0], prev[1], own.lat, own.lon) * 1852.0
                      * math.sin(math.radians(signed_diff(bearing_deg(prev[0], prev[1], own.lat, own.lon), leg))))
+            off_m = abs(xte_m)
             desired = leg - clamp(math.degrees(math.atan2(xte_m, 30.0)), -40.0, 40.0)
         else:
             desired = bearing_deg(own.lat, own.lon, *target)
+        # A fresh route's steering memory starts empty: a slew mid-stride is a swerve it never asked for.
+        # (The line-up caller rebuilds an identical point list each tick, so the comparison is by value.)
+        route_key = (len(points), points[0], points[-1])
+        if route_key != getattr(self, "_follow_route", None):
+            self._follow_route = route_key
+            self._reset_steer_memory()
+        # The pursuit's ask arrives a share at a time: a target that teleports between legs -- the
+        # nearest-point pick ping-ponging where two taxiway edges sit close -- slams the wheel stop to
+        # stop if taken whole, while a small jump is a real correction (MeridianATC's pursuit lesson).
+        prev_want = getattr(self, "_steer_want", None)
+        if prev_want is not None:
+            jump = signed_diff(desired, prev_want)
+            step = min(abs(jump), max(10.0, 0.45 * abs(jump)))
+            desired = (prev_want + step if jump >= 0.0 else prev_want - step) % 360.0
+        self._steer_want = desired
         err = signed_diff(desired, own.hdg_true)
-        # The turn already in progress damps the wheel, or telemetry and nosewheel lag hunt either side of the
-        # line (MeridianATC's live steering lesson). The estimate is smoothed: single-sample rates quantise.
+        turn = abs(err)
+        # A near-reversal commits to the side the first big error showed: at ~180 degrees out a degree of
+        # wobble flips which way is "shorter", and a loop free to re-pick pivots in place.
+        commit = getattr(self, "_turn_commit", 0)
+        if commit and turn < 60.0:
+            commit = 0
+        if not commit and turn > 150.0:
+            commit = 1 if err > 0.0 else -1
+        self._turn_commit = commit
+        if commit:
+            err = math.copysign(max(60.0, turn), commit)
+        # The measured yaw rate on the frame's own stamp: the loop ticks on ownship frames, so the frame
+        # time is the cadence the steering actually damps against.
+        last_hdg = getattr(self, "_steer_hdg", None)
+        last_at = getattr(self, "_steer_hdg_at", 0.0)
         raw_rate = 0.0
-        last = getattr(self, "_follow_hdg", None)
-        last_t = getattr(self, "_follow_hdg_t", None)
-        if last is not None and last_t is not None and 0.02 < own.t - last_t < 1.0:
-            raw_rate = clamp(signed_diff(own.hdg_true, last) / (own.t - last_t), -90.0, 90.0)
-        self._follow_hdg, self._follow_hdg_t = own.hdg_true, own.t
-        self._follow_rate = raw_rate if getattr(self, "_follow_rate", None) is None \
-            else 0.6 * self._follow_rate + 0.4 * raw_rate
-        # Degrees of nosewheel the correction calls for, converted into the sim's -1..1 tiller. A fraction of
-        # authority commanded straight from the heading error saturates the wheel at taxi speed and the turn
-        # overshoots the line it was correcting towards.
-        wheel_deg = 0.0 if abs(err) < 1.5 and abs(self._follow_rate) < 2.0 \
-            else clamp(err * 0.30 - self._follow_rate * 0.40, -30.0, 30.0)
-        steering = clamp(wheel_deg / 60.0, -0.85, 0.85)
-        # Sharp turns are walked around; the straight bits are the aircraft's class taxi speed.
-        sharp = min(1.0, abs(err) / 70.0)
-        want_kt = 0.0 if at_end or final_dist_m < 18.0 else min(target_kt, 5.0 + (target_kt - 5.0) * (1.0 - sharp))
+        dt_steer = own.t - last_at if last_at else 0.0
+        if last_hdg is not None and 0.02 < dt_steer < 1.5:
+            self._steer_dt = dt_steer
+            raw_rate = clamp(signed_diff(own.hdg_true, last_hdg) / dt_steer, -90.0, 90.0)
+        self._steer_hdg, self._steer_hdg_at = own.hdg_true, own.t
+        rate = raw_rate if getattr(self, "_turn_rate_dps", None) is None \
+            else 0.5 * self._turn_rate_dps + 0.5 * raw_rate
+        self._turn_rate_dps = rate
+        gs = own.gs_kt
+        castor = _is_castoring(ctx.identity)
+        # A free-castering nosewheel: X-Plane's wheel-steer override reaches the castered strut, so the
+        # direct write flies it; on MSFS the same event's castoring behaviour is unproven, and the
+        # conservative answer there is the inside wheel brake.
+        direct_castor = castor and gs < 25.0 and getattr(ctx, "sim", "") != "msfs"
+        # Speed: corners are taken at the rate the steering can make them, a rejoin at walking pace, a
+        # weave is slowed out of before it feeds the next reversal, and a yaw already swinging gets no
+        # more power to swing with.
+        want_kt = 0.0 if at_end or final_dist_m < 18.0 else target_kt
+        rejoining = off_m > 15.0
+        if rejoining:
+            want_kt = min(want_kt, 5.0)
         if final_dist_m < 90.0:
             want_kt = min(want_kt, max(4.0, final_dist_m / 12.0))
-        if own.gs_kt > 25.0:
-            await self.director.rudder(clamp(err / 45.0 - self._follow_rate / 60.0, -0.45, 0.45), own.t)
-            steering *= 0.35
+        if turn > 20.0:
+            want_kt = min(want_kt, max(4.0, target_kt * (1.0 - (turn - 20.0) / 80.0)))
+        if turn > 90.0:
+            want_kt = min(want_kt, 2.5)
+        if castor:
+            # A castered nosewheel has no tiller authority to trade against speed: the inside brake is
+            # both steering and drag, and adding taxi speed through a sharp turn is what pivots the
+            # airframe around the braked wheel. But a genuinely tight castering turn must keep rolling --
+            # the pull-away lurch from a standstill overshoots the walking pace it was started for.
+            turning = bool(commit) or turn > 8.0 or abs(rate) > 2.0
+            big_turn = bool(commit) or turn > 30.0
+            if turning or big_turn:
+                want_kt = min(want_kt, 5.0 if big_turn else 3.0)
+                if big_turn and want_kt > 0.0:
+                    want_kt = max(want_kt, 3.0)
+            else:
+                want_kt = min(want_kt, 7.0)
+        if gs > 6.0 and abs(rate) > 6.0 and turn > 8.0:
+            want_kt = min(want_kt, 4.0)
+        swinging = abs(rate) > 10.0 and (turn > 8.0 or commit)
+        if swinging:
+            want_kt = min(want_kt, 2.0)
+        # The steering law is a rate servo, not a bare proportional write: the led error asks for a yaw
+        # rate -- capped at a brisk taxi turn -- and the pedal answers the difference between the rate
+        # wanted and the rate measured, divided by the authority this model has actually demonstrated
+        # at this groundspeed. Proportional wheel writes are the weave the apron showed.
+        authority = self._yaw_authority_at(gs)
+        limit = max(0.15, 0.5 - gs * 0.012) if gs < 35.0 else 0.15
+        if direct_castor and gs < 8.0:
+            # On the direct-steer path the castered wheel is the whole low-speed steering effector:
+            # walking pace is where a caster's angle is cheapest, so most of the travel is the turn's own.
+            limit = max(limit, 0.70 - gs * 0.04)
+        rate_cap = _yaw_rate_cap(gs)
+        rate_cap = min(rate_cap, max(2.0, authority * limit * 0.9))
+        demand = 1.3 if rejoining or turn > 45.0 else (0.8 if turn < 5.0 and off_m < 4.0 else 1.0)
+        horizon = max(0.5, min(1.5, 1.5 * getattr(self, "_steer_dt", 0.2)))
+        want_rate = clamp((err - rate * horizon) / 4.0
+                          * max(0.6, min(1.35, demand * (1.2 if commit else 1.0))),
+                          -rate_cap, rate_cap)
+        if castor and gs < 25.0 and (
+                (rate * want_rate > 0.0 and abs(rate) > abs(want_rate) + 1e-6)
+                or (rate * want_rate <= 0.0 and abs(rate) > 4.0)):
+            # The nose is already outrunning the asked turn: a castered wheel overswings where a steered
+            # strut damps itself, so the demand becomes pure damping.
+            rate_need = want_rate - rate
+        elif castor and gs < 25.0 and getattr(ctx, "sim", "") == "msfs":
+            # Brake-steered castoring is an acceleration input, not an angle to hold: once the measured
+            # swing is the asked rate the inside pedal must come off or the pivot winds past the heading.
+            rate_need = want_rate - rate
         else:
-            await self.director.rudder(0.0, own.t)
-        await self.director.steering(steering, own.t)
+            rate_need = 1.5 * want_rate - 0.5 * rate
+        pedal = clamp(rate_need / authority, -0.5, 0.5)
+        if pedal * err > 0.0:
+            pedal += clamp(err * 0.015, -0.3, 0.3)
+        pedal = clamp(pedal, -limit, limit)
+        if not (commit or turn >= 45.0 or (turn >= 20.0 and gs < 8.0)):
+            # Straight and gently curved taxiway does not take large nosewheel angles; a walking-pace
+            # error past twenty degrees is the corner itself, not tracking.
+            tracking_cap = max(0.08, min(limit, 0.07 + min(30.0, turn) * 0.004))
+            if gs > 8.0:
+                tracking_cap = min(tracking_cap, max(0.09, 0.24 - (gs - 8.0) * 0.008))
+            pedal = clamp(pedal, -tracking_cap, tracking_cap)
+        if castor and gs < 8.0 and not direct_castor:
+            # Rudder in a powered low-speed brake-steered turn is a second steering input on top of the
+            # inside brake -- rudder plus the minimum differential braking, not pedal against a wheel.
+            pedal = clamp(pedal, -0.30, 0.30)
+        if turn < (3.0 if castor and gs < 8.0 else 1.5) \
+                and abs(rate) < (1.5 if castor and gs < 8.0 else 1.0):
+            pedal = 0.0
+            rate_need = 0.0
+        if want_kt > 0.0 and gs < 1.5:
+            breakaway_limit = 0.20 + 0.20 * gs / 1.5
+            pedal = clamp(pedal, -breakaway_limit, breakaway_limit)
+        # The wheel is walked to the answer; backing off and reversing are the swing's arrest and get
+        # the quicker walk. The step is for Meridian's own cadence (~0.2 s), scaled by the frame's.
+        prev_pedal = getattr(self, "_steer_pedal", 0.0)
+        step = pedal - prev_pedal
+        slew = 0.15 * max(0.25, min(5.0, getattr(self, "_steer_dt", 0.2) / 0.2))
+        slew *= 3.0 if pedal * prev_pedal < 0.0 or abs(pedal) < abs(prev_pedal) else 1.0
+        pedal = prev_pedal + clamp(step, -slew, slew)
+        # What this model's steering answers for a unit of pedal is learned per groundspeed band: the
+        # apron's figure, steered at rollout speed, is the weave rather than the answer.
+        streak = getattr(self, "_pedal_streak", 0)
+        streak = streak + 1 if prev_pedal and (pedal > 0.0) == (prev_pedal > 0.0) else 0
+        self._pedal_streak = streak
+        if abs(prev_pedal) >= 0.15 and abs(rate) >= 3.0 and gs >= 1.0 \
+                and streak >= 2 and rate * prev_pedal > 0.0:
+            sample = abs(rate) / abs(prev_pedal)
+            if 5.0 <= sample <= 50.0 and abs(rate) <= 45.0:
+                band = _gs_band(gs)
+                bands = getattr(self, "_yaw_auth_bands", None)
+                if bands is None:
+                    bands = self._yaw_auth_bands = {}
+                bands[band] = sample if bands.get(band, 0.0) <= 0.0 else 0.5 * bands[band] + 0.5 * sample
+        self._steer_pedal = pedal
+        await self.director.rudder(pedal, own.t)
+        await self.director.steering(pedal * _nws_fade(gs), own.t)
         if (blocked := self._ground_traffic_ahead(ctx)) is not None:
             await self.director.throttle(0.0)
             await self.director.brakes(0.7)
@@ -500,19 +733,24 @@ class FixedWingFlight:
             self.taxi_pid.reset(0.08)
             self.state.detail = f"holding for traffic ahead ({getattr(blocked, 'atc_id', '') or 'aircraft'})"
             return index, False
-        over = own.gs_kt - want_kt
+        over = gs - want_kt
         # Once braking for speed it holds until nearly on target; alternating brake and throttle around the
         # boundary is the other half of a drunk-looking taxi.
         self._taxi_braking = want_kt <= 0.1 or over > 2.0 or (getattr(self, "_taxi_braking", False) and over > 0.5)
         if self._taxi_braking:
             await self.director.throttle(0.0)
-            brake = clamp(over / 10.0, 0.0, 0.75) if own.gs_kt > 1.0 else (0.5 if at_end else 0.0)
-            await self.director.brakes(brake)
+            brake = clamp(over / 10.0, 0.0, 0.75) if gs > 1.0 else (0.5 if at_end else 0.0)
+            await self._taxi_brakes(brake, pedal, gs, helping=self._brake_turn(castor, direct_castor, commit, turn, rejoining))
             self.taxi_pid.reset(0.08)
         else:
-            await self.director.brakes(0.0)
-            lever = self.taxi_pid.update(want_kt - own.gs_kt, dt, measurement=own.gs_kt)
-            await self.director.throttle(lever)
+            await self._taxi_brakes(0.0, pedal, gs, helping=self._brake_turn(castor, direct_castor, commit, turn, rejoining))
+            if swinging:
+                # Power fed into an already fast yaw is the energy the next reversal uses.
+                await self.director.throttle(0.0)
+                self.taxi_pid.reset(0.08)
+            else:
+                lever = self.taxi_pid.update(want_kt - gs, dt, measurement=gs)
+                await self.director.throttle(lever)
         return index, at_end
 
     def _needs_pushback(self, ctx: FlightContext) -> bool | None:

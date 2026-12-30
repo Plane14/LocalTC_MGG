@@ -103,8 +103,10 @@ class FlightDirector:
         target = self._axis_target.get(axis)
         current = self._axis_value.get(axis, 0.0)
         if target is None or abs(target - position) > 1e-6:
+            # The target is registered; the slew clock is not restarted. Resetting it here pinned every
+            # axis whose demand moved each tick at the position it was first sent -- the steering and
+            # rudder sat at zero while the brakes did the taxiing.
             self._axis_target[axis] = position
-            self._axis_t[axis] = t
         if immediate:
             self._axis_value[axis] = position
             return position
@@ -166,9 +168,12 @@ class FlightDirector:
 
     async def brakes(self, position: float) -> None:
         """Both wheel brakes, 0 off .. 1 full."""
-        value = int(round(max(0.0, min(1.0, position)) * 16383.0))
-        await self.send("AXIS_LEFT_BRAKE_SET", value)
-        await self.send("AXIS_RIGHT_BRAKE_SET", value)
+        await self.brakes_split(position, position)
+
+    async def brakes_split(self, left: float, right: float) -> None:
+        """Wheel brakes by side, 0 off .. 1 full: the inside wheel a ground turn is steered with."""
+        await self.send("AXIS_LEFT_BRAKE_SET", int(round(max(0.0, min(1.0, left)) * 16383.0)))
+        await self.send("AXIS_RIGHT_BRAKE_SET", int(round(max(0.0, min(1.0, right)) * 16383.0)))
 
     async def collective(self, position: float) -> None:
         """Helicopter collective, 0 low .. 1 high (MSFS's unipolar axis range)."""

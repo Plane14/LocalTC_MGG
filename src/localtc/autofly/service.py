@@ -217,6 +217,8 @@ class AutonomousService:
             ground=self.ground_getter() if self.ground_getter is not None else None,
             want=self.emergency_want,
             navaids=self._navaids, checklists=self._checklists, checklist_cards=self._checklist_cards,
+            sim=("msfs" if type(self.source).__name__ == "SimConnectSource"
+                 else "xplane" if type(self.source).__name__ == "XPlaneSource" else ""),
         )
         await controller.tick(ctx)
         self._publish_status(True, controller.state.phase, controller.state.detail)

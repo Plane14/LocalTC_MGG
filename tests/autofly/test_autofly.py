@@ -199,8 +199,8 @@ def test_taxi_steering_takes_a_fraction_of_the_tiller_damped_by_the_turn():
         assert -int(0.45 * 16383) < cmd.value < 0   # left wheel, well inside the tiller's authority
 
         # On the line on-heading but already turning right: the damper alone counter-steers left.
-        flight._follow_hdg, flight._follow_hdg_t = -4.0, 1.9
-        flight._follow_rate = 0.0
+        flight._steer_hdg, flight._steer_hdg_at = -4.0, 1.9
+        flight._turn_rate_dps = 0.0
         ctx = FlightContext(own=own(t=2.0, lat=47.00090, lon=-122.0, hdg_true=0.0, gs_kt=10.0),
                             systems=None, identity=None, engine=None)
         await flight._follow_points(ctx, [leg_a, leg_b], 1, 12.0, 0.13)

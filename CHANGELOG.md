@@ -190,10 +190,21 @@ a new minor version adds features, a patch fixes them.
   first officer silent after two tries. It now keeps the transmit radio on the frequency ATC last sent the flight
   to — after the copilot's own tune has had its grace, and again every few seconds until the sim shows the channel.
   The captain on the knob still wins for a while.
-- **A taxi that weaves along the taxiway:** the autonomous first officer steered at each taxi point with a command
-  sized to the heading error alone, so the nose wheel hunted either side of the line. It now steers back onto the
-  taxi line, takes only the degrees of wheel the correction calls for, eases off as the turn comes in — and once
-  braking for speed it holds the brake until nearly on target instead of alternating brake and throttle.
+- **A taxi that weaves along the taxiway — and one that spun in circles:** two faults under the erratic taxi. The
+  control-axis slew that smooths every write restarted its clock whenever the demanded position changed, so a
+  steering demand that moved each tick never moved the axis at all — steering and rudder sat at zero while the
+  inside-wheel braking did the cornering alone, pivoting the aircraft in alternating arcs. The slew now follows the
+  elapsed frame time, as it always was meant to. And the taxi law itself was a nose-wheel position written straight
+  from the heading error: a saturated, lagged strut answers that by hunting. It is now MeridianATC's yaw-rate servo —
+  the pursuit's ask arrives a share at a time, a near-reversal latches to one side rather than flipping, the demanded
+  turn rate is capped against the measured yaw-authority band (learned per groundspeed, per session), the measured
+  swing damps the demand, the wheel is walked to its answer rather than slammed, a weave or a swing sheds speed
+  before it feeds the next reversal, and the inside wheel joins the corner only at a real turn or a committed
+  reversal. Steering returns to the taxi line rather than chasing the next point, and once braking for speed the
+  brake holds until nearly on target instead of alternating brake and throttle. Free-castering nosewheels (Cirrus,
+  Grumman, Vision Jet and friends) get their own law: X-Plane's wheel-steer override flies the castered strut
+  directly, MSFS is steered conservatively on the inside brake, the nose-outrunning-the-turn demand becomes pure
+  damping, and sharp turns keep rolling at walking pace rather than stopping dead or racing through.
 - **A twin taxiing out on one engine:** with the first engine running and the second still being started, the
   autonomous first officer was cleared on to taxi as soon as *any* engine ran. Both gates now wait for every engine
   the aircraft has.
