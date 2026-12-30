@@ -709,6 +709,10 @@ a new minor version adds features, a patch fixes them.
   a little under the level, or as a smoother ride, and "disregard the request" puts the old one back.
 - **The Autofly and Chained switches in your language:** their labels and tooltips were English only; they're in all
   ten languages now.
+- **The Autofly switch that did nothing:** switched on, the first officer's service died on its first look at the
+  aircraft — the status it publishes had no timestamp — so the switch stayed dark and it never touched the controls.
+  The status carries the session time now, and a session service that fails mid-flight is logged instead of
+  vanishing without a word.
 
 ## [0.6.2] - 2026-12-08
 

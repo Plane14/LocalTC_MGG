@@ -139,6 +139,7 @@ class AutonomousService:
         from localtc.sim_api.events import AutonomousStatus
 
         self.bus.publish(AutonomousStatus(
+            t=self.source.clock.now(),
             active=active, phase=phase, detail=detail, aircraft_kind=self._kind or "fixed_wing",
             origin=(flight.origin or "") if flight is not None else "",
             destination=(flight.destination or "") if flight is not None else "",

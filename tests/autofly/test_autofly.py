@@ -1457,6 +1457,31 @@ def test_chained_leg_rules_follow_operation_weather_and_night():
     assert service._vfr_level(6000, low_ceiling) == 5500
 
 
+def test_autonomous_service_publishes_a_status_on_its_first_tick():
+    from localtc.autofly.service import AutonomousService
+    from localtc.bus import EventBus
+    from localtc.config import AutoflyConfig
+    from localtc.sim_api.clock import SessionClock
+    from localtc.sim_api.events import AutonomousStatus
+
+    class Source:
+        clock = SessionClock()
+
+        async def send(self, command):
+            pass
+
+    async def run():
+        bus = EventBus()
+        probe = bus.subscribe(AutonomousStatus)
+        service = AutonomousService(bus, Source(), AutoflyConfig(enabled=True), lambda: None)
+        service._own = own()
+        await service._tick()
+        status = await asyncio.wait_for(probe.__anext__(), 1.0)
+        assert status.active and status.phase == "init" and status.t >= 0.0
+
+    asyncio.run(run())
+
+
 def test_after_push_start_still_waits_for_the_before_start_checklist():
     async def run():
         sent = Recorder()
