@@ -183,6 +183,33 @@ def test_uncleared_runway_crossing_stops_the_taxi():
     assert flight._uncleared_crossing(ctx, geo) == ""
 
 
+def test_taxi_steering_takes_a_fraction_of_the_tiller_damped_by_the_turn():
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        leg_a, leg_b = (47.00000, -122.0), (47.00180, -122.0)   # ~200 m of straight taxiway north
+        off = (47.00090, -122.0 + 10.0 / (111320.0 * math.cos(math.radians(47.0))))  # ~10 m right of it
+        ctx = FlightContext(own=own(lat=off[0], lon=off[1], hdg_true=15.0, gs_kt=10.0),
+                            systems=None, identity=None, engine=None)
+        await flight._follow_points(ctx, [leg_a, leg_b], 1, 12.0, 0.13)
+        ctx = FlightContext(own=own(t=1.13, lat=off[0], lon=off[1], hdg_true=15.0, gs_kt=10.0),
+                            systems=None, identity=None, engine=None)
+        await flight._follow_points(ctx, [leg_a, leg_b], 1, 12.0, 0.13)
+        cmd = next(c for c in reversed(sent.commands) if c.name == "STEERING_SET")
+        assert -int(0.45 * 16383) < cmd.value < 0   # left wheel, well inside the tiller's authority
+
+        # On the line on-heading but already turning right: the damper alone counter-steers left.
+        flight._follow_hdg, flight._follow_hdg_t = -4.0, 1.9
+        flight._follow_rate = 0.0
+        ctx = FlightContext(own=own(t=2.0, lat=47.00090, lon=-122.0, hdg_true=0.0, gs_kt=10.0),
+                            systems=None, identity=None, engine=None)
+        await flight._follow_points(ctx, [leg_a, leg_b], 1, 12.0, 0.13)
+        cmd = next(c for c in reversed(sent.commands) if c.name == "STEERING_SET")
+        assert cmd.value < -500
+
+    asyncio.run(run())
+
+
 def test_preflight_fuels_for_the_leg_and_never_departs_short():
     async def run():
         sent = Recorder()
@@ -372,17 +399,32 @@ def test_type_performance_refines_common_types_before_aircraft_specific_data():
     from localtc.autofly.performance import performance_for
 
     a320 = performance_for("A320", "Airbus A320")
-    assert a320.rotate_kt == 140.0
-    assert a320.climb_fpm == 2500.0
-    assert a320.cruise_kt == 290.0
+    assert a320.rotate_kt == 130.0
+    assert a320.climb_fpm == 1800.0
+    assert a320.cruise_kt == 230.0
     assert a320.range_nm == 2700.0
-    assert a320.approach_kt == 137.0
+    assert a320.approach_kt == 140.0
+    assert a320.touchdown_kt == 135.0
 
     c172 = performance_for("C172", "Cessna 172")
     assert c172.rotate_kt == 55.0
-    assert c172.cruise_kt == 115.0
-    assert c172.approach_kt == 65.0
+    assert c172.cruise_kt == 105.0
+    assert c172.approach_kt == 60.0
     assert c172.range_nm == 430.0
+
+    baron = performance_for("BE58", "Beechcraft Baron 58")  # its row is BE58's, reached through the B58 alias
+    assert baron.rotate_kt == 85.0 and baron.cruise_kt == 185.0
+    assert performance_for("B58", "Baron").rotate_kt == 85.0
+
+
+def test_a_cards_flap_detents_become_handle_ratios_on_the_aircrafts_own_detents():
+    from localtc.autofly.performance import performance_for
+
+    systems = AircraftSystems(t=1.0, engine_count=2, flaps_positions=4)
+    be9l = performance_for("BE9L", "Beechcraft King Air C90B", systems=systems)
+    assert be9l.takeoff_flaps == 0.25 and be9l.landing_flaps == 1.0  # APPROACH notch of four, full for landing
+    without = performance_for("BE9L", "Beechcraft King Air C90B")
+    assert without.takeoff_flaps == -1.0  # no detent count without systems: the class fallback stands
 
 
 def test_pushback_uses_the_ground_crew_and_completes_with_gsx():
@@ -738,6 +780,35 @@ def test_detailed_jet_start_motors_introduces_fuel_and_cuts_the_starter():
         assert await flight._run_engine_start(ctx, 3.0)
         names = [(c.name, c.value) for c in sent.commands if isinstance(c, SendSimEvent)]
         assert ("SET_STARTER1_HELD", 0) in names and ("STARTER1_SET", 0) in names
+
+    asyncio.run(run())
+
+
+def test_preflight_waits_for_every_engine_before_taxi():
+    async def run():
+        flight = FixedWingFlight(FlightDirector(Recorder().send), LIGHT)
+        flight.state.phase = flight.state.phase.PREFLIGHT
+        flight.state.phase_t = 0.0
+        flight.state.checklist_wait_t = 1.0  # the no-checklist fallback is long past
+        geo = SimpleNamespace(xy=lambda lat, lon: (0.0, 0.0),
+                              airport=SimpleNamespace(lat=40.0, lon=-3.0))
+        engine = SimpleNamespace(
+            state=SimpleNamespace(flight=SimpleNamespace(origin="LEMD", destination="LECO", rules=""), flags=()),
+            geometry=lambda icao: geo, route=None, _real_gates=lambda icao: None)
+        systems = AircraftSystems(t=10.0, engine_count=2, engine_type=5, engines_running=1, battery=True,
+                                  engine_n1_pct=(55.0, 0.0), engine_n2_pct=(30.0, 0.0))
+        ctx = FlightContext(own=own(t=50.0, engine_running=True), systems=systems, identity=None, engine=engine)
+        await flight._preflight(ctx, 50.0)
+        assert flight.state.phase == flight.state.phase.PREFLIGHT  # engine one is still cold: no taxi on one
+        assert flight.state.detail == "starting the engines"
+        systems = AircraftSystems(t=12.0, engine_count=2, engine_type=5, engines_running=2, battery=True,
+                                  engine_n1_pct=(55.0, 55.0), engine_n2_pct=(30.0, 30.0))
+        ctx = FlightContext(own=own(t=52.0, engine_running=True), systems=systems, identity=None, engine=engine)
+        flight.state.started_engines = {1, 2}
+        flight.state.start_engine = 0
+        flight.state.start_stage = ""
+        await flight._preflight(ctx, 52.0)
+        assert flight.state.phase == flight.state.phase.TAXI_OUT
 
     asyncio.run(run())
 

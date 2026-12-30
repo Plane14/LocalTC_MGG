@@ -109,6 +109,21 @@ a new minor version adds features, a patch fixes them.
   TBMs and others, in their liveries, fill the GA ramps alongside FSLTL's few, a mix of types with no one model taking
   over a ramp. Settings says when no light aircraft or business jet models are installed (the GA ramps then stay
   empty).
+- **A hundred more aircraft's own normal checklists:** the copilot now has the type's real before-start, engine-start,
+  after-start, taxi, line-up, cruise, descent, approach, landing, after-landing and shutdown cards for most of the
+  usual sim fleet — Cessnas, Pipers, Cirruses, Barons and King Airs, the Caravan, PC-12 and TBM, the Robinson, Cabri,
+  Bell and Airbus helicopters, the A320 family through the A380, the Boeing line, the Embraers, the Maddog, Concorde
+  and the fighters — the closest matching card winning over the family fallback, and an aircraft with no card still
+  told honestly that there isn't one. The cards' engine-start thresholds and spool percentages drive the autonomous
+  starts; abnormal and emergency lists are not carried (those are never run unprompted).
+- **Flown performance figures for the autonomous first officer:** the per-type table now carries the aircraft's
+  published speeds and rates — rotation, climb and cruise as indicated schedules, approach, threshold and go-around
+  speeds, climb and descent rates, bank and load-factor limits, and the takeoff/landing flap settings as the
+  aircraft's own detents count them — for the common sim types from the Cessna 172 to the 747, Concorde, the F-4 and
+  F-14, the V-22 and the light electrics. The cruise schedule is now commanded as indicated airspeed rather than a
+  true-airspeed figure read as indicated, which had turboprops and light types cruising at or past their limits;
+  the Baron 58's row, unreachable behind an alias, applies again; and the fuel planner knows the King Air C90,
+  Citation X, Robinson R22, H125, Bell 407, H135, S-76, Baron 58, Super Cub and RV-10.
 
 ### Changed
 - **Uninstalling from Windows Settings > Apps removes everything**, with a tick for each part: the downloaded models and
@@ -146,6 +161,13 @@ a new minor version adds features, a patch fixes them.
   were unreliable and could take LocalTC down. The EFB's Charts tab is ChartFox's again.
 
 ### Fixed
+- **A taxi that weaves along the taxiway:** the autonomous first officer steered at each taxi point with a command
+  sized to the heading error alone, so the nose wheel hunted either side of the line. It now steers back onto the
+  taxi line, takes only the degrees of wheel the correction calls for, eases off as the turn comes in — and once
+  braking for speed it holds the brake until nearly on target instead of alternating brake and throttle.
+- **A twin taxiing out on one engine:** with the first engine running and the second still being started, the
+  autonomous first officer was cleared on to taxi as soon as *any* engine ran. Both gates now wait for every engine
+  the aircraft has.
 - **The approach you ask for by its letter:** "can we get the RNAV Zulu" got the RNAV Yankee. Without asking, ATC now
   picks the one your filed arrival leads onto, so it can be flown straight from the arrival; and an RNAV (RNP) approach
   comes after an RNAV (GPS) one with a glidepath. Asked for the approach you're cleared for already, ATC says so

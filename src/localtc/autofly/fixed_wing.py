@@ -455,25 +455,40 @@ class FixedWingFlight:
         dist_m = haversine_nm(own.lat, own.lon, *target) * 1852.0
         final_dist_m = haversine_nm(own.lat, own.lon, *points[-1]) * 1852.0
         at_end = index == len(points) - 1 and dist_m < final_m
-        desired = bearing_deg(own.lat, own.lon, *target)
+        # Steer onto the taxi line, not at the next point: the leg's heading corrected by the cross-track
+        # distance converges onto the pavement; chasing the point alone weaves either side of it.
+        prev = points[index - 1] if index > 0 else None
+        if prev is not None and haversine_nm(prev[0], prev[1], *target) * 1852.0 > 8.0:
+            leg = bearing_deg(prev[0], prev[1], *target)
+            xte_m = (haversine_nm(prev[0], prev[1], own.lat, own.lon) * 1852.0
+                     * math.sin(math.radians(signed_diff(bearing_deg(prev[0], prev[1], own.lat, own.lon), leg))))
+            desired = leg - clamp(math.degrees(math.atan2(xte_m, 30.0)), -40.0, 40.0)
+        else:
+            desired = bearing_deg(own.lat, own.lon, *target)
         err = signed_diff(desired, own.hdg_true)
-        # Steering is damped by the turn already in progress; otherwise the telemetry/control lag makes the nose
-        # wheel bang from lock to lock around every taxi line (MeridianATC's live steering lesson).
-        rate = 0.0
+        # The turn already in progress damps the wheel, or telemetry and nosewheel lag hunt either side of the
+        # line (MeridianATC's live steering lesson). The estimate is smoothed: single-sample rates quantise.
+        raw_rate = 0.0
         last = getattr(self, "_follow_hdg", None)
         last_t = getattr(self, "_follow_hdg_t", None)
         if last is not None and last_t is not None and 0.02 < own.t - last_t < 1.0:
-            rate = clamp(signed_diff(own.hdg_true, last) / (own.t - last_t), -45.0, 45.0)
+            raw_rate = clamp(signed_diff(own.hdg_true, last) / (own.t - last_t), -90.0, 90.0)
         self._follow_hdg, self._follow_hdg_t = own.hdg_true, own.t
-        steer_err = err - rate * 0.8
+        self._follow_rate = raw_rate if getattr(self, "_follow_rate", None) is None \
+            else 0.6 * self._follow_rate + 0.4 * raw_rate
+        # Degrees of nosewheel the correction calls for, converted into the sim's -1..1 tiller. A fraction of
+        # authority commanded straight from the heading error saturates the wheel at taxi speed and the turn
+        # overshoots the line it was correcting towards.
+        wheel_deg = 0.0 if abs(err) < 1.5 and abs(self._follow_rate) < 2.0 \
+            else clamp(err * 0.30 - self._follow_rate * 0.40, -30.0, 30.0)
+        steering = clamp(wheel_deg / 60.0, -0.85, 0.85)
         # Sharp turns are walked around; the straight bits are the aircraft's class taxi speed.
         sharp = min(1.0, abs(err) / 70.0)
         want_kt = 0.0 if at_end or final_dist_m < 18.0 else min(target_kt, 5.0 + (target_kt - 5.0) * (1.0 - sharp))
         if final_dist_m < 90.0:
             want_kt = min(want_kt, max(4.0, final_dist_m / 12.0))
-        steering = clamp(steer_err / 35.0, -0.85, 0.85)
         if own.gs_kt > 25.0:
-            await self.director.rudder(clamp(steer_err / 45.0, -0.45, 0.45), own.t)
+            await self.director.rudder(clamp(err / 45.0 - self._follow_rate / 60.0, -0.45, 0.45), own.t)
             steering *= 0.35
         else:
             await self.director.rudder(0.0, own.t)
@@ -481,12 +496,17 @@ class FixedWingFlight:
         if (blocked := self._ground_traffic_ahead(ctx)) is not None:
             await self.director.throttle(0.0)
             await self.director.brakes(0.7)
+            self._taxi_braking = True
             self.taxi_pid.reset(0.08)
             self.state.detail = f"holding for traffic ahead ({getattr(blocked, 'atc_id', '') or 'aircraft'})"
             return index, False
-        if want_kt <= 0.1 or own.gs_kt > want_kt + 2.0:
+        over = own.gs_kt - want_kt
+        # Once braking for speed it holds until nearly on target; alternating brake and throttle around the
+        # boundary is the other half of a drunk-looking taxi.
+        self._taxi_braking = want_kt <= 0.1 or over > 2.0 or (getattr(self, "_taxi_braking", False) and over > 0.5)
+        if self._taxi_braking:
             await self.director.throttle(0.0)
-            brake = clamp((own.gs_kt - want_kt) / 10.0, 0.0, 0.75) if own.gs_kt > 1.0 else (0.5 if at_end else 0.0)
+            brake = clamp(over / 10.0, 0.0, 0.75) if own.gs_kt > 1.0 else (0.5 if at_end else 0.0)
             await self.director.brakes(brake)
             self.taxi_pid.reset(0.08)
         else:
@@ -706,6 +726,15 @@ class FixedWingFlight:
         title = str(getattr(identity, "title", "") or "").lower()
         ascending = kind == 0 or (kind == 1 and (code.startswith(("B73", "B38", "B39")) or "737" in title))
         return list(range(1, count + 1)) if ascending else list(range(count, 0, -1))
+
+    @staticmethod
+    def _all_running(ctx: FlightContext) -> bool:
+        """Every engine running: ``own.engine_running`` alone is any one of them on a twin."""
+        systems = ctx.systems
+        count = max(1, int(getattr(systems, "engine_count", 1) or 1)) if systems is not None else 1
+        if count <= 1:
+            return bool(ctx.own.engine_running)
+        return systems is not None and int(systems.engines_running or 0) >= count
 
     @staticmethod
     def _engine_appears_running(systems, engine: int) -> bool:
@@ -1119,7 +1148,7 @@ class FixedWingFlight:
                 return
             self._transition(AutonomousPhase.PUSHBACK, t, "ready for pushback")
             return
-        if not own.engine_running:
+        if not self._all_running(ctx):
             if not self._before_start_checklist_ready(ctx, t):
                 self.state.detail = "running the before-start checklist"
                 return
@@ -1326,7 +1355,7 @@ class FixedWingFlight:
         self.state.detail = f"holding short of runway {runway}, waiting to cross"
 
     async def _taxi_out(self, ctx: FlightContext, t: float, dt: float) -> None:
-        if not ctx.own.engine_running:
+        if not self._all_running(ctx):
             # The gate push is made cold; the start comes once the aircraft is stopped and the tug is clear.
             await self.director.throttle(0.0)
             await self.director.parking_brake(True)

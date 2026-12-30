@@ -84,7 +84,12 @@ HELICOPTER_TYPES = frozenset({
     "B06", "B407", "EC35", "EC45", "H145", "H160", "AS32", "EC25", "H225", "S76", "S64", "S61",
     "H47", "CH53", "H53", "H53S", "EH10", "AW10", "S97", "ROTO", "A109", "A139", "B412", "UH1", "SCOU", "WASP",
 })
-TYPE_ALIASES = {"G2CA": "CBRI", "B58": "BE58"}
+TYPE_ALIASES = {"G2CA": "CBRI", "B58": "BE58", "BE90": "BE9L", "BE55": "BE58", "BE56": "BE58",
+                "AT72": "AT76", "AT73": "AT76", "AT75": "AT76", "B737": "B738", "B739": "B738",
+                "B772": "B77L", "B773": "B77W", "MD80": "MD82", "MD81": "MD82", "MD83": "MD82",
+                "MD87": "MD82", "MD88": "MD82", "C172R": "C172", "C172S": "C172", "SR22T": "SR22",
+                "A318": "A319", "AS21": "ASK21", "A250": "ALIA", "LNC4": "EVOT", "RV7": "RV10",
+                "RV9": "RV10", "RV14": "RV10"}
 
 
 def canonical_type(type_code: str) -> str:
@@ -121,7 +126,10 @@ def apply_type_performance(base: Performance, code: str) -> Performance:
         changes["climb_fpm"] = row.climb_roc_fpm
     if row.climb_ias_kt > 0.0:
         changes["climb_kt"] = row.climb_ias_kt
-    if row.climb150_ias_kt > 0.0:
+    if row.cruise_ias_kt > 0.0:
+        # The flown cruise schedule is indicated; a true-airspeed figure commanded as indicated overspeeds.
+        changes["cruise_kt"] = row.cruise_ias_kt
+    elif row.climb150_ias_kt > 0.0:
         changes["cruise_kt"] = row.climb150_ias_kt
     elif row.cruise_tas_kt > 0.0 and base in (LIGHT, TURBOPROP, ROTORCRAFT, POWERED_LIFT):
         changes["cruise_kt"] = row.cruise_tas_kt
@@ -134,8 +142,14 @@ def apply_type_performance(base: Performance, code: str) -> Performance:
     if final > 0.0:
         changes["approach_kt"] = final
         if not is_helicopter(code):
-            changes["touchdown_kt"] = final
-            changes["goaround_kt"] = final + 15.0
+            changes["touchdown_kt"] = row.touchdown_kt or final
+            changes["goaround_kt"] = row.goaround_kt or final + 15.0
+    if row.max_bank_deg > 0.0:
+        changes["max_bank_deg"] = row.max_bank_deg
+    if row.pos_g > 0.0:
+        changes["pos_g"] = row.pos_g
+    if row.neg_g < 0.0:
+        changes["neg_g"] = row.neg_g
     accel = takeoff_accel_kt_s(row)
     if 0.5 <= accel <= 8.0:
         changes["takeoff_kt_s"] = accel
@@ -183,6 +197,15 @@ def performance_for(type_code: str, title: str = "", *, light: bool = False, sys
         if vmo > 80.0:
             changes["cruise_kt"] = min(base.cruise_kt or vmo, float(vmo) * 0.82)
             changes["climb_kt"] = min(base.climb_kt, float(vmo) * 0.78)
+        # The card's flap settings are detent counts; the sim's own detent count turns them into a handle ratio.
+        from localtc.autofly.typeperf import TABLE
+        row = TABLE.get(code)
+        positions = int(getattr(systems, "flaps_positions", 0) or 0)
+        if row is not None and positions:
+            if row.takeoff_flap_detent >= 0.0:
+                changes["takeoff_flaps"] = min(1.0, row.takeoff_flap_detent / positions)
+            if row.landing_flap_detent >= 0.0:
+                changes["landing_flaps"] = min(1.0, row.landing_flap_detent / positions)
         if changes:
             return replace(base, **changes)
     return base
