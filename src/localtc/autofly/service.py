@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from collections.abc import Callable
@@ -9,7 +10,7 @@ from collections.abc import Callable
 from localtc.bus import EventBus
 from localtc.config import AutoflyConfig
 from localtc.crew.profiles import for_aircraft
-from localtc.sim_api import AircraftIdentity, AircraftSystems, AircraftVars, ChecklistState, CrewSpeech, NavaidData, OwnshipState, SimLifecycle, SimSource, TrafficSnapshot, WatchVars
+from localtc.sim_api import AircraftIdentity, AircraftSystems, AircraftVars, BusEvent, ChecklistState, CrewSpeech, NavaidData, OwnshipState, SimLifecycle, SimSource, TrafficSnapshot, WatchVars
 
 from .director import FlightDirector
 from .fixed_wing import AutonomousPhase, ChainPlan, FixedWingFlight, FlightContext, aircraft_type_code, choose_chain_destination
@@ -50,8 +51,10 @@ class AutonomousService:
         self._profile_watch: tuple[str, ...] = ()
         self.director = FlightDirector(source.send)
         self.enabled = cfg.enabled
-        # 8 Hz ownship beside once-a-second systems: four slots can drop a systems frame behind a burst of ownship.
-        self._inputs = bus.subscribe(OwnshipState, AircraftSystems, AircraftIdentity, AircraftVars, ChecklistState, NavaidData, TrafficSnapshot, maxsize=32)
+        # High-rate frames on a bounded drop-oldest queue (fresh beats queued), rare events on an unbounded one:
+        # a stalled first minute must not lose the once-per-flight AircraftIdentity to a burst of ownship.
+        self._frames = bus.subscribe(OwnshipState, TrafficSnapshot, maxsize=32)
+        self._inputs = bus.subscribe(AircraftSystems, AircraftIdentity, AircraftVars, ChecklistState, NavaidData)
         self._own: OwnshipState | None = None
         self._systems: AircraftSystems | None = None
         self._identity: AircraftIdentity | None = None
@@ -92,43 +95,55 @@ class AutonomousService:
         await self.set_enabled(False)
 
     async def run(self) -> None:
+        # Both loops in one group: a failure in either ends the service (and is logged), never flies on half a feed.
+        async with asyncio.TaskGroup() as tasks:
+            tasks.create_task(self._run_frames())
+            tasks.create_task(self._run_events())
+
+    async def _run_events(self) -> None:
         async for event in self._inputs:
+            await self._handle(event)
+
+    async def _run_frames(self) -> None:
+        async for event in self._frames:
             if isinstance(event, OwnshipState):
                 self._own = event
                 await self._tick()
-            elif isinstance(event, AircraftSystems):
-                self._systems = event
             elif isinstance(event, TrafficSnapshot):
                 self._traffic = event.targets
-            elif isinstance(event, AircraftVars):
-                self.director.aircraft_vars.update(event.values)
-            elif isinstance(event, ChecklistState):
-                if event.phase:
-                    self._checklists[event.phase] = event.status
-                try:
-                    data = json.loads(event.data) if event.data else {}
-                    lines = tuple(data.get("lines", ()) or ())
-                    if lines:
-                        self._checklist_cards[event.checklist] = (event.phase, lines)
-                except (TypeError, ValueError):
-                    pass
-            elif isinstance(event, NavaidData):
-                if event.freq_mhz:
-                    self._navaids[(event.ident.upper(), event.runway.upper())] = event
-                    self._navaids[(event.ident.upper(), "")] = event
-            elif isinstance(event, AircraftIdentity):
-                self._identity = event
-                self.director.profile = for_aircraft(list(self.profiles), event.title, event.atc_model)
-                if self.director.profile.watch != self._profile_watch:
-                    self._profile_watch = self.director.profile.watch
-                    if self._profile_watch:
-                        await self.source.send(WatchVars(names=self._profile_watch, owner="autofly"))
-                # The aircraft changing means the old control laws, chain and authored checklists are no longer valid.
-                self._controller = None
-                self._checklists.clear()
-                self._checklist_cards.clear()
-                self._emergency_declared = ""
-                self.director.reset()
+
+    async def _handle(self, event: BusEvent) -> None:
+        if isinstance(event, AircraftSystems):
+            self._systems = event
+        elif isinstance(event, AircraftVars):
+            self.director.aircraft_vars.update(event.values)
+        elif isinstance(event, ChecklistState):
+            if event.phase:
+                self._checklists[event.phase] = event.status
+            try:
+                data = json.loads(event.data) if event.data else {}
+                lines = tuple(data.get("lines", ()) or ())
+                if lines:
+                    self._checklist_cards[event.checklist] = (event.phase, lines)
+            except (TypeError, ValueError):
+                pass
+        elif isinstance(event, NavaidData):
+            if event.freq_mhz:
+                self._navaids[(event.ident.upper(), event.runway.upper())] = event
+                self._navaids[(event.ident.upper(), "")] = event
+        elif isinstance(event, AircraftIdentity):
+            self._identity = event
+            self.director.profile = for_aircraft(list(self.profiles), event.title, event.atc_model)
+            if self.director.profile.watch != self._profile_watch:
+                self._profile_watch = self.director.profile.watch
+                if self._profile_watch:
+                    await self.source.send(WatchVars(names=self._profile_watch, owner="autofly"))
+            # The aircraft changing means the old control laws, chain and authored checklists are no longer valid.
+            self._controller = None
+            self._checklists.clear()
+            self._checklist_cards.clear()
+            self._emergency_declared = ""
+            self.director.reset()
 
     def _publish_status(self, active: bool, phase: str, detail: str) -> None:
         key = (active, phase, detail, self._kind, self._chain_leg)
@@ -176,7 +191,9 @@ class AutonomousService:
             self.director.reset()
             self._controller = self._make_controller()
             if self._controller is None:
-                self._publish_status(True, "init", "reading the aircraft")
+                missing = "the aircraft's identity" if self._identity is None \
+                    else "the aircraft's systems" if self._systems is None else ""
+                self._publish_status(True, "init", f"waiting for {missing}" if missing else "reading the aircraft")
                 return
         await self._watch_emergency(own)
         controller = self._controller

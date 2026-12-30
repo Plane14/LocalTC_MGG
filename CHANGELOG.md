@@ -710,9 +710,11 @@ a new minor version adds features, a patch fixes them.
 - **The Autofly and Chained switches in your language:** their labels and tooltips were English only; they're in all
   ten languages now.
 - **The Autofly switch that did nothing:** switched on, the first officer's service died on its first look at the
-  aircraft — the status it publishes had no timestamp — so the switch stayed dark and it never touched the controls.
-  The status carries the session time now, and a session service that fails mid-flight is logged instead of
-  vanishing without a word.
+  aircraft — the status it publishes had no timestamp. With that fixed it still sat "reading the aircraft" forever:
+  the busy first minute of a flight could drop the aircraft's identity — sent only once — out of its crowded input
+  queue, so it never knew what it was flying. The once-a-flight events now ride their own queue, the status carries
+  the session time, a wait on the sim says what it's waiting for, and a session service that fails mid-flight is
+  logged instead of vanishing without a word.
 
 ## [0.6.2] - 2026-12-08
 

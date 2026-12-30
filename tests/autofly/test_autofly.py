@@ -1482,6 +1482,47 @@ def test_autonomous_service_publishes_a_status_on_its_first_tick():
     asyncio.run(run())
 
 
+def test_autonomous_service_survives_a_stalled_start():
+    """The flight's first seconds queue events nobody has read yet: the once-per-flight identity
+    must still reach the service behind a burst of ownship frames, or it waits on it forever."""
+    from localtc.autofly.service import AutonomousService
+    from localtc.bus import EventBus
+    from localtc.config import AutoflyConfig
+    from localtc.sim_api.clock import SessionClock
+    from localtc.sim_api.events import AircraftIdentity
+
+    class Source:
+        clock = SessionClock()
+
+        async def send(self, command):
+            pass
+
+    async def run():
+        bus = EventBus()
+        service = AutonomousService(bus, Source(), AutoflyConfig(enabled=True), lambda: None)
+        bus.publish(AircraftIdentity(t=0.0, title="Cessna 172 Skyhawk", atc_model="C172", atc_id="N1"))
+        bus.publish(AircraftSystems(t=0.0, engine_type=0, engine_count=1, engines_running=0))
+        for i in range(64):  # more than the frames queue holds: the burst must not cost the identity
+            bus.publish(own(t=float(i)))
+        task = asyncio.create_task(service.run())
+        for _ in range(200):
+            await asyncio.sleep(0)
+            if service._identity is not None and service._systems is not None:
+                break
+        bus.publish(own(t=65.0))  # the sim's next frame: it builds the controller
+        for _ in range(200):
+            await asyncio.sleep(0)
+            if service._controller is not None:
+                break
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert service._identity is not None and service._systems is not None
+        assert service._controller is not None
+
+    asyncio.run(run())
+
+
 def test_after_push_start_still_waits_for_the_before_start_checklist():
     async def run():
         sent = Recorder()
