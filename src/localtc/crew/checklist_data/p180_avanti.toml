@@ -9,44 +9,69 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check winds aloft, tropopause and icing through the climb. Recommended climb speed is 160 KIAS up to 30,000 ft, reducing 1 KIAS per 1,000 ft above that. Check winds aloft, tropopause and icing through the climb. Recommended climb speed is 160 KIAS up to 30,000 ft, reducing 1 KIAS per 1,000 ft above that. Check winds aloft, tropopause and icing through the climb. Recommended climb speed is 160 KIAS up to 30,000 ft, reducing 1 KIAS per 1,000 ft above that. Check winds aloft, tropopause and icing through the climb. Recommended climb speed is 160 KIAS up to 30,000 ft, reducing 1 KIAS per 1,000 ft above that. Check winds aloft, tropopause and icing through the climb. Recommended climb speed is 160 KIAS up to 30,000 ft, reducing 1 KIAS per 1,000 ft above that. Check winds aloft, tropopause and icing through the climb. Recommended climb speed is 160 KIAS up to 30,000 ft, reducing 1 KIAS per 1,000 ft above that. Check winds aloft, tropopause and icing through the climb. Recommended climb speed is 160 KIAS up to 30,000 ft, reducing 1 KIAS per 1,000 ft above that. Check winds aloft, tropopause and icing through the climb. Recommended climb speed is 160 KIAS up to 30,000 ft, reducing 1 KIAS per 1,000 ft above that. Check winds aloft, tropopause and icing through the climb. Recommended climb speed is 160 KIAS up to 30,000 ft, reducing 1 KIAS per 1,000 ft above that. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Jet A. Two Pratt and Whitney Canada PT6A-66 or PT6A-66B, 850 shp each. Jet A. Two Pratt and Whitney Canada PT6A-66 or PT6A-66B, 850 shp each. Jet A. Two Pratt and Whitney Canada PT6A-66 or PT6A-66B, 850 shp each. Jet A. Two Pratt and Whitney Canada PT6A-66 or PT6A-66B, 850 shp each. Jet A. Two Pratt and Whitney Canada PT6A-66 or PT6A-66B, 850 shp each. Jet A. Two Pratt and Whitney Canada PT6A-66 or PT6A-66B, 850 shp each. Jet A. Two Pratt and Whitney Canada PT6A-66 or PT6A-66B, 850 shp each. Jet A. Two Pratt and Whitney Canada PT6A-66 or PT6A-66B, 850 shp each. Jet A. Two Pratt and Whitney Canada PT6A-66 or PT6A-66B, 850 shp each. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: MTOW 11,550 lbs (5,239 kg), or up to 12,100 lbs (5,489 kg) depending on configuration. MLW 10,945 lbs or up to 11,500 lbs. MZFW 9,800 lbs or 10,200 lbs. Empty weight around 7,500 lbs. MTOW 11,550 lbs (5,239 kg), or up to 12,100 lbs (5,489 kg) depending on configuration. MLW 10,945 lbs or up to 11,500 lbs. MZFW 9,800 lbs or 10,200 lbs. Empty weight around 7,500 lbs. MTOW 11,550 lbs (5,239 kg), or up to 12,100 lbs (5,489 kg) depending on configuration. MLW 10,945 lbs or up to 11,500 lbs. MZFW 9,800 lbs or 10,200 lbs. Empty weight around 7,500 lbs. MTOW 11,550 lbs (5,239 kg), or up to 12,100 lbs (5,489 kg) depending on configuration. MLW 10,945 lbs or up to 11,500 lbs. MZFW 9,800 lbs or 10,200 lbs. Empty weight around 7,500 lbs. MTOW 11,550 lbs (5,239 kg), or up to 12,100 lbs (5,489 kg) depending on configuration. MLW 10,945 lbs or up to 11,500 lbs. MZFW 9,800 lbs or 10,200 lbs. Empty weight around 7,500 lbs. MTOW 11,550 lbs (5,239 kg), or up to 12,100 lbs (5,489 kg) depending on configuration. MLW 10,945 lbs or up to 11,500 lbs. MZFW 9,800 lbs or 10,200 lbs. Empty weight around 7,500 lbs. MTOW 11,550 lbs (5,239 kg), or up to 12,100 lbs (5,489 kg) depending on configuration. MLW 10,945 lbs or up to 11,500 lbs. MZFW 9,800 lbs or 10,200 lbs. Empty weight around 7,500 lbs. MTOW 11,550 lbs (5,239 kg), or up to 12,100 lbs (5,489 kg) depending on configuration. MLW 10,945 lbs or up to 11,500 lbs. MZFW 9,800 lbs or 10,200 lbs. Empty weight around 7,500 lbs. MTOW 11,550 lbs (5,239 kg), or up to 12,100 lbs (5,489 kg) depending on configuration. MLW 10,945 lbs or up to 11,500 lbs. MZFW 9,800 lbs or 10,200 lbs. Empty weight around 7,500 lbs. Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Approximate rotation speed is 108 to 115 KIAS. Use the Perf page for the actual figure.
   ["TAKEOFF AND SINGLE-ENGINE PERFORMANCE", "CALCULATED"],
   ["OXYGEN", "CHECKED"],
+  # note: Load the route into the FMS and set up the tablet before start.
   ["FLIGHT PLAN / CHARTS", "PREPARED"],
+  # note: The V.A.M.S. tablet handles payload, fuel, doors, chocks and the cold and dark / ready for taxi / ready for takeoff states.
   ["PAYLOAD AND FUEL LOAD", "SET ON THE TABLET"],
   ["AIRCRAFT DOCUMENTS", "ON BOARD"],
   ["CONTROL LOCKS", "REMOVED"],
-  ["BATTERY SWITCH", "BAT - CHECK FUEL AND LIGHTS"],
+  ["BATTERY SWITCH", "BAT - CHECK FUEL AND LIGHTS", ["battery_master", "eq", true]],
+  # note: The forward wing carries full-span flaps that move with the main flaps. It is a lifting surface, not a canard trimmer.
   ["FORWARD WING AND FLAPS", "CHECK CONDITION AND TRAVEL"],
+  # note: The main wing has outboard and inboard flaps plus outboard ailerons.
   ["MAIN WING AND FLAPS", "CHECK CONDITION"],
+  # note: T-empennage in the tail cone.
   ["TAILPLANE AND CONTROL SURFACES", "FREE AND CORRECT"],
   ["FUEL QUANTITY AND CAPS", "CHECK AND SECURE"],
+  # note: DRAIN and check for contamination.
   ["FUEL SUMPS", "DRAINED - CHECK FOR WATER"],
   ["ENGINE OIL (BOTH)", "CHECK QUANTITY"],
   ["ENGINE INLETS", "CLEAR OF FOD BOTH SIDES"],
+  # note: Hartzell, five blades each.
   ["PUSHER PROPELLERS", "CHECK BLADES BOTH SIDES"],
   ["DE-ICE SYSTEMS", "CHECK CONDITION"],
   ["LANDING GEAR AND TYRES", "CHECK STRUTS, DOORS, BRAKES"],
+  # note: Two-piece door on the left side with built-in steps.
   ["CABIN DOOR AND SEALS", "CHECK CONDITION"],
   ["PITOT TUBES AND STATIC PORTS", "CLEAR - COVERS REMOVED"],
   ["CHOCKS AND TIE-DOWNS", "REMOVED"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MASTER SWITCH", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
 ]
@@ -61,8 +86,9 @@ items = [
   ["SEATS", "ADJUST"],
   ["SWITCHES", "CHECK OFF"],
   ["BATTERY SWITCH", "BAT"],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
-  ["PARKING BRAKE", "CHECK LOCKED"],
+  ["PARKING BRAKE", "CHECK LOCKED", ["parking_brake", "eq", true]],
   ["AVIONICS MASTER SWITCH", "COM1 ONLY"],
 ]
 
@@ -73,30 +99,35 @@ phase = "before_start"
 items = [
   ["FIRST ENGINE START", "BATTERY OR GPU"],
   ["ANTI-COLLISION LIGHT", "GND"],
-  ["POWER LEVER", "IDLE"],
-  ["CONDITION LEVER", "CUT OFF"],
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
+  ["CONDITION LEVER", "CUT OFF", ["condition_pct", "max", 10]],
   ["FIREWALL SHUT OFF VALVE", "CHECK OPEN"],
   ["FUEL PUMP", "TEST AND CHECK MAIN"],
   ["FUEL PRESSURE LIGHT", "CHECK OFF"],
   ["BLEED AIR SWITCHES", "CHECK OFF"],
+  # note: NORM lets the system fire the igniters automatically during start. IGN forces them on manually.
   ["IGNITION SWITCH", "CHECK NORM"],
   ["PROPELLER", "CLEAR"],
-  ["ENGINE START SWITCH", "START"],
-  ["CONDITION LEVER", "GROUND IDLE AT 13 PERCENT NG"],
+  ["ENGINE START SWITCH", "START", ["eng2_ignition_on", "eq", true]],
+  ["CONDITION LEVER", "GROUND IDLE AT 13 PERCENT NG", ["eng2_condition_pct", "near", 50, 10]],
   ["ITT", "MONITOR"],
+  # note: CAUTION: 200 PSI maximum during start.
   ["OIL PRESSURE (EICAS)", "CHECK INCREASING"],
   ["NG RPM (EICAS)", "CHECK INCREASING"],
-  ["ENGINE START SWITCH", "CHECK OFF AT ABOUT 40 PERCENT NG"],
+  ["ENGINE START SWITCH", "CHECK OFF AT ABOUT 40 PERCENT NG", ["eng2_ignition_on", "eq", false]],
   ["ITT AT GROUND IDLE (EICAS)", "750 DEGC MAX"],
   ["OIL PRESSURE AT GROUND IDLE (EICAS)", "60 PSI MIN"],
   ["OIL TEMPERATURE AT GROUND IDLE (EICAS)", "110 DEGC MAX"],
   ["NG RPM AT GROUND IDLE (EICAS)", "54 PERCENT MIN"],
   ["NP RPM AT GROUND IDLE (EICAS)", "900 RPM MIN"],
   ["SECOND ENGINE", "REPEAT THE START SEQUENCE"],
-  ["CONDITION LEVER", "ADVANCE TO FLIGHT IDLE"],
+  ["CONDITION LEVER", "ADVANCE TO FLIGHT IDLE", ["condition_pct", "near", 90, 10]],
+  # note: Unless it is needed for the second engine start.
   ["GPU", "DISCONNECT"],
-  ["GENERATOR", "ON"],
+  ["GENERATOR", "ON", ["generator_on", "eq", true]],
+  # note: Check below 160 A when cross-starting on one generator.
   ["AMMETER", "CHECK"],
+  # note: Check pressure, light OFF.
   ["HYDRAULIC PUMP SWITCH", "HYD"],
 ]
 
@@ -106,18 +137,21 @@ name = "After start"
 phase = "after_start"
 items = [
   ["EPU", "TEST"],
+  # note: Emergency Power Unit, mounted behind the cabin.
   ["EPU SWITCH", "ARM"],
-  ["AVIONICS SWITCH", "ON"],
+  ["AVIONICS SWITCH", "ON", ["avionics_master", "eq", true]],
   ["ENVIRONMENTAL TEMPERATURE", "AUTO AND TEMP SELECT AS NECESSARY"],
   ["BLEED AIR SWITCHES", "SET TO L AND R POSITIONS"],
   ["PRESSURIZATION AUTO / MAN SWITCH", "AUTO"],
   ["AUTO SCHED / CAB SEL SWITCH", "AUTO SCHED"],
   ["LANDING ALTITUDE", "SET"],
-  ["BAROMETRIC CORRECTION", "SET"],
+  ["BAROMETRIC CORRECTION", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: To the PIP mark.
   ["RATE SELECTION", "SET"],
   ["ENGINE OIL COOLERS", "AS REQUIRED"],
   ["GYROS", "CHECK"],
   ["RADIOS", "SET AND CHECK"],
+  # note: If installed.
   ["AIR DATA COMPUTER", "TEST"],
   ["OVERSPEED WARNING", "TEST"],
   ["HYDRAULIC SYSTEM", "TEST"],
@@ -126,6 +160,7 @@ items = [
   ["PITOT / STALL / STATIC HEAT", "CHECK"],
   ["STALL WARNING", "TEST"],
   ["FLAP SYSTEM", "TEST"],
+  # note: CAUTION: Max flap operating speed is 170 KIAS up to MID and 150 KIAS from MID to DN.
   ["FLAPS", "MID"],
   ["TRIM SYSTEMS", "SET FOR TAKEOFF"],
   ["ICE DETECTOR", "TEST"],
@@ -134,12 +169,16 @@ items = [
   ["ENGINE INLET DE-ICE BOOTS", "CHECK"],
   ["ANTI-ICE MAIN WING", "TEST"],
   ["ANTI-ICE FORWARD WING", "TEST"],
+  # note: If installed.
   ["EFIS", "TEST"],
+  # note: If installed.
   ["AUTOPILOT", "TEST"],
+  # note: If installed.
   ["RADIO ALTIMETER", "TEST"],
+  # note: Check the CAB DOOR warning light flashing.
   ["ANNUNCIATOR PANEL", "TEST"],
   ["BAG DOOR AND CAB DOOR WARNING LIGHTS", "CHECK OFF"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -147,6 +186,7 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: Avoid excessive use.
   ["BRAKES", "CHECK"],
   ["STEERING SYSTEM", "OFF ON A LEVEL RUNWAY"],
   ["AIRPLANE", "CHECK NO TENDENCY TO YAW LEFT OR RIGHT"],
@@ -161,19 +201,20 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET LOCKED"],
+  ["PARKING BRAKE", "SET LOCKED", ["parking_brake", "eq", true]],
   ["CONDITION LEVERS", "MAX RPM"],
   ["POWER LEVERS", "ADVANCE TO 2000 RPM"],
   ["PROPELLER OVERSPEED", "TEST"],
   ["PROPELLER GOVERNING", "CHECK TO MINIMUM RPM"],
   ["AUTOFEATHER SYSTEM", "TEST"],
   ["AUTOFEATHER SWITCH", "ARM"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK IN"],
   ["ANTI-COLLISION LIGHTS", "AIR"],
   ["WINDSHIELD HEAT", "AS REQUIRED"],
-  ["PITOT / STALL / STATIC HEAT", "ON"],
-  ["SEAT BELTS AND NO SMOKING SIGNS", "ON"],
+  ["PITOT / STALL / STATIC HEAT", "ON", ["pitot_heat", "eq", true]],
+  ["SEAT BELTS AND NO SMOKING SIGNS", "ON", ["seatbelt_sign", "eq", true]],
   ["FLIGHT INSTRUMENTS", "SET AND CHECK"],
   ["ENGINE GAUGES", "CHECK"],
   ["WARNING AND CAUTION LIGHTS", "CHECK OFF"],
@@ -198,12 +239,16 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: CAUTION: Takeoff limits: 850 shp, 2,230 torque at 2,000 RPM, 830 degC max observed ITT, 104.1 percent Ng, 2,000 Np, oil 90 to 135 PSIG.
   ["ENGINE GAUGES", "WITHIN LIMITS"],
+  # note: Not over 60 KIAS.
   ["STEERING", "OFF"],
+  # note: Use the Perf page. The speeds table gives 108 to 115 KIAS.
   ["ROTATION", "AROUND 110 KTS"],
   ["AIRSPEED", "ACCELERATE TO 120 KIAS UNTIL ABOVE 50 FT"],
-  ["TAXI / LANDING LIGHTS", "OFF BELOW 160 KIAS"],
-  ["GEAR", "UP BELOW 180 KIAS"],
+  ["TAXI / LANDING LIGHTS", "OFF BELOW 160 KIAS", ["landing_light", "eq", false]],
+  # note: CAUTION: Max landing gear operating speed is 180 KIAS. Max landing gear extended speed is 185 KIAS.
+  ["GEAR", "UP BELOW 180 KIAS", ["gear_down", "eq", false]],
   ["AUTOFEATHER", "OFF ABOVE 150 KIAS"],
   ["FLAPS", "UP BELOW 170 KIAS"],
 ]
@@ -213,7 +258,9 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: CAUTION: Normal climb: 850 shp, 2,230 torque at 2,000 RPM, 820 degC max observed ITT, 104.1 percent Ng, oil 90 to 135 PSIG, oil temperature 0 to 104 degC.
   ["CLIMB POWER", "SET"],
+  # note: CAUTION: The manual's Climb checklist says 165 kts while its Airspeeds For Normal Operations table gives 160 KIAS up to 30,000 ft, reducing 1 KIAS per 1,000 ft above that. Vy is 154 KIAS and Vx is 133 KIAS.
   ["AIRSPEED", "165 KTS"],
   ["SEAT BELTS AND NO SMOKING SIGNS", "AS REQUIRED"],
   ["PRESSURIZATION", "CHECK"],
@@ -225,8 +272,11 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Maximum cruise is 850 shp at 2,000 RPM, 806 shp at 1,900 RPM or 762 shp at 1,800 RPM. Cruise prop speed is 1,800 or 2,000 RPM.
   ["CRUISE POWER", "SET"],
+  # note: CAUTION: Max operating speed is 260 KIAS and MMO is M0.70. Rough air penetration is 195 KIAS at or below 25,000 ft, reducing 5 KIAS per 5,000 ft above that.
   ["AIRSPEED", "REFER TO THE PERFORMANCE TABLES"],
+  # note: CAUTION: Max continuous / max cruise ITT is 830 degC observed. Oil temperature 20 to 104 degC in cruise.
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["PRESSURIZATION", "CHECK"],
   ["ENVIRONMENTAL CONTROL SYSTEM", "CHECK"],
@@ -247,14 +297,19 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["SEAT BELTS AND NO SMOKING SIGNS", "ON"],
+  ["SEAT BELTS AND NO SMOKING SIGNS", "ON", ["seatbelt_sign", "eq", true]],
   ["CONDITION LEVERS", "MAX RPM"],
-  ["GEAR", "DN - CHECK 3 GREEN"],
+  # note: Below 180 KIAS.
+  ["GEAR", "DN - CHECK 3 GREEN", ["gear_down", "eq", true]],
+  # note: Below 170 KIAS.
   ["FLAPS", "MID"],
+  # note: Below 150 KIAS.
   ["AUTOFEATHER", "ARM - CHECK LIGHT"],
+  # note: Below 160 KIAS.
   ["LANDING LIGHTS", "AS REQUIRED"],
+  # note: Below 150 KIAS. CAUTION: Max flap extended speed is 180 KIAS at flap MID and 175 KIAS at flap DN.
   ["FLAPS ON FINAL", "DN"],
-  ["AUTOPILOT / STEERING", "OFF"],
+  ["AUTOPILOT / STEERING", "OFF", ["autopilot", "eq", false]],
   ["CABIN PRESSURE BAROMETRIC CONDITION", "CHECK"],
 ]
 
@@ -263,15 +318,21 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["LANDING GEAR", "CHECK DN"],
+  # note: Three green lights.
+  ["LANDING GEAR", "CHECK DN", ["gear_down", "eq", true]],
   ["FLAPS", "CHECK DN"],
+  # note: CAUTION: The manual's Landing checklist says around 115 kts (use the Perf page) while its Airspeeds table gives 129 KIAS at maximum landing weight with flap MID and 121 KIAS with flap DN.
   ["APPROACH SPEED", "AROUND 115 KTS"],
   ["POWER", "AS REQUIRED"],
   ["CONDITION LEVERS", "CHECK MAX RPM"],
+  # note: TEST and SET.
   ["BRAKES", "AS REQUIRED"],
+  # note: Engage reverse below 1,900 prop RPM or a 5 percent drop from the set value. CAUTION: Max reverse limits are 760 degC ITT and 1,900 Np.
   ["REVERSE", "AS REQUIRED"],
+  # note: Engage reverse below 1,900 prop RPM or a 5 percent drop from the set value. CAUTION: Max reverse limits are 760 degC ITT and 1,900 Np.
   ["REVERSE", "AVOID USE BELOW 40 KIAS"],
   ["CONDITION LEVERS", "GROUND IDLE"],
+  # note: If necessary.
   ["STEERING", "ENGAGE TAKE OFF"],
 ]
 
@@ -280,13 +341,15 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["POWER LEVERS", "IDLE"],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: If necessary.
   ["STEERING", "TAXI"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["RADAR", "OFF"],
-  ["TRANSPONDER", "OFF"],
+  ["TRANSPONDER", "OFF", ["transponder_state", "eq", 0]],
   ["ANTI-COLLISION LIGHTS", "GROUND"],
   ["TAXI / LANDING LIGHTS", "AS REQUIRED"],
+  # note: If applicable.
   ["ICE PROTECTION EQUIPMENT HEAT", "OFF"],
   ["AUTOFEATHER", "OFF"],
   ["CABIN ALTITUDE / PRESSURE", "CHECK LANDING FIELD / ZERO"],
@@ -297,15 +360,15 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
   ["BLEED AIR", "OFF"],
-  ["POWER LEVER", "CHECK IDLE"],
+  ["POWER LEVER", "CHECK IDLE", ["throttle_pct", "max", 10]],
   ["CONDITION LEVER", "CHECK GROUND IDLE"],
-  ["HYDRAULIC PUMP", "OFF"],
-  ["CONDITION LEVER", "CUT OFF"],
-  ["FUEL PUMP SWITCHES", "OFF"],
+  ["HYDRAULIC PUMP", "OFF", ["hydraulic_pump_on", "eq", false]],
+  ["CONDITION LEVER", "CUT OFF", ["condition_pct", "max", 10]],
+  ["FUEL PUMP SWITCHES", "OFF", ["fuel_pump_on", "eq", false]],
   ["ALL ELECTRICAL SWITCHES", "OFF"],
-  ["BATTERY SWITCH", "OFF"],
+  ["BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
   ["PASSENGER DOOR", "OPEN"],
 ]

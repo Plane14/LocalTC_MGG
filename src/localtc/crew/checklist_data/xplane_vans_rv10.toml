@@ -9,14 +9,23 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check current conditions and forecast at departure, enroute, and destination airports. X-Plane manual: maximum demonstrated crosswind 25 knots.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: The X1000 PFD and MFD Flight Plan key group creates and edits the active flight plan.
   ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  # note: X-Plane manual: 60 US gal capacity, representative cruise burn 11 US gal/hr, range 750 NM. Lycoming 260 hp IO-540: 15.0 gal/hr at 75% power (2450 RPM), 12.0 gal/hr at 60% (2350 RPM).
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: X-Plane manual: max takeoff weight 2,700 lb, basic empty weight 1,520 lb, useful payload 1,050 lb, max 4 persons. Van's: baggage 100 lb; design CG range 107.84 to 116.24 in aft of datum (15-30% of wing chord); the gross weight is set by the builder, who is considered the manufacturer.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: Van's figures at 2,700 lb gross with 260 hp: takeoff distance 500 ft, landing distance 650 ft.
   ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  # note: Four seats with composite gull-wing doors. Use the click-spots on the interior door handle and window above to open or close them.
   ["PASSENGER BRIEFING", "COMPLETED"],
+  # note: Hold the roll axis at full deflection and visually check the corresponding aileron movement.
   ["AILERONS", "CHECK MOVEMENT"],
+  # note: Hold the pitch axis at full deflection and visually check the corresponding elevator movement.
   ["ELEVATORS", "CHECK MOVEMENT"],
+  # note: Hold the yaw axis at full deflection and visually check the corresponding rudder movement.
   ["RUDDER", "CHECK MOVEMENT"],
 ]
 
@@ -25,21 +34,34 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["CABIN DOOR", "CLOSED"],
-  ["PARKING BRAKE", "CHECK ON"],
-  ["FUEL SELECTOR", "LEFT OR RIGHT TANK"],
-  ["BATTERY MASTER", "ON"],
+  # note: Use the click-spots on the interior door handle and window above to open or close.
+  ["CABIN DOOR", "CLOSED", ["exits_open_pct", "max", 5]],
+  # note: Pull to set, push to release. The parking brake will not hold the aircraft with the throttle above idle.
+  ["PARKING BRAKE", "CHECK ON", ["parking_brake", "eq", true]],
+  # note: Selector positions are OFF, RIGHT and LEFT.
+  ["FUEL SELECTOR", "LEFT OR RIGHT TANK", ["fuel_selector", "in", [2, 3]]],
+  # note: Powers the electrical systems with the engine stopped. The left display then supports both PFD and MFD functions.
+  ["BATTERY MASTER", "ON", ["battery_master", "eq", true]],
+  # note: 60 US gal total in the two wing tanks.
   ["FUEL QUANTITY", "CHECK"],
-  ["PROPELLER LEVER", "FULL FORWARD (HIGH RPM)"],
-  ["MIXTURE", "FULL RICH"],
-  ["FUEL PUMP", "ON (2 SECONDS)"],
-  ["FUEL PUMP", "OFF"],
-  ["THROTTLE", "IDLE"],
-  ["STROBES", "ON"],
+  # note: Lycoming starting procedure: propeller governor in FULL RPM. Not an item in the X-Plane checklist.
+  ["PROPELLER LEVER", "FULL FORWARD (HIGH RPM)", ["prop_pct", "min", 95]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  # note: The electric fuel pump primes the engine before start and backs up the engine-driven pump. Lycoming's real cold start differs: boost pump on and mixture full rich until a slight steady flow shows, then idle cut-off until the engine fires.
+  ["FUEL PUMP", "ON (2 SECONDS)", ["fuel_pump_on", "eq", true]],
+  # note: The electric fuel pump primes the engine before start and backs up the engine-driven pump. Lycoming's real cold start differs: boost pump on and mixture full rich until a slight steady flow shows, then idle cut-off until the engine fires.
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  # note: X-Plane manual wording. Lycoming opens the throttle about 1/4 travel for start.
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
+  # note: This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. The manual: no beacon on this aircraft; strobes warn of engine start.
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
+  # note: CAUTION: Lycoming: limit cranking to 10-12 seconds with 5 minutes rest between cranking periods. The engine starts only with fuel in the tanks, the selector on a tank and the mixture out of cut-off.
   ["ENGINE", "START (PRESS AND HOLD BRIEFLY)"],
   ["OIL PRESSURE", "CHECK"],
-  ["ALTERNATOR", "ON"],
-  ["AVIONICS MASTER", "ON"],
+  ["ALTERNATOR", "ON", ["alternator_on", "eq", true]],
+  # note: Powers the avionics bus; the PFD and MFD return to their normal modes.
+  ["AVIONICS MASTER", "ON", ["avionics_master", "eq", true]],
+  # note: CAUTION: Lycoming: the engine is air-pressure cooled. Head into wind, avoid prolonged idling and do not exceed 2200 RPM on the ground.
   ["ENGINE WARM-UP", "1000-1200 RPM"],
 ]
 
@@ -48,13 +70,16 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: No trim wheel or trim indicator. Map a peripheral to Pitch trim takeoff to set takeoff trim, and to Pitch trim up / down for flight.
   ["ELEVATOR TRIM", "TAKEOFF"],
   ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
   ["STROBES", "AS REQUIRED"],
-  ["NAV LIGHTS", "ON"],
-  ["TAXI LIGHTS", "ON"],
-  ["TRANSPONDER", "ON"],
-  ["PARKING BRAKE", "OFF"],
+  ["NAV LIGHTS", "ON", ["nav_light", "eq", true]],
+  # note: Single taxi light in the right wing leading edge.
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  # note: The nosewheel is free-castering; steer with differential toe brakes.
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -62,20 +87,33 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: Lycoming ground check. Oil pressure 55-95 PSI normal, 25 PSI minimum at idle.
   ["OIL PRESSURE AND OIL TEMPERATURE", "CHECK"],
-  ["MIXTURE", "FULL RICH"],
-  ["PROPELLER LEVER", "CYCLE, THEN FULL FORWARD"],
+  # note: Lycoming ground check item.
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  # note: Lycoming: move the propeller control through its complete range, then return it to full low pitch (high RPM).
+  ["PROPELLER LEVER", "CYCLE, THEN FULL FORWARD", ["prop_pct", "min", 95]],
+  # note: CAUTION: Lycoming: the engine is warm enough for takeoff when the throttle can be opened without the engine faltering. Limit any full-throttle ground check to 3 minutes.
   ["ENGINE WARM FOR TAKEOFF", "CHECK"],
+  # note: Van's pre-takeoff check (CIGARETTE): check quantities in both tanks and set the selector on the fullest tank.
   ["FUEL QUANTITY AND SELECTOR", "CHECK, FULLEST TANK"],
+  # note: Van's: oil pressure, fuel pressure, tachometer and manifold pressure. Lycoming fuel pressure at the injector inlet 14-45 PSI.
   ["ENGINE INSTRUMENTS", "CHECK"],
+  # note: Van's: set primary and secondary frequencies. X1000: select the standby frequency with the COM or NAV rotary, then use the frequency toggle.
   ["RADIOS", "SET"],
+  # note: Van's pre-takeoff check item.
   ["SEAT BELTS AND SHOULDER HARNESSES", "FASTENED AND TIGHT"],
+  # note: Half flap reduces the takeoff distance. Half flap reduces the takeoff distance. Half flap reduces the takeoff distance. Half flap reduces the takeoff distance. Half flap reduces the takeoff distance. Half flap reduces the takeoff distance. Half flap reduces the takeoff distance. Half flap reduces the takeoff distance. Half flap reduces the takeoff distance. Takeoff flap per the manual: 50%.
   ["FLAPS", "SET (50%)"],
-  ["ALTIMETER", "SET"],
-  ["LANDING LIGHTS", "ON"],
-  ["TAXI LIGHTS", "OFF"],
-  ["TRANSPONDER", "ALT"],
+  # note: Van's: set for field elevation. X1000: CRS/BARO rotary.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
+  # note: UNVERIFIED: TRANSPONDER STATE values are program-defined and unmeasured on a live sim.
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
+  # note: Van's: at a non-controlled airport, check the pattern for arriving and departing aircraft.
   ["TRAFFIC", "CHECK"],
+  # note: Takeoff flap per the manual: 50%.
   ["FLAPS", "SET, FIFTY PERCENT"],
 ]
 
@@ -84,12 +122,19 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Van's Section 15. Lycoming: use a smooth, steady throttle movement; the engine has a dynamic counterweight system. Rated 260 hp at 2700 RPM.
   ["THROTTLE", "FULL (ADVANCE SMOOTHLY)"],
+  # note: Van's Section 15 takeoff roll item.
   ["RPM AND OIL PRESSURE", "CHECK"],
+  # note: X-Plane manual Vr, a representative value. Van's: let the airplane fly itself off with light back pressure and guard against an excessively nose-high attitude.
   ["ROTATE", "65 KIAS"],
-  ["FLAPS", "RETRACTED"],
+  # note: Van's: ease the flaps up during a shallow climb-out. Van's: ease the flaps up during a shallow climb-out. Van's: ease the flaps up during a shallow climb-out. Van's: ease the flaps up during a shallow climb-out. Van's: ease the flaps up during a shallow climb-out. Van's: ease the flaps up during a shallow climb-out. Van's: ease the flaps up during a shallow climb-out. Takeoff flap per the manual: 50%.
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  # note: X-Plane manual: Vy 103 KIAS, Vx 65 KIAS. Lycoming: keep the mixture full rich for climb power above about 75%; at high elevations lean only enough for smooth running. Van's Section 15. Lycoming: use a smooth, steady throttle movement; the engine has a dynamic counterweight system. Rated 260 hp at 2700 RPM.
   ["THROTTLE", "SET AS REQUIRED"],
-  ["FUEL PUMP", "OFF"],
+  # note: Van's Section 15 after-takeoff item.
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  # note: CAUTION: Lycoming: never exceed the red line CHT (500 degF). Oil temperature maximum 245 degF.
   ["ENGINE PRESSURES AND TEMPERATURES", "CHECK"],
 ]
 
@@ -98,11 +143,15 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["LANDING LIGHTS", "OFF"],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  # note: Lycoming 260 hp IO-540: 75% power at 2450 RPM (15.0 gal/hr), 60% power at 2350 RPM (12.0 gal/hr). The governor holds the set RPM regardless of throttle.
   ["PROPELLER LEVER", "SET CRUISE RPM"],
+  # note: Lycoming: at about 75% power never lean beyond 150 degF rich of peak EGT; for best economy at 75% and below operate at peak EGT. Keep CHT below 435 degF (performance cruise) or 400 degF (economy cruise).
   ["MIXTURE", "LEAN AS REQUIRED"],
+  # note: X-Plane manual: switch tanks periodically to keep the left and right tanks balanced.
   ["FUEL SELECTOR", "SWITCH TANKS PERIODICALLY"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: CAUTION: Van's: the yellow arc (180-230 mph, about 156-200 KIAS) is for calm or light turbulence only. Vne 230 mph applies as both true and indicated airspeed, so the margin shrinks with altitude.
   ["AIRSPEED", "MONITOR"],
 ]
 
@@ -111,7 +160,9 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: CAUTION: Van's SN-00114: RVs gain speed quickly when the nose is lowered, even in shallow descents. Reduce throttle whenever the aircraft is pointed down.
   ["THROTTLE", "REDUCE"],
+  # note: Lycoming: during let-down it may be necessary to lean for smooth operation.
   ["MIXTURE", "AS REQUIRED"],
 ]
 
@@ -120,9 +171,11 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["ALTIMETER", "SET"],
-  ["LANDING LIGHTS", "ON"],
-  ["MIXTURE", "FULL RICH"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  # note: Lycoming: always return the mixture to full rich before increasing power.
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  # note: CAUTION: Van's top of the white arc (maximum speed with full flaps) is 100 mph (about 87 KIAS); the X-Plane manual lists Vfe 95 KIAS. Van's suggests about 80-90 mph (70-78 KIAS) for a typical RV approach, 1.5 times the approach-to-stall speed.
   ["FLAPS", "AS REQUIRED"],
 ]
 
@@ -132,6 +185,7 @@ name = "Landing"
 phase = "landing"
 items = [
   ["FLAPS", "SET (100%)"],
+  # note: Van's: on tricycle-gear RVs land on the mains and hold the nosewheel off as long as possible. X-Plane manual: maximum demonstrated crosswind 25 knots.
   ["TOUCHDOWN", "MAINS FIRST, HOLD NOSEWHEEL OFF"],
 ]
 
@@ -140,8 +194,8 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["TRANSPONDER", "ON"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
 ]
 
 [[list]]
@@ -149,17 +203,18 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["THROTTLE", "IDLE"],
-  ["PARKING BRAKE", "ON"],
-  ["MIXTURE", "CUT OFF"],
-  ["FUEL SELECTOR", "OFF"],
-  ["TRANSPONDER", "STBY"],
-  ["AVIONICS MASTER", "OFF"],
-  ["ALTERNATOR", "OFF"],
-  ["BATTERY MASTER", "OFF"],
-  ["MAGNETOS", "OFF"],
-  ["TRANSPONDER", "STANDBY"],
-  ["STROBES", "OFF"],
+  # note: Lycoming shutdown: propeller at minimum blade angle (lever full forward), then idle until cylinder head temperature decreases noticeably.
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["MIXTURE", "CUT OFF", ["mixture_pct", "max", 5]],
+  ["FUEL SELECTOR", "OFF", ["fuel_selector", "eq", 0]],
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
+  ["ALTERNATOR", "OFF", ["alternator_on", "eq", false]],
+  ["BATTERY MASTER", "OFF", ["battery_master", "eq", false]],
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["STROBES", "OFF", ["strobe_light", "eq", false]],
 ]
 
 [[list]]
@@ -170,10 +225,10 @@ items = [
   ["ELEVATOR TRIM", "TAKEOFF"],
   ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
   ["STROBES", "AS REQUIRED"],
-  ["NAV LIGHTS", "ON"],
-  ["TAXI LIGHTS", "ON"],
-  ["TRANSPONDER", "ON"],
-  ["PARKING BRAKE", "OFF"],
+  ["NAV LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -181,6 +236,6 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["FLAPS", "RETRACTED"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
   ["THROTTLE", "SET AS REQUIRED"],
 ]

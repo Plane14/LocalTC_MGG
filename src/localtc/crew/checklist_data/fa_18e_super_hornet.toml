@@ -9,26 +9,36 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: NATOPS 6.1.1: planned minimum on deck fuel should not be less than 1,800 lb. Refer to A1-F18EA-NFM-200 Performance Data or approved fuel planning software for consumption and profile.
   ["MISSION PLANNING / FUEL PLANNING", "COMPLETE"],
+  # note: NATOPS 6.2.1.1 covers times, callsigns, loadout gross weight, max trap, comm plan, waypoint plan, takeoff data and recovery.
   ["NATOPS ADMIN BRIEFING GUIDE", "BRIEFED"],
   ["WEATHER AND NOTAMS", "REVIEWED"],
   ["JOKER / BINGO / FUEL LADDER", "SET"],
+  # note: NATOPS figure 4-4: 66,000 lb field takeoff and in flight, 50,600 lb field landing / FCLP / touch-and-go, 66,000 lb catapult, 44,000 lb carrier landing.
   ["GROSS WEIGHT", "WITHIN LIMITS"],
+  # note: NATOPS figure 4-4: 29,000 ft-lb field takeoff and in flight, 33,000 ft-lb field landing, 30,800 ft-lb carrier landing.
   ["LATERAL WEIGHT ASYMMETRY", "WITHIN LIMITS"],
   ["CENTER OF GRAVITY", "16.8 TO 31.8 PERCENT MAC"],
+  # note: NATOPS 7.5.2: compute nosewheel liftoff speed, takeoff speed, takeoff distance and abort speed for the configuration and expected ambient conditions.
   ["TAKEOFF DATA", "COMPUTED"],
+  # note: NATOPS 7.1.1: check aircraft status, configuration, armament loading and servicing before manning the aircraft.
   ["A-SHEET / AIRCRAFT DISCREPANCY BOOK", "REVIEWED"],
   ["DIVERT / RECOVERY PLAN", "BRIEFED"],
+  # note: NATOPS 7.1.3: the exterior inspection is divided into 20 areas.
   ["EXTERIOR INSPECTION", "COMPLETE"],
   ["ALL DOORS FORWARD OF THE INTAKES", "SECURED"],
   ["BOARDING LADDER", "SECURE (2 POINTS)"],
   ["SPOILERS AND UPPER BLADE ANTENNA", "CHECK CONDITION"],
   ["ECS AUXILIARY DUCT DOORS", "CHECK DOWN/CONDITION"],
   ["MAINTENANCE HANDLE", "CHECK STOWED"],
+  # note: CAUTION: Ensure the EMI shields are properly closed and secured prior to closing the canopy to prevent damage to the shields and the canopy actuation link.
   ["EMI SHIELDS (COVERS OVER BAY BEHIND EJECTION SEAT)", "CLOSED/SECURED"],
   ["EJECTION SEAT SAFE/ARMED HANDLE", "SAFE"],
   ["EJECTION SEAT MANUAL OVERRIDE HANDLE", "FULL DOWN AND LOCKED"],
+  # note: CAUTION: If the top latch plunger locking indicator is not flush, the seat could come loose on the mounting rails.
   ["TOP LATCH PLUNGER LOCKING INDICATOR", "FLUSH WITH END OF PLUNGER"],
+  # note: Sequencer indicator should be BLACK. Thermal battery indicator should be WHITE or PINK. Black or purple is unsatisfactory.
   ["ELECTRONIC SEQUENCER AND THERMAL BATTERIES", "NOT ACTIVATED"],
   ["EMERGENCY OXYGEN GAUGE", "IN THE BLACK"],
   ["LEG RESTRAINT LINES", "CHECK ROUTING"],
@@ -43,19 +53,20 @@ items = [
   ["OBOGS CONTROL SWITCH", "OFF"],
   ["OXY FLOW KNOB", "OFF"],
   ["COMM 1 / IFF ANT SEL SWITCHES", "AUTO/BOTH"],
+  # note: RLY and GXMT switches OFF. ILS CHANNEL/ILS switch SET/UFCD. CRYPTO, MODE 4 and IFF MASTER switches NORM/OFF/NORM.
   ["COMM PANEL", "SET"],
   ["FCS GAIN SWITCH", "NORM/GUARD DOWN"],
-  ["APU SWITCH", "OFF"],
+  ["APU SWITCH", "OFF", ["apu_on", "eq", false]],
   ["PROBE SWITCH", "RETRACT"],
   ["EXT TANKS SWITCHES", "NORM"],
   ["DUMP SWITCH", "OFF"],
   ["INTR WING SWITCH", "NORM"],
   ["GEN TIE CONTROL SWITCH", "NORM/GUARD DOWN"],
   ["EXT LT PANEL", "SET"],
-  ["THROTTLES", "OFF"],
+  ["THROTTLES", "OFF", ["throttle_pct", "max", 5]],
   ["BRK PRESS SWITCH", "CHECK (2,600 PSI MINIMUM)"],
   ["PARK BRK HANDLE", "SET"],
-  ["LDG/TAXI LIGHT SWITCH", "OFF"],
+  ["LDG/TAXI LIGHT SWITCH", "OFF", ["taxi_light", "eq", false]],
   ["ANTI SKID SWITCH", "ON"],
   ["SELECT JETT KNOB", "SAFE"],
   ["FLAP SWITCH", "FULL"],
@@ -63,8 +74,9 @@ items = [
   ["LDG GEAR HANDLE", "DN"],
   ["LANDING GEAR HANDLE MECHANICAL STOP", "FULLY ENGAGED"],
   ["CANOPY JETT HANDLE", "FORWARD"],
-  ["MASTER ARM SWITCH", "SAFE"],
+  ["MASTER ARM SWITCH", "SAFE", ["battery_master", "eq", true]],
   ["EMERG JETT BUTTON", "NOT PRESSED IN"],
+  # note: If a FIRE light is depressed, approximately 1/8 inch of yellow and black stripes will be visible around the outer edges of the light.
   ["FIRE AND APU FIRE WARNING LIGHTS", "NOT PRESSED IN"],
   ["L(R) DDI, HUD AND MPCD KNOBS", "OFF"],
   ["COMM 1 AND 2 KNOBS", "OFF"],
@@ -79,30 +91,42 @@ items = [
   ["AV COOL SWITCH", "NORM"],
   ["ECM JETT BUTTON AND JAMMER / RWR / DISPENSER SWITCHES", "NOT PUSHED IN / OFF"],
   ["AUX REL SWITCH", "NORM"],
+  # note: CAUTION: Ensure the rudder pedals are locked in position after adjustment. Failure to lock the rudder pedals may result in uncommanded forward rudder pedal movement inflight.
   ["RUD PED ADJ LEVER", "SET AS DESIRED FOR FLIGHT"],
   ["GEN SWITCHES", "NORM"],
-  ["BATT SWITCH", "OFF"],
+  ["BATT SWITCH", "OFF", ["battery_master", "eq", false]],
+  # note: MODE switch AUTO, CABIN TEMP as desired, CABIN PRESS NORM, BLEED AIR knob OFF, ENG ANTI ICE OFF, PITOT ANTI ICE AUTO.
   ["ECS PANEL", "SET"],
   ["DEFOG HANDLE", "MID RANGE"],
   ["WINDSHIELD SWITCH", "OFF"],
   ["INTR LT PANEL", "SET"],
+  # note: FLIR, LTD/R and LST/NFLR switches OFF/SAFE/OFF. INS and RADAR knobs OFF.
   ["SENSOR CONTROL PANEL", "SET"],
+  # note: Check departure, enroute, destination weather.
   ["WEATHER BRIEFING", "CHECK"],
+  # note: Check for airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Calculate fuel for mission plus reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: CHECK freedom of movement.
   ["FLIGHT CONTROLS", "CHECK"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: CLOSED and LOCKED.
   ["CANOPY", "LOCKED"],
-  ["MASTER SWITCH", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
   ["EJECTION SEAT", "ARMED"],
+  # note: ON - check pressure.
   ["OXYGEN", "CHECK"],
   ["INSTRUMENTS", "CHECK"],
-  ["AVIONICS", "ON"],
+  ["AVIONICS", "ON", ["avionics_master", "eq", true]],
   ["COMM / NAV", "SET"],
-  ["THROTTLE", "IDLE"],
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 5]],
 ]
 
 [[list]]
@@ -110,25 +134,37 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["BATT SWITCH", "ON"],
+  # note: A self-contained battery/APU start is the primary method for starting the engines.
+  ["BATT SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: Nominal voltage for a good battery is 23 to 24 vdc. EFD blanking and/or uncommanded APU shutdown should be anticipated at or below approximately 18 vdc.
   ["BATTERY GAUGE", "CHECK"],
   ["CAUTION LIGHTS PANEL", "CHECK"],
   ["ICS", "CHECK"],
+  # note: FIRE test switch TEST A until all lights and aural warnings pass, NORM for at least 7 seconds, then TEST B. Failure to pause in NORM for at least 3 seconds results in a false BALD failure MSP code.
   ["FIRE WARNING TEST", "PERFORM"],
   ["FORWARD MPCD AND UFCD KNOBS", "ON"],
-  ["APU ACC CAUTION LIGHT", "VERIFY OFF"],
-  ["APU SWITCH", "ON (READY LIGHT WITHIN 30 SECONDS)"],
+  ["APU ACC CAUTION LIGHT", "VERIFY OFF", ["apu_on", "eq", false]],
+  # note: CAUTION: To prevent an APU running engagement and APU exhaust torching, a minimum of 2 minutes must elapse between APU shutdown and another APU start.
+  ["APU SWITCH", "ON (READY LIGHT WITHIN 30 SECONDS)", ["apu_on", "eq", true]],
+  # note: The right engine is normally started first in order to provide normal hydraulics to the brakes.
   ["ENG CRANK SWITCH", "R"],
-  ["RIGHT THROTTLE", "IDLE (10 PERCENT N2 MINIMUM)"],
+  # note: Oil pressure should be a minimum of 10 psi within 30 seconds. Maximum transient EGT during start is 871 degC. During ground starts the FADEC automatically cuts back fuel flow to prevent EGT exceeding 815 degC. CAUTION: Do not allow N2 rpm to dwell between 26 and 29 percent during engine motoring, to prevent vibration and damage to compressor blades.
+  ["RIGHT THROTTLE", "IDLE (10 PERCENT N2 MINIMUM)", ["eng2_throttle_pct", "max", 10]],
   ["CFIT VOICE WARNINGS", "CHECK"],
+  # note: Nominal voltage for a good battery is 23 to 24 vdc. EFD blanking and/or uncommanded APU shutdown should be anticipated at or below approximately 18 vdc.
   ["BATTERY GAUGE", "VERIFY 28 VDC"],
+  # note: CAUTION: During a battery start of the right engine, recognition of an R ATS caution is delayed until the displays are turned on. Once powered, verify the R ATS caution is not set.
   ["L(R) DDI, HUD AND MPCD KNOBS", "ON"],
   ["HMD SWITCH (IF APPLICABLE)", "ON"],
+  # note: Ground idle: RPM 61 percent minimum, TEMP 250 to 590 degC, FF 600 to 900 pph, OIL 35 to 90 psi (warm oil), NOZ 77 to 83 percent.
   ["EFD", "CHECK GROUND IDLE"],
+  # note: The bleed air shutoff valves close during the fire warning test, so the knob must be rotated from OFF to NORM with ac power applied to reset the valves.
   ["BLEED AIR KNOB", "NORM"],
   ["LT TEST SWITCH", "TEST"],
+  # note: The right engine is normally started first in order to provide normal hydraulics to the brakes.
   ["ENG CRANK SWITCH", "L"],
   ["LEFT THROTTLE", "IDLE (10 PERCENT N2 MINIMUM)"],
+  # note: The crank switch returns to OFF when the corresponding generator comes online at approximately 60 percent N2. After both generators are online the APU runs for 1 minute and then shuts down automatically. The right engine is normally started first in order to provide normal hydraulics to the brakes.
   ["ENG CRANK SWITCH", "CHECK OFF"],
 ]
 
@@ -142,32 +178,42 @@ items = [
   ["INS KNOB", "GND (PARK BRK SET)"],
   ["RADAR KNOB", "OPR"],
   ["FLIR AND LST/NFLR SWITCHES", "AS DESIRED"],
-  ["UFCD AVIONICS", "TURN ON"],
+  # note: RALT ON/SET, TCN ON, T/R and channel set, IFF ON with modes unboxed.
+  ["UFCD AVIONICS", "TURN ON", ["avionics_master", "eq", true]],
   ["WINGFOLD SWITCH", "SPREAD"],
   ["FCS RESET BUTTON", "PUSH (VERIFY RSET ADVISORY)"],
   ["FLAP SWITCH", "AUTO"],
+  # note: Hold the FCS BIT consent switch up for at least 2 seconds then press the FCS option. Verify the AOA warning tone at completion, FCS A and FCS B BIT status GO and no BLIN codes.
   ["FCS IBIT", "PERFORM"],
   ["TRIM", "CHECK PITCH, ROLL AND YAW"],
+  # note: Sets stabilators 4 deg nose up. A CHECK TRIM caution is displayed when both throttles are advanced beyond 27 deg THA if the stabilators are trimmed less than 3.5 deg TEU with the launch bar up.
   ["T/O TRIM BUTTON", "PRESS UNTIL TRIM ADVISORY DISPLAYED"],
+  # note: Full aft: 24 deg NU stabilator. Full forward: 20 deg ND stabilator. Full left/right: 30 deg differential stabilator (21 deg with tanks or A/G stores on any wing station). Tolerance plus or minus 1 deg.
   ["CONTROL STICK", "CYCLE"],
   ["FLAP SWITCH", "HALF"],
   ["RUDDER PEDALS", "CYCLE RUDDERS 40 DEG L/R"],
+  # note: Ensure the HOOK handle is fully up to minimize the probability of inadvertent hook drops.
   ["PROBE, SPEEDBRAKE, LAUNCH BAR SWITCHES AND HOOK HANDLE", "CYCLE"],
   ["PITOT AND AOA HEAT CHECK", "PERFORM"],
   ["AV COOL SWITCH EMERGENCY CHECK", "PERFORM (IF GROUND PERSONNEL PRESENT)"],
-  ["APU", "VERIFY OFF"],
+  ["APU", "VERIFY OFF", ["apu_on", "eq", false]],
   ["FLBIT OPTION", "SELECT"],
   ["BINGO", "CHECK/SET"],
   ["CVRS", "AS DESIRED"],
   ["STANDBY ATTITUDE REFERENCE INDICATOR", "UNCAGE AND ERECT"],
-  ["ALTIMETER SETTING", "SET"],
+  # note: HUD altitude displayed within 30 feet of parking spot elevation. Standby altimeter within 60 feet of parking spot elevation.
+  ["ALTIMETER SETTING", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Alignment status COMPLETE, GPS HERR/VERR within limits, INS knob NAV or IFA. Verify HUD airspeed indicates less than 50 kts.
   ["INS", "CHECK"],
   ["MUMI/ID", "SELECT/ENTER DATE AND FLT"],
   ["STORES PAGE", "VERIFY INVENTORY AND STATION STATUS"],
   ["WEAPONS/SENSORS", "ON/BIT CHECK AS REQUIRED"],
   ["BIT PAGE", "NOTE DEGD/FAIL INDICATIONS"],
+  # note: Canopy must be down and locked to align the HMD/AHMD.
   ["HMD", "ALIGN"],
+  # note: ATT switch STBY, verify standby data replaces INS data on the HUD and agrees, then ATT switch AUTO.
   ["STANDBY ATTITUDE DATA", "CHECK"],
+  # note: OBOGS control switch ON, OXY FLOW ON with mask on, check flow, press the OBOGS monitor electronic BIT pushbutton and verify the OBOGS DEGD caution sets and clears within 15 seconds.
   ["OBOGS SYSTEM", "CHECK"],
 ]
 
@@ -176,8 +222,10 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: CAUTION: Taxiing with the canopy at an intermediate position can result in canopy attach point damage and failure.
   ["CANOPY", "EITHER FULL UP OR FULL DOWN FOR TAXI"],
   ["NORMAL BRAKES", "CHECK"],
+  # note: Apply firm, steady brake pedal pressure. Use nosewheel steering whenever possible, minimizing differential braking. Wet brakes can degrade brake effectiveness by as much as 50 percent.
   ["NOSEWHEEL STEERING", "CHECK IN HIGH MODE L/R"],
 ]
 
@@ -189,11 +237,15 @@ items = [
   ["CHKLST PAGE FUEL TYPE", "VERIFY"],
   ["T.O. CHECKLIST", "COMPLETE"],
   ["WINGFOLD SWITCH", "LEVER-LOCKED IN SPREAD"],
-  ["CANOPY", "CHECK CLEAR/CLOSED"],
+  # note: CAUTION: Prior to operating the canopy switch, confirm aircrew are clear to reduce the potential for injury. CAUTION: Prior to operating the canopy switch, confirm aircrew are clear to reduce the potential for injury. CAUTION: Prior to operating the canopy switch, confirm aircrew are clear to reduce the potential for injury. CAUTION: Prior to operating the canopy switch, confirm aircrew are clear to reduce the potential for injury. CAUTION: Prior to operating the canopy switch, confirm aircrew are clear to reduce the potential for injury. CAUTION: Prior to operating the canopy switch, confirm aircrew are clear to reduce the potential for injury. CAUTION: Prior to operating the canopy switch, confirm aircrew are clear to reduce the potential for injury. CLOSED and LOCKED.
+  ["CANOPY", "CHECK CLEAR/CLOSED", ["exits_open_pct", "max", 5]],
+  # note: CAUTION: It is possible to place the OXY FLOW knob in an intermediate position between the ON and OFF detents, which may result in a reduced flow of oxygen.
   ["OXY FLOW KNOB", "ON/MASK ON"],
   ["IFF SUBLEVEL", "BOX REQUIRED MODES"],
   ["PARK BRK HANDLE", "FULLY STOWED"],
+  # note: MIL: N1 86 to 98 percent, N2 88 to 100 percent, EGT 720 to 932 degC, FF 11,000 pph maximum, NOZ 0 to 45 percent open, oil pressure 80 to 150 psi.
   ["ENG PAGE", "CHECK ENGINES AT MIL (IF DESIRED)"],
+  # note: NATOPS 7.3.13 leaves the FLAP switch in HALF after the control check and selects FULL only for carrier-based operations. The After Takeoff check returns the switch to AUTO.
   ["FLAP SWITCH", "HALF (FIELD TAKEOFF)"],
 ]
 
@@ -207,10 +259,14 @@ items = [
   ["THROTTLES", "MIL (MAX IF DESIRED)"],
   ["EGT AND RPM", "CHECK"],
   ["AFTERBURNER LIGHT-OFF (IF MAX SELECTED)", "VERIFY BOTH NOZZLES OPENING"],
+  # note: Nosewheel steering is the most effective means of directional control during takeoff. Differential braking is much less effective and should be avoided.
   ["RUNWAY CENTERLINE", "TRACK WITH SMALL RUDDER PEDAL INPUTS"],
+  # note: CAUTION: Pitch attitude shall not exceed 10 deg on takeoff. Above 10 deg the trailing edge of the stabilators can impact the ground during an over-rotation check; above 14 deg the engine exhaust nozzles may contact the ground.
   ["ROTATION", "1/3 TO 1/2 AFT STICK AT PREDICTED NOSEWHEEL LIFTOFF SPEED"],
   ["VELOCITY VECTOR", "CAPTURE 3 TO 5 DEG"],
+  # note: CAUTION: Takeoff with significant standing water (greater than 1/4 inch) on the runway may cause water ingestion, which in extreme cases can cause engine stalls, flameouts, AB blowouts and/or engine FOD.
   ["STANDING WATER ON THE RUNWAY", "CONSIDER"],
+  # note: If required, reduce power to MIL or below to ensure the landing gear is up and locked before passing 250 KCAS.
   ["LDG GEAR HANDLE", "UP"],
   ["FLAP SWITCH", "AUTO"],
 ]
@@ -220,14 +276,19 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: For optimum climb performance refer to A1-F18EA-NFM-200.
   ["CLIMB SPEED", "UP TO 350 KCAS AS REQUIRED BELOW 10,000 FEET"],
   ["CABIN ALTIMETER (10,000 FOOT CHECKS)", "VERIFY 8,000 FEET"],
   ["FUEL TRANSFER", "CHECK INTERNAL AND EXTERNAL"],
   ["RALT", "CHECK/SET TO 5,000 FEET"],
+  # note: Maximum range cruise is approximated by establishing 3.0 deg AOA, but no faster than Mach 0.85.
   ["MAXIMUM RANGE CRUISE", "3.0 DEG AOA"],
   ["MAXIMUM ENDURANCE CRUISE", "3.7 DEG AOA"],
+  # note: Below 8,000 feet aircraft altitude the cabin is ambient. From 8,000 to 24,500 feet the cabin holds 8,000 feet. Above 24,500 feet the cabin is approximately altitude x 0.4. CAUTION: A slowly increasing cabin pressure altimeter may be the first or only warning of a gradual loss of cabin pressurization.
   ["CABIN ALTIMETER", "MONITOR"],
+  # note: If L and R AOA values on the FCS page differ by more than 2 deg, notify ATC that the aircraft is no longer RVSM compliant.
   ["RVSM AOA CROSSCHECK", "COMPARE L AND R AOA"],
+  # note: If altitudes differ by more than 250 feet, notify ATC that the aircraft is no longer RVSM compliant.
   ["RVSM ALTITUDE CROSSCHECK", "COMPARE STANDBY AND HUD ALTITUDE"],
 ]
 
@@ -237,19 +298,22 @@ name = "Descent"
 phase = "descent"
 items = [
   ["HOOK HANDLE / HOOK BYPASS SWITCH", "AS REQUIRED/DESIRED"],
-  ["EXTERIOR LIGHTS", "SET FOR LANDING"],
+  ["EXTERIOR LIGHTS", "SET FOR LANDING", ["nav_light", "eq", true]],
   ["VISUAL ID IDENT KNOB", "NORM"],
   ["ENG ANTI ICE SWITCH", "AS REQUIRED"],
   ["PITOT ANTI ICE SWITCH", "AUTO"],
+  # note: The windshield may fog rapidly under conditions of very high descent rates and high humidity.
   ["DEFOG HANDLE", "HIGH (IF REQUIRED)"],
   ["WINDSHIELD SWITCH", "AS REQUIRED"],
   ["ALTIMETER SETTING", "CHECK"],
   ["RALT", "CHECK/SET"],
+  # note: Compare the HUD with the standby flight instruments and standby compass.
   ["NAV MASTER MODE", "SELECT"],
   ["NAVAIDS / MAG VAR", "CROSSCHECK"],
   ["ILS", "ON/CHANNEL SET (IF REQUIRED)"],
   ["IFF", "AS DIRECTED"],
   ["WEAPONS / SENSORS", "OFF AS REQUIRED"],
+  # note: Up to 350 KCAS may be required below 10,000 feet for safe maneuverability.
   ["PENETRATION", "250 KCAS / 4,000 TO 6,000 FPM"],
 ]
 
@@ -258,10 +322,13 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: The desired abeam distance is 1.0 to 1.3 nm.
   ["BREAK", "THROTTLES IDLE / SPEEDBRAKE AS REQUIRED"],
   ["LDG GEAR HANDLE", "DOWN (BELOW 250 KCAS)"],
   ["FLAP SWITCH", "FULL"],
+  # note: On-speed is approximately 136 KCAS at 44,000 lb gross weight (max trap). Subtract 1.5 KCAS for each 1,000 lb decrease and add 1.5 KCAS for each 1,000 lb increase in gross weight.
   ["ON-SPEED AOA", "8.1 DEG"],
+  # note: WHEELS, FLAPS, HOOK, ANTI SKID, HARNESS, DISPENSER, EJECT SEL, AOA.
   ["LANDING CHECKLIST", "COMPLETE"],
   ["REPORT", "3 DOWN AND LOCKED, FLAPS FULL (HALF), AOA CROSSCHECKED"],
   ["PATTERN ALTITUDE", "600 FEET AGL (LOW PATTERN)"],
@@ -270,7 +337,9 @@ items = [
   ["THE START", "220 TO 250 FEET AGL / 650 TO 750 FPM ON-SPEED"],
   ["FINAL APPROACH", "CENTERED BALL TO TOUCHDOWN, ON CENTERLINE, ON-SPEED"],
   ["TOUCHDOWN", "PLACE VELOCITY VECTOR AT LEAST 500 FEET PAST THRESHOLD"],
-  ["THROTTLES", "IDLE"],
+  # note: The engines will not select ground idle until the aircraft has decelerated below 80 KCAS.
+  ["THROTTLES", "IDLE", ["throttle_pct", "max", 10]],
+  # note: Anti-skid is effective down to approximately 40 KGS. Below 40 KGS relax heavy brake pedal pressure to prevent tire skid. Selecting aft stick below 100 KCAS increases stabilator down force and aids deceleration. CAUTION: Any landing above 46,000 lb gross weight is a heavy gross weight landing. Delay initial brake application to 115 KCAS or lower if possible to avoid melted fuse plugs and deflated tires.
   ["BRAKING", "MODERATE TO HEAVY, ONE SMOOTH APPLICATION"],
 ]
 
@@ -281,10 +350,12 @@ phase = "after_landing"
 items = [
   ["EJECTION SEAT SAFE/ARMED HANDLE", "SAFE"],
   ["EJECTION MODE HANDLE", "NORM"],
+  # note: CAUTION: If the DOWNLOCK ORIDE button is pressed or the mechanical stop is not fully engaged, the LDG GEAR handle can be raised on the ground and the main landing gear will retract.
   ["LANDING GEAR HANDLE MECHANICAL STOP", "CHECK FULLY ENGAGED"],
   ["FLAP SWITCH", "AUTO"],
   ["T/O TRIM BUTTON", "PRESS UNTIL TRIM ADVISORY DISPLAYED"],
   ["MASK", "OFF"],
+  # note: OXY FLOW knob OFF, then OBOGS control switch OFF.
   ["OBOGS SYSTEM", "SECURE"],
   ["CANOPY", "EITHER FULL UP OR FULL DOWN FOR TAXI"],
 ]
@@ -304,19 +375,24 @@ items = [
   ["STANDBY ATTITUDE REFERENCE INDICATOR", "CAGE"],
   ["HMD SWITCH", "OFF"],
   ["CRYPTO SWITCH", "AS REQUIRED"],
-  ["SENSORS, AVIONICS AND CVRS", "OFF"],
+  # note: The aircraft incorporates an avionics auto-shutdown feature which powers down all UFCD controlled avionics when both throttles are secured.
+  ["SENSORS, AVIONICS AND CVRS", "OFF", ["avionics_master", "eq", false]],
   ["EXT AND INTR LT KNOBS", "OFF"],
   ["CANOPY", "CHECK CLEAR/OPEN"],
   ["QDC", "DISCONNECTED AND STOWED"],
   ["BRAKE ACCUMULATOR GAUGE", "CONFIRM 3,000 PSI"],
   ["PADDLE SWITCH", "PRESS (DISENGAGE NWS)"],
+  # note: Both engines should be operated at ground idle (75 percent N2 or less) for 5 minutes before shutdown to allow temperatures to stabilize and prevent engine seizure and rotor damage.
   ["ENGINE COOL DOWN", "CONFIRM 5 MINUTES"],
+  # note: If an engine is shut down before placing the BLEED AIR knob to OFF, the corresponding primary bleed air shutoff valve may not fully close, resulting in residual engine fumes in the cockpit on subsequent start.
   ["BLEED AIR KNOB", "OFF"],
   ["THROTTLE", "OFF (ALTERNATE SIDES)"],
+  # note: Performed after hydraulic pressure decays through 500 psi to verify proper switching valve operation.
   ["FLAP SWITCH", "FULL"],
   ["FCS PAGE", "VERIFY NO CHANNEL FULLY CROSSED OUT"],
   ["COMM 1 AND 2 KNOBS", "OFF"],
   ["L(R) DDI, HUD AND MPCD KNOBS", "OFF"],
   ["OTHER THROTTLE", "OFF"],
-  ["BATT SWITCH", "OFF (WHEN AMBER FLAPS LIGHT ILLUMINATES)"],
+  # note: CAUTION: Due to FCS keep alive circuitry, uncommanded flight control movement may occur for up to 10 seconds after the BATT switch is placed to OFF if residual hydraulic pressure is still present.
+  ["BATT SWITCH", "OFF (WHEN AMBER FLAPS LIGHT ILLUMINATES)", ["battery_master", "eq", false]],
 ]

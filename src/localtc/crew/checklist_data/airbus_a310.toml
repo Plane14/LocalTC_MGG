@@ -9,39 +9,50 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
   ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED"],
+  # note: Maximum fuel quantity 60,300 kg (132,940 lbs). Maximum fuel quantity 60,300 kg (132,940 lbs). Maximum fuel quantity 60,300 kg (132,940 lbs). Maximum fuel quantity 60,300 kg (132,940 lbs). Maximum fuel quantity 60,300 kg (132,940 lbs). Maximum fuel quantity 60,300 kg (132,940 lbs). Maximum fuel quantity 60,300 kg (132,940 lbs). Maximum fuel quantity 60,300 kg (132,940 lbs). Maximum fuel quantity 60,300 kg (132,940 lbs). Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "VERIFIED"],
+  # note: CAUTION: MTOW 153,000 kg. MLW 124,000 kg. MZFW 114,000 kg. Autoland above MLW has not been demonstrated. CAUTION: MTOW 153,000 kg. MLW 124,000 kg. MZFW 114,000 kg. Autoland above MLW has not been demonstrated. CAUTION: MTOW 153,000 kg. MLW 124,000 kg. MZFW 114,000 kg. Autoland above MLW has not been demonstrated. CAUTION: MTOW 153,000 kg. MLW 124,000 kg. MZFW 114,000 kg. Autoland above MLW has not been demonstrated. CAUTION: MTOW 153,000 kg. MLW 124,000 kg. MZFW 114,000 kg. Autoland above MLW has not been demonstrated. CAUTION: MTOW 153,000 kg. MLW 124,000 kg. MZFW 114,000 kg. Autoland above MLW has not been demonstrated. CAUTION: MTOW 153,000 kg. MLW 124,000 kg. MZFW 114,000 kg. Autoland above MLW has not been demonstrated. CAUTION: MTOW 153,000 kg. MLW 124,000 kg. MZFW 114,000 kg. Autoland above MLW has not been demonstrated. CAUTION: MTOW 153,000 kg. MLW 124,000 kg. MZFW 114,000 kg. Autoland above MLW has not been demonstrated. Verify ZFW, TOW, and LW within limits.
   ["WEIGHT AND BALANCE / LOADSHEET", "WITHIN LIMITS"],
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: Mean runway slope +/- 2%, maximum runway altitude 8,500 ft AMSL. Maximum tailwind 10 kts, demonstrated crosswind 28 kts dry.
   ["AIRPORT LIMITS", "CHECKED"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE AND TAKEOFF SPEEDS", "CALCULATED"],
+  # note: Check all BAT OFF lights extinguished.
   ["BATTERIES", "AUTO"],
   ["HYDRAULIC PANEL", "CHECK - ELEC PUMPS OFF"],
-  ["WIPER SWITCHES", "OFF"],
-  ["GEAR LEVER", "DOWN"],
+  ["WIPER SWITCHES", "OFF", ["wiper_pos", "eq", 0]],
+  ["GEAR LEVER", "DOWN", ["gear_down", "eq", true]],
+  # note: The handle must match the physical position of the slats and flaps.
   ["SLATS-FLAPS HANDLE", "IN AGREEMENT"],
   ["REVERSER LEVERS", "DOWN"],
   ["FUEL LEVERS", "OFF"],
   ["WEATHER RADAR", "OFF"],
+  # note: ON if available.
   ["EXTERNAL POWER", "ESTABLISH (IF AVAILABLE)"],
+  # note: SQUIB TEST illuminates the AGENT SQUIB light. LOOP TEST illuminates LOOP A and triggers ECAM, MASTER CAUTION and a single chime.
   ["APU FIRE SYSTEM", "TEST"],
   ["APU", "AS REQUIRED"],
   ["IRS MODE SELECTORS", "NAV"],
   ["ISDU", "SET"],
-  ["OXYGEN LO PR SUPPLY SWITCHES", "ON"],
+  ["OXYGEN LO PR SUPPLY SWITCHES", "ON", ["oxygen_on", "eq", true]],
   ["ANN LIGHT TEST", "PERFORM"],
   ["VHF RADIOS", "AS REQUIRED"],
   ["FMC", "INITIALISE"],
   ["NO SMOKING", "AUTO"],
-  ["SEAT BELTS", "ON"],
+  ["SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
   ["HYD PWR PANEL", "SET / CHECK"],
   ["SERVO CTL PANEL", "CHECK"],
   ["FLT RCDR GND CTL", "ON"],
   ["EXT LIGHTS", "SET"],
   ["ATS LEVER", "ON"],
-  ["PITCH TRIM AND YAW DAMPER LEVERS", "ON"],
+  # note: CAUTION: The IRS must be aligned before these levers are switched on.
+  ["PITCH TRIM AND YAW DAMPER LEVERS", "ON", ["yaw_damper_on", "eq", true]],
   ["ELEC PWR PANEL", "CHECK"],
   ["ENG 1 FIRE PANEL", "CHECK / TEST"],
   ["ELEC IND PANEL", "CHECK"],
@@ -49,8 +60,8 @@ items = [
   ["FUEL PANEL", "SET"],
   ["APU FIRE", "CHECK / TEST IF NOT ALREADY DONE"],
   ["CABIN PRESS PANEL", "CHECK"],
-  ["WINDOW HEATER SWITCHES", "ON"],
-  ["PROBE HEAT SWITCHES", "ON"],
+  ["WINDOW HEATER SWITCHES", "ON", ["window_heat_on", "eq", true]],
+  ["PROBE HEAT SWITCHES", "ON", ["pitot_heat", "eq", true]],
   ["CARGO COMPT SMOKE DET", "CHECK / TEST"],
   ["MAIN DECK CARGO SMOKE DET", "CHECK / TEST"],
   ["ENG 2 FIRE PANEL", "CHECK / TEST"],
@@ -70,51 +81,65 @@ items = [
   ["EGPWS BUTTON", "PUSH-TEST"],
   ["CLOCK", "SET / CHECK"],
   ["STANDBY HORIZON", "CHECK"],
-  ["STANDBY ALTIMETER", "SET / CHECK"],
+  ["STANDBY ALTIMETER", "SET / CHECK", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["SLAT-FLAP POSITION INDICATOR (SFPI)", "CHECK"],
   ["BRAKES PRESSURE GAUGE", "CHECK"],
   ["ALTERNATE BRAKING SYSTEM", "CHECK"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["AUTO BRK SWITCHES", "EXTINGUISHED"],
   ["REV AND REV UNLK LIGHTS", "EXTINGUISHED"],
   ["ENGINE INSTRUMENTS AND LIGHTS", "EXTINGUISHED"],
   ["LANDING ELEVATION", "SET"],
   ["LDG GEAR WARN", "TEST"],
   ["BRK FAN", "AS REQUIRED"],
-  ["SPEED BRAKE HANDLE", "RETRACTED AND DISARMED"],
+  ["SPEED BRAKE HANDLE", "RETRACTED AND DISARMED", ["spoilers_armed", "eq", false]],
   ["TAKEOFF WARNING", "CHECK"],
   ["WARNING SYS AND EMER CANCEL SWITCHES", "SAFETIED"],
   ["ATC TRANSPONDER / TCAS", "SET"],
   ["ADFS", "CHECK"],
   ["RUD TRIM", "ZERO"],
   ["WEATHER RADAR", "TEST"],
+  # note: VERIFY or ENTER route.
   ["FMS ROUTE", "PROGRAM"],
   ["PERFORMANCE DATA", "CALCULATE"],
   ["TRP", "SET"],
   ["BEFORE START CHECKLIST", "COMPLETE"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
   ["ADIRS", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["FCU ALTITUDE", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["BEACON LIGHT", "ON"],
-  ["DOORS", "CLOSED"],
-  ["THRUST LEVERS", "IDLE"],
+  # note: SET Initial Climb Altitude.
+  ["FCU ALTITUDE", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 5]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE MODE SELECTOR", "CHECK"],
 ]
@@ -126,8 +151,10 @@ phase = "before_start"
 items = [
   ["AREA CLEAR TO START", "CONFIRM"],
   ["IGNITION SELECTOR", "A OR B"],
+  # note: The right engine is started first.
   ["ENGINE 2 START SWITCH", "PRESS"],
   ["ENGINE 2 FUEL LEVER", "ON AT 20% N2"],
+  # note: Only once the blue OPEN light goes out is the start sequence repeated for Engine 1.
   ["BLUE OPEN LIGHT", "CONFIRM EXTINGUISHED"],
   ["ENGINE 1", "REPEAT START SEQUENCE"],
 ]
@@ -141,8 +168,9 @@ items = [
   ["APU BLEED", "AS REQUIRED"],
   ["APU MASTER", "AS REQUIRED"],
   ["ANTI-ICE", "AS REQUIRED"],
-  ["SPEEDBRAKE", "ARM"],
+  ["SPEEDBRAKE", "ARM", ["spoilers_armed", "eq", true]],
   ["RUDDER TRIM", "RESET - CHECK ZERO"],
+  # note: Takeoff settings are slats 15 / flaps 0 or slats 15 / flaps 15.
   ["SLATS-FLAPS", "SET FOR TAKEOFF"],
   ["TRIM", "SET FOR TAKEOFF"],
   ["AFTER START CHECKLIST", "COMPLETE"],
@@ -156,10 +184,12 @@ items = [
   ["TAXI CLEARANCE", "OBTAIN"],
   ["NOSE LIGHT", "TAXI"],
   ["BRAKES", "RELEASE"],
+  # note: Checked once both engines are running.
   ["FLIGHT CONTROLS", "CHECK"],
   ["FCU / GLARESHIELD", "AS REQUIRED"],
   ["AUTOBRAKE", "MAX"],
-  ["TRANSPONDER", "SET"],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "SET", ["transponder_state", "eq", 1]],
   ["WEATHER RADAR", "ON"],
   ["TAKEOFF CONFIG", "TEST"],
   ["BEFORE TAKEOFF CHECKLIST", "COMPLETE TO THE LINE"],
@@ -175,7 +205,7 @@ items = [
   ["LIGHTS", "SET"],
   ["IGNITION", "AS REQUIRED"],
   ["PACKS", "AS REQUIRED"],
-  ["TCAS", "TA/RA"],
+  ["TCAS", "TA/RA", ["transponder_state", "eq", 4]],
   ["BEFORE TAKEOFF CHECKLIST", "COMPLETE BELOW THE LINE"],
   ["TAKEOFF", "ANNOUNCE"],
   ["CLOCK", "START"],
@@ -184,20 +214,24 @@ items = [
   ["GO-LEVERS", "TRIGGER"],
   ["FMA INDICATIONS", "ANNOUNCE"],
   ["AIRSPEED AND ENGINE INSTRUMENTS", "SCAN"],
+  # note: CAUTION: VMCG is 113 KIAS and VMCA is 117 KIAS.
   ["SPEEDS", "ANNOUNCE 100 KTS, V1, ROTATE"],
   ["ROTATION", "PERFORM"],
-  ["LANDING GEAR", "ORDER UP"],
+  # note: VLO for extension or retraction is 270 kts / M 0.59. VLE gear locked down is 270 kts / M 0.65.
+  ["LANDING GEAR", "ORDER UP", ["gear_down", "eq", false]],
   ["AUTOPILOT", "AS REQUIRED"],
   ["THRUST REDUCTION", "PERFORM"],
+  # note: CAUTION: VFE is 245 kts / M 0.54 at 15/0, 210 kts at 15/15, 195 kts at 20/20 and 180 kts at 30/40.
   ["SLATS / FLAPS", "RETRACT ON SCHEDULE"],
-  ["SPOILERS", "DISARM"],
-  ["LANDING GEAR", "OFF"],
-  ["PACKS", "ON"],
+  ["SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
+  # note: VLO for extension or retraction is 270 kts / M 0.59. VLE gear locked down is 270 kts / M 0.65.
+  ["LANDING GEAR", "OFF", ["gear_down", "eq", false]],
+  ["PACKS", "ON", [["pack_left_on", "eq", true], ["pack_right_on", "eq", true]]],
   ["ANTI-ICE", "AS REQUIRED"],
-  ["APU", "OFF"],
+  ["APU", "OFF", ["apu_on", "eq", false]],
   ["AFTER TAKEOFF CHECKLIST", "COMPLETE"],
-  ["ALTIMETERS", "SET ABOVE 10,000 FT"],
-  ["LANDING LIGHTS", "RETRACT / OFF"],
+  ["ALTIMETERS", "SET ABOVE 10,000 FT", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["LANDING LIGHTS", "RETRACT / OFF", ["landing_light", "eq", false]],
   ["SEAT BELTS", "AS REQUIRED"],
 ]
 
@@ -210,6 +244,7 @@ items = [
   ["ECAM MEMO / STATUS PAGES", "REVIEW"],
   ["ECAM SYS PAGES", "REVIEW"],
   ["FLIGHT PROGRESS", "CHECK"],
+  # note: CAUTION: Load limits are +2.5 g to -1 g clean, and +2 g to 0 g with slats extended.
   ["MANOEUVRING LIMITS", "OBSERVE"],
 ]
 
@@ -229,13 +264,15 @@ items = [
   ["APPROACH BRIEFING", "PERFORM"],
   ["DESCENT", "INITIATE"],
   ["ANTI-ICE", "AS REQUIRED"],
-  ["ALTIMETERS", "SET"],
-  ["SEAT BELTS", "ON BEFORE REACHING 10,000 FT"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["SEAT BELTS", "ON BEFORE REACHING 10,000 FT", ["seatbelt_sign", "eq", true]],
   ["EXTERIOR LIGHTS", "AS REQUIRED AT OR BELOW 10,000 FT"],
   ["IGNITION", "AS REQUIRED"],
   ["APPROACH CHECKLIST", "COMPLETE"],
+  # note: No later than 3 nm before the FAF on a standard ILS approach.
   ["APPROACH", "MONITOR"],
   ["LANDING CHECKLIST", "COMPLETE"],
+  # note: CAUTION: Autoland limits are 20 kts headwind, 15 kts crosswind and 5 kts tailwind. Autoland is not approved for single-engine operations.
   ["AUTOLAND LIMITS", "CONFIRM IF APPLICABLE"],
 ]
 
@@ -246,13 +283,13 @@ phase = "after_landing"
 items = [
   ["LIGHTS", "SET"],
   ["ANTI-ICE", "OFF / AS REQUIRED"],
-  ["IGNITION", "OFF"],
-  ["APU", "START"],
-  ["GROUND SPOILERS", "RETRACTED / DISARMED"],
-  ["TRANSPONDER / TCAS", "STBY / OFF"],
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
+  ["APU", "START", ["apu_on", "eq", true]],
+  ["GROUND SPOILERS", "RETRACTED / DISARMED", ["spoilers_armed", "eq", false]],
+  ["TRANSPONDER / TCAS", "STBY / OFF", ["transponder_state", "eq", 1]],
   ["RADAR", "OFF"],
   ["PITCH TRIM", "SET 1 DEGREE NOSE UP"],
-  ["SLATS / FLAPS", "RETRACT TO 0/0"],
+  ["SLATS / FLAPS", "RETRACT TO 0/0", ["flaps_index", "eq", 0]],
   ["BRAKE TEMPERATURE", "MONITOR"],
   ["AFTER LANDING CHECKLIST", "COMPLETE"],
 ]
@@ -263,26 +300,26 @@ name = "Shutdown"
 phase = "parking"
 items = [
   ["NOSE LIGHT", "OFF APPROACHING STAND"],
-  ["PARKING BRAKE", "ON"],
-  ["APU BLEED", "ON"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["ENGINE FUEL LEVERS", "OFF"],
   ["ELAPSED TIME", "STOP"],
-  ["BEACON", "OFF BELOW 20% N2"],
+  ["BEACON", "OFF BELOW 20% N2", ["beacon_light", "eq", false]],
   ["CABIN PRESSURE", "CHECK"],
-  ["SEAT BELT SIGNS", "OFF"],
+  ["SEAT BELT SIGNS", "OFF", ["seatbelt_sign", "eq", false]],
   ["PARK BRAKE", "AS REQUIRED"],
-  ["FUEL PUMPS", "OFF"],
-  ["PROBE HEAT", "OFF"],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  ["PROBE HEAT", "OFF", ["pitot_heat", "eq", false]],
   ["IRS", "CHECK / AS REQUIRED"],
   ["BRAKE FANS", "AS REQUIRED"],
   ["PARKING CHECKLIST", "COMPLETE"],
   ["IRS", "OFF"],
-  ["CREW OXYGEN", "OFF"],
-  ["EXTERIOR LIGHTS", "ALL OFF"],
+  ["CREW OXYGEN", "OFF", ["oxygen_on", "eq", false]],
+  ["EXTERIOR LIGHTS", "ALL OFF", ["nav_light", "eq", false]],
   ["CRTS", "ALL OFF"],
-  ["APU BLEED", "OFF"],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
   ["EXTERNAL POWER", "AS REQUIRED"],
-  ["APU", "OFF"],
+  ["APU", "OFF", ["apu_on", "eq", false]],
   ["EMERGENCY EXIT LIGHTS", "DISARM"],
   ["BATTERIES", "OFF"],
   ["SECURING AIRCRAFT CHECKLIST", "COMPLETE"],

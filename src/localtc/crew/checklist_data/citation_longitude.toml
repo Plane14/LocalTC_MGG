@@ -12,23 +12,31 @@ items = [
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
   ["NOTAMS", "REVIEWED"],
   ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED"],
+  # note: CAUTION: Maximum lateral fuel imbalance for normal operations is 500 lbs. 2,000 lbs has been demonstrated for an emergency return only.
   ["FUEL PLANNING", "VERIFIED"],
+  # note: Minimum weight in RVSM airspace is 24,400 lbs.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: CAUTION: Approaches must be flown per published procedures and must appear in the navigation database. FMS visual approaches are not authorised for terrain and obstacle clearance.
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: Maximum takeoff and landing altitude 14,000 ft. Maximum tailwind 10 kts. Operations on unpaved surfaces are prohibited.
   ["AIRPORT LIMITS", "CHECKED"],
   ["PERFORMANCE AND V SPEEDS", "CALCULATED"],
+  # note: Green light for a minimum of 10 seconds.
   ["STBY PWR SWITCH", "TEST AND HOLD, THEN ON"],
   ["EMER LTS SWITCH", "ARM"],
-  ["LANDING GEAR HANDLE", "DOWN"],
-  ["BATT BUTTONS (BOTH)", "ON - CHECK VOLTS"],
+  ["LANDING GEAR HANDLE", "DOWN", ["gear_down", "eq", true]],
+  # note: CAUTION: Battery temperature must be -20 degC or greater for an APU or engine start.
+  ["BATT BUTTONS (BOTH)", "ON - CHECK VOLTS", ["battery_master", "eq", true]],
   ["EIS/CAS", "CHECK"],
+  # note: With EXT PWR AVAIL illuminated, press EXT PWR and check BATT amps at 0 or charging. Alternatively start the APU and disconnect external power.
   ["EXTERNAL POWER SOURCE", "AS DESIRED"],
   ["EXTERIOR AND INTERIOR LIGHTS", "ON / CHECK / OFF, OR AS REQUIRED"],
   ["COCKPIT INSPECTION", "COMPLETE"],
-  ["APU KNOB", "ON / START IF NOT ALREADY RUNNING"],
+  ["APU KNOB", "ON / START IF NOT ALREADY RUNNING", ["apu_on", "eq", true]],
   ["EXTERNAL POWER", "DISCONNECTED IF USED"],
   ["ENGINE DRY MOTOR", "CONSIDER"],
   ["ATIS / CLEARANCE", "AS REQUIRED"],
+  # note: Stabiliser trim is set from the CG versus STAB TRIM chart in the guide.
   ["TRIMS", "CHECK / SET FOR TAKEOFF"],
   ["WEIGHT AND FUEL (MFD GTC PERF)", "COMPLETED"],
   ["TAKEOFF DATA (MFD GTC PERF)", "COMPLETED"],
@@ -41,9 +49,9 @@ items = [
   ["WEIGHT, FUEL AND PERFORMANCE", "CHECK"],
   ["STANDBY POWER SWITCH", "ON"],
   ["EMERGENCY LIGHTS SWITCH", "ARM"],
-  ["BATTERY BUTTONS", "ON"],
+  ["BATTERY BUTTONS", "ON", ["battery_master", "eq", true]],
   ["APU KNOB", "START AS REQUIRED"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
 ]
 
 [[list]]
@@ -60,8 +68,11 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["THROTTLES", "IDLE"],
+  # note: CAUTION: The throttles sit at IDLE for the start, not at cutoff. The ENGINE RUN/STOP button controls fuel.
+  ["THROTTLES", "IDLE", ["throttle_pct", "max", 10]],
+  # note: The guide does not mandate a side. Either engine may be started first.
   ["ENGINE RUN/STOP BUTTON (EITHER ENGINE)", "RUN"],
+  # note: CAUTION: Maximum ground start tailwind component is 16 knots.
   ["START PRESSURE", "VERIFY 32 PSI MINIMUM"],
   ["ENGINE STARTER BUTTON", "PUSH"],
   ["ENGINE INSTRUMENTS", "MONITOR"],
@@ -75,9 +86,10 @@ name = "After start"
 phase = "after_start"
 items = [
   ["FLIGHT CONTROLS", "FREE AND CORRECT / CHECK"],
-  ["SPEEDBRAKES", "CHECK / RETRACTED"],
+  ["SPEEDBRAKES", "CHECK / RETRACTED", ["speedbrake_pct", "max", 5]],
   ["FLAPS", "SET FOR TAKEOFF"],
   ["ATTITUDE, HEADING AND AIR DATA DISPLAYS", "ALIGNED / NO FLAGS"],
+  # note: Within 75 feet of field elevation and within 50 feet of each other.
   ["ALTIMETERS", "CONFIRM AND COMPARE"],
   ["ENGINE ICE PROTECTION BUTTONS", "AS REQUIRED"],
 ]
@@ -91,6 +103,7 @@ items = [
   ["EMER/PARK BRAKE HANDLE", "STOWED"],
   ["BRAKES", "CHECK"],
   ["NOSEWHEEL STEERING", "CHECK"],
+  # note: Deploy to reverse idle and verify green T/R DEPLOY indications, then stow and verify the indications clear.
   ["THRUST REVERSERS", "CHECK, THEN STOWED"],
 ]
 
@@ -100,15 +113,19 @@ name = "Before takeoff"
 phase = "line_up"
 items = [
   ["FLAPS", "SET FOR TAKEOFF"],
-  ["SPEEDBRAKES", "RETRACTED"],
+  ["SPEEDBRAKES", "RETRACTED", ["speedbrake_pct", "max", 5]],
   ["TRIMS", "SET FOR TAKEOFF"],
+  # note: CAUTION: Takeoff is prohibited with ice contamination on the wing leading edge, winglets, stabilisers, control surfaces and hinge gaps, engine inlets, pylons, windshield or probes. Cockpit fuel temperature is not a substitute for a visual ice inspection.
   ["ICE PROTECTION SYSTEMS", "CHECK, AS REQUIRED"],
   ["V SPEEDS", "DISPLAYED"],
   ["SPD KNOB", "FMS"],
+  # note: If a rolling takeoff is planned, add 500 feet to the computed takeoff distance.
   ["CREW BRIEFING", "COMPLETE"],
   ["RADAR", "AS REQUIRED"],
-  ["PITOT/STATIC BUTTON", "ON 15 SECONDS THEN NORM"],
+  # note: In icing conditions, within one minute before takeoff.
+  ["PITOT/STATIC BUTTON", "ON 15 SECONDS THEN NORM", ["pitot_heat", "eq", true]],
   ["FLIGHT CONTROLS", "FREE (AFTER TAKEOFF CLEARANCE)"],
+  # note: CAUTION: Changes to engine anti-ice, wing anti-ice and the FLOW bleed mode are prohibited during takeoff until 400 ft AGL. Takeoff with BLEED ISOLATE in XFLOW is prohibited.
   ["ICE PROTECTION BUTTONS", "AS REQUIRED"],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["EIS/CAS", "CHECK"],
@@ -126,14 +143,16 @@ items = [
   ["ROLLING TAKEOFF ALTERNATIVE", "BRAKES RELEASE, THEN TO WITHIN 500 FT"],
   ["ELEVATOR CONTROL", "ROTATE AT VR - 10 DEGREES INITIAL PITCH"],
   ["AUTOPILOT", "NOT BELOW 400 FT AGL"],
-  ["LANDING GEAR", "UP AT POSITIVE RATE OF CLIMB"],
+  # note: CAUTION: Maximum landing gear extension speed is 230 KIAS.
+  ["LANDING GEAR", "UP AT POSITIVE RATE OF CLIMB", ["gear_down", "eq", false]],
   ["FLAPS", "UP AT OR ABOVE V2 + 20 KNOTS"],
   ["THROTTLES", "CLB"],
   ["ICE PROTECTION BUTTONS", "AS REQUIRED"],
   ["PRESSURIZATION", "CHECK"],
-  ["ALTIMETERS", "SET AT TRANSITION ALTITUDE"],
+  ["ALTIMETERS", "SET AT TRANSITION ALTITUDE", ["kohlsman_hpa", "near", 1013.25, 1.0]],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
-  ["APU KNOB", "OFF PRIOR TO CLIMB ABOVE FL350"],
+  # note: APU maximum operating altitude is FL350.
+  ["APU KNOB", "OFF PRIOR TO CLIMB ABOVE FL350", ["apu_on", "eq", false]],
 ]
 
 [[list]]
@@ -142,11 +161,14 @@ name = "Cruise"
 phase = "cruise"
 items = [
   ["THROTTLES", "CRU OR AS DESIRED"],
+  # note: CAUTION: Mmo above 29,375 ft is M 0.84. Vmo from 8,000 to 29,375 ft is 325 KIAS, reducing linearly from 305 KIAS at 8,000 ft to 290 KIAS at sea level.
   ["AIRSPEED", "WITHIN VMO / MMO"],
   ["PRESS SOURCE AND ENG BLEED BUTTONS", "NORM ABOVE FL410"],
   ["ECS", "NORM ABOVE FL410"],
   ["AUTOPILOT (RVSM AIRSPACE)", "AS REQUIRED"],
+  # note: Within 200 feet, at intervals of one hour or less. Minimum RVSM airspeed is 190 KIAS.
   ["ALTIMETERS (RVSM AIRSPACE)", "CROSSCHECK"],
+  # note: Maximum flap or gear extension altitude is FL180.
   ["MAXIMUM OPERATING ALTITUDE", "FL450"],
 ]
 
@@ -157,7 +179,7 @@ phase = "descent"
 items = [
   ["PRESSURIZATION LDG ELEV", "VERIFY LANDING ELEVATION"],
   ["APU KNOB", "ON / START AT OR BELOW FL310, AS DESIRED"],
-  ["ALTIMETERS", "SET AT TRANSITION LEVEL"],
+  ["ALTIMETERS", "SET AT TRANSITION LEVEL", ["kohlsman_hpa", "near", 1013.25, 1.0]],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
 ]
 
@@ -172,9 +194,11 @@ items = [
   ["ICE PROTECTION BUTTONS", "AS REQUIRED"],
   ["FMS / NAVIGATION AIDS", "SET, AS REQUIRED"],
   ["MINIMUMS", "SET"],
-  ["ALTIMETERS", "VERIFY SETTING"],
+  ["ALTIMETERS", "VERIFY SETTING", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["CREW BRIEFING", "COMPLETE"],
+  # note: CAUTION: Vfe is 250 KIAS at Flaps 1, 230 KIAS at Flaps 2 and 180 KIAS at Flaps Full.
   ["FLAPS", "1 OR 2, WHEN DESIRED"],
+  # note: Approach speeds can be referenced by targeting an angle of attack value of 0.66 in the absence of other performance data.
   ["APPROACH SPEED REFERENCE", "AOA 0.66 IF NO V SPEEDS"],
 ]
 
@@ -183,12 +207,13 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["LANDING GEAR", "DOWN - 3 GREEN"],
+  ["LANDING GEAR", "DOWN - 3 GREEN", ["gear_down", "eq", true]],
   ["FLAPS", "FULL"],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
-  ["SPEEDBRAKES", "RETRACTED"],
+  # note: CAUTION: Except where an AFM procedure indicates otherwise, speedbrake operation below 500 ft AGL during landing is prohibited.
+  ["SPEEDBRAKES", "RETRACTED", ["speedbrake_pct", "max", 5]],
   ["EIS/CAS", "CHECK"],
-  ["AUTOPILOT", "DISENGAGE PRIOR TO MINIMUM USE HEIGHT"],
+  ["AUTOPILOT", "DISENGAGE PRIOR TO MINIMUM USE HEIGHT", ["autopilot", "eq", false]],
   ["AIRSPEED (MINIMUM)", "VREF"],
 ]
 
@@ -198,9 +223,11 @@ name = "Landing"
 phase = "landing"
 items = [
   ["AUTOTHROTTLE (IF USED)", "CHECK GREEN RETARD AT 50 FT AGL"],
-  ["THROTTLES", "IDLE"],
+  ["THROTTLES", "IDLE", ["throttle_pct", "max", 10]],
+  # note: CAUTION: Maximum landing sink rate is 600 feet per minute.
   ["SINK RATE", "600 FPM MAXIMUM"],
   ["BRAKES", "APPLY AFTER NOSEWHEEL TOUCHDOWN"],
+  # note: Maximum tire groundspeed is 195 knots.
   ["THRUST REVERSERS", "DEPLOY - REVERSE IDLE BY 45 KIAS"],
 ]
 
@@ -212,7 +239,7 @@ items = [
   ["THRUST REVERSERS", "STOW"],
   ["FLAPS", "AS DESIRED"],
   ["ENGINE ICE PROTECTION BUTTONS (BOTH)", "AS REQUIRED"],
-  ["WING ANTI-ICE BUTTON", "OFF"],
+  ["WING ANTI-ICE BUTTON", "OFF", ["wing_deice_on", "eq", false]],
   ["STAB ANTI-ICE BUTTON", "OFF"],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
 ]
@@ -222,17 +249,17 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["THROTTLES", "IDLE"],
+  ["THROTTLES", "IDLE", ["throttle_pct", "max", 10]],
   ["EMER/PARK BRAKE HANDLE", "SET"],
   ["ENGINE ICE PROTECTION BUTTONS (BOTH)", "OFF"],
-  ["ENGINE RUN/STOP BUTTONS (BOTH)", "OFF"],
+  ["ENGINE RUN/STOP BUTTONS (BOTH)", "OFF", ["engines_running", "eq", false]],
   ["EMER LTS SWITCH", "OFF"],
   ["STBY PWR SWITCH", "OFF"],
-  ["APU KNOB", "OFF"],
-  ["EXTERIOR LIGHTS", "OFF"],
-  ["BATT BUTTONS (BOTH)", "OFF"],
+  ["APU KNOB", "OFF", ["apu_on", "eq", false]],
+  ["EXTERIOR LIGHTS", "OFF", ["nav_light", "eq", false]],
+  ["BATT BUTTONS (BOTH)", "OFF", ["battery_master", "eq", false]],
   ["ENGINE ICE PROTECTION", "OFF"],
-  ["ENGINE RUN / STOP BUTTONS", "OFF"],
+  ["ENGINE RUN / STOP BUTTONS", "OFF", ["engines_running", "eq", false]],
   ["EMERGENCY LIGHTS AND STANDBY POWER", "OFF"],
-  ["BATTERY BUTTONS", "OFF"],
+  ["BATTERY BUTTONS", "OFF", ["battery_master", "eq", false]],
 ]

@@ -9,20 +9,26 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Maximum operating altitude is 51,000 ft, above most weather. Check the tropopause, jet stream and destination alternates.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
   ["NOTAMS", "REVIEWED"],
   ["FLIGHT PLAN / OFP", "LOADED"],
   ["FUEL PLANNING", "BLOCK FUEL CALCULATED"],
+  # note: MTOW 36,100 lbs (16,374 kg). MRW 36,400 lbs, MLW 31,800 lbs, MZFW 24,400 lbs. Typical empty weight around 21,000 lbs.
   ["WEIGHT AND BALANCE", "ZFW, TOW AND CG SET"],
+  # note: Typical Vr range is 116 to 134 KIAS at maximum takeoff weight.
   ["TAKEOFF PERFORMANCE", "V1, VR, V2 CALCULATED"],
+  # note: The manual publishes the full performance tables online rather than in the PDF.
   ["PERFORMANCE TABLES", "REVIEWED"],
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: Minimum flight crew is 2 (pilot and co-pilot). Divide the flows before you start.
   ["CREW BRIEF", "COMPLETE"],
   ["AIRCRAFT DOCUMENTS", "ON BOARD"],
   ["CHOCKS AND GROUND LOCKS", "CHECK - REMOVE BEFORE TAXI"],
   ["FUSELAGE AND WINDOWS", "CHECK CONDITION"],
   ["NOSE GEAR AND TYRES", "CHECK STRUT, TYRE, DOORS"],
   ["MAIN GEAR, TYRES AND BRAKES", "CHECK WEAR AND CONDITION"],
+  # note: Rolls-Royce AE 3007C1, 6,764 lbf each (EASA TCDS), 44 inch fan.
   ["ENGINE INLETS AND FAN BLADES", "CLEAR AND UNDAMAGED"],
   ["THRUST REVERSERS", "CHECK STOWED AND UNDAMAGED"],
   ["WINGS AND CONTROL SURFACES", "CHECK - NO ICE OR CONTAMINATION"],
@@ -31,28 +37,35 @@ items = [
   ["STATIC PORTS AND PROBES", "CLEAR - COVERS REMOVED"],
   ["T-TAIL AND HORIZONTAL STABILISER", "CHECK CONDITION"],
   ["CABIN DOOR AND SEALS", "CHECK CONDITION"],
+  # note: Chocks are removed from the Settings page in the aircraft tablet.
   ["WHEEL CHOCKS", "REMOVED"],
-  ["BATT 1 AND BATT 2 SWITCHES", "ON"],
+  ["BATT 1 AND BATT 2 SWITCHES", "ON", ["battery_master", "eq", true]],
   ["LH FUEL BOOST SWITCH", "NORM"],
   ["APU STARTER DISENGAGE SWITCH", "NORMAL"],
-  ["APU MASTER SWITCH", "ON"],
+  ["APU MASTER SWITCH", "ON", ["battery_master", "eq", true]],
   ["APU TEST", "PUSH"],
-  ["APU GENERATOR SWITCH", "ON"],
+  ["APU GENERATOR SWITCH", "ON", ["apu_gen_on", "eq", true]],
+  # note: 22 volts minimum.
   ["APU DC VOLTS", "CHECK"],
-  ["APU", "START"],
+  # note: Hold the APU START switch up until the APU RELAY ENGAGED light illuminates.
+  ["APU", "START", ["apu_on", "eq", true]],
+  # note: It must go out before the READY TO LOAD light comes on.
   ["APU RELAY ENGAGED LIGHT", "ON, THEN OFF"],
   ["LOAD SHED SWITCH", "NORM"],
+  # note: If used.
   ["GPU", "DISCONNECT / CLEAR"],
+  # note: 400 A max on the ground, 200 A max in flight.
   ["APU AMMETER", "CHECK"],
-  ["APU BLEED AIR SWITCH", "ON"],
+  # note: ON for engine start, AS REQUIRED for PAC bleed.
+  ["APU BLEED AIR SWITCH", "ON", ["apu_bleed_on", "eq", true]],
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
   ["NOTAMS", "CHECK"],
   ["WEIGHT, FUEL AND PERFORMANCE", "CHECK"],
-  ["BATTERY 1 AND 2 SWITCHES", "ON"],
+  ["BATTERY 1 AND 2 SWITCHES", "ON", ["battery_master", "eq", true]],
   ["STANDBY POWER", "ON"],
-  ["AVIONICS POWER / EICAS", "ON"],
+  ["AVIONICS POWER / EICAS", "ON", ["avionics_master", "eq", true]],
   ["APU MASTER", "START AS REQUIRED"],
-  ["THROTTLES", "CUT-OFF"],
+  ["THROTTLES", "CUT-OFF", ["throttle_pct", "max", 10]],
 ]
 
 [[list]]
@@ -62,23 +75,28 @@ phase = "before_start"
 items = [
   ["STBY PWR SWITCH", "ON"],
   ["EMERG LT SWITCH", "ARM"],
-  ["BATT 1 AND BATT 2 SWITCHES", "ON"],
+  ["BATT 1 AND BATT 2 SWITCHES", "ON", ["battery_master", "eq", true]],
   ["EICAS POWER SWITCH", "ON"],
   ["APU START", "REFER TO THE APU START CHECKLIST"],
-  ["AVIONICS POWER SWITCH", "ON"],
+  ["AVIONICS POWER SWITCH", "ON", ["avionics_master", "eq", true]],
   ["IRS", "ALIGN / NAV"],
   ["FMS", "INSERT PRESENT POSITION"],
-  ["PARKING BRAKE", "VERIFY SET"],
+  ["PARKING BRAKE", "VERIFY SET", ["parking_brake", "eq", true]],
+  # note: Use the Settings page in the tablet.
   ["WHEEL CHOCKS", "REMOVED"],
   ["CABIN DOOR", "CLOSE / LOCK"],
   ["PASSENGER BRIEFING", "COMPLETED"],
   ["SEATS / BELTS / HARNESSES / PEDALS", "ADJUST / SECURE"],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["EICAS", "CHECK FOR WARNINGS"],
+  # note: Program the FMS.
   ["ATIS / CLEARANCE / FMS", "AS REQUIRED"],
-  ["INSTRUMENTS / AVIONICS / FLIGHT PLAN", "SET"],
+  # note: Set course bugs and pointers as required for departure. COMM/NAV/ADF radios tuned and verified. Transponder set to STBY.
+  ["INSTRUMENTS / AVIONICS / FLIGHT PLAN", "SET", ["avionics_master", "eq", true]],
+  # note: CAUTION: Maximum intentional fuel imbalance is 400 lbs.
   ["FUEL QUANTITY / BALANCE", "CHECK"],
   ["CTR WING XFER SWITCHES", "NORM / AS REQUIRED"],
+  # note: TAKEOFF DATA page on the FMS. V-speeds are sent to the PFD when the flaps are set to 5 or more (manual p.117). The manual contradicts itself: its Useful Information page (p.139) says they appear only at the T/O position (15).
   ["V-SPEEDS", "SET"],
 ]
 
@@ -90,22 +108,35 @@ items = [
   ["APU START", "COMPLETE"],
   ["PAC ISOL VALVE KNOB", "CLOSED"],
   ["START DUCT PRESSURE", "AT LEAST 30 PSI"],
+  # note: Confirm the START button and the DISENGAGE button illuminate.
   ["RIGHT ENGINE START", "PRESS"],
-  ["THROTTLE", "IDLE"],
+  # note: CAUTION: Introduce fuel by 10 percent N2 RPM.
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
   ["N1 ROTATION", "CONFIRM"],
   ["OIL PRESSURE", "CHECK"],
   ["ITT", "MONITOR"],
   ["HYDRAULIC PRESSURE", "VERIFY"],
+  # note: Same sequence as the right engine.
   ["LEFT ENGINE", "START"],
-  ["GENERATORS", "ON"],
+  # note: Generator load limit is 400 amps per generator.
+  ["GENERATORS", "ON", ["generator_on", "eq", true]],
+  # note: If used.
   ["GROUND AIR SERVICE / GPU", "DISCONNECT"],
-  ["APU BLEED AIR SWITCH", "OFF"],
+  # note: Check bleed sources.
+  ["APU BLEED AIR SWITCH", "OFF", ["apu_bleed_on", "eq", false]],
+  # note: Duct pressure is from the right engine.
   ["EICAS SYS, ENG PAGE ON THE MFD", "SELECT"],
+  # note: Pressure should be zero.
   ["R ENG BLD AIR KNOB", "OFF"],
+  # note: Pressure is from the left engine.
   ["PAC ISOL VALVE KNOB", "OPEN"],
+  # note: Pressure should be zero.
   ["L ENG BLD AIR KNOB", "OFF"],
+  # note: Check pressure. Pressure should be zero.
   ["L ENG BLD AIR KNOB", "HP / LP"],
+  # note: Check pressure. Pressure should be zero.
   ["R ENG BLD AIR KNOB", "HP / LP"],
+  # note: Check bleed sources.
   ["APU BLEED AIR SWITCH", "AS DESIRED"],
 ]
 
@@ -114,18 +145,21 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: Check the EICAS indications.
   ["FLIGHT CONTROLS", "FREE / CORRECT"],
-  ["FLAPS / SLATS LEVER", "UP"],
+  ["FLAPS / SLATS LEVER", "UP", ["flaps_index", "eq", 0]],
   ["RUDDER CONTROL / EICAS", "VERIFY UPPER RUDDER REMAINS CENTERED WITH FLAPS UP"],
+  # note: Check the EICAS indications.
   ["FLAPS / SLATS", "SET FOR TAKEOFF"],
-  ["SPEED BRAKES", "CHECK / STOWED"],
+  ["SPEED BRAKES", "CHECK / STOWED", ["speedbrake_pct", "max", 5]],
   ["AHRS OR IRS", "ALIGNED / NO FLAGS"],
+  # note: All messages either normal or resolved.
   ["EICAS", "CHECK"],
   ["STANDBY GYRO", "UNCAGED"],
   ["ANTI-ICE SYSTEMS", "AS REQUIRED"],
   ["PRESSURIZATION ALT SEL", "NORM"],
   ["PASSENGER ADVISORY LIGHTS", "PASS SAFETY"],
-  ["SEATS / BELTS / HARNESSES / AFT DIVIDER DOORS", "CHECK / SECURE / LATCHED OPEN"],
+  ["SEATS / BELTS / HARNESSES / AFT DIVIDER DOORS", "CHECK / SECURE / LATCHED OPEN", ["exits_open_pct", "max", 5]],
 ]
 
 [[list]]
@@ -135,7 +169,7 @@ phase = "taxi"
 items = [
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["BRAKES", "APPLY AND HOLD"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
   ["BRAKES", "CHECK"],
   ["NOSE WHEEL STEERING", "CHECK"],
   ["THRUST REVERSERS", "CHECK / STOWED"],
@@ -147,21 +181,25 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: If required.
   ["ANTI-ICE SYSTEMS", "CHECK"],
+  # note: Allow 2 to 3 minutes.
   ["LH AND RH ENGINE, STABILIZER AND SLAT ANTI-ICE", "ON / CHECK COLD MESSAGES"],
   ["THROTTLES", "APPROXIMATELY 40 PERCENT N1"],
+  # note: Messages go out. No HOT or LEAK messages.
   ["CAS", "CHECK COLD"],
+  # note: The manual suggests pitot/static anti-ice be employed for all flights.
   ["ANTI-ICE SWITCHES", "AS REQUIRED"],
-  ["THROTTLES", "IDLE"],
-  ["SEATS / BELTS / HARNESSES / AFT DIVIDER DOORS", "CHECK / SECURE / LATCHED OPEN"],
+  ["THROTTLES", "IDLE", ["throttle_pct", "max", 10]],
+  ["SEATS / BELTS / HARNESSES / AFT DIVIDER DOORS", "CHECK / SECURE / LATCHED OPEN", ["exits_open_pct", "max", 5]],
   ["FLAPS / SLATS", "SET FOR TAKEOFF"],
-  ["SPEED BRAKES", "RETRACTED (0 PERCENT)"],
+  ["SPEED BRAKES", "RETRACTED (0 PERCENT)", ["speedbrake_pct", "max", 5]],
   ["TRIMS", "SET FOR TAKEOFF"],
-  ["YAW DAMPER AND MACH TRIM", "CHECK ON"],
+  ["YAW DAMPER AND MACH TRIM", "CHECK ON", ["yaw_damper_on", "eq", true]],
   ["CREW BRIEFING", "COMPLETE"],
   ["RADAR", "AS REQUIRED"],
-  ["TRANSPONDER", "TA / RA"],
-  ["LH AND RH PITOT STATIC ANTI-ICE SWITCHES", "BOTH ON"],
+  ["TRANSPONDER", "TA / RA", ["transponder_state", "eq", 4]],
+  ["LH AND RH PITOT STATIC ANTI-ICE SWITCHES", "BOTH ON", ["pitot_heat", "eq", true]],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["EICAS", "CHECK"],
@@ -174,19 +212,27 @@ phase = "line_up"
 items = [
   ["THROTTLES", "TO / MC DETENT"],
   ["BRAKES", "RELEASE"],
+  # note: N1 matches command.
   ["EICAS", "CHECK NORMAL INDICATIONS"],
+  # note: Rotate to achieve 13 degrees initial pitch. Typical Vr range is 116 to 134 KIAS.
   ["ELEVATOR CONTROL", "ROTATE AT VR"],
-  ["LANDING GEAR", "UP"],
-  ["FLAPS / SLATS", "UP"],
+  # note: CAUTION: Maximum gear operating and extension speed is 210 KIAS.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  # note: Airspeed above 170 KIAS.
+  ["FLAPS / SLATS", "UP", ["flaps_index", "eq", 0]],
   ["THROTTLES", "CLB DETENT"],
   ["ANTI-ICE SYSTEMS", "AS REQUIRED"],
   ["ENG SYNC KNOB", "AS DESIRED"],
   ["PRESSURIZATION", "CHECK"],
   ["PASSENGER ADVISORY LIGHTS", "AS REQUIRED"],
-  ["ALTIMETERS", "SET"],
+  # note: At the transition altitude.
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: CAUTION: VMO is 270 KIAS below 8,000 ft and 350 KIAS above 8,000 ft.
   ["CLIMB SPEED", "300 KIAS BELOW FL300 / M0.80 ABOVE FL300"],
+  # note: At FL180.
   ["EXTERIOR LIGHTS", "AS DESIRED"],
-  ["APU", "OFF"],
+  # note: Prior to climbing above FL310.
+  ["APU", "OFF", ["apu_on", "eq", false]],
 ]
 
 [[list]]
@@ -197,8 +243,10 @@ items = [
   ["THROTTLES", "CRU DETENT OR AS REQUIRED"],
   ["PRESSURIZATION", "CHECK"],
   ["FUEL TRANSFER", "VERIFY"],
+  # note: CAUTION: MMO is M0.92. VMO is 350 KIAS above 8,000 ft. Rough air penetration is 300 KIAS below FL300 and M0.9 above.
   ["CRUISE MACH", "TYPICALLY M0.88"],
   ["CRUISE ALTITUDE", "UP TO 51,000 FT"],
+  # note: CAUTION: Maximum intentional fuel imbalance is 400 lbs.
   ["FUEL BALANCE", "MONITOR"],
 ]
 
@@ -208,12 +256,14 @@ name = "Descent"
 phase = "descent"
 items = [
   ["LH AND RH WINDSHIELD ANTI-ICE SWITCHES", "BOTH ON"],
-  ["SIDE WINDOW VENT KNOBS", "CLOSED"],
+  ["SIDE WINDOW VENT KNOBS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["PRESSURIZATION", "CHECK / SET LANDING ELEVATION"],
   ["ANTI-ICE SWITCHES", "AS REQUIRED"],
   ["APU", "AS DESIRED"],
+  # note: At FL180.
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
-  ["ALTIMETER", "SET"],
+  # note: At the transition level.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
 ]
 
 [[list]]
@@ -223,13 +273,14 @@ phase = "approach"
 items = [
   ["LANDING DATA", "CONFIRM"],
   ["CREW BRIEFING", "COMPLETE"],
-  ["AVIONICS / FLIGHT INSTRUMENTS", "CHECK / SET"],
+  ["AVIONICS / FLIGHT INSTRUMENTS", "CHECK / SET", ["avionics_master", "eq", true]],
   ["MINIMUMS", "SET (RA / BARO)"],
   ["FUEL CROSSFEED SWITCH", "OFF"],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  # note: Approach speed at maximum landing weight is 147 KIAS with flaps MID and 136 KIAS with flaps DN. CAUTION: Max flap extension speed is 250 KIAS for slats / flaps 5 degrees and 180 KIAS for flaps FULL.
   ["FLAPS / SLATS", "AS REQUIRED"],
   ["PASSENGERS", "BRIEF"],
-  ["SEATS / BELTS / HARNESSES / AFT DIVIDER DOORS", "CHECK / SECURE / LATCHED OPEN"],
+  ["SEATS / BELTS / HARNESSES / AFT DIVIDER DOORS", "CHECK / SECURE / LATCHED OPEN", ["exits_open_pct", "max", 5]],
   ["PASSENGER ADVISORY LIGHTS", "PASS SAFETY"],
   ["LH AND RH IGNITION SWITCHES", "NORM"],
   ["PRESSURIZATION", "ZERO DIFFERENTIAL AT TOUCHDOWN"],
@@ -241,12 +292,14 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["LANDING GEAR", "DOWN AND LOCKED"],
+  # note: Three green lights. CAUTION: Maximum gear extension speed is 210 KIAS.
+  ["LANDING GEAR", "DOWN AND LOCKED", ["gear_down", "eq", true]],
   ["FLAPS", "AS REQUIRED"],
-  ["SPEED BRAKES", "RETRACTED (0 PERCENT)"],
+  ["SPEED BRAKES", "RETRACTED (0 PERCENT)", ["speedbrake_pct", "max", 5]],
   ["EICAS", "CHECK"],
   ["AIRSPEED", "VREF"],
-  ["AUTOPILOT", "OFF"],
+  # note: Above the minimum use height.
+  ["AUTOPILOT", "OFF", ["autopilot", "eq", false]],
 ]
 
 [[list]]
@@ -254,8 +307,8 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["THROTTLES", "IDLE"],
-  ["SPEED BRAKES", "EXTEND AT TOUCHDOWN (100 PERCENT)"],
+  ["THROTTLES", "IDLE", ["throttle_pct", "max", 10]],
+  ["SPEED BRAKES", "EXTEND AT TOUCHDOWN (100 PERCENT)", ["speedbrake_pct", "min", 90]],
   ["ELEVATOR CONTROL", "FORWARD PRESSURE AT TOUCHDOWN"],
   ["BRAKES", "APPLY AFTER NOSE WHEEL GROUND CONTACT"],
   ["THRUST REVERSERS", "DEPLOY AFTER NOSE WHEEL GROUND CONTACT"],
@@ -267,20 +320,20 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["ANTI-ICE SYSTEMS", "ALL OFF"],
   ["THRUST REVERSERS", "CUTOFF"],
   ["IRS MODE CONTROL KNOBS", "OFF"],
   ["PASSENGER ADVISORY LIGHTS", "OFF"],
   ["STANDBY GYRO", "CAGED"],
   ["STBY PWR", "OFF"],
-  ["AVIONICS POWER / EICAS SWITCHES", "OFF"],
+  ["AVIONICS POWER / EICAS SWITCHES", "OFF", ["avionics_master", "eq", false]],
   ["EMERG LT SWITCH", "ARM"],
   ["GRVTY XFLOW SWITCH", "OFF"],
-  ["APU MASTER SWITCH", "OFF"],
-  ["EXTERIOR LIGHTS", "OFF"],
-  ["BATT 1 AND BATT 2 SWITCHES", "OFF"],
-  ["ENGINES / THRUST LEVERS", "CUT-OFF"],
+  ["APU MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["EXTERIOR LIGHTS", "OFF", ["nav_light", "eq", false]],
+  ["BATT 1 AND BATT 2 SWITCHES", "OFF", ["battery_master", "eq", false]],
+  ["ENGINES / THRUST LEVERS", "CUT-OFF", ["engines_running", "eq", false]],
   ["STANDBY POWER", "OFF"],
-  ["BATTERY 1 AND 2 SWITCHES", "OFF"],
+  ["BATTERY 1 AND 2 SWITCHES", "OFF", ["battery_master", "eq", false]],
 ]

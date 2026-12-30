@@ -6,30 +6,30 @@ match = ["r66", "robinson r66", "robinson-r66", "r66 beta", "r66-beta"]
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+name = "Before start"
 phase = "before_start"
 items = [
-  ["BATTERY AND ANTI-COLLISION", "ON"],
+  ["BATTERY AND ANTI-COLLISION", "ON", [["battery_master", "eq", true], ["beacon_light", "eq", true]]],
   ["FUEL CUTOFF VALVE", "ON"],
-  ["ROTOR BRAKE", "OFF"],
+  ["ROTOR BRAKE", "OFF", ["rotor_brake_active", "eq", false]],
 ]
 
 [[list]]
 id = "after_start"
-name = "{'en': 'after start', 'fr': 'après démarrage'}"
+name = "After start"
 phase = "after_start"
 items = [
-  ["GENERATOR AND AVIONICS", "ON"],
-  ["THROTTLE TO 100 PERCENT NR", "SET, GOVERNOR ACTIVE"],
+  ["GENERATOR AND AVIONICS", "ON", [["generator_on", "eq", true], ["avionics_master", "eq", true]]],
+  ["THROTTLE TO 100 PERCENT NR", "SET, GOVERNOR ACTIVE", [["engines_running", "eq", true], ["rotor_governor_on", "eq", true]]],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["IDLE COOL-DOWN", "IDLE 2 MINUTES, THEN FUEL CUTOFF"],
-  ["ROTOR BRAKE", "APPLY AFTER ONE MINUTE"],
-  ["AVIONICS", "OFF"],
-  ["BATTERY", "OFF"],
+  ["IDLE COOL-DOWN", "IDLE 2 MINUTES, THEN FUEL CUTOFF", ["engines_running", "eq", false]],
+  ["ROTOR BRAKE", "APPLY AFTER ONE MINUTE", ["rotor_brake_active", "eq", true]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]

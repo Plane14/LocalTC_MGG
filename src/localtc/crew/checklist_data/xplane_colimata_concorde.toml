@@ -6,34 +6,34 @@ match = ["concorde_fxp", "concorde fxp", "concorde-fxp", "colimata concorde", "c
 
 [[list]]
 id = "preflight"
-name = "{'en': 'preflight'}"
+name = "Preflight"
 phase = "cockpit_prep"
 items = [
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
   ["GROUND POWER AND PNEUMATIC SUPPLY", "CONNECTED"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["NOSE AND VISOR", "VISOR DOWN, NOSE FIVE"],
   ["FUEL TRIM", "GROUND"],
 ]
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before engine start'}"
+name = "Before engine start"
 phase = "before_start"
 items = [
-  ["BEACON", "ON"],
-  ["SEAT BELTS AND NO SMOKING", "ON"],
-  ["FUEL PUMPS AND CROSSFEEDS", "SET FOR START"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["SEAT BELTS AND NO SMOKING", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS AND CROSSFEEDS", "SET FOR START", ["fuel_pump_on", "eq", true]],
   ["BLEED AIR", "SET FOR PNEUMATIC START"],
   ["VIRTUAL FLIGHT ENGINEER", "AUTOMATIC START SELECTED"],
 ]
 
 [[list]]
 id = "after_start"
-name = "{'en': 'after start'}"
+name = "After start"
 phase = "after_start"
 items = [
-  ["FOUR ENGINES", "RUNNING AND STABILISED"],
+  ["FOUR ENGINES", "RUNNING AND STABILISED", ["engines_running", "eq", true]],
   ["GROUND POWER AND AIR", "DISCONNECTED"],
   ["FUEL TRIM", "TAKEOFF"],
   ["FLIGHT CONTROLS", "FULL AND FREE"],
@@ -41,22 +41,22 @@ items = [
 
 [[list]]
 id = "before_takeoff"
-name = "{'en': 'before takeoff'}"
+name = "Before takeoff"
 phase = "line_up"
 items = [
   ["NOSE AND VISOR", "VISOR DOWN, NOSE FIVE"],
   ["CTY REHEAT SWITCHES", "ON"],
   ["AUTOTHROTTLE", "ARMED"],
   ["FLIGHT DIRECTOR AND AUTOPILOT", "SET"],
-  ["PARKING BRAKE", "RELEASED"],
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
 id = "after_takeoff"
-name = "{'en': 'after takeoff'}"
+name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
   ["REHEAT", "OFF AT A SAFE HEIGHT"],
   ["NOSE AND VISOR", "UP ABOVE TWO HUNDRED FIFTY KNOTS"],
   ["FUEL TRIM", "FLIGHT"],
@@ -64,7 +64,7 @@ items = [
 
 [[list]]
 id = "descent"
-name = "{'en': 'descent'}"
+name = "Descent"
 phase = "descent"
 items = [
   ["FUEL TRIM", "DESCENT"],
@@ -74,21 +74,21 @@ items = [
 
 [[list]]
 id = "before_landing"
-name = "{'en': 'before landing'}"
+name = "Before landing"
 phase = "approach"
 items = [
   ["FUEL TRIM", "LANDING"],
   ["NOSE AND VISOR", "FULLY DOWN"],
-  ["LANDING GEAR", "DOWN, FOUR GREEN"],
+  ["LANDING GEAR", "DOWN, FOUR GREEN", ["gear_down", "eq", true]],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["FUEL TRIM", "GROUND"],
   ["VIRTUAL FLIGHT ENGINEER", "AUTOMATIC SHUTDOWN"],
-  ["SEAT BELTS", "OFF"],
+  ["SEAT BELTS", "OFF", ["seatbelt_sign", "eq", false]],
 ]

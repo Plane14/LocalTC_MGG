@@ -9,32 +9,52 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: The aircraft is approved for day and night VFR and IFR, non-icing only. The carburetted O-540 can pick up carburettor ice with outside air temperature between 20 degF (-5 degC) and 70 degF (21 degC). The aircraft is approved for day and night VFR and IFR, non-icing only. The carburetted O-540 can pick up carburettor ice with outside air temperature between 20 degF (-5 degC) and 70 degF (21 degC). The aircraft is approved for day and night VFR and IFR, non-icing only. The carburetted O-540 can pick up carburettor ice with outside air temperature between 20 degF (-5 degC) and 70 degF (21 degC). The aircraft is approved for day and night VFR and IFR, non-icing only. The carburetted O-540 can pick up carburettor ice with outside air temperature between 20 degF (-5 degC) and 70 degF (21 degC). The aircraft is approved for day and night VFR and IFR, non-icing only. The carburetted O-540 can pick up carburettor ice with outside air temperature between 20 degF (-5 degC) and 70 degF (21 degC). The aircraft is approved for day and night VFR and IFR, non-icing only. The carburetted O-540 can pick up carburettor ice with outside air temperature between 20 degF (-5 degC) and 70 degF (21 degC). The aircraft is approved for day and night VFR and IFR, non-icing only. The carburetted O-540 can pick up carburettor ice with outside air temperature between 20 degF (-5 degC) and 70 degF (21 degC). The aircraft is approved for day and night VFR and IFR, non-icing only. The carburetted O-540 can pick up carburettor ice with outside air temperature between 20 degF (-5 degC) and 70 degF (21 degC). The aircraft is approved for day and night VFR and IFR, non-icing only. The carburetted O-540 can pick up carburettor ice with outside air temperature between 20 degF (-5 degC) and 70 degF (21 degC). Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Two 30 gal main cells, 60 gal standard of which 56 gal usable. With tip tanks fitted total capacity is 90 gal. Burn is about 14 GPH at 75 percent power, giving 4.3 hours or 740 miles on standard fuel and 6.4 hours or 1,100 miles with tip tanks. CAUTION: The manual quotes usable fuel with tip tanks as 84 gal in the Fuel System description and 86 gal in the General specification table. Plan on the lower figure. Two 30 gal main cells, 60 gal standard of which 56 gal usable. With tip tanks fitted total capacity is 90 gal. Burn is about 14 GPH at 75 percent power, giving 4.3 hours or 740 miles on standard fuel and 6.4 hours or 1,100 miles with tip tanks. CAUTION: The manual quotes usable fuel with tip tanks as 84 gal in the Fuel System description and 86 gal in the General specification table. Plan on the lower figure. Two 30 gal main cells, 60 gal standard of which 56 gal usable. With tip tanks fitted total capacity is 90 gal. Burn is about 14 GPH at 75 percent power, giving 4.3 hours or 740 miles on standard fuel and 6.4 hours or 1,100 miles with tip tanks. CAUTION: The manual quotes usable fuel with tip tanks as 84 gal in the Fuel System description and 86 gal in the General specification table. Plan on the lower figure. Two 30 gal main cells, 60 gal standard of which 56 gal usable. With tip tanks fitted total capacity is 90 gal. Burn is about 14 GPH at 75 percent power, giving 4.3 hours or 740 miles on standard fuel and 6.4 hours or 1,100 miles with tip tanks. CAUTION: The manual quotes usable fuel with tip tanks as 84 gal in the Fuel System description and 86 gal in the General specification table. Plan on the lower figure. Two 30 gal main cells, 60 gal standard of which 56 gal usable. With tip tanks fitted total capacity is 90 gal. Burn is about 14 GPH at 75 percent power, giving 4.3 hours or 740 miles on standard fuel and 6.4 hours or 1,100 miles with tip tanks. CAUTION: The manual quotes usable fuel with tip tanks as 84 gal in the Fuel System description and 86 gal in the General specification table. Plan on the lower figure. Two 30 gal main cells, 60 gal standard of which 56 gal usable. With tip tanks fitted total capacity is 90 gal. Burn is about 14 GPH at 75 percent power, giving 4.3 hours or 740 miles on standard fuel and 6.4 hours or 1,100 miles with tip tanks. CAUTION: The manual quotes usable fuel with tip tanks as 84 gal in the Fuel System description and 86 gal in the General specification table. Plan on the lower figure. Two 30 gal main cells, 60 gal standard of which 56 gal usable. With tip tanks fitted total capacity is 90 gal. Burn is about 14 GPH at 75 percent power, giving 4.3 hours or 740 miles on standard fuel and 6.4 hours or 1,100 miles with tip tanks. CAUTION: The manual quotes usable fuel with tip tanks as 84 gal in the Fuel System description and 86 gal in the General specification table. Plan on the lower figure. Two 30 gal main cells, 60 gal standard of which 56 gal usable. With tip tanks fitted total capacity is 90 gal. Burn is about 14 GPH at 75 percent power, giving 4.3 hours or 740 miles on standard fuel and 6.4 hours or 1,100 miles with tip tanks. CAUTION: The manual quotes usable fuel with tip tanks as 84 gal in the Fuel System description and 86 gal in the General specification table. Plan on the lower figure. Two 30 gal main cells, 60 gal standard of which 56 gal usable. With tip tanks fitted total capacity is 90 gal. Burn is about 14 GPH at 75 percent power, giving 4.3 hours or 740 miles on standard fuel and 6.4 hours or 1,100 miles with tip tanks. CAUTION: The manual quotes usable fuel with tip tanks as 84 gal in the Fuel System description and 86 gal in the General specification table. Plan on the lower figure. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: Maximum takeoff weight 3,000 lbs with tip tanks. Standard empty weight 1,690 lbs, maximum useful load 1,310 lbs, maximum 200 lbs in the baggage compartment. The airplane cannot be flown with maximum passengers, full fuel and maximum baggage together. CAUTION: Maximum takeoff weight 3,000 lbs with tip tanks. Standard empty weight 1,690 lbs, maximum useful load 1,310 lbs, maximum 200 lbs in the baggage compartment. The airplane cannot be flown with maximum passengers, full fuel and maximum baggage together. CAUTION: Maximum takeoff weight 3,000 lbs with tip tanks. Standard empty weight 1,690 lbs, maximum useful load 1,310 lbs, maximum 200 lbs in the baggage compartment. The airplane cannot be flown with maximum passengers, full fuel and maximum baggage together. CAUTION: Maximum takeoff weight 3,000 lbs with tip tanks. Standard empty weight 1,690 lbs, maximum useful load 1,310 lbs, maximum 200 lbs in the baggage compartment. The airplane cannot be flown with maximum passengers, full fuel and maximum baggage together. CAUTION: Maximum takeoff weight 3,000 lbs with tip tanks. Standard empty weight 1,690 lbs, maximum useful load 1,310 lbs, maximum 200 lbs in the baggage compartment. The airplane cannot be flown with maximum passengers, full fuel and maximum baggage together. CAUTION: Maximum takeoff weight 3,000 lbs with tip tanks. Standard empty weight 1,690 lbs, maximum useful load 1,310 lbs, maximum 200 lbs in the baggage compartment. The airplane cannot be flown with maximum passengers, full fuel and maximum baggage together. CAUTION: Maximum takeoff weight 3,000 lbs with tip tanks. Standard empty weight 1,690 lbs, maximum useful load 1,310 lbs, maximum 200 lbs in the baggage compartment. The airplane cannot be flown with maximum passengers, full fuel and maximum baggage together. CAUTION: Maximum takeoff weight 3,000 lbs with tip tanks. Standard empty weight 1,690 lbs, maximum useful load 1,310 lbs, maximum 200 lbs in the baggage compartment. The airplane cannot be flown with maximum passengers, full fuel and maximum baggage together. CAUTION: Maximum takeoff weight 3,000 lbs with tip tanks. Standard empty weight 1,690 lbs, maximum useful load 1,310 lbs, maximum 200 lbs in the baggage compartment. The airplane cannot be flown with maximum passengers, full fuel and maximum baggage together. Verify within limits.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: Use the performance charts in the manual. Flaps 18 degrees (2/3) reduce the takeoff run by about 20 percent.
   ["TAKEOFF & LANDING DISTANCE", "CALCULATED"],
   ["FLIGHT PLAN / CHARTS", "PREPARED"],
+  # note: Review the engine inspection report, oil level and spark plug condition. 9 quarts is the recommended maximum oil level (sump capacity 12 quarts). Massive electrode plugs foul if idled too long or too low; fine wire plugs are far more resistant.
   ["ACCU-SIM MAINTENANCE HANGAR", "CHECKED"],
+  # note: CAUTION: The Comanche airspeed indicator is calibrated in MPH. All speeds below are the manual's MPH figures with knots in brackets.
   ["AIRSPEED UNITS", "NOTED - MPH"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MAGNETOS SWITCH", "OFF"],
+  ["MAGNETOS SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -46,15 +66,17 @@ items = [
   ["PASSENGERS", "BRIEFED"],
   ["SEAT BELTS", "SECURE"],
   ["CONTROLS LOCK", "REMOVED"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["GEAR SWITCH", "DOWN"],
-  ["FLAPS", "UP"],
+  # note: The mechanical flaps have three positions: 9, 18 and 27 degrees.
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["RADIOS", "OFF"],
-  ["AUTOPILOT MASTER", "OFF"],
-  ["AVIONICS MASTER", "OFF"],
+  ["AUTOPILOT MASTER", "OFF", ["autopilot", "eq", false]],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
   ["ALL ELECTRICAL SWITCHES", "OFF"],
+  # note: Allow about two minutes for a popped breaker to cool before resetting it.
   ["CIRCUIT BREAKERS", "IN"],
-  ["ROTATING BEACON", "ON"],
+  ["ROTATING BEACON", "ON", ["beacon_light", "eq", true]],
 ]
 
 [[list]]
@@ -63,19 +85,25 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["FUEL SELECTORS", "DESIRED TANK"],
-  ["MIXTURE", "RICH"],
+  ["MIXTURE", "RICH", ["mixture_pct", "min", 95]],
+  # note: About one quarter inch open gives the easiest start.
   ["THROTTLE", "CRACKED"],
-  ["PROP", "FULL FORWARD"],
-  ["CARB HEAT", "OFF"],
-  ["MASTER SWITCH", "ON"],
-  ["FUEL PUMP", "ON"],
+  ["PROP", "FULL FORWARD", ["prop_pct", "min", 95]],
+  ["CARB HEAT", "OFF", ["carb_heat_pct", "max", 5]],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: The electric pump is not needed for starting. It is switched on only to prove it works, because the engine-driven pump is not turning yet.
+  ["FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
   ["FUEL PRESSURE", "CHECK"],
-  ["FUEL PUMP", "OFF"],
+  # note: Switched off again so the engine-driven pump can be checked independently. It goes back on for the before takeoff check. The electric pump is not needed for starting. It is switched on only to prove it works, because the engine-driven pump is not turning yet.
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  # note: CAUTION: Engine warm (over 40 degF): do not prime. Engine cold (under 40 degF): prime three to five strokes, more if extremely cold. Pumping the throttle primes a little but can easily overload the engine.
   ["PRIMER", "1-5 STROKES"],
   ["MAGS", "BOTH"],
   ["PROP AREA", "CLEAR"],
-  ["STARTER", "ENGAGE"],
+  # note: If the engine fails to start, try again without additional priming. If that fails the engine may be over primed: mags OFF, throttle open slowly, crank about ten revolutions, then re-prime with half the original amount, mags BOTH and repeat.
+  ["STARTER", "ENGAGE", ["ignition_on", "eq", true]],
   ["OIL PRESSURE", "CHECK"],
+  # note: Once firing evenly set about 800 RPM. Idling below that will foul the spark plugs unless fine wire plugs are fitted.
   ["MIXTURE", "LEAN AS REQUIRED"],
 ]
 
@@ -85,15 +113,15 @@ name = "Taxi"
 phase = "taxi"
 items = [
   ["PRIMER", "LOCKED"],
-  ["AVIONICS MASTER", "ON"],
+  ["AVIONICS MASTER", "ON", ["avionics_master", "eq", true]],
   ["AMMETER", "CHECK"],
   ["RADIOS", "ON"],
   ["TRANSPONDER", "AS REQUIRED"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["HEADING INDICATOR", "SET"],
   ["LANDING GEAR LAMP", "GREEN"],
   ["NAV LIGHTS", "AS REQUIRED"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
   ["BRAKES ON INITIAL ROLL", "TEST"],
 ]
 
@@ -102,28 +130,39 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: CAUTION: Do not run up over loose stones or cinders - they can be picked up and damage the propeller blades.
   ["POSITION", "INTO WIND"],
   ["BRAKES", "HOLD"],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
   ["FUEL SELECTORS", "DESIRED TANK"],
   ["MIXTURE", "AS REQUIRED"],
+  # note: Warm up at 800 to 1,200 RPM for no more than 2 minutes in warm weather or 4 minutes in cold weather. The engine is warm enough for takeoff when the throttle can be opened without the engine faltering.
   ["THROTTLE", "2,000 RPM"],
+  # note: Oil pressure, oil temperature, fuel pressure, ammeter, vacuum, CHT and EGT. Limits: oil temp max 245 degF, CHT max 500 degF, oil pressure 25 to 100 PSI, fuel pressure 0.5 to 5 PSI, vacuum 4.8 to 5.1 inHg.
   ["ENGINE INSTRUMENTS", "CHECK"],
+  # note: CAUTION: Maximum drop 125 RPM, maximum difference between magnetos 50 RPM. Checked at 2,000 RPM with about 15 inHg manifold pressure.
   ["MAGNETOS", "CHECK"],
+  # note: Then reduce to 1,500 RPM and check steady. In cold weather cycle at least three times so warm oil circulates through the system, then leave the control full forward.
   ["PROP", "CYCLE X 3"],
+  # note: CAUTION: Expect a drop of around 125 RPM. Carb heat air is unfiltered, so do not use it on the ground in dusty conditions except momentarily during the run-up.
   ["CARB HEAT", "CHECK"],
   ["CONTROLS", "FREE & CORRECT"],
-  ["ELEVATOR TRIM", "NEUTRAL"],
+  ["ELEVATOR TRIM", "NEUTRAL", ["elevator_trim_pct", "near", 0, 3]],
   ["RUDDER TRIM", "AS REQUIRED"],
-  ["DOOR", "LATCHED"],
+  ["DOOR", "LATCHED", ["exits_open_pct", "max", 5]],
+  # note: For a minimum takeoff run lower the flaps to 18 degrees (2/3), which shortens the run by about 20 percent. Flaps are normally not used for crosswind takeoffs.
   ["FLAPS", "SET AS DESIRED"],
-  ["FUEL PUMP", "ON"],
-  ["MIXTURE", "FULL RICH"],
-  ["PROP", "FULL FORWARD"],
-  ["CARB HEAT", "OFF"],
+  # note: Provides redundancy should the engine-driven pump fail to hold fuel pressure during takeoff.
+  ["FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  # note: Then reduce to 1,500 RPM and check steady. In cold weather cycle at least three times so warm oil circulates through the system, then leave the control full forward.
+  ["PROP", "FULL FORWARD", ["prop_pct", "min", 95]],
+  # note: CAUTION: Expect a drop of around 125 RPM. Carb heat air is unfiltered, so do not use it on the ground in dusty conditions except momentarily during the run-up.
+  ["CARB HEAT", "OFF", ["carb_heat_pct", "max", 5]],
   ["ENGINE GAUGES", "CHECK"],
   ["PITOT HEAT", "AS REQUIRED"],
-  ["STROBES", "ON"],
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
   ["LANDING LIGHTS", "AS REQUIRED"],
 ]
 
@@ -132,13 +171,19 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["THROTTLE", "FULL OPEN"],
+  # note: Apply full power in a smooth, steady motion and let the aircraft accelerate in a three point attitude until the controls become effective.
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
   ["AIRSPEED INDICATOR", "ALIVE"],
+  # note: Maximum rotation speed 2,575 RPM at 250 hp.
   ["ENGINE GAUGES", "CHECK"],
+  # note: CAUTION: 85 MPH is at maximum takeoff weight without flaps. At lighter weights or with flaps the aircraft becomes light on the mains nearer 65 MPH, so keep enough back pressure to stop it wheelbarrowing on the nose wheel.
   ["ROTATE", "85 MPH (74 KTS)"],
   ["POSITIVE CLIMB", "VERIFY"],
-  ["GEAR", "UP"],
-  ["FLAPS", "UP"],
+  # note: CAUTION: Retract once a landing on the remaining runway is no longer possible. Recommended maximum gear operating speed (VLO) 125 MPH (108 kts); maximum gear extended speed (VLE) 150 MPH (130 kts).
+  ["GEAR", "UP", ["gear_down", "eq", false]],
+  # note: Maximum flap extension speed (VFE) 125 MPH (108 kts).
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  # note: Vx is 84 MPH (73 kts). Normal climb out is 110 MPH (96 kts).
   ["AIRSPEED", "VY 105 MPH (91 KTS)"],
   ["EMERGENCY LANDING AREA", "VERIFY"],
 ]
@@ -148,9 +193,12 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["FUEL PUMP", "OFF AT 1,000 FT AGL"],
+  ["FUEL PUMP", "OFF AT 1,000 FT AGL", ["fuel_pump_on", "eq", false]],
+  # note: Then set throttle as the engine temperatures will tolerate, propeller 2,400 RPM maximum.
   ["POWER", "DO NOT REDUCE UNTIL 1,000 FT AGL"],
+  # note: CAUTION: Maximum CHT 500 degF. Reducing climb speed below 95 MPH at low altitude cuts forward visibility and the cooling airflow to the engine; extended climbs below that speed are not recommended.
   ["CHT", "CHECK"],
+  # note: Best rate of climb is 105 MPH at sea level, decreasing about 1 MPH per thousand feet, so 95 MPH at 10,000 ft. A good rate of climb is also obtained at 110 to 120 MPH at lower altitudes.
   ["MIXTURE", "LEAN AS REQUIRED"],
 ]
 
@@ -159,12 +207,17 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Maximum recommended cruise is 181 MPH (157 kts) at 75 percent power at 7,000 ft, 2,400 RPM and 22.6 inHg, burning about 14 GPH.
   ["THROTTLE", "SET"],
+  # note: Cruise RPM of 2,000 to 2,400 with the appropriate manifold pressure gives 65 to 75 percent power. For minimum fuel burn use the lowest RPM and the manifold pressure needed for the chosen power.
   ["PROP", "SET"],
+  # note: Always lean above 5,000 ft, and at lower altitudes at the pilot's discretion. On the EDM engine analyser best power is generally 40 to 50 degF rich of peak.
   ["MIXTURE", "LEAN AS REQUIRED"],
-  ["FUEL PUMP", "VERIFY OFF"],
+  ["FUEL PUMP", "VERIFY OFF", ["fuel_pump_on", "eq", false]],
   ["FUEL PRESSURE", "CHECK"],
+  # note: CAUTION: Do not cruise with carb heat on unless carburettor icing is severe - it costs power and performance. Apply heat slowly and only for a few seconds at intervals.
   ["ENGINE GAUGES", "CHECK"],
+  # note: Use fuel alternately from each tank to keep the aeroplane in lateral trim. If tip tanks are fitted, use the tip tank fuel first.
   ["FUEL MANAGEMENT", "ALTERNATE TANKS"],
 ]
 
@@ -173,16 +226,21 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
-  ["AUTOPILOT MASTER", "OFF"],
-  ["FUEL PUMP", "ON"],
+  ["AUTOPILOT MASTER", "OFF", ["autopilot", "eq", false]],
+  ["FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
   ["FUEL SELECTORS", "DESIRED TANK"],
   ["FUEL LEVELS", "CHECK"],
   ["FUEL PRESSURE", "CHECK"],
-  ["MIXTURE", "RICH"],
-  ["PROP", "FULL FORWARD"],
+  # note: Lean as required if the airport elevation is above 4,000 ft.
+  ["MIXTURE", "RICH", ["mixture_pct", "min", 95]],
+  # note: Set full forward for high RPM to make a go-around possible.
+  ["PROP", "FULL FORWARD", ["prop_pct", "min", 95]],
+  # note: CAUTION: Carburettor heat is generally not applied during landing unless icing is suspected. If a landing is aborted move it to OFF immediately when full power is wanted.
   ["CARB HEAT", "AS REQUIRED"],
   ["AIRSPEED", "120 MPH (104 KTS)"],
-  ["GEAR", "DOWN"],
+  # note: Gear extension is permitted up to 150 MPH, but loads on the extension motor and gear doors are much lower slower, so normally extend below 125 MPH (108 kts).
+  ["GEAR", "DOWN", ["gear_down", "eq", true]],
+  # note: Flaps may be lowered at 125 MPH but below 100 MPH (87 kts) is recommended.
   ["FLAPS", "AS DESIRED"],
   ["G.U.M.P.", "CHECK"],
 ]
@@ -193,7 +251,9 @@ name = "Landing"
 phase = "landing"
 items = [
   ["GEAR INDICATOR LAMP", "GREEN"],
+  # note: If windy, flaps as required and add 5 MPH. In strong crosswinds it may be better to approach faster with partial or no flap.
   ["FLAPS", "DOWN"],
+  # note: Trim to approximately 90 MPH with full flaps or approximately 95 MPH (83 kts) with no flaps. Stall speed is 64 MPH in the landing configuration and 71 MPH clean. Maximum demonstrated crosswind 17 kts.
   ["AIRSPEED", "90 MPH (78 KTS)"],
 ]
 
@@ -202,11 +262,12 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "UP"],
-  ["STROBES", "OFF"],
-  ["FUEL PUMP", "OFF"],
+  # note: Maximum braking on a short field is obtained with flaps up and full back pressure on the control wheel while braking.
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["STROBES", "OFF", ["strobe_light", "eq", false]],
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
   ["MIXTURE", "LEAN AS REQUIRED"],
-  ["TRIM", "NEUTRAL"],
+  ["TRIM", "NEUTRAL", ["elevator_trim_pct", "near", 0, 3]],
 ]
 
 [[list]]
@@ -214,15 +275,15 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["RADIOS", "OFF"],
-  ["TRANSPONDER", "OFF"],
-  ["AVIONICS MASTER", "OFF"],
-  ["MASTER SWITCH", "OFF"],
-  ["THROTTLE", "CLOSED"],
-  ["MIXTURE", "IDLE CUTOFF"],
-  ["MAGNETOS", "OFF"],
+  ["TRANSPONDER", "OFF", ["transponder_state", "eq", 0]],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
+  ["MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["THROTTLE", "CLOSED", ["throttle_pct", "max", 10]],
+  ["MIXTURE", "IDLE CUTOFF", ["mixture_pct", "max", 5]],
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
   ["CONTROL WHEEL", "SECURE"],
-  ["DOORS / WINDOWS", "CLOSED"],
+  ["DOORS / WINDOWS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["TIE-DOWNS", "SECURE"],
 ]

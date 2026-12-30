@@ -1701,6 +1701,8 @@ class Monitor(WatchMixin):
             runway = a.departure_runway if before_takeoff else a.arrival_runway
             if runway:
                 out["runway"] = runway
+        if st is not None and st.comms.expected is not None and st.comms.expected.mhz is not None:
+            out["frequency"] = f"{st.comms.expected.mhz:.3f}"  # a card's {frequency}/$frequency: the next channel
         perf = self.perf
         flaps = perf.takeoff_flaps if before_takeoff else perf.landing_flaps
         if flaps:
@@ -2039,6 +2041,12 @@ the card reached the line, so an authored copilot action waits for the engine it
         with regions.speaking(self._region()):
             while pr.index < len(pr.checklist.lines):
                 line = pr.checklist.lines[pr.index]
+                if line.rules:
+                    flight = self.engine.state.flight if self.engine is not None else None
+                    if (getattr(flight, "rules", "") or "").upper() not in ("", line.rules.upper()):
+                        pr.results[pr.index] = "read"  # not this flight's rules: never read, never waited on
+                        pr.index += 1
+                        continue
                 if line.note:
                     lines.append(run.say(line, values).rstrip("?"))
                     pr.results[pr.index] = "read"

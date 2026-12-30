@@ -9,102 +9,151 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Maximum demonstrated crosswind is 35 kt for take-off and landing. Maximum tailwind is either 10 kt or 15 kt. For an ILS or autoland the limits are 25 kt headwind, 15 kt crosswind, 10 kt tailwind.
   ["WEATHER (METAR / TAF / SIGMET)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: The EFB and the GNLU-910A FMS accept the route, SID, STAR and approach. A separate FMS Operations Manual covers the FMS in depth. The EFB and the GNLU-910A FMS accept the route, SID, STAR and approach. A separate FMS Operations Manual covers the FMS in depth. The EFB and the GNLU-910A FMS accept the route, SID, STAR and approach. A separate FMS Operations Manual covers the FMS in depth. The EFB and the GNLU-910A FMS accept the route, SID, STAR and approach. A separate FMS Operations Manual covers the FMS in depth. The EFB and the GNLU-910A FMS accept the route, SID, STAR and approach. A separate FMS Operations Manual covers the FMS in depth. The EFB and the GNLU-910A FMS accept the route, SID, STAR and approach. A separate FMS Operations Manual covers the FMS in depth. The EFB and the GNLU-910A FMS accept the route, SID, STAR and approach. A separate FMS Operations Manual covers the FMS in depth. The EFB and the GNLU-910A FMS accept the route, SID, STAR and approach. A separate FMS Operations Manual covers the FMS in depth. The EFB and the GNLU-910A FMS accept the route, SID, STAR and approach. A separate FMS Operations Manual covers the FMS in depth. LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "PREPARED"],
+  # note: Fuel capacity 3,096 US gal / 11,728 litres. Reserves are entered on the FMS PERF INIT page in tonnes. Fuel capacity 3,096 US gal / 11,728 litres. Reserves are entered on the FMS PERF INIT page in tonnes. Fuel capacity 3,096 US gal / 11,728 litres. Reserves are entered on the FMS PERF INIT page in tonnes. Fuel capacity 3,096 US gal / 11,728 litres. Reserves are entered on the FMS PERF INIT page in tonnes. Fuel capacity 3,096 US gal / 11,728 litres. Reserves are entered on the FMS PERF INIT page in tonnes. Fuel capacity 3,096 US gal / 11,728 litres. Reserves are entered on the FMS PERF INIT page in tonnes. Fuel capacity 3,096 US gal / 11,728 litres. Reserves are entered on the FMS PERF INIT page in tonnes. Fuel capacity 3,096 US gal / 11,728 litres. Reserves are entered on the FMS PERF INIT page in tonnes. Fuel capacity 3,096 US gal / 11,728 litres. Reserves are entered on the FMS PERF INIT page in tonnes. Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "BLOCK FUEL CALCULATED"],
+  # note: CAUTION: RJ85 maximum take-off weight 43,998 kg (97,000 lb), maximum landing weight 38,555 kg (85,000 lb), maximum zero fuel weight 35,833 kg (79,000 lb). Forward baggage limit 1,520 kg, aft baggage limit 1,506 kg.
   ["LOADSHEET", "ZFW, TOW AND CG SET"],
+  # note: CAUTION: Maximum airfield pressure altitude for take-off and landing is between 8,000 ft and 9,300 ft; minimum for take-off is -1,000 ft. Maximum for autoland is 6,000 ft. Maximum ambient temperature is +50 degC below 2,525 ft and ISA +40 above.
   ["AIRFIELD LIMITS", "CHECKED"],
+  # note: Preferred take-off flap is 18 degrees for a better climb gradient, better noise footprint and correct windshear configuration. Contaminated runways use 30 degrees.
   ["TAKE-OFF PERFORMANCE", "V1, VR, V2, VFTO AND FLAP CALCULATED"],
   ["DECELERATION PLAN", "BRIEFED"],
+  # note: CAUTION: After a landing or rejected take-off the minimum cooling period with all brake fans operative is 15 minutes, reducible to no less than five minutes only under the manual's stated conditions.
   ["BRAKE COOLING", "CHECKED"],
+  # note: This product covers the RJ70, RJ85 and RJ100. Weights, VMO, flap limit speeds and manoeuvring speeds all differ between them.
   ["VARIANT", "CONFIRMED"],
   ["CIRCUIT BREAKERS", "CHECKED IN"],
   ["WEATHER RADAR", "STBY - TILT +15 UP"],
-  ["TRANSPONDER", "STBY"],
-  ["AIRBRAKE AND FLAPS", "IN / UP"],
-  ["NAV LIGHTS", "ON"],
-  ["BATT 1 AND BATT 2", "ON"],
-  ["BRAKE SELECTOR AND PARKING BRAKE", "YELLOW / PARK"],
-  ["YAW DAMPER, AUTOPILOT AND AVIONICS MASTERS 1 AND 2", "ON"],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
+  ["AIRBRAKE AND FLAPS", "IN / UP", ["flaps_index", "eq", 0]],
+  # note: Setting NAV lights on now illuminates them as soon as power is applied, indicating to the ground crew that crew are on board.
+  ["NAV LIGHTS", "ON", ["nav_light", "eq", true]],
+  # note: CAUTION: Confirm the battery ammeter shows a discharge and rotate the DC selector to BATT 1 and BATT 2 in turn to check a minimum of 23 volts.
+  ["BATT 1 AND BATT 2", "ON", ["battery_master", "eq", true]],
+  ["BRAKE SELECTOR AND PARKING BRAKE", "YELLOW / PARK", ["parking_brake", "eq", true]],
+  # note: The FGC SELECT switch is alternated daily: 1 on odd days, 2 on even days.
+  ["YAW DAMPER, AUTOPILOT AND AVIONICS MASTERS 1 AND 2", "ON", ["avionics_master", "eq", true]],
+  # note: A on odd days, B on even days.
   ["GROUND IGNITION", "A OR B"],
   ["ANTI-SKID AND LIFT SPOILERS (YEL AND GRN)", "ON"],
   ["BUS-TIE SWITCHES", "AUTO"],
   ["STBY INV AND STBY GEN", "ARM"],
   ["GEN 1 AND GEN 4", "OFF/RESET"],
-  ["APU GEN", "ON"],
+  ["APU GEN", "ON", ["apu_on", "eq", true]],
+  # note: Set the engine fire loops by day of the week: LOOP A on odd days, LOOP B on even days.
   ["FIRE HANDLES", "ALL IN"],
+  # note: Full test procedures for all ground tests are in the MSFS Checklist window in the simulator.
   ["ENGINE AND APU FIRE AND EXTINGUISHER TESTS", "COMPLETE"],
-  ["L INNER FUEL PUMP", "ON"],
+  ["L INNER FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
+  # note: Monitor APU RPM and TGT during the start. PWR AVAILABLE illuminates once RPM reaches 97 percent plus four seconds. CAUTION: Maximum APU TGT during starts is 870 degC, or 974 degC for no more than 10 seconds. Maximum TGT while running is 746 degC. Starting envelope maximum altitude is 20,000 ft.
   ["APU MASTER", "START"],
-  ["APU AIR AND ONE PACK", "ON"],
+  # note: Only one pack is required on the ground to extend component life. PACK 1 on odd days, PACK 2 on even days.
+  ["APU AIR AND ONE PACK", "ON", ["pack_left_on", "eq", true]],
+  # note: Push the MWS CTRL switch fully in, confirm all annunciators illuminate and the chimes sound, cancel, then return the switch to its middle position.
   ["MWS TEST", "PERFORMED"],
   ["ZERO FUEL WEIGHT AND FUEL", "ENTERED ON THE EFB - BOARDING AND REFUELLING STARTED"],
+  # note: CAUTION: Set the IRS position from the FMS POS INIT page. Do not move the aircraft during alignment.
   ["IRS SWITCHES", "ALN"],
+  # note: Enter ZFW, reserves, cruise altitude, cruise wind and transition altitude on PERF INIT, then EXEC.
   ["FMS", "IDENT, POS INIT, ROUTE, DEP/ARR AND PERF INIT COMPLETE"],
   ["EFIS MASTERS", "ON - BRIGHTNESS ADJUSTED"],
+  # note: CAUTION: Set the IRS position from the FMS POS INIT page. Do not move the aircraft during alignment.
   ["IRS SWITCHES", "NAV"],
   ["CABIN EMERGENCY LIGHTS", "ARM"],
+  # note: Smoke, stall, fire loops, speed, anti-skid, rear bay temperature, flap and horn tests via the GRND TEST section of the overhead.
   ["GROUND TESTS", "COMPLETE"],
   ["DC PUMP", "ON - CHECK YELLOW BRAKE PRESSURE RISE, THEN OFF"],
+  # note: Confirm all hydraulic annunciator lights are extinguished before switching the PTU and AC PUMP back off.
   ["AC PUMP AND PTU", "ON - CHECK YELLOW AND GREEN PRESSURE, THEN OFF"],
-  ["ENGINE ANTI-ICE (FOUR SWITCHES)", "ON"],
+  ["ENGINE ANTI-ICE (FOUR SWITCHES)", "ON", ["engine_anti_ice_on", "eq", true]],
   ["FLIGHT DECK EMERGENCY LIGHTING", "ARM"],
   ["FLT ANNUNS TEST", "PERFORMED"],
+  # note: If neither APU air nor engine air will be available for landing, set LDG ALT to 500 ft above the landing field.
   ["LANDING ALTITUDE", "SET ON THE PRESSURIZATION PANEL"],
+  # note: The CVR LED flashes yellow/green for 10 seconds, then steady green for 10 seconds, then extinguishes.
   ["CVR TEST", "PERFORMED"],
   ["STANDBY ATTITUDE INDICATOR", "FAST ERECTED TO ZERO PITCH AND ROLL"],
   ["EGPWS AND TCAS TESTS", "PERFORMED"],
   ["FDR GROUND CHECK", "PERFORMED - FDR FAIL LIGHT EXTINGUISHED"],
-  ["OXYGEN MAIN VALVE AND PILOT REGULATORS", "OPEN - POSITIVE SUPPLY, REGULATORS TESTED"],
+  ["OXYGEN MAIN VALVE AND PILOT REGULATORS", "OPEN - POSITIVE SUPPLY, REGULATORS TESTED", ["oxygen_on", "eq", true]],
   ["PANELS AND PEDESTAL", "CHECKED"],
   ["PINS AND COVERS", "ON BOARD"],
   ["AIRCRAFT LOG", "CHECKED"],
+  # note: CAUTION: If YELLOW brake pressure is below 2,500 PSI, run the DC PUMP or AC PUMP until it has risen sufficiently.
   ["PARK BRAKE", "SET"],
+  # note: CAUTION: Fuel asymmetry within the wings must not exceed 680 kg (1,500 lb).
   ["FUEL QUANTITY AND FLOW METERS", "CHECKED"],
   ["ALTIMETERS", "CHECKED"],
   ["PRESSURISATION", "CHECKED"],
   ["IRS", "CHECKED"],
+  # note: Enter ZFW, reserves, cruise altitude, cruise wind and transition altitude on PERF INIT, then EXEC.
   ["FMS", "CHECKED"],
   ["FLIGHT GUIDANCE", "CHECKED"],
+  # note: Set the TRP: TOGA MAX for a fully rated take-off, or TOGA REDU with an assumed temperature for a derate. V1 goes in the V1 window, VR in VCROSS and VFTO in VDOT; V2 is set in the MCP IAS/MACH window.
   ["T/O DATA", "CHECKED"],
+  # note: Elevator trim is set from the CG% SMC table; rudder and aileron trims centred. The trim setting is the same for all take-off flap settings.
   ["TRIMS", "SET"],
   ["T/O BRIEFING", "PERFORMED"],
   ["ENG AIR", "ON"],
-  ["APU AIR", "OFF"],
-  ["PACKS", "ON - PRESSURISING"],
+  ["APU AIR", "OFF", ["apu_on", "eq", false]],
+  ["PACKS", "ON - PRESSURISING", [["pack_left_on", "eq", true], ["pack_right_on", "eq", true]]],
+  # note: CAUTION: APU AIR must be selected OFF above 15,000 ft and the APU generator must not be used above 25,000 ft. Maximum APU operating altitude is 31,000 ft.
   ["APU", "STOP"],
-  ["LIGHTS", "OFF"],
-  ["FLAPS", "0 DEGREES"],
+  # note: Setting NAV lights on now illuminates them as soon as power is applied, indicating to the ground crew that crew are on board.
+  ["LIGHTS", "OFF", ["nav_light", "eq", false]],
+  # note: CAUTION: The flaps must not be operated above 19,000 ft.
+  ["FLAPS", "0 DEGREES", ["flaps_index", "eq", 0]],
   ["GEAR", "UP"],
   ["TRP", "CLIMB"],
+  # note: Set STD on the altimeters at the transition altitude.
   ["ALTIMETERS", "X-CHECKED"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
-  ["APU BLEED", "ON"],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["IRS / INERTIAL REFERENCE", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["MCP / ALTITUDE SELECTOR", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["PARKING BRAKE", "SET"],
-  ["BEACON LIGHT", "ON"],
-  ["DOORS", "CLOSED"],
-  ["THRUST LEVERS", "IDLE"],
+  # note: SET Initial Climb Altitude.
+  ["MCP / ALTITUDE SELECTOR", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 5]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE START SWITCHES", "CHECK"],
 ]
@@ -119,13 +168,14 @@ items = [
   ["FASTEN BELTS", "ON"],
   ["CABIN EMERG AND NO SMKG", "ARM"],
   ["MWS GND OP SWITCH", "MIDDLE (RESET) POSITION"],
-  ["PACKS AND APU AIR", "OFF"],
-  ["BEACON / STROBES", "ON"],
+  ["PACKS AND APU AIR", "OFF", ["pack_left_on", "eq", false]],
+  ["BEACON / STROBES", "ON", ["beacon_light", "eq", true]],
   ["FUEL PANEL", "SET - ALL FOUR PUMPS ON"],
-  ["DOORS / WINDOWS", "CLOSED / REMOVED"],
+  # note: The flight deck door is locked with the FLT. DECK DOOR switch; the NOT LOCKED annunciator extinguishes when locked.
+  ["DOORS / WINDOWS", "CLOSED / REMOVED", ["exits_open_pct", "max", 5]],
   ["SLIDES", "ARMED"],
-  ["TCAS", "TA/RA"],
-  ["ENGINE ANTI-ICE", "ALL FOUR ON"],
+  ["TCAS", "TA/RA", ["transponder_state", "eq", 4]],
+  ["ENGINE ANTI-ICE", "ALL FOUR ON", ["engine_anti_ice_on", "eq", true]],
 ]
 
 [[list]]
@@ -134,24 +184,33 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["START PWR SWITCH", "NORM"],
-  ["START MASTER SWITCH", "ON"],
+  ["START MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: The engines are started in the order 4, 3, 2, 1.
   ["START SELECTOR", "ENGINE 4"],
-  ["ENGINE START SWITCH", "START FOR ONE SECOND, THEN RELEASE"],
+  # note: ENG IGN A (B) ON and STARTER OPERATING illuminate.
+  ["ENGINE START SWITCH", "START FOR ONE SECOND, THEN RELEASE", ["eng4_ignition_on", "eq", true]],
   ["N1, EGT AND N2", "MONITOR"],
   ["THRUST LEVER", "FUEL OFF TO FUEL ON AT 10 PERCENT N2"],
   ["FUEL FLOW AND ENGINE INDICATIONS", "CONFIRM RISING"],
+  # note: With FADEC on, ground idle N2 must be between 49 and 54 percent. Minimum oil pressure at ground idle is 25 PSI and maximum oil temperature is 133 degC.
   ["ENGINE 4", "STABILISED AT IDLE"],
   ["ENGINES 3, 2 AND 1", "REPEAT START SEQUENCE"],
   ["START SELECTOR AND START MASTER", "OFF"],
   ["GENERATORS (GEN 1 AND GEN 4)", "ONLINE"],
   ["BRAKE FANS", "AUTO"],
+  # note: Switch on the ENG 2 and 3 hydraulic pumps and confirm 3,000 PSI in each system, then set the AC PUMP to AUTO and the PTU to ON.
   ["HYDRAULICS", "ON / AUTO"],
+  # note: Switch on all five heater switches. Turn engine anti-ice off if no icing conditions are expected.
   ["ICE PROTECTION", "AS REQUIRED"],
+  # note: APU AIR back ON and both PACK switches ON for taxi and take-off.
   ["AIR CONDITIONING", "AS REQUIRED"],
+  # note: A white A/T legend is displayed on the PFD. The A/T switch is set to ARM when lining up.
   ["AUTO-THROTTLE", "ARMED"],
+  # note: Take-off flap 18 degrees preferred; 30 degrees for a contaminated runway. RJ85 flap limits: 18 deg 215 kt, 24 deg 180 kt, 30 deg 170 kt, 33 deg 150 kt.
   ["FLAPS", "SELECTED"],
+  # note: Confirm the controls are unlocked and elevator, ailerons and rudder all have full and unrestricted movement.
   ["FLIGHT CONTROLS", "CHECKED"],
-  ["CHOCKS AND DOORS", "REMOVED / CLOSED"],
+  ["CHOCKS AND DOORS", "REMOVED / CLOSED", ["exits_open_pct", "max", 5]],
   ["CLEAR SIGNAL", "RECEIVED"],
 ]
 
@@ -161,14 +220,19 @@ name = "Taxi"
 phase = "taxi"
 items = [
   ["ATC CLEARANCE", "VERIFIED"],
-  ["TAXI LIGHTS", "ON"],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  # note: Confirm the correct N1 SET is displayed on the PED and the V-speeds are set on the EFIS, MCP and TRP.
   ["THRUST AND T/O DATA", "RECHECKED"],
+  # note: Confirm flaps have extended to the take-off position.
   ["FLAPS AND SPEEDS", "CHECKED"],
   ["T/O BRIEFING", "COMPLETED"],
+  # note: Press and hold the CONFIG CHECK button. If the config horn is not audible the aircraft is correctly configured for take-off.
   ["CONFIG", "CHECKED"],
+  # note: All MWS captions extinguished except appropriate green captions.
   ["MWS", "CHECKED"],
+  # note: Press CABIN CALL and await verbal confirmation from the cabin crew.
   ["CABIN", "SECURED"],
-  ["LANDING AND STROBE LIGHTS", "ON"],
+  ["LANDING AND STROBE LIGHTS", "ON", ["strobe_light", "eq", true]],
 ]
 
 [[list]]
@@ -176,19 +240,29 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Set take-off power before releasing the brakes unless field length and obstacle clearance permit a rolling start.
   ["THRUST LEVERS", "45-55 PERCENT N1 - ENGINES STABLE"],
+  # note: CAUTION: Normal take-off limits: N1 97.0 percent (100 for 10 seconds), N2 98.8 percent (100 for 10 seconds), EGT 632 degC (685 for 15 seconds), oil pressure 87-107 PSI, oil temperature 30 degC minimum and 133 degC maximum.
   ["TOGA BUTTONS", "PRESSED - A/T SETS TARGET N1"],
   ["BRAKES", "RELEASE - START ELAPSED TIME CLOCK"],
+  # note: Keep the handwheel at or close to neutral fore and aft during the roll.
   ["DIRECTIONAL CONTROL", "NOSEWHEEL STEERING, THEN RUDDER AT 50-60 KT"],
   ["80 KNOTS", "THRUST FREEZE MODE ENTERED"],
   ["V1", "GO CALL - COMMITTED TO FLY"],
+  # note: A smooth continuous rotation that establishes, in about four seconds, the attitude required to achieve V2 + 10 knots.
   ["VR", "ROTATE SMOOTHLY"],
-  ["POSITIVE RATE", "GEAR UP"],
+  # note: CAUTION: Landing gear operating and extended speed is 205 KIAS. The gear must not be operated above 20,000 ft.
+  ["POSITIVE RATE", "GEAR UP", ["gear_down", "eq", false]],
+  # note: CAUTION: Pitch attitude should not be allowed to exceed 20 degrees. If it is reached, allow the speed to rise above the target.
   ["INITIAL CLIMB SPEED", "V2 + 10 KNOTS OR ABOVE"],
+  # note: Do not engage the autopilot in TO mode below 350 ft AGL, and do not deselect TO mode until obstacle clearance is assured.
   ["350 FT", "THRUST FREEZE MODE LEFT - VSEL MAY BE CHANGED"],
+  # note: From flap 18 the only step is 0 degrees at VFTO. From flap 24 or 30, select 18 at V2 + 10 and 0 at VFTO. Noise abatement: hold V2 + 10 with take-off flap to the thrust reduction point, normally 800 ft above airfield level.
   ["400 FT AND CLEAR OF OBSTACLES", "ACCELERATE THROUGH THE FLAP RETRACTION SCHEDULE"],
+  # note: RJ85 and RJ100 accelerate to 210 knots; the RJ70 uses 200 knots.
   ["ACCELERATION SPEED", "210 KNOTS"],
-  ["FLAPS", "0 AT VFTO"],
+  ["FLAPS", "0 AT VFTO", ["flaps_index", "eq", 0]],
+  # note: Then set the MCP speed selector to the climb speed, normally 250 knots, and press LVL CHG.
   ["CLIMB POWER", "SET - TRP CLIMB NORM"],
 ]
 
@@ -199,12 +273,19 @@ phase = "after_takeoff"
 items = [
   ["PTU", "OFF - AC PUMP AUTO"],
   ["FASTEN BELTS", "AS REQUIRED"],
+  # note: Long range climb 250 kt / 0.62 M, increased to 0.64 M if take-off weight is above 41,000 kg. High speed climb 280 kt / 0.66 M. Steep gradient 210 kt. Above FL310 the climb speed is 0.66 M for all techniques.
   ["CLIMB SPEED", "SET"],
+  # note: CAUTION: Bird impact speed limitation is 250 KIAS below 8,000 ft.
   ["SPEED RESTRICTIONS", "OBSERVED"],
+  # note: Set CLIMB MAX when a climb rate of 1,000 ft/min can no longer be achieved at long range climb speed with CLIMB NORM.
   ["THRUST RATING", "CLIMB NORM"],
+  # note: In VS or LVL CHG the MCP changes automatically from IAS to MACH climbing through FL245.
   ["IAS / MACH CHANGEOVER", "MONITOR"],
+  # note: CAUTION: In icing conditions or with ICE DETECTED lit, select ENG ANT ICE and OUTER WING/TAIL ANT ICE ON and maintain a minimum of 67 percent N2. When clear, select INNER WING DE-ICE ON for one minute.
   ["ANTI-ICE", "AS REQUIRED"],
+  # note: CAUTION: Maximum differential pressure is 7.5 PSI up to 27,000 ft and 7.6 PSI above 27,000 ft. Maximum operating altitude with a fully automatic system is 35,000 ft.
   ["PRESSURISATION", "MONITOR"],
+  # note: CAUTION: Maximum continuous limits: N1 97.0 percent, N2 96.9 percent, EGT 613 degC, oil temperature 133 degC, oil pressure 85 PSI minimum and 107 PSI maximum.
   ["ENGINE INSTRUMENTS", "MONITOR ALL FOUR"],
 ]
 
@@ -214,12 +295,18 @@ name = "Cruise"
 phase = "cruise"
 items = [
   ["CRUISE ALTITUDE", "LEVEL OFF - ALT HLD ENGAGES"],
+  # note: High speed cruise is VMO/MMO; intermediate is VMO/0.67 M; long range is 235 kt / 0.68 M for the RJ70 and RJ85 and 240 kt / 0.68 M for the RJ100.
   ["CRUISE SPEED", "SET"],
+  # note: CAUTION: Cruise thrust should normally be limited to CLIMB NORM. CLIMB MAX may be required at unfavourable weight, altitude and temperature combinations.
   ["CRUISE THRUST", "CLIMB NORM"],
+  # note: CAUTION: VMO is 300 KIAS (RJ100: 305 KIAS) and MMO is M0.72 or M0.73. When using high speed cruise it is often better to sit a few knots below VMO/MMO to avoid nuisance overspeed warnings.
   ["VMO / MMO", "RESPECTED"],
   ["CABIN ALTITUDE AND DIFFERENTIAL PRESSURE", "CONFIRM STABILISED WITHIN LIMITS"],
+  # note: CAUTION: Maximum fuel temperature delivered to the engine is +55 degC, minimum +3 degC. Wing fuel asymmetry must not exceed 680 kg (1,500 lb).
   ["FUEL", "MONITOR"],
+  # note: The VNAV CRZ page gives time and distance to top of descent.
   ["VNAV CRZ PAGE", "DISPLAYED"],
+  # note: CAUTION: In severe turbulence stabilise at approximately 245 knots or 0.6 M, whichever is lower, select CONT IGN A and B ON, do not exceed 20 degrees bank, keep the yaw damper engaged and do not engage ALT, IAS or MACH modes.
   ["TURBULENCE PROCEDURE", "REVIEWED IF REQUIRED"],
 ]
 
@@ -230,9 +317,13 @@ phase = "approach"
 items = [
   ["FMS", "CHECKED"],
   ["ACTUAL FUEL", "CHECKED"],
+  # note: Set VREF in the TRP VCROSS window and VFTO in the VDOT window. Minimum flap-up speed VER is VFTO + 10.
   ["LANDING DATA", "SET / CHECKED"],
+  # note: CAUTION: Normal landing flap is 33 degrees. Flap 33 is mandatory for automatic landings and for Category 2 and Category 3 approaches. Steep approaches require a steep approach monitor system, an angle between 4.5 and 6 degrees, flap 33 and an operative airbrake.
   ["LAND FLAP / STEEP APPROACH", "AS REQUIRED"],
+  # note: Confirm the landing altitude, referenced to the left altimeter sub-scale setting for landing.
   ["PRESSURISATION", "SET"],
+  # note: CAUTION: A minimum of three engines must be operating at the start of an autopilot-coupled ILS or non-precision approach. The maximum certificated approach angle is 6 degrees for the RJ70 and RJ85 and 5.5 degrees for the RJ100.
   ["BRIEFING", "COMPLETED"],
 ]
 
@@ -242,14 +333,19 @@ name = "Descent"
 phase = "descent"
 items = [
   ["DESCENT ALTITUDE", "SET ON THE MCP BEFORE INITIATING"],
+  # note: Vertical speed is generally the best mode because with the autothrottle engaged the FGS holds both vertical speed and airspeed.
   ["DESCENT MODE", "VS OR LVL CHG"],
   ["PTU", "ON"],
+  # note: High speed descent is MMO / 290 kt; long range is 0.60 IMN / 250 kt. A rate of 2,000 ft/min is normally sufficient, typically 1,000 ft/min below 18,000 ft.
   ["DESCENT SPEED", "SET"],
+  # note: CAUTION: Change airbrake position smoothly and slowly when the autopilot is engaged, and avoid changing it while the FGS is in the altitude acquire phase.
   ["AIRBRAKE", "AS REQUIRED"],
+  # note: Set 250 kt at around 12,000 ft so the speed is reduced to 250 kt by 10,000 ft.
   ["12,000 FT", "SET 250 KT IN THE IAS/MACH WINDOW"],
-  ["ALTIMETERS", "SET TO DESTINATION QNH AT TRANSITION LEVEL"],
-  ["FASTEN BELTS AND LANDING LIGHTS", "ON"],
-  ["APU", "START AT 5,000 FT OR BELOW"],
+  ["ALTIMETERS", "SET TO DESTINATION QNH AT TRANSITION LEVEL", ["kohlsman_hpa", "near", 1013.25, 1.0]],
+  ["FASTEN BELTS AND LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  # note: CAUTION: Do not switch on APU AIR until the APU has been running for at least two minutes, five if practicable. Avoid starting the APU at high altitude and speed to minimise starting TGT.
+  ["APU", "START AT 5,000 FT OR BELOW", ["apu_on", "eq", true]],
   ["AIR SUPPLY FOR LANDING", "APU AIR ON, ENGINE AIR OFF, PACKS ON"],
 ]
 
@@ -258,20 +354,31 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
+  # note: For an ILS or VOR approach, FORMAT must be ARC, ROSE or MAP and CRS must be selected to V/L.
   ["NAVIGATION AIDS", "TUNED AND IDENTIFIED"],
+  # note: The initial approach can be flown clean between 250 kt and VFTO + 10 kt; 210 kt is a comfortable speed. Minimum manoeuvring speed with flap 0 is VFTO + 15.
   ["INITIAL APPROACH SPEED", "210 KNOTS"],
   ["VOR LOC MODE", "ARMED"],
   ["CABIN", "SECURED FOR LANDING"],
+  # note: CAUTION: Minimum manoeuvring speed at flap 18 is VREF33 + 30 or VREF24 + 20. RJ85 flap 18 limit speed is 215 kt, maximum for holding 175 kt.
   ["FLAPS 18", "SET AT VFTO + 10"],
+  # note: Or minimum manoeuvring speed if higher, approaching the final descent point.
   ["FINAL APPROACH TRACK", "AIM FOR 160 KNOTS WITH FLAP 18"],
-  ["LANDING GEAR", "DOWN - 3 GREEN"],
+  # note: CAUTION: Gear operating and extended speed is 205 KIAS. Avoid selecting the gear close to the limit; noise, vibration and buffet are more intense at higher speeds.
+  ["LANDING GEAR", "DOWN - 3 GREEN", ["gear_down", "eq", true]],
+  # note: CAUTION: RJ85 flap 24 limit speed is 180 kt. Minimum manoeuvring speed at flap 24 is VREF33 + 20 or VREF24 + 10.
   ["FLAPS 24", "SET - REDUCE TO VREF33 + 20"],
   ["APP MODE", "ENGAGED - GLIDESLOPE CAPTURE"],
+  # note: CAUTION: RJ85 flap 33 limit speed is 150 kt. Flap is normally selected directly from 24 to 33; the intermediate 30 degree setting assists speed reduction and is useful on a three-engined approach.
   ["FLAPS 33", "SET FOR LANDING"],
+  # note: The basic threshold speed is VREF and may be increased by up to 14 kt for gusts and icing. Minimum manoeuvring speed at flap 30/33 is VREF33 + 10.
   ["APPROACH SPEED", "VAPP - VREF PLUS 5 KNOTS"],
+  # note: Gear down and three greens, brakes YELLOW, flaps indicating 33 degrees, airframe anti-ice and de-ice OFF. Nose-wheel steering is checked and centred as the last item, left until 500 ft if practicable.
   ["LANDING CHECKS", "COMPLETE BY 500 FT"],
   ["STABILISED APPROACH", "BY 1,000 FT IMC / 500 FT VMC"],
+  # note: CAUTION: For Category 2, Category 3 and automatic landings the airbrakes must be out by 500 ft. On all other approaches they may be left in until below 200 ft; selecting them at 100 ft generally gives the correct threshold speed reduction.
   ["AIRBRAKE", "OUT"],
+  # note: CAUTION: The autopilot must not remain engaged below 160 ft AGL if both radio altimeters are inoperative, and may remain engaged to 50 ft AGL only if the CAT 2 status annunciator is lit. For an automatic landing it must be engaged before 1,000 ft AGL and remain engaged.
   ["AUTOPILOT", "AS REQUIRED"],
 ]
 
@@ -282,6 +389,7 @@ phase = "landing"
 items = [
   ["FLARE", "REDUCE THRUST TO FLIGHT IDLE"],
   ["MAIN WHEELS DOWN", "GROUND IDLE"],
+  # note: The spoilers should deploy automatically; a manual selection to LIFT SPLR is made as a back-up. Counter the nose-down trim change with elevator.
   ["NOSE WHEEL DOWN", "SELECT LIFT SPLR"],
   ["BRAKING", "BALANCED AND PROPORTIONATE TO RUNWAY REMAINING"],
 ]
@@ -292,13 +400,14 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["GUST LOCK / AIRBRAKE", "SET / IN"],
+  # note: The tutorial sets the radar to STBY with tilt +15 UP after clearing the runway.
   ["RADAR", "OFF"],
   ["APU", "AS REQUIRED"],
-  ["FLAPS", "0 DEGREES"],
+  ["FLAPS", "0 DEGREES", ["flaps_index", "eq", 0]],
   ["AUTO-THROTTLE", "OFF"],
-  ["LIFT SPOILERS", "RETRACTED"],
-  ["TAXI AND STROBE LIGHTS", "TAXI ON / STROBE OFF"],
-  ["TRANSPONDER", "STBY"],
+  ["LIFT SPOILERS", "RETRACTED", ["speedbrake_pct", "max", 5]],
+  ["TAXI AND STROBE LIGHTS", "TAXI ON / STROBE OFF", ["strobe_light", "eq", false]],
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
 ]
 
 [[list]]
@@ -306,30 +415,41 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARK BRAKE", "SET"],
+  ["PARK BRAKE", "SET", ["parking_brake", "eq", true]],
   ["SLIDES", "DISARMED"],
-  ["XPDR / TCAS", "STBY"],
+  ["XPDR / TCAS", "STBY", ["transponder_state", "eq", 1]],
   ["HYDRAULICS", "OFF"],
-  ["GENERATORS", "OFF/RESET"],
+  ["GENERATORS", "OFF/RESET", ["generator_on", "eq", false]],
+  # note: Confirm the aircraft is depressurised: cabin altitude matching field elevation with zero differential pressure and zero cabin rate.
   ["AIR CONDITIONING", "AS REQUIRED"],
+  # note: This silences non-critical MWP alarms that would sound as systems are shut down.
   ["MWS GRND OP SWITCH", "PULLED FULLY OUT"],
+  # note: Move each thrust lever in turn to the FUEL OFF position.
   ["ENGINE SHUTDOWN", "PERFORMED"],
   ["FASTEN BELTS", "OFF"],
   ["EXTERNAL LIGHTS", "OFF"],
   ["BRAKE FANS", "AS REQUIRED"],
+  # note: Leave the L INNER pump running for the APU.
   ["FUEL PUMPS", "AS REQUIRED"],
-  ["IGNITION", "OFF"],
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
+  # note: The tutorial switches off the engine anti-ice, all five heater switches and the ice detection switch at the stand.
   ["ICE PROTECTION", "ENGINE ANTI-ICE ON / HEATERS OFF"],
+  # note: Confirm the EMERG LTS NOT ARMED caption illuminates on the MWP.
   ["EMERGENCY LIGHTS", "OFF"],
   ["ELEVATOR TRIM", "POS 1"],
-  ["AVIONICS", "OFF"],
-  ["FUEL PUMP", "OFF"],
+  # note: Switch off the avionics, autopilot and yaw damper master switches from right to left. Select both IRS switches and both EFIS masters OFF first.
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  # note: Both PACK switches, the flight deck and cabin fans and the APU AIR switch off. Confirm APU VLV NOT SHUT extinguishes within five seconds. Confirm the aircraft is depressurised: cabin altitude matching field elevation with zero differential pressure and zero cabin rate.
   ["AIR CONDITIONING", "OFF"],
   ["LIGHTS AND NOTICES", "OFF"],
-  ["APU", "OFF"],
+  # note: Shut the APU down by pressing and holding the APU OVSPD test button until RPM and TGT decrease.
+  ["APU", "OFF", ["apu_on", "eq", false]],
   ["ANTI-SKID AND LIFT SPOILERS", "OFF"],
+  # note: CAUTION: Check the brake temperature gauge on the centre console. The minimum cooling period before another take-off with all brake fans operative is 15 minutes.
   ["BRAKE FANS", "OFF ONCE BRAKES ARE COOL"],
   ["GALLEY SWITCH", "SHED"],
+  # note: BATT 1 and BATT 2 off last.
   ["ELECTRICS", "OFF"],
   ["EFB STORAGE BOX", "LOCKED"],
 ]

@@ -197,6 +197,53 @@ class AircraftSystems(Event, tag="aircraft_systems"):
     surface_right_aileron_deg: float | None = None
     surface_elevator_deg: float | None = None
     surface_rudder_deg: float | None = None
+    # The panel's switches, levers and gauges the checklist cards verify their items against (0 / False / -1 / ()
+    # where the sim or an older recording does not publish them).
+    avionics: bool = False
+    pitot_heat: bool = False
+    window_heat: bool = False
+    wing_heat: bool = False  # wing leading-edge de-ice switched on (electric, boots or bleed air)
+    oxygen_on: bool | None = None
+    no_smoking: bool = False  # the no-smoking sign's switch
+    yaw_damper: bool = False
+    autothrottle_active: bool = False  # actually driving the levers, beyond merely armed
+    hydraulic_pump: bool | None = None  # an engine-driven or electric hydraulic pump selected on
+    hydraulic_pressure: float = -1.0  # system 1, in the units the aircraft publishes; -1 unknown
+    main_bus_volts: float = -1.0
+    battery_amps: float = 0.0
+    suction_inhg: float = 0.0  # vacuum system 1 in inHg (the published ratio applied to the system's nominal max)
+    wiper_pos: int = -1  # -1 unpublished; else 0 off/park, 1-3 speeds
+    doors_open_pct: float = 0.0  # the most-open door/canopy/exit
+    brake_left_pct: float = 0.0  # toe-brake pedal positions
+    brake_right_pct: float = 0.0
+    minimums_ft: float = 0.0  # the radio-altimeter decision-height bug
+    cabin_altitude_ft: float = 0.0
+    cabin_altitude_goal_ft: float = 0.0  # the cabin altitude selected (the pressurization target)
+    bleed_air_on: bool = False  # engine or APU bleed selected to supply the packs
+    apu_on: bool = False  # the APU's switch on or the unit running (apu_pct is its speed)
+    apu_gen: bool = False
+    apu_bleed: bool = False
+    # None where the sim can't publish it (a check against it agrees rather than object).
+    pack_left: bool | None = None
+    pack_right: bool | None = None
+    thrust_vector_ratio: float | None = None
+    engine_prop_ratio: tuple[float, ...] = ()  # prop levers 0..1 by engine (the collective on rotorcraft)
+    engine_mixture_pct: tuple[float, ...] = ()  # mixture levers, percent by engine
+    engine_ignition: tuple[float, ...] = ()  # key/magneto position by engine: 0 off, 1 left, 2 right, 3 both, 4 start
+    engine_igniters: tuple[float, ...] = ()  # turbine igniters firing, by engine
+    engine_starter: tuple[float, ...] = ()  # starter motor engaged, by engine
+    engine_fuel_pump: tuple[float, ...] = ()  # electric pump by engine: 0 off, 1 on, 2 auto
+    engine_generator: tuple[float, ...] = ()  # generator/alternator on, by engine
+    engine_anti_ice_on: tuple[float, ...] = ()  # inlet/cowl anti-ice, by engine
+    engine_prop_deice_on: tuple[float, ...] = ()
+    engine_cowl_pct: tuple[float, ...] = ()  # cowl flaps, percent open, by engine
+    engine_carb_heat_pct: tuple[float, ...] = ()
+    engine_oil_pressure_psi: tuple[float, ...] = ()
+    engine_bleed_on: tuple[float, ...] = ()  # engine bleed air supplied, by engine
+    rotor_brake: bool = False
+    rotor_governor: bool | None = None
+    rotor_clutch_ratio: float = -1.0  # engaged fraction; -1 unpublished
+    collective_ratio: float | None = None  # helicopter collective 0..1 (the prop channel on rotorcraft)
 
 
 class AircraftIdentity(Event, tag="aircraft_identity"):

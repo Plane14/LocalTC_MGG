@@ -9,28 +9,37 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Assess ceiling, visibility, winds and icing risk. Flight into known icing requires the optional FIKI TKS installation and its own AFM supplement (Section 9). Assess ceiling, visibility, winds and icing risk. Flight into known icing requires the optional FIKI TKS installation and its own AFM supplement (Section 9). Assess ceiling, visibility, winds and icing risk. Flight into known icing requires the optional FIKI TKS installation and its own AFM supplement (Section 9). Assess ceiling, visibility, winds and icing risk. Flight into known icing requires the optional FIKI TKS installation and its own AFM supplement (Section 9). Assess ceiling, visibility, winds and icing risk. Flight into known icing requires the optional FIKI TKS installation and its own AFM supplement (Section 9). Assess ceiling, visibility, winds and icing risk. Flight into known icing requires the optional FIKI TKS installation and its own AFM supplement (Section 9). Assess ceiling, visibility, winds and icing risk. Flight into known icing requires the optional FIKI TKS installation and its own AFM supplement (Section 9). Assess ceiling, visibility, winds and icing risk. Flight into known icing requires the optional FIKI TKS installation and its own AFM supplement (Section 9). Assess ceiling, visibility, winds and icing risk. Flight into known icing requires the optional FIKI TKS installation and its own AFM supplement (Section 9). Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: POH Section 2: total capacity 94.5 US gal, total usable 92.0 US gal in all flight conditions. POH Section 2: total capacity 94.5 US gal, total usable 92.0 US gal in all flight conditions. POH Section 2: total capacity 94.5 US gal, total usable 92.0 US gal in all flight conditions. POH Section 2: total capacity 94.5 US gal, total usable 92.0 US gal in all flight conditions. POH Section 2: total capacity 94.5 US gal, total usable 92.0 US gal in all flight conditions. POH Section 2: total capacity 94.5 US gal, total usable 92.0 US gal in all flight conditions. POH Section 2: total capacity 94.5 US gal, total usable 92.0 US gal in all flight conditions. POH Section 2: total capacity 94.5 US gal, total usable 92.0 US gal in all flight conditions. POH Section 2: total capacity 94.5 US gal, total usable 92.0 US gal in all flight conditions. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: POH Section 2 weight limits: max takeoff weight 3,600 lb (1,633 kg), max zero fuel weight 3,400 lb (1,542 kg), max baggage compartment weight 130 lb (59 kg). CAUTION: POH Section 2 weight limits: max takeoff weight 3,600 lb (1,633 kg), max zero fuel weight 3,400 lb (1,542 kg), max baggage compartment weight 130 lb (59 kg). CAUTION: POH Section 2 weight limits: max takeoff weight 3,600 lb (1,633 kg), max zero fuel weight 3,400 lb (1,542 kg), max baggage compartment weight 130 lb (59 kg). CAUTION: POH Section 2 weight limits: max takeoff weight 3,600 lb (1,633 kg), max zero fuel weight 3,400 lb (1,542 kg), max baggage compartment weight 130 lb (59 kg). CAUTION: POH Section 2 weight limits: max takeoff weight 3,600 lb (1,633 kg), max zero fuel weight 3,400 lb (1,542 kg), max baggage compartment weight 130 lb (59 kg). CAUTION: POH Section 2 weight limits: max takeoff weight 3,600 lb (1,633 kg), max zero fuel weight 3,400 lb (1,542 kg), max baggage compartment weight 130 lb (59 kg). CAUTION: POH Section 2 weight limits: max takeoff weight 3,600 lb (1,633 kg), max zero fuel weight 3,400 lb (1,542 kg), max baggage compartment weight 130 lb (59 kg). CAUTION: POH Section 2 weight limits: max takeoff weight 3,600 lb (1,633 kg), max zero fuel weight 3,400 lb (1,542 kg), max baggage compartment weight 130 lb (59 kg). CAUTION: POH Section 2 weight limits: max takeoff weight 3,600 lb (1,633 kg), max zero fuel weight 3,400 lb (1,542 kg), max baggage compartment weight 130 lb (59 kg). Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Cirrus Airframe Parachute System. Max demonstrated deployment speed 140 KIAS (VPD). POH Section 10 sets no minimum deployment altitude, but advises activating at or above 2,000 ft AGL where circumstances permit.
   ["CAPS REVIEW", "REVIEWED"],
+  # note: Section 5 charts. Max demonstrated crosswind for takeoff or landing is 21 knots.
   ["TAKEOFF AND LANDING PERFORMANCE", "CALCULATED"],
   ["FLIGHT PLAN / PERSPECTIVE+", "PREPARED"],
   ["ATIS", "OBTAINED"],
   ["REQUIRED DOCUMENTS", "ON BOARD"],
-  ["AVIONICS SWITCH", "OFF"],
-  ["BAT 2 SWITCH", "ON"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
+  ["BAT 2 SWITCH", "ON", ["battery_master", "eq", true]],
   ["PFD", "VERIFY ON"],
   ["ESSENTIAL BUS VOLTAGE", "23-25 VOLTS"],
-  ["BAT 1 SWITCH", "ON"],
+  ["BAT 1 SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
   ["FUEL SELECTOR", "SELECT FULLER TANK"],
   ["FLAPS", "100%, CHECK LIGHT ON"],
   ["STALL WARNING SYSTEM INLET", "UNOBSTRUCTED"],
+  # note: Apply suction to the stall warning system inlet and note that the warning horn sounds.
   ["STALL WARNING", "TEST"],
-  ["PITOT HEAT", "ON - VERIFY PROBE HOT - THEN OFF"],
-  ["BAT 1 AND BAT 2 SWITCHES", "OFF"],
+  ["PITOT HEAT", "ON - VERIFY PROBE HOT - THEN OFF", ["pitot_heat", "eq", false]],
+  ["BAT 1 AND BAT 2 SWITCHES", "OFF", ["battery_master", "eq", false]],
   ["ALTERNATE STATIC SOURCE", "NORMAL"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "IN"],
   ["FIRE EXTINGUISHER AND EGRESS HAMMER", "CHARGED AND AVAILABLE"],
   ["CAPS HANDLE", "PIN REMOVED"],
@@ -44,27 +53,42 @@ items = [
   ["GASCOLATOR (UNDERSIDE, NOSE LEFT)", "DRAIN FOR 3 SECONDS, SAMPLE"],
   ["FUEL VENTS (UNDERSIDE, BOTH WING TIPS)", "UNOBSTRUCTED"],
   ["PITOT PROBE (LEFT WING TIP)", "COVER REMOVED, UNOBSTRUCTED"],
+  # note: CAUTION: The engine should not be operated with less than six quarts of oil. Seven quarts (dipstick indication) is recommended for extended flights.
   ["ENGINE OIL", "CHECK 6-8 QUARTS, CAP AND DOOR SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CONDITION - NO INDENTATIONS OR NICKS"],
   ["AIR INLETS AND COWLING", "UNOBSTRUCTED - ATTACHMENTS SECURE"],
   ["TIRES, WHEELS AND BRAKES", "CONDITION, INFLATION AND WEAR"],
   ["CHOCKS, TOW BAR AND TIEDOWN ROPES", "REMOVE AND STOW"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MAGNETOS SWITCH", "OFF"],
-  ["MASTER SWITCH", "ON"],
+  ["MAGNETOS SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
 ]
@@ -77,6 +101,7 @@ items = [
   ["PREFLIGHT INSPECTION", "COMPLETED"],
   ["WEIGHT AND BALANCE", "VERIFY WITHIN LIMITS"],
   ["EMERGENCY EQUIPMENT", "ON BOARD"],
+  # note: Brief smoking, oxygen system, seat belts, doors, emergency exits, egress hammer and CAPS. Verify the CAPS handle safety pin is removed.
   ["PASSENGERS", "BRIEFED"],
   ["SEATS, SEAT BELTS AND HARNESSES", "ADJUST AND SECURE"],
 ]
@@ -88,18 +113,21 @@ phase = "before_start"
 items = [
   ["EXTERNAL POWER (IF APPLICABLE)", "CONNECT"],
   ["BRAKES", "HOLD"],
-  ["BAT 1 AND BAT 2 SWITCHES", "ON (CHECK VOLTS)"],
-  ["STROBE LIGHTS", "ON"],
-  ["MIXTURE", "FULL RICH"],
-  ["POWER LEVER", "FULL FORWARD"],
+  # note: CAUTION: Alternators should be left OFF during engine starting to avoid high electrical loads.
+  ["BAT 1 AND BAT 2 SWITCHES", "ON (CHECK VOLTS)", ["battery_master", "eq", true]],
+  ["STROBE LIGHTS", "ON", ["strobe_light", "eq", true]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["POWER LEVER", "FULL FORWARD", ["throttle_pct", "min", 95]],
+  # note: On the first start of the day, especially in cool ambient conditions, holding the Fuel Pump switch to PRIME for 2 seconds will improve starting. If the engine is warm, no priming is required.
   ["FUEL PUMP", "PRIME, THEN BOOST"],
   ["PROPELLER AREA", "CLEAR"],
-  ["POWER LEVER", "OPEN 1/4 INCH"],
-  ["IGNITION SWITCH", "START (RELEASE AFTER ENGINE STARTS)"],
+  ["POWER LEVER", "OPEN 1/4 INCH", ["throttle_pct", "near", 25, 10]],
+  # note: CAUTION: Limit cranking to intervals of 10 seconds with a 20-second cooling period between cranks. This will improve battery and contactor life.
+  ["IGNITION SWITCH", "START (RELEASE AFTER ENGINE STARTS)", ["magneto_pos", "in", [3, 4]]],
   ["OIL PRESSURE", "CHECK"],
   ["POWER LEVER", "RETARD (MAINTAIN 1000 RPM)"],
   ["ALT 1 AND ALT 2 SWITCHES", "ON"],
-  ["AVIONICS SWITCH", "ON"],
+  ["AVIONICS SWITCH", "ON", ["avionics_master", "eq", true]],
   ["ENGINE PARAMETERS", "MONITOR"],
   ["EXTERNAL POWER (IF APPLICABLE)", "DISCONNECT"],
 ]
@@ -109,7 +137,7 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["FLAPS", "UP (0%)"],
+  ["FLAPS", "UP (0%)", ["flaps_index", "eq", 0]],
   ["RADIOS / AVIONICS", "AS REQUIRED"],
   ["CABIN HEAT / DEFROST", "AS REQUIRED"],
   ["FUEL SELECTOR", "SWITCH TANK"],
@@ -120,7 +148,7 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
-  ["PARKING BRAKE", "DISENGAGE"],
+  ["PARKING BRAKE", "DISENGAGE", ["parking_brake", "eq", false]],
   ["BRAKES", "CHECK"],
   ["HSI ORIENTATION", "CHECK"],
   ["ATTITUDE GYRO", "CHECK"],
@@ -132,30 +160,37 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["DOORS", "LATCHED"],
+  ["DOORS", "LATCHED", ["exits_open_pct", "max", 5]],
   ["CAPS HANDLE", "VERIFY PIN REMOVED"],
   ["SEAT BELTS AND SHOULDER HARNESS", "SECURE"],
   ["CABIN HEAT / DEFROST", "AS REQUIRED"],
+  # note: CAUTION: Use of RECIRC mode is prohibited in flight.
   ["AIR CONDITIONER", "RECIRC DISABLED"],
   ["FUEL QUANTITY", "CONFIRM"],
   ["FUEL SELECTOR", "FULLER TANK"],
   ["FUEL PUMP", "BOOST"],
   ["MIXTURE", "AS REQUIRED"],
+  # note: Normal and short field takeoffs are accomplished with flaps set at 50%. Takeoffs with 100% flaps are not approved.
   ["FLAPS", "SET 50% AND CHECK"],
-  ["AUTOPILOT", "CHECK AND DISCONNECT"],
+  ["AUTOPILOT", "CHECK AND DISCONNECT", ["autopilot", "eq", false]],
   ["TRANSPONDER", "SET"],
   ["COM AND NAV / GPS", "SET"],
   ["BRAKES", "HOLD"],
+  # note: In cold weather the engine should be warmed before takeoff; in most cases this is accomplished when oil temperature has reached at least 100 degF (38 degC).
   ["POWER LEVER", "1700 RPM"],
+  # note: Check with Pitot Heat ON, Navigation Lights ON and Landing Light ON.
   ["ALTERNATOR", "CHECK"],
   ["VOLTAGE", "CHECK"],
+  # note: Pitot heat should be ON for flight into IMC, flight into visible moisture, or whenever ambient temperature is 41 degF (5 degC) or less.
   ["PITOT HEAT", "AS REQUIRED"],
   ["NAVIGATION LIGHTS", "AS REQUIRED"],
   ["LANDING LIGHT", "AS REQUIRED"],
-  ["MAGNETOS", "CHECK LEFT AND RIGHT"],
+  # note: Ignition switch to R, note RPM, then BOTH; then to L, note RPM, then BOTH. RPM drop must not exceed 150 RPM for either magneto and the differential must not exceed 75 RPM between magnetos. An absence of RPM drop may indicate faulty grounding of one side of the ignition system.
+  ["MAGNETOS", "CHECK LEFT AND RIGHT", ["magneto_pos", "eq", 1]],
   ["ENGINE PARAMETERS", "CHECK"],
-  ["POWER LEVER", "IDLE"],
-  ["FLIGHT INSTRUMENTS, HSI AND ALTIMETER", "CHECK AND SET"],
+  # note: Verify smooth engine operation at idle speed of 600 to 750 RPM. In cold weather the engine should be warmed before takeoff; in most cases this is accomplished when oil temperature has reached at least 100 degF (38 degC).
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
+  ["FLIGHT INSTRUMENTS, HSI AND ALTIMETER", "CHECK AND SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["FLIGHT CONTROLS", "FREE AND CORRECT"],
   ["TRIM", "SET TAKEOFF"],
   ["CAS MESSAGES", "CHECK"],
@@ -167,8 +202,11 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["BRAKES", "RELEASE (STEER WITH RUDDER ONLY)"],
-  ["POWER LEVER", "FULL FORWARD"],
+  # note: Check full-throttle engine operation early in the takeoff run. The engine should run smoothly and turn approximately 2700 RPM. Discontinue takeoff at any sign of rough operation or sluggish acceleration.
+  ["POWER LEVER", "FULL FORWARD", ["throttle_pct", "min", 95]],
+  # note: Fuel BOOST should be left ON during takeoff and for climb as required for vapor suppression with hot or warm fuel.
   ["ENGINE PARAMETERS", "CHECK"],
+  # note: Short field takeoff: rotate smoothly at 73 KIAS and cross the obstacle at 84 KIAS.
   ["ELEVATOR CONTROL", "ROTATE SMOOTHLY AT 73-76 KIAS"],
   ["AT 90 KIAS, FLAPS", "UP"],
 ]
@@ -178,10 +216,13 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: Normal climbs are performed flaps UP and full power at speeds 5 to 10 knots higher than best rate-of-climb speed. Best rate of climb is 108 KIAS at sea level and 99 KIAS at 10,000 ft; best angle of climb is 88 KIAS. Normal enroute climb is 110-120 KIAS.
   ["CLIMB POWER", "SET"],
-  ["FLAPS", "VERIFY UP"],
+  ["FLAPS", "VERIFY UP", ["flaps_index", "eq", 0]],
+  # note: Maintain target fuel flow at the top of the dynamically calculated green arc on the fuel gauge. Maximum power fuel flow is 27.1 GPH at sea level, 22.8 GPH at 5,000 ft, 19.5 GPH at 10,000 ft. An excessively rich mixture will occur if Mixture is set FULL RICH above 7,500 ft pressure altitude.
   ["MIXTURE", "LEAN AS REQUIRED FOR ALTITUDE"],
   ["ENGINE PARAMETERS", "CHECK"],
+  # note: The fuel pump is used for vapor suppression during climb. It is also recommended that it be left on for 30 minutes after leveling off following a climb, and any time fuel flow or EGT anomalies occur.
   ["FUEL PUMP", "BOOST"],
 ]
 
@@ -190,10 +231,14 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["FUEL PUMP", "OFF"],
+  # note: The fuel pump may be used for vapor suppression during cruise, and should be set to BOOST during maneuvering flight (training maneuvers, chandelles, stalls).
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  # note: Normal cruising is performed between 55% and 85% power. For engine break-in, cruise at a minimum of 75% power until the engine has been operated for at least 25 hours or oil consumption has stabilized.
   ["CRUISE POWER", "SET"],
+  # note: Lean to establish peak EGT as a reference, then adjust: Best Power is 75 degF rich of peak EGT (use 75% power or less); Best Economy is 50 degF lean of peak EGT (use 65% power or less).
   ["MIXTURE", "LEAN AS REQUIRED"],
   ["ENGINE PARAMETERS", "MONITOR"],
+  # note: CAUTION: Fuel BOOST must be used when switching from one tank to another. Failure to activate the fuel pump before transfer could result in delayed restart if the engine quits due to fuel starvation.
   ["FUEL FLOW AND BALANCE", "MONITOR"],
 ]
 
@@ -202,9 +247,9 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["CABIN HEAT / DEFROST", "AS REQUIRED"],
-  ["LANDING LIGHT", "ON"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
   ["FUEL SYSTEM", "CHECK"],
   ["MIXTURE", "AS REQUIRED"],
   ["BRAKE PRESSURE", "CHECK"],
@@ -218,6 +263,7 @@ items = [
   ["SEAT BELT AND SHOULDER HARNESS", "SECURE"],
   ["FUEL PUMP", "BOOST"],
   ["MIXTURE", "AS REQUIRED"],
+  # note: VFE is 150 KIAS at 50% flaps and 110 KIAS at 100% flaps.
   ["FLAPS", "AS REQUIRED"],
   ["AUTOPILOT", "AS REQUIRED"],
 ]
@@ -227,10 +273,14 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: CAUTION: Landings should be made with full flaps. Landings with less than full flaps are recommended only if the flaps fail to deploy, or to extend glide distance due to engine malfunction.
   ["FLAPS", "100%"],
+  # note: Normal approach speeds: 90-95 KIAS flaps up, 85-90 KIAS flaps 50%, 80-85 KIAS flaps 100%. Short field approach (VREF) is 79 KIAS with 100% flaps.
   ["AIRSPEED", "80-85 KIAS"],
   ["POWER LEVER", "AS REQUIRED"],
+  # note: Gently lower the nose wheel to the runway after speed has diminished. This is especially important for rough or soft field landings.
   ["TOUCHDOWN", "MAIN WHEELS FIRST - POWER OFF"],
+  # note: For a short field landing, retract the flaps, hold the control yoke full back, and apply maximum brake pressure without skidding. Maximum demonstrated crosswind is 21 knots. For a short field landing, retract the flaps, hold the control yoke full back, and apply maximum brake pressure without skidding. Maximum demonstrated crosswind is 21 knots. For a short field landing, retract the flaps, hold the control yoke full back, and apply maximum brake pressure without skidding. Maximum demonstrated crosswind is 21 knots. For a short field landing, retract the flaps, hold the control yoke full back, and apply maximum brake pressure without skidding. Maximum demonstrated crosswind is 21 knots. For a short field landing, retract the flaps, hold the control yoke full back, and apply maximum brake pressure without skidding. Maximum demonstrated crosswind is 21 knots. For a short field landing, retract the flaps, hold the control yoke full back, and apply maximum brake pressure without skidding. Maximum demonstrated crosswind is 21 knots. For a short field landing, retract the flaps, hold the control yoke full back, and apply maximum brake pressure without skidding. Maximum demonstrated crosswind is 21 knots. TEST and SET.
   ["BRAKES", "AS REQUIRED"],
 ]
 
@@ -240,10 +290,11 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["POWER LEVER", "1000 RPM"],
-  ["FUEL PUMP", "OFF"],
-  ["FLAPS", "UP"],
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["LIGHTS", "AS REQUIRED"],
-  ["PITOT HEAT", "OFF"],
+  # note: As the airplane slows the rudder becomes less effective and taxiing is accomplished using differential braking.
+  ["PITOT HEAT", "OFF", ["pitot_heat", "eq", false]],
 ]
 
 [[list]]
@@ -251,12 +302,14 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["FUEL PUMP", "OFF"],
-  ["POWER LEVER", "IDLE"],
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
+  # note: CAUTION: The engine should hesitate as the switch cycles through the OFF position. If it does not hesitate, one or both magnetos are not grounded. Prominently mark the propeller as Hot and contact maintenance immediately.
   ["IGNITION SWITCH", "CYCLE"],
-  ["MIXTURE", "CUTOFF"],
+  ["MIXTURE", "CUTOFF", ["mixture_pct", "max", 5]],
   ["ALL SWITCHES", "OFF"],
-  ["MAGNETOS", "OFF"],
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
+  # note: After a hard landing the ELT may activate. If this is suspected, press the RESET button.
   ["ELT", "TRANSMIT LIGHT OUT"],
   ["CHOCKS, TIE-DOWNS AND PITOT COVERS", "AS REQUIRED"],
 ]

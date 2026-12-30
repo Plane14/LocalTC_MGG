@@ -9,91 +9,146 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: The SOP expects a company flight plan, received via ACARS or inserted manually on the OIS FLT OPS STS page.
   ["ROUTE AND OFP", "GENERATED"],
+  # note: Check runway in use, wind, ceiling, visibility, and freezing levels at origin, destination, and enroute.
   ["DEPARTURE AND DESTINATION WEATHER (METAR / TAF)", "REVIEWED"],
+  # note: Pick suitable alternates with adequate weather, runway length, and A380-capable parking.
   ["ALTERNATE AIRFIELDS", "SELECTED"],
+  # note: CAUTION: The SOP calls for NOTAMs to be taken into account when computing preliminary takeoff performance, and for unavailable navaids to be deselected on the FMS POSITION/NAVAIDS page. CAUTION: The SOP calls for NOTAMs to be taken into account when computing preliminary takeoff performance, and for unavailable navaids to be deselected on the FMS POSITION/NAVAIDS page. CAUTION: The SOP calls for NOTAMs to be taken into account when computing preliminary takeoff performance, and for unavailable navaids to be deselected on the FMS POSITION/NAVAIDS page. CAUTION: The SOP calls for NOTAMs to be taken into account when computing preliminary takeoff performance, and for unavailable navaids to be deselected on the FMS POSITION/NAVAIDS page. CAUTION: The SOP calls for NOTAMs to be taken into account when computing preliminary takeoff performance, and for unavailable navaids to be deselected on the FMS POSITION/NAVAIDS page. CAUTION: The SOP calls for NOTAMs to be taken into account when computing preliminary takeoff performance, and for unavailable navaids to be deselected on the FMS POSITION/NAVAIDS page. CAUTION: The SOP calls for NOTAMs to be taken into account when computing preliminary takeoff performance, and for unavailable navaids to be deselected on the FMS POSITION/NAVAIDS page. CAUTION: The SOP calls for NOTAMs to be taken into account when computing preliminary takeoff performance, and for unavailable navaids to be deselected on the FMS POSITION/NAVAIDS page. CAUTION: The SOP calls for NOTAMs to be taken into account when computing preliminary takeoff performance, and for unavailable navaids to be deselected on the FMS POSITION/NAVAIDS page. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Trip plus taxi plus contingency plus alternate plus final reserve. The SOP also has the crew check RTE RSV / FINAL and MIN FUEL AT DEST against regulation.
   ["BLOCK FUEL", "CONFIRMED"],
+  # note: SOP: check dispatch conditions via the Logbook status panel of the OPS Library, and verify MEL and CDL items are activated in the performance applications.
   ["MEL / CDL ITEMS", "CHECKED"],
+  # note: CAUTION: SOP caution: some speeds on the PFD are based on ZFW and ZFWCG. If expected values are entered, the captain is responsible for inserting the actual values.
   ["ZFW / ZFWCG", "OBTAINED"],
+  # note: SOP: verify the ECAM GWCG is within limits using the OIS loadsheet application. If the loadsheet takeoff CG and the ECAM GWCG differ by more than 1 percent, re-check the entered values.
   ["GROSS WEIGHT CG", "WITHIN OPERATIONAL LIMITS"],
+  # note: Review the planned departure, arrival, and approach including altitude and speed constraints.
   ["SID / STAR / APPROACH", "BRIEFED"],
+  # note: SOP: initialize the T.O PERF application on the OIS, obtain airfield data, insert outside conditions and aircraft configuration, then compute and review the result.
   ["PRELIMINARY TAKEOFF PERFORMANCE", "COMPUTED"],
-  ["ENGINE MASTER SWITCHES 1, 2, 3, 4", "OFF"],
+  # note: Verify on the pedestal.
+  ["ENGINE MASTER SWITCHES 1, 2, 3, 4", "OFF", ["mixture_pct", "max", 5]],
   ["ENGINE STARTER", "NORM"],
-  ["BOTH WIPERS", "OFF"],
-  ["ALL BATTERIES (BAT 1, ESS BAT, BAT 2, APU BAT)", "ON"],
+  ["BOTH WIPERS", "OFF", ["wiper_pos", "eq", 0]],
+  # note: Verify the OFF lights extinguish when the battery buttons are pressed.
+  ["ALL BATTERIES (BAT 1, ESS BAT, BAT 2, APU BAT)", "ON", ["battery_master", "eq", true]],
+  # note: CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. ON if available.
   ["EXTERNAL POWER (2, 3, 1, 4)", "ON"],
+  # note: Set the standby compass and ANN light BRIGHT or DIM, then the pedestal flood, ambient and integ light knobs, then display unit brightness.
   ["COCKPIT LIGHTS", "AS REQUIRED"],
+  # note: Slide the ON/OFF switch near the OIS to the right and hold for 2 seconds. The laptops take around 5 minutes to start.
   ["CAPTAIN AND FIRST OFFICER LAPTOPS", "ON"],
+  # note: On the first officer's lateral console. Needed to run the automatic data loading operations.
   ["BACKUP LAPTOP", "ON"],
   ["CONTROL DEVICE AND KEYBOARDS 1 AND 2 (KCCU)", "ON"],
+  # note: Turn the OIT knob to start the terminal, then adjust brightness.
   ["ONBOARD INFORMATION TERMINAL", "ON"],
+  # note: Initializes the network server systems avionics. Log in as pilot as soon as possible - the NSS AVNCS connection can take a few minutes.
   ["OIT SIDE - NSS AVNCS", "SELECT"],
+  # note: Log in as pilot, then start NAV CHARTS and OPS LIBRARY.
   ["OIT SIDE - FLT OPS", "SELECT"],
+  # note: Send the initialization request to the airline ground station via the INIT Data button after checking the input and display data.
   ["INITIAL DATA", "SEND"],
+  # note: Press and hold the RCL pushbutton on the ECAM Control Panel for at least 3 seconds to recall all previously cleared or cancelled ECAM alerts.
   ["ECAM RCL", "PRESS"],
+  # note: CAUTION: Verify all alerts and make sure they are resolved before taking off.
   ["CLEARED OR CANCELLED ALERTS", "CHECK"],
+  # note: Verify the ECAM recall notes and the maintenance release status via NSS AVNCS. SOP: check dispatch conditions via the Logbook status panel of the OPS Library, and verify MEL and CDL items are activated in the performance applications.
   ["MEL / CDL ITEMS", "CHECK AND NOTE CDL"],
+  # note: Verify VHF3 Data mode is active, then sign the acceptance in the flight acceptance report. It can be signed later but must be before the end of Cockpit Preparation.
   ["AIRCRAFT ACCEPTANCE", "PERFORM"],
   ["RMP 1 AND 2", "ON"],
   ["STANDBY RADIO NAVIGATION", "OFF"],
+  # note: SOP recommendation: VHF 1 for active ATC and emergency frequencies, VHF 2 for ATIS, VHF 3 for ACARS.
   ["COMMUNICATION FREQUENCIES", "TUNE"],
   ["APU FIRE AND ENGINE 1-4 FIRE PUSHBUTTONS", "CHECK IN AND GUARDED"],
-  ["APU AND ENGINE AGENTS", "OFF"],
+  ["APU AND ENGINE AGENTS", "OFF", ["apu_on", "eq", false]],
+  # note: Verify a constant repetitive chime, the master warning flashing, ECAM ENG 1(2)(3)(4) FIRE / APU FIRE / MLG BAY FIRE messages, all fire pushbuttons red, squib and disch lights illuminated, and all engine master panel fire lights on.
   ["FIRE TEST", "PRESS AND HOLD"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
+  ["APU MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: Ensure the APU flap is fully open on the APU system display page.
+  ["APU START", "ON", ["apu_on", "eq", true]],
+  # note: SOP recommends keeping the external power units ON to reduce APU load in hot weather. SOP recommends keeping the external power units ON to reduce APU load in hot weather. SOP recommends keeping the external power units ON to reduce APU load in hot weather. SOP recommends keeping the external power units ON to reduce APU load in hot weather. SOP recommends keeping the external power units ON to reduce APU load in hot weather. SOP recommends keeping the external power units ON to reduce APU load in hot weather. CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. CAUTION: SOP: activate the external power units in the order 2 - 3 - 1 - 4, which gives a shorter display-unit start time. The aircraft needs at least two external power units to power the whole electrical network. Under high electrical load, consider a third and fourth unit, or set CABIN FANS and COOLG to OFF. ON if available.
   ["EXTERNAL POWER", "AS REQUIRED"],
+  # note: Scan the overhead panel bottom to top, left to right. While scanning, check that the only amber lights are the GEN FAULT lights.
   ["ALL WHITE LIGHTS", "OFF"],
   ["RCDR GND CTL", "ON"],
   ["EVAC CAPT / CAPT AND PURS", "CAPTAIN"],
+  # note: Only set to ON in cold weather conditions.
   ["PROBE AND WINDOW HEAT", "AUTO"],
+  # note: CAUTION: Complete a full alignment if this is the first flight of the day, the crew has changed, GPS is not available for all segments, or long segments with low navaid coverage are expected. Ensure at least one IRS remains operative during refuelling.
   ["ALL IR MODE (ADIRS)", "NAV"],
   ["ELT", "ARMED"],
+  # note: Verify none are in the outward position.
   ["RESET BUTTONS (LEFT AND RIGHT)", "CHECK PUSHED"],
   ["STROBE", "AUTO"],
-  ["BEACON", "OFF"],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
   ["NAV", "ON"],
   ["REMAINING EXTERIOR LIGHTS", "AS REQUIRED"],
-  ["SEAT BELTS", "ON"],
+  # note: Set to ON once refuelling is complete.
+  ["SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
   ["NO SMOKING", "AUTO"],
   ["EMER EXIT LIGHT", "ARM"],
   ["ENGINE START", "NORM"],
-  ["APU BLEED", "ON"],
+  # note: CAUTION: Do not use APU bleed if a high pressure ground air unit is connected. Check the bleed page of the system display - pressure in the bleed system means the ground air unit is connected.
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["XBLEED", "AUTO"],
   ["AIR FLOW", "NORM"],
+  # note: SOP recommends approximately 21.5 degC.
   ["CKPT TEMPERATURE", "AS REQUIRED"],
+  # note: Cabin temperature can only be controlled from the flight attendant panel.
   ["CABIN TEMPERATURE", "PURS SEL"],
   ["ELEC DC SD PAGE", "DISPLAY"],
-  ["ALL BATTERIES (BAT 1, ESS BAT, BAT 2, APU BAT)", "OFF THEN ON"],
+  # note: After resetting all batteries to ON, verify the current charge of each is below 60 A and decreasing. Verify the OFF lights extinguish when the battery buttons are pressed.
+  ["ALL BATTERIES (BAT 1, ESS BAT, BAT 2, APU BAT)", "OFF THEN ON", ["battery_master", "eq", true]],
   ["TRIM TK FEED", "AUTO"],
   ["MAINTENANCE PANEL - ALL LIGHTS", "OFF"],
   ["CARGO AIR COND SELECTORS", "AS REQUIRED"],
+  # note: STBY RAD NAV key OFF.
   ["RMP 3", "ON"],
+  # note: The test fails if the ECAM alert RECORDER CVR FAULT appears 5 seconds after the press.
   ["CVR TEST", "PRESS"],
+  # note: Attitude heading, air data and FMS selectors all NORM.
   ["SWITCHING SELECTORS", "NORM"],
+  # note: Adjust brightness, then verify airspeed, barometric setting, altitude, attitude and heading.
   ["ISIS", "CHECK"],
   ["L/G GRVTY", "OFF"],
+  # note: Reset the elapsed time and chronometer.
   ["CLOCK", "CHECK AND SET"],
   ["A-SKID", "ON"],
-  ["PARKING BRAKE", "ON"],
+  # note: CAUTION: Do not set the parking brake if the brakes are hot and chocks are in place - this improves brake cooling. Verify brake pressure descends to zero on the triple pressure indicator.
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  # note: Verify the pressure is in the green band. Press ACCU REINFLATE if needed.
   ["BODY ACCUMULATORS PRESSURE", "CHECK / REINFLATE"],
-  ["THRUST LEVERS", "IDLE"],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["THRUST REVERSER LEVERS", "STOWED"],
-  ["ENGINE MASTERS 1, 2, 3 AND 4", "OFF"],
+  ["ENGINE MASTERS 1, 2, 3 AND 4", "OFF", ["mixture_pct", "max", 5]],
   ["COCKPIT DOOR SWITCH", "NORM"],
+  # note: Erase CPDLC messages from the previous flight to avoid confusion in the message history.
   ["ATC COM - MESSAGE RECORD", "ERASE ALL"],
+  # note: Then prepare the appropriate navigation charts on the clipboard.
   ["ATC CLEARANCE", "OBTAIN"],
+  # note: Verify transponder AUTO, squawk correct, TCAS TA/RA and NORM, all TAWS modes ON, weather radar AUTO with elevation/tilt AUTO, Mode WX, TURB AUTO, GAIN AUTO, WX ON VD ON, and PRED W/S AUTO.
   ["SURV DEFAULT SETTINGS", "SELECT"],
+  # note: Enter the flight number exactly as filed in the ICAO flight plan. Cost index varies with company policy.
   ["FLIGHT PLAN INITIALIZATION", "COMPLETE"],
+  # note: Use the forecast wind from the computerized flight plan.
   ["WINDS", "ENTER"],
+  # note: Verify on the FMS POSITION/IRS page. If GPS is unavailable or failed, set the IRS to ALIGN.
   ["IRS 1, 2 AND 3", "CHECK NAV OR ALIGN"],
+  # note: Ensure the correct runway, SID and TRANS on the FMS departure page.
   ["DEPARTURE", "SELECT / CHECK"],
+  # note: Verify VOR, ILS and ADF tuned by the FMS on the POSITION/NAVAIDS page. Deselect any navaids shown unavailable by NOTAM.
   ["NAVAIDS", "CHECK"],
+  # note: CAUTION: SOP caution: some speeds on the PFD are based on ZFW and ZFWCG. If expected values are entered, the captain is responsible for inserting the actual values.
   ["ZFW / ZFWCG", "INSERT"],
+  # note: The fuel is automatically redistributed. Trip plus taxi plus contingency plus alternate plus final reserve. The SOP also has the crew check RTE RSV / FINAL and MIN FUEL AT DEST against regulation.
   ["BLOCK FUEL", "INSERT"],
   ["RTE RSV / FINAL AND MIN FUEL AT DEST", "CHECK / INSERT"],
+  # note: On the takeoff panel of the FMS ACTIVE/PERF page. On the takeoff panel of the FMS ACTIVE/PERF page. On the takeoff panel of the FMS ACTIVE/PERF page. On the takeoff panel of the FMS ACTIVE/PERF page. On the takeoff panel of the FMS ACTIVE/PERF page. On the takeoff panel of the FMS ACTIVE/PERF page. SOP: initialize the T.O PERF application on the OIS, obtain airfield data, insert outside conditions and aircraft configuration, then compute and review the result.
   ["PRELIMINARY TAKEOFF PERFORMANCE DATA", "INSERT"],
   ["V1, VR AND V2", "INSERT"],
   ["TOGA / FLEX / DERATED", "SELECT / INSERT"],
@@ -105,41 +160,64 @@ items = [
   ["EO ACCEL ALTITUDE", "SET OR CHECK"],
   ["DERATED CLIMB", "INSERT AS APPROPRIATE"],
   ["PRESELECTED SPEEDS", "AS REQUIRED"],
+  # note: Verify waypoints, routes, departure, arrival, and vertical climb speed limits or constraints. Verify the total distance is similar to the computerized flight plan.
   ["ACTIVE FLIGHT PLAN", "CHECK AND COMPLETE"],
+  # note: Used to anticipate a runway change, an immediate return, or an emergency landing at the nearest airport. Ensure any past secondary flight plans are deleted.
   ["SECONDARY FLIGHT PLAN", "AS APPROPRIATE"],
   ["ROUTE SUMMARY", "VERIFIED"],
+  # note: Verify airfield data, IRS alignment status, fuel and payload data, takeoff performance and flight plan.
   ["FMS INITIALIZATION", "CROSSCHECK"],
-  ["BAROMETRIC REFERENCE", "SET"],
+  # note: Set QNH on the EFIS control panel and the ISIS. Verify the two PFDs differ by no more than 20 ft, and the ISIS and PFD by no more than 30 ft. A 0.01 inHg difference between PFD and ISIS QNH is normal.
+  ["BAROMETRIC REFERENCE", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: ARC mode if the departure is roughly on runway heading; NAV mode if the change of direction is above 70 degrees.
   ["ND MODE AND RANGE", "AS REQUIRED"],
+  # note: CAUTION: Ensure no personnel and no metallic obstacle are within 20 feet of the aircraft. The radar starts emitting automatically when the first engine is started and weather display is selected.
   ["WEATHER RADAR", "OFF"],
   ["FLIGHT DIRECTOR", "ON"],
+  # note: Ensure the TRUE message does not appear on the PFD or the HDG/TRK display.
   ["NORTH REF", "MAG"],
   ["SPD/MACH, HDG/TRK, V/S/FPA WINDOWS", "DASHED"],
   ["ALT WINDOW", "INITIAL CLEARANCE ALTITUDE"],
+  # note: Set INT/RAD to INT on the RMP, test the mask, and verify the blinker turns yellow with audible oxygen flow. Check REGUL PR LO is not displayed on the DOOR SD page.
   ["OXYGEN MASK TEST", "PERFORM"],
-  ["SLIDING WINDOWS", "CLOSED / LOCKED"],
+  # note: Verify the green part of the unlock pushbutton is visible.
+  ["SLIDING WINDOWS", "CLOSED / LOCKED", ["exits_open_pct", "max", 5]],
+  # note: Cover the planned course for normal and abnormal operations during takeoff, plus any other operational risks.
   ["TAKEOFF BRIEFING", "PERFORM"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
   ["ADIRS", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["FCU ALTITUDE", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["PARKING BRAKE", "SET"],
-  ["BEACON LIGHT", "ON"],
-  ["DOORS", "CLOSED"],
+  # note: SET Initial Climb Altitude.
+  ["FCU ALTITUDE", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE MODE SELECTOR", "CHECK"],
 ]
@@ -151,25 +229,39 @@ phase = "before_start"
 items = [
   ["SECURITY INSPECTION", "COMPLETE"],
   ["COCKPIT PREPARATION", "COMPLETE"],
-  ["OXYGEN", "SET"],
+  ["OXYGEN", "SET", ["oxygen_on", "eq", true]],
   ["GEAR PINS AND COVERS", "REMOVE"],
+  # note: Verify the loadsheet data is accurate and compare ZFW / ZFWCG with the values entered in the FMS. The captain crosschecks both FMS.
   ["FINAL LOADSHEET", "CHECK"],
+  # note: Verify fuel on board on the system display corresponds to the flight plan and the loadsheet.
   ["FUEL QUANTITY", "CHECK"],
+  # note: Insert the takeoff centre of gravity from the loadsheet, then crosscheck. If the ECAM GWCG is outside operational limits, set AUTO GND XFR ON and wait for FUEL AUTO GND XFR COMPLETED. Do not launch the automatic ground transfer while the aircraft is moving.
   ["THS IN FMS ACTIVE/PERF", "T.O CG INSERTED"],
+  # note: Verify the loadsheet data is accurate and compare ZFW / ZFWCG with the values entered in the FMS. The captain crosschecks both FMS.
   ["FINAL LOADSHEET", "SIGN AND EXPORT"],
+  # note: Confirm the OIS final takeoff performance is still valid, or recompute. Crosscheck the takeoff speeds, flex temperature and takeoff configuration on both FMS.
   ["T.O DATA", "SET"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: The pilot's eyes should be in line with the red and white ball.
   ["SEATS, SEAT BELTS, HARNESSES, RUDDER PEDALS, ARMRESTS", "ADJUST"],
+  # note: Declutter mode is recommended. Crosswind mode is not recommended on the ground.
   ["HEAD UP DISPLAY", "DEPLOY AND ADJUST"],
+  # note: PF has the takeoff panel of ACTIVE/PERF, PM has the active flight plan page.
   ["MFD", "IN TAKEOFF CONFIGURATION"],
+  # note: Push the external power pushbutton to show the AVAIL light before requesting disconnection. Push the external power pushbutton to show the AVAIL light before requesting disconnection. Push the external power pushbutton to show the AVAIL light before requesting disconnection. Push the external power pushbutton to show the AVAIL light before requesting disconnection. Push the external power pushbutton to show the AVAIL light before requesting disconnection. Push the external power pushbutton to show the AVAIL light before requesting disconnection. Push the external power pushbutton to show the AVAIL light before requesting disconnection. ON if available.
   ["EXTERNAL POWER", "CHECK AVAILABLE"],
+  # note: Disconnect before engine start to avoid faulty triggers.
   ["LOW PRESSURE GROUND CARTS", "CHECK DISCONNECTED"],
   ["PUSHBACK / START-UP CLEARANCE", "OBTAIN"],
+  # note: Verify on the DOOR system display that the doors are locked and the windows closed.
   ["WINDOWS AND DOORS", "CLOSE"],
   ["SLIDES", "CHECK ARMED"],
   ["SIGNS", "ON / AUTO"],
-  ["BEACON", "ON"],
-  ["THRUST LEVERS", "IDLE"],
+  # note: Set to ON when cleared for pushback.
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  # note: CAUTION: If a lever is beyond the idle detent it can damage the engine at start-up.
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: CAUTION: If no pushback is required, set ON and verify pressure above 3,500 PSI on the triple pressure indicator. If pushback is required, set OFF and check the N/W STEER DISC memo is displayed. If the memo is absent but the ground crew confirms the tow pin is in the towing position, do not proceed with the pushback.
   ["PARK BRAKE", "SET AS REQUIRED"],
 ]
 
@@ -178,12 +270,18 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: The engine page appears on the system display. Wait 10 seconds before setting the engine masters ON - this allows a series of fault-detection tests on the engines.
   ["ENGINE START SELECTOR", "IGN START"],
+  # note: Any engine can be started first, at the pilot's discretion.
   ["START ENGINES 1 AND 2", "ANNOUNCE"],
-  ["ENGINE MASTER 1, THEN 2", "ON"],
+  # note: Set the masters ON when all amber crosses and messages disappear from the engine parameters on the EWD and the SD engine page. The FADEC automatically cranks the engine for 20 seconds when N2 reaches 20 percent.
+  ["ENGINE MASTER 1, THEN 2", "ON", ["mixture_pct", "min", 95]],
+  # note: At ISA sea level with bleeds OFF the SOP gives approximately: throttle 3 percent, EGT around 455 degC, N1 approximately 20 percent, N2 approximately 66 percent, fuel flow around 1,400 lb/hr (635 kg/hr).
   ["ENGINE IDLE PARAMETERS", "CHECK NORMAL"],
   ["START ENGINES 3 AND 4", "ANNOUNCE"],
-  ["ENGINE MASTER 3, THEN 4", "ON"],
+  # note: CAUTION: Engine vibration at start is normal - up to 5 units over the N2 vibration limit is tolerated briefly during the start sequence only, due to thermal stabilization. CAUTION: Engine vibration at start is normal - up to 5 units over the N2 vibration limit is tolerated briefly during the start sequence only, due to thermal stabilization. Set the masters ON when all amber crosses and messages disappear from the engine parameters on the EWD and the SD engine page. The FADEC automatically cranks the engine for 20 seconds when N2 reaches 20 percent.
+  ["ENGINE MASTER 3, THEN 4", "ON", ["mixture_pct", "min", 95]],
+  # note: If the alert appears, set the engine start selector to NORM to reset FADEC electrical power, then back to IGN START when XX appears on the ENG parameters. If the message reappears the aircraft requires maintenance.
   ["ENG 2(3) REVERSER FAULT", "CHECK NOT DISPLAYED"],
 ]
 
@@ -192,17 +290,28 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: CAUTION: Prevents continuous ignition on the ground. The wheel page replaces the engine page on the system display. Wait 3 minutes before taking off to prevent thermal shock.
   ["ENGINE START SELECTOR", "NORM"],
-  ["APU BLEED", "OFF"],
+  # note: The APU bleed valves close and all engine bleed valves open automatically.
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  # note: CAUTION: Set ON when icing conditions are expected, or standing water, slush, ice or snow is on the taxiway or runway with OAT below 10 degC. Ice shedding requires an engine run-up at least every 30 minutes of taxi and before takeoff: park brake ON, then 60 percent N1 on two symmetric engines, then the other two. Abort the run-up if the aircraft starts to move.
   ["ALL ENGINE ANTI-ICE", "AS REQUIRED"],
-  ["APU MASTER SWITCH", "OFF"],
-  ["GROUND SPOILERS", "ARM"],
+  # note: If the APU is no longer required.
+  ["APU MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
+  # note: Pull the ground spoilers lever to the outward position.
+  ["GROUND SPOILERS", "ARM", ["spoilers_armed", "eq", true]],
+  # note: If not zero, press the RESET button on the rudder trim panel.
   ["RUDDER TRIM", "ZERO"],
+  # note: Set the takeoff position and verify on the slats/flaps display on the PFD. If taxiing in icing conditions, delay flap extension until the runway holding point.
   ["FLAPS", "SET"],
+  # note: Verify the pitch trim is at the takeoff position shown on the PFD.
   ["PITCH TRIM", "CHECK"],
+  # note: If a status reminder is displayed, press STS on the ECAM control panel.
   ["ECAM STATUS", "CHECK"],
+  # note: Announce clear to disconnect. The ground crew removes chocks and tow pin, disconnects the interphone, and gives a hand signal from one side of the aircraft.
   ["GROUND EQUIPMENT", "CLEAR"],
   ["N/W STEER DISC MEMO", "CHECK NOT DISPLAYED"],
+  # note: Perform with flaps at the takeoff configuration. Check pitch, then roll, then yaw, holding each input long enough for full travel. Callouts: FULL UP, FULL DOWN, NEUTRAL, FULL LEFT, FULL RIGHT, NEUTRAL. For rudder, press PEDAL DISC to disconnect nosewheel steering first.
   ["FLIGHT CONTROLS", "CHECK"],
 ]
 
@@ -212,21 +321,32 @@ name = "Taxi"
 phase = "taxi"
 items = [
   ["TAXI CLEARANCE", "OBTAIN"],
+  # note: On the EFIS control panel. To acknowledge a ramp coordinator signal, turn the turnoff lights ON then OFF.
   ["ETACS TAXI CAMERA", "AS REQUIRED"],
+  # note: Activates the onboard airport navigation system (OANS). If DATABASE CYCLE NOT VALID appears, swap the active and second database.
   ["ND RANGE SELECTOR", "ZOOM"],
   ["NOSE LIGHTS", "TAXI"],
   ["RWY TURN OFF AND CAMERA", "AS REQUIRED"],
-  ["PARKING BRAKE", "OFF"],
+  # note: Verify no pressure on the triple pressure indicator.
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
+  # note: CAUTION: No more than 10 percent thrust is needed at heavy weight on an uphill taxi slope. Excessive thrust can damage airport signalisation. If more thrust is needed, add it on the outer engines to prevent foreign object ingestion.
   ["THRUST LEVERS", "AS REQUIRED"],
+  # note: CAUTION: The first brake application after the aircraft has been parked in wet conditions for an extended period may be less effective. Taxi at 10 to 20 kt in a straight line and 8 to 10 kt in a sharp turn. If speed is exceeded, brake to 10 kt and let the aircraft accelerate again.
   ["BRAKES", "CHECK"],
+  # note: Use smooth, progressive input. Maximum steering angle is 70 degrees.
   ["NOSEWHEEL STEERING", "AS REQUIRED"],
   ["ATC CLEARANCE", "CONFIRM"],
+  # note: If the runway or conditions changed, access T.O PERF, select or enter the new runway and conditions, recompute, and crosscheck. Update V1/VR/V2, flex temperature and flaps in the FMS, then set the flaps lever to the new takeoff position.
   ["TAKEOFF DATA", "CHECK / UPDATE"],
+  # note: Same as the briefing at the gate, with any new clearance or conditions added.
   ["TAKEOFF BRIEFING", "CONFIRM"],
-  ["AUTOBRAKE RTO", "ARM"],
+  # note: The RTO ARM light illuminates and BRK RTO appears on the FMA. Above 72 kt the RTO brake applies maximum braking if the thrust levers are set to idle; below that speed it will not activate.
+  ["AUTOBRAKE RTO", "ARM", ["autobrake_pos", "min", 1]],
   ["ATC CODE", "CONFIRM / SET"],
+  # note: Press the TO CONFIG pushbutton on the ECAM control panel. The EWD displays T.O CONFIG NORMAL if everything is in order.
   ["T.O CONFIG", "TEST"],
   ["T.O MEMO", "NO BLUE LINE"],
+  # note: Verify the CABIN READY message on the EWD or obtain the report from the chief flight attendant.
   ["CABIN", "READY"],
 ]
 
@@ -236,16 +356,24 @@ name = "Before takeoff"
 phase = "line_up"
 items = [
   ["TAKEOFF OR LINE-UP CLEARANCE", "OBTAIN"],
+  # note: Make the takeoff signal to the cabin around 3 minutes before the estimated takeoff time.
   ["CABIN CREW", "ADVISE"],
+  # note: CAUTION: SOP recommends packs OFF, or APU BLEED ON, to improve engine performance and reduce EGT for takeoff. Do not use APU BLEED if wing anti-ice is in use.
   ["PACKS 1 AND 2", "AS REQUIRED"],
-  ["EXTERIOR LIGHTS", "SET"],
+  # note: RWY TURN OFF and camera ON, landing light ON, nose light T.O.
+  ["EXTERIOR LIGHTS", "SET", ["nav_light", "eq", true]],
+  # note: If the ETACS was used during the taxi.
   ["ETACS TAXI", "OFF"],
+  # note: Set the minimum range to the first waypoint after departure. Weather radar on the PF side, terrain on the PM side. TRAF ON.
   ["ND RANGE", "AS REQUIRED"],
   ["APPROACH PATH", "CHECK CLEAR OF TRAFFIC"],
-  ["STROBE", "ON"],
+  # note: Set to ON when crossing or entering a runway.
+  ["STROBE", "ON", ["strobe_light", "eq", true]],
+  # note: Confirm by runway markings, runway lights, ILS signal, and the runway symbol on the ND.
   ["TAKEOFF RUNWAY", "CONFIRM"],
   ["SLIDING TABLE", "STOWED"],
-  ["TCAS", "TA/RA"],
+  # note: TA ONLY is recommended where TA/RA is inappropriate, such as converging or parallel runways.
+  ["TCAS", "TA/RA", ["transponder_state", "eq", 4]],
 ]
 
 [[list]]
@@ -253,34 +381,53 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: The SOP recommends performing a rolling takeoff.
   ["TAKEOFF", "ANNOUNCE"],
-  ["THROTTLE", "25 PERCENT"],
-  ["THRUST LEVERS", "FLX OR TOGA"],
+  # note: Apply 25 percent thrust first. For a standing takeoff apply the brakes; for a rolling takeoff release them.
+  ["THROTTLE", "25 PERCENT", ["throttle_pct", "near", 25, 10]],
+  # note: CAUTION: If crosswind is above 23 kt and/or there is a tailwind, set 50 percent thrust first and only advance to FLX or TOGA at 20 kt ground speed.
+  ["THRUST LEVERS", "FLX OR TOGA", ["throttle_pct", "min", 95]],
   ["CHRONOMETER", "START"],
   ["DIRECTIONAL CONTROL", "USE RUDDER"],
+  # note: The lateral mode is not displayed until liftoff unless an ILS is tuned for the departure runway.
   ["FMA", "MAN FLX OR MAN TOGA"],
+  # note: Each engine should reach the thrust rating, indicated by a blue dot, before 80 knots.
   ["TAKEOFF THRUST", "CHECK"],
+  # note: CAUTION: Scan the PFD and engine indications. Reject the takeoff if any parameter indicates an abnormal situation.
   ["BEFORE 80 KNOTS - THRUST SET", "ANNOUNCE"],
   ["100 KNOTS", "ANNOUNCE"],
   ["V1", "MONITOR OR ANNOUNCE"],
+  # note: Rotate toward a pitch attitude of 12.5 degrees, or 10 degrees with an engine failed, then follow the SRS pitch command bar. With the HUD, rotate to bring the inverted T toward the horizon line. NAV engages at 30 ft if armed; otherwise RWY TRK engages at 50 ft.
   ["VR - ROTATION", "12.5 DEG NOSE UP"],
+  # note: Announced only when the vertical speed is positive and the radio altitude has increased.
   ["POSITIVE CLIMB", "ANNOUNCE"],
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  # note: Engage AP1 or AP2 above 100 ft AGL.
   ["AUTOPILOT", "AS REQUIRED"],
+  # note: The cruise SD page replaces the engine page at 1,500 ft or at the thrust reduction altitude.
   ["THRUST REDUCTION ALTITUDE - THRUST LEVERS", "CL"],
-  ["PACKS 1 AND 2", "ON"],
+  # note: If they were set OFF for takeoff.
+  ["PACKS 1 AND 2", "ON", ["pack_left_on", "eq", true]],
+  # note: For takeoffs in CONFIG 1+F the F speed does not appear.
   ["AT F SPEED - FLAPS 1", "SET"],
   ["AT S SPEED - FLAPS", "ZERO"],
-  ["EXTERIOR LIGHTS", "SET"],
-  ["GROUND SPOILERS", "DISARM"],
-  ["APU BLEED AND APU MASTER", "OFF"],
-  ["TCAS", "TA/RA"],
+  # note: Switch OFF the nose light and the runway turn off and camera.
+  ["EXTERIOR LIGHTS", "SET", ["nav_light", "eq", true]],
+  ["GROUND SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
+  # note: If the APU was used to supply the air conditioning.
+  ["APU BLEED AND APU MASTER", "OFF", ["apu_bleed_on", "eq", false]],
+  # note: If the takeoff was performed in TA ONLY mode.
+  ["TCAS", "TA/RA", ["transponder_state", "eq", 4]],
+  # note: Set ON when icing conditions are expected with total air temperature at or below 10 degC. In the climb, set ON in icing conditions unless the static air temperature is below -40 degC.
   ["ANTI-ICE", "AS REQUIRED"],
   ["CRUISE FLIGHT LEVEL", "SET AS REQUIRED"],
-  ["AT 10,000 FT - LANDING LIGHT", "OFF"],
+  ["AT 10,000 FT - LANDING LIGHT", "OFF", ["landing_light", "eq", false]],
+  # note: SOP recommends keeping the signs ON until the cruise phase, unless company policy states otherwise.
   ["AT 10,000 FT - SEAT BELTS SIGNS", "AS REQUIRED"],
+  # note: On the FMS cruise page.
   ["OPTIMAL / MAXIMUM ALTITUDE", "CHECK"],
-  ["TRANSITION ALTITUDE - BAROMETRIC REFERENCE", "STANDARD SET / CROSSCHECK"],
+  # note: The barometric setting flashes on the PFD at the transition altitude. Set STD on the EFIS control panel and on the ISIS.
+  ["TRANSITION ALTITUDE - BAROMETRIC REFERENCE", "STANDARD SET / CROSSCHECK", ["kohlsman_hpa", "near", 1013.25, 1.0]],
 ]
 
 [[list]]
@@ -288,10 +435,13 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Verify the aircraft is cruising at the level inserted on the CRZ panel of the FMS ACTIVE/PERF page. Change the FMS cruise level if the selected AFS altitude is below it.
   ["ALT CRZ ON FMA", "CHECK"],
   ["ECAM MEMO", "REVIEW"],
+  # note: CAUTION: Pay close attention to engine oil pressure. Oil quantity can decrease rapidly in cruise due to temperature variation, particularly early in the flight. Monitor the bleed and electrical SD pages.
   ["SD PAGES", "REVIEW"],
   ["FLIGHT PROGRESS", "CHECK"],
+  # note: Proceed with step climbs as planned in the flight plan.
   ["STEP FLIGHT LEVEL", "AS APPROPRIATE"],
 ]
 
@@ -300,30 +450,49 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Start the preparation 80 nautical miles before the top of descent. Check destination and alternate weather and the runway to be used.
   ["WEATHER AND LANDING INFORMATION", "OBTAIN"],
+  # note: Displayed on the cruise page of the system display.
   ["LANDING ELEVATION", "CHECK"],
-  ["BAROMETRIC REFERENCE", "PRESET"],
+  ["BAROMETRIC REFERENCE", "PRESET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Note any failure or system degradation affecting landing capability, approach or descent. Check ALERTS IMPACTING LDG PERF on the STATUS MORE page.
   ["ECAM STATUS / STATUS MORE", "CHECK"],
+  # note: Click the SYNCHRO ECAM button, then enter the estimated landing conditions and aircraft status in the OIS, compute, and compare the result with airline policy or local regulation.
   ["LANDING PERFORMANCE", "CHECK"],
+  # note: Insert APPR, STAR, TRANS and APPR VIA. If NO FLS FOR THIS APPR appears, the approach is a non-precision approach without the FMS landing system function.
   ["FMS ACTIVE/F-PLN ARRIVAL PAGE", "INSERT / CHECK"],
+  # note: The managed speed profile defaults to a 250 kt speed limit below 10,000 ft. This can be altered on the FMS VERT REV page.
   ["DES PANEL OF FMS ACTIVE/PERF", "INSERT / CHECK"],
+  # note: Enter destination QNH, temperature and wind (do not enter gust values), then the minimum altitude to the nearest ten feet. Any runway or arrival change resets the minimum. Verify the landing configuration - FLAPS 3 may be chosen over FLAPS FULL depending on runway length, go-around performance, windshear, severe turbulence or system failure.
   ["APPR PANEL OF FMS ACTIVE/PERF", "INSERT / CHECK"],
+  # note: Verify the thrust reduction altitude and the acceleration altitude.
   ["GA PANEL OF FMS ACTIVE/PERF", "CHECK"],
+  # note: Verify VOR/ADF idents on the NDs and the ILS/GLS ident on the PFDs, plus frequency and course for an ILS/GLS approach.
   ["FMS POSITION/NAVAIDS", "CHECK"],
+  # note: Prepare an alternative runway or holding plan. Remember to set the new minimum and navaids when selecting it.
   ["SECONDARY FLIGHT PLAN", "AS REQUIRED"],
+  # note: CAUTION: BTV is recommended on dry or wet runways. It is not recommended on a contaminated runway, with an inoperative thrust reverser, or with any failure affecting landing performance. Set ND mode PLAN, range ZOOM, then select the runway and exit. Crosscheck the OANS runway length against the charts - the difference must not exceed 115 feet.
   ["RUNWAY EXIT AND BTV", "SELECT"],
+  # note: Available modes are BTV, BRK LO, BRK 2, BRK 3 and BRK HI. SOP recommends autobrake mode 3 on a contaminated runway, and HI if BTV is unavailable or the runway is short.
   ["AUTOBRAKE / BTV", "SELECT AS REQUIRED"],
   ["LANDING BRIEFING", "PERFORM"],
   ["DESCENT CLEARANCE", "OBTAIN"],
+  # note: CAUTION: Set the cleared altitude if it is above the safe altitude. If the safe altitude is higher, refer to ATC and set the safe altitude.
   ["CLEARED ALTITUDE ON AFS CONTROL PANEL", "SET"],
+  # note: Engage DES mode at the top of descent shown on the ND or the FMS active flight plan page. The top of descent is calculated so the aircraft reaches VAPP at 1,000 ft AGL. It is not displayed in heading or track mode.
   ["DESCENT", "INITIATE"],
+  # note: At the top of descent.
   ["ALTITUDE KNOB", "PUSH"],
+  # note: CAUTION: Increase the selected speed if ATC allows, and maintain a high speed as long as possible for a fuel-efficient descent. Speed brakes are not recommended, and combining descent with deceleration is not recommended. Speed brakes may be used in OP DES but not in DES mode.
   ["RATE OF DESCENT", "ADJUST AS REQUIRED"],
+  # note: SOP technique: use the seat belt sign selector to sound 3 chimes (select auto then on) and make the announcement 'Cabin crew, prepare for landing'.
   ["AT 20,000 FT - CABIN CREW", "ADVISE"],
   ["TERRAIN AND WEATHER RADAR", "AS REQUIRED"],
-  ["AT 10,000 FT - LANDING LIGHTS", "ON"],
-  ["AT 10,000 FT - SEAT BELTS SIGN", "ON"],
+  ["AT 10,000 FT - LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["AT 10,000 FT - SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  # note: Displays altitude constraints on the ND.
   ["CSTR", "ON"],
+  # note: Press for an ILS/GLS, ILS G/S out, LOC only, LOC B/C, or non-precision approach flown with the FMS landing system.
   ["LS PUSHBUTTON", "AS REQUIRED"],
 ]
 
@@ -332,28 +501,42 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
+  # note: Activates automatically when flying over the DECEL pseudo waypoint in NAV mode. In heading or track mode, activate it 15 nautical miles from touchdown.
   ["APPROACH PHASE", "CHECK / ACTIVATE"],
+  # note: Use VERT DEV on the PFD in NAV mode, or the energy circle on the ND in HDG or TRK mode.
   ["POSITIONING", "CHECK"],
+  # note: The aircraft decelerates automatically at the DECEL pseudo waypoint when managed speed is active and NAV, LOC* or LOC is engaged.
   ["MANAGED SPEED", "CHECK"],
   ["LANDING DATA AND MINIMA", "SET"],
-  ["ALTIMETER", "QNH SET"],
+  ["ALTIMETER", "QNH SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Press when ATC clears the approach. LOC and glideslope modes engage approximately 3 seconds after activation.
   ["APPR MODE ON AFS CONTROL PANEL", "PRESS"],
-  ["AUTOPILOT 1 + 2", "ON"],
+  # note: Engage both autopilots when APPR mode is engaged. Check the approach capability on the FMA: CAT2, CAT3 SINGLE, CAT3 DUAL or AUTO LAND.
+  ["AUTOPILOT 1 + 2", "ON", ["autopilot", "eq", true]],
+  # note: Set before 3 nautical miles from the final approach fix. Verify the aircraft decelerates toward the S speed. Aim to be on the glideslope with flaps 1 at S speed at or above 2,500 ft AGL. If the aircraft is high or not decelerating, extend the landing gear - speed brakes have limited effect at low speed.
   ["APPROACHING GREEN DOT - FLAPS 1", "SET"],
+  # note: Verify deceleration toward the F speed. If the glideslope interception is below 2,000 ft AGL, set flaps 2 at one dot below the glideslope.
   ["BELOW VFE NEXT, 2,500 FT AGL MINIMUM - FLAPS 2", "SET"],
   ["AFTER FLAPS 2, 2,000 FT AGL MINIMUM - LANDING GEAR", "DOWN"],
+  # note: CAUTION: Be prepared for changing runway conditions. If using BTV, land on the runway set in BTV - landing on a different runway switches the autobrake automatically to HI on short final.
   ["AUTO BRAKE", "CONFIRM"],
-  ["GROUND SPOILERS", "ARM"],
-  ["EXTERIOR LIGHTS", "SET"],
+  # note: Arm by pulling the spoilers lever.
+  ["GROUND SPOILERS", "ARM", ["spoilers_armed", "eq", true]],
+  ["EXTERIOR LIGHTS", "SET", ["nav_light", "eq", true]],
   ["BELOW VFE NEXT - FLAPS 3", "SET"],
+  # note: Appears below 800 ft AGL or at gear extension. Verify five green landing gear indications and at least one green triangle on each gear, showing the strut locked down.
   ["WHEEL SD PAGE", "CHECK"],
+  # note: Verify the aircraft is decelerating toward the approach speed.
   ["BELOW VFE NEXT - FLAPS FULL", "SET"],
   ["AUTOTHROTTLE", "CHECK IN SPEED MODE OR OFF"],
   ["SLIDING TABLE", "STOWED"],
   ["LANDING MEMO", "NO BLUE LINE"],
+  # note: CABIN READY on the EWD, or a report from the chief flight attendant.
   ["CABIN", "READY"],
+  # note: Also check the ILS or GLS course on the PFD. At 500 ft AGL and below with BTV selected, the PM adjusts the ND range to display the OANS dry and wet lines.
   ["AT 350 FT AGL - LAND ON FMA", "ANNOUNCE"],
   ["MINIMUM + 100 FT", "ANNOUNCE ONE HUNDRED ABOVE"],
+  # note: CAUTION: Maintain a stabilized flight path until the flare. At 50 ft, one dot below the glideslope is 7 ft below it. Do not duck under the glideslope.
   ["MINIMUM - LANDING OR GO-AROUND", "ANNOUNCE"],
 ]
 
@@ -362,18 +545,30 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["AUTOPILOT (MANUAL LANDING)", "OFF"],
+  # note: Disengage for a manual landing but keep the autothrottle speed mode engaged. If the autopilot is still engaged at minimum minus 50 ft, the FMA displays DISCONNECT AP FOR LDG.
+  ["AUTOPILOT (MANUAL LANDING)", "OFF", ["autopilot", "eq", false]],
+  # note: For a stabilized approach the normal flare height is 40 ft above ground level. Monitor pitch and bank - excessive angles risk a wing or tail strike.
   ["AT APPROXIMATELY 40 FT RA - FLARE", "INITIATE"],
-  ["THRUST LEVERS", "IDLE"],
+  # note: CAUTION: Move the thrust levers to idle as the main landing gear touches down. The ground spoilers will not extend if two or more thrust levers remain above the IDLE detent.
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: FLARE between 50 and 40 ft RA, THROTTLE IDLE at approximately 30 ft, an automatic RETARD callout at 10 ft, then ROLL OUT at touchdown. With AUTO ROLL OUT, keep the autopilot engaged until the end of the roll out.
   ["AUTOMATIC LANDING - FMA", "CHECK FLARE / THROTTLE IDLE / ROLL OUT"],
+  # note: As soon as the main landing gear touches down.
   ["DEROTATION", "INITIATE"],
+  # note: Select MAX REV as soon as the landing gear touches down. If reverser use is limited for operational reasons, maintain IDLE REV until taxi speed. With one reverser failed the opposite engine reverser can still be used.
   ["REVERSER LEVERS", "PULL"],
+  # note: CAUTION: Check on the slats/flaps display at the bottom of the PFD. If they do not deploy, verify all thrust levers are at the IDLE detent, then set both reversers to MAX REV and press the brake pedals. Unarmed spoilers deploy automatically on thrust reverser activation.
   ["GROUND SPOILERS", "CHECK EXTENDED"],
+  # note: Verify the mode on the FMA: BTV, BRK LO, BRK 2, BRK 3 or BRK HI. The autobrake does not activate if the ground spoilers are not extended.
   ["AUTO BRAKE", "CHECK / ANNOUNCE"],
-  ["AUTOPILOT (AUTO ROLLOUT)", "DISCONNECT BEFORE 20 KT"],
+  ["AUTOPILOT (AUTO ROLLOUT)", "DISCONNECT BEFORE 20 KT", ["autopilot", "eq", false]],
+  # note: CAUTION: Avoid high reverse thrust at low speed unless the KEEP MAX REVERSE callout sounds or in an emergency.
   ["80 KNOTS - REVERSER LEVERS", "IDLE"],
+  # note: Do not use the nosewheel steering control handle before reaching taxi speed.
   ["DIRECTIONAL CONTROL", "MONITOR"],
+  # note: CAUTION: Stow the reversers before leaving the runway. Reverse thrust on taxiways is not recommended except in an emergency.
   ["AT TAXI SPEED - REVERSER LEVERS", "STOW"],
+  # note: Use one of the autothrottle instinctive disconnect pushbuttons. In BTV mode the autobrake disarms automatically at 10 knots. Verify the mode on the FMA: BTV, BRK LO, BRK 2, BRK 3 or BRK HI. The autobrake does not activate if the ground spoilers are not extended.
   ["AUTO BRAKE", "DISARM"],
 ]
 
@@ -382,17 +577,23 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["GROUND SPOILERS", "DISARM"],
-  ["FLAPS", "RETRACT TO 0"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
+  ["GROUND SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
+  ["FLAPS", "RETRACT TO 0", ["flaps_index", "eq", 0]],
+  # note: The start sequence can be delayed to the engine shutdown sequence, but the SOP recommends doing it as early as possible.
+  ["APU MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: Verify the FLAP OPEN message on the APU SD page.
+  ["APU START", "ON", ["apu_on", "eq", true]],
   ["ENGINE START SELECTOR", "CHECK NORM"],
+  # note: Turn ON when taxiing in cold conditions below 3 degC. Engine ground idle is increased when engine anti-ice is active.
   ["ANTI-ICE", "AS REQUIRED"],
-  ["LANDING LIGHTS", "OFF"],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  # note: Switch to AUTO when leaving the runway.
   ["STROBE", "AUTO"],
   ["NOSE LIGHT", "TAXI"],
   ["RUNWAY TURN OFF LIGHTS AND CAMERA", "AS REQUIRED"],
+  # note: Switches off automatically 60 seconds after landing.
   ["WEATHER RADAR", "CHECK OFF"],
+  # note: CAUTION: Monitor on the WHEEL SD page. Check for discrepancies and for temperatures higher than 500 degC.
   ["BRAKE TEMPERATURE", "MONITOR"],
 ]
 
@@ -401,33 +602,52 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["ANTI-ICE", "OFF"],
-  ["APU BLEED", "ON"],
-  ["PARKING BRAKE", "ON"],
-  ["ENGINE MASTER SWITCHES 1, 2, 3 AND 4", "OFF"],
+  ["ANTI-ICE", "OFF", ["engine_anti_ice_on", "eq", false]],
+  # note: Set ON before shutting the engines down to prevent engine exhaust fumes spreading into the air conditioning system.
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  # note: CAUTION: Avoid applying the parking brake if any brake temperature is above 500 degC.
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  # note: CAUTION: After high thrust operations such as maximum reverse at landing, run the engines at idle for 3 minutes before shutdown for thermal stability of the hot section. If the APU is not available, connect external power before the shutdown sequence.
+  ["ENGINE MASTER SWITCHES 1, 2, 3 AND 4", "OFF", ["mixture_pct", "max", 5]],
   ["ELAPSED TIME", "STOP"],
-  ["SEAT BELTS", "OFF"],
+  ["SEAT BELTS", "OFF", ["seatbelt_sign", "eq", false]],
+  # note: Verify on the DOOR/OXY SD page. If any slides are armed, advise the cabin crew.
   ["SLIDES", "CHECK DISARMED"],
-  ["BEACON", "OFF"],
+  # note: Turn OFF once all engines have spooled down.
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
   ["OTHER EXTERIOR LIGHTS", "AS REQUIRED"],
+  # note: Verify with the ground crew that the chocks are in place.
   ["GROUND CONTACT", "ESTABLISHED"],
-  ["FUEL PUMPS", "OFF"],
+  # note: A white OFF light appears on the buttons.
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["HEAD UP DISPLAY", "STOW"],
+  # note: Verify the fuel remaining is consistent with the prediction.
   ["FUEL QUANTITY", "CHECK"],
+  # note: CAUTION: If a BRAKE HOT alert appears, ensure the chocks are placed and release the parking brake. Leave the parking brake set when winds including gusts exceed 30 knots, the ramp slope is excessive, or the surface is wet. CAUTION: Avoid applying the parking brake if any brake temperature is above 500 degC.
   ["PARKING BRAKE", "AS REQUIRED"],
+  # note: Then exit the session so the FLT OPS STS page initializes for the next flight.
   ["OIS - ALL APPLICATIONS", "CLOSE"],
+  # note: Set the OIT side to NSS AVNCS and verify VHF 3 DATA mode is active before closing the electronic flight.
   ["LOGBOOK - FLIGHT CLOSURE", "PERFORM"],
-  ["OXYGEN CREW SUPPLY", "OFF"],
+  ["OXYGEN CREW SUPPLY", "OFF", ["oxygen_on", "eq", false]],
+  # note: CAUTION: Do not turn the ADIRS off during turnarounds at airports above 70 degrees North latitude - this avoids excessive alignment time. Wait 10 seconds before turning the electrical supply off so the system remembers the last data.
   ["ADIRS (1 + 2 + 3)", "OFF"],
-  ["EXTERIOR LIGHTS", "OFF"],
+  ["EXTERIOR LIGHTS", "OFF", ["nav_light", "eq", false]],
+  # note: Set GND SERVICING to ON if the ground crew requires electrical power.
   ["GROUND SERVICING", "AS REQUIRED"],
-  ["APU BLEED", "OFF"],
+  # note: Set ON before shutting the engines down to prevent engine exhaust fumes spreading into the air conditioning system.
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  # note: At least two external power units are needed to supply the entire electrical network. Verify the APU load is below 50 percent, otherwise a third unit is required or the APU must be kept running.
   ["EXTERNAL POWER", "AS REQUIRED"],
-  ["APU MASTER SWITCH", "OFF"],
+  # note: Turn OFF after all passengers have disembarked.
+  ["APU MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
   ["EMERGENCY EXIT LIGHTS", "OFF"],
-  ["NO SMOKING", "OFF"],
+  ["NO SMOKING", "OFF", ["no_smoking_sign", "eq", false]],
+  # note: Click SWITCH OFF LAPTOP on the LOGIN page. The NSS shuts down automatically when the aircraft electrical supply is down.
   ["ALL LAPTOPS", "OFF"],
   ["ONBOARD INFORMATION TERMINAL", "OFF"],
-  ["ALL BATTERIES (BAT 1, ESS BAT, BAT 2, APU BAT)", "OFF"],
+  # note: CAUTION: Wait until the APU flap is closed before shutting off the APU battery.
+  ["ALL BATTERIES (BAT 1, ESS BAT, BAT 2, APU BAT)", "OFF", ["battery_master", "eq", false]],
+  # note: If OFF is selected, the waylight turns off after 60 seconds, leaving time to leave the cockpit.
   ["COCKPIT WAYLIGHT", "ON IF NECESSARY"],
 ]

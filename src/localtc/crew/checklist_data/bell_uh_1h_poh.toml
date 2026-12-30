@@ -9,28 +9,46 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: TM 8-1: mission planning covers the flight plan, operating limits, weight and balance, and performance.
   ["MISSION BRIEF", "REVIEWED"],
+  # note: Check METAR/TAF at departure and destination. Wind direction is critical for approach planning. CAUTION: TM 5-10: intentional flight into severe or extreme turbulence is prohibited, and intentional flight into thunderstorms is prohibited.
   ["WEATHER BRIEFING", "REVIEWED"],
+  # note: Check for TFRs, heliport closures, restricted areas and airspace restrictions along the route.
   ["NOTAMS / AIRSPACE", "REVIEWED"],
   ["ICING CONDITIONS", "CHECKED"],
+  # note: Refer to TM Chapter 7 for recommended airspeeds, power settings and fuel flow. An auxiliary fuel kit adds up to 300 US gallons (TM 2-27).
   ["FUEL PLANNING", "CALCULATED"],
+  # note: CAUTION: TM 5-9: maximum gross weight is 9,500 pounds. Cargo hook maximum is 4,000 pounds. Cargo floor loading must not exceed 100 pounds per square foot.
   ["WEIGHT AND BALANCE / PAYLOAD", "WITHIN LIMITS"],
+  # note: CAUTION: TM 5-8: do not carry external loads with the CG aft of station 142. At an aft CG (station 140 to 144) terminate the approach at a minimum five-foot hover to prevent striking the tail.
   ["CENTER OF GRAVITY", "CHECKED"],
+  # note: Refer to TM Chapter 7 or 7.1. Density altitude determines hover capability and maximum payload.
   ["PERFORMANCE PLANNING", "CHECKED"],
+  # note: TM Figure 9-3 at 324 rotor RPM. The chart is applicable for all gross weights up to and including 9,500 pounds.
   ["HEIGHT VELOCITY DIAGRAM", "REVIEWED"],
+  # note: CAUTION: TM 5-13: maximum crosswind for hover is 30 knots and maximum tailwind for hover is 30 knots. The helicopter may be started in a maximum wind of 30 knots or a maximum gust spread of 15 knots.
   ["WIND LIMITS", "CHECKED"],
+  # note: Review landing zone size, obstacles, approach and departure paths, and alternates. CAUTION: TM 5-17: maximum slope landing capability is 10 degrees cross slope or nose up, 7 degrees nose down. Exercise caution above 5 degrees since rigging, loading and wind may result in contacting the control stops.
   ["LANDING ZONE SURVEY", "REVIEWED"],
+  # note: Note tower, approach, CTAF and enroute frequencies.
   ["RADIO FREQUENCIES", "SET"],
-  ["BAT SWITCH", "OFF"],
+  # note: TM 8-12: set before walking around.
+  ["BAT SWITCH", "OFF", ["battery_master", "eq", false]],
+  # note: Center cyclic, collective down.
   ["FLIGHT CONTROLS", "CHECK - FREEDOM OF MOVEMENT"],
   ["AREA 1 - MAIN ROTOR BLADE", "CHECK CONDITION"],
+  # note: Check condition and security. Cowling secure.
   ["AREA 2 - ENGINE COMPARTMENT", "CHECK - FLUID LINES AND CONNECTIONS"],
+  # note: Skin condition, driveshaft cover secure, synchronized elevator, antennas, tail skid.
   ["AREA 3 - TAILBOOM", "CHECK"],
   ["AREA 4 - TAIL ROTOR GEARBOXES (90 AND 42 DEGREE)", "CHECK - CONDITION, OIL LEVELS, FILLER CAPS SECURE"],
+  # note: The tail rotor blades should be checked as the main rotor blade is rotated.
   ["AREA 4 - TAIL ROTOR", "CHECK - CONDITION AND FREE MOVEMENT ON FLAPPING AXIS"],
   ["AREA 5 - HYDRAULIC FLUID SIGHT GAGE", "CHECK"],
+  # note: Ground handling wheels removed.
   ["AREA 5 - LANDING GEAR", "CHECK - CONDITION AND SECURITY"],
   ["AREA 5 - STATIC PORT", "CHECK UNOBSTRUCTED"],
+  # note: Check level of fluid in dampers, blade grips and pillow blocks.
   ["AREA 6 - MAIN ROTOR SYSTEM", "CHECK - CONDITION AND SECURITY"],
   ["AREA 6 - TRANSMISSION AND HYDRAULIC FILLER CAPS", "SECURE"],
   ["AREA 6 - MAIN DRIVESHAFT", "CHECK - CONDITION AND SECURITY"],
@@ -38,6 +56,7 @@ items = [
   ["AREA 6 - PITOT STATIC TUBE", "CHECK - SECURITY AND UNOBSTRUCTED"],
   ["TRANSMISSION OIL LEVEL", "CHECK"],
   ["CARGO", "CHECK - PROPER LOADING AND SECURITY"],
+  # note: Stow rotor blade tiedown, pitot tube cover, tailpipe cover and other equipment.
   ["LOOSE EQUIPMENT", "STOWED"],
   ["PASSENGER SEATS AND BELTS", "CHECK - CONDITION AND SECURITY"],
   ["FIRST AID KITS AND FIRE EXTINGUISHER", "CHECK SECURE"],
@@ -49,39 +68,45 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: Except for armament and special equipment.
   ["DC CIRCUIT BREAKERS", "IN"],
-  ["PITOT HTR SWITCH", "OFF"],
+  ["PITOT HTR SWITCH", "OFF", ["pitot_heat", "eq", false]],
   ["ANTI COLL SWITCH", "ON"],
+  # note: STEADY or FLASH for night, OFF for day.
   ["POSITION LIGHTS SWITCHES", "AS REQUIRED"],
-  ["CARGO REL AND WIPERS SWITCHES", "OFF"],
+  ["CARGO REL AND WIPERS SWITCHES", "OFF", ["wiper_pos", "eq", 0]],
   ["CABIN HEATING SWITCHES", "OFF"],
   ["INST LTG SWITCHES", "AS REQUIRED"],
   ["PHASE SWITCH", "AC"],
+  # note: AC power stays off until after the engine is started.
   ["INVTR SWITCH", "OFF"],
-  ["MAIN GEN SWITCH", "ON - COVER DOWN"],
+  ["MAIN GEN SWITCH", "ON - COVER DOWN", ["generator_on", "eq", true]],
   ["VM SELECTOR", "ESS BUS"],
   ["NON-ESS BUS SWITCH", "AS REQUIRED"],
-  ["STARTER GEN SWITCH", "START"],
-  ["BAT SWITCH", "ON"],
+  ["STARTER GEN SWITCH", "START", ["ignition_on", "eq", true]],
+  ["BAT SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: Only if a GPU start is being made.
   ["GROUND POWER UNIT", "CONNECT FOR GPU START"],
   ["FIRE WARNING INDICATOR LIGHT", "TEST"],
   ["PRESS TO TEST CAUTION / WARNING LIGHTS", "CHECK AS REQUIRED"],
+  # note: Check engine and transmission systems for static indications, slippage marks and ranges.
   ["SYSTEMS INSTRUMENTS", "CHECK"],
   ["AVIONICS EQUIPMENT", "OFF - SET AS DESIRED"],
   ["EXTERNAL STORES JETTISON HANDLE", "CHECK SAFETIED"],
-  ["GOV SWITCH", "AUTO"],
+  ["GOV SWITCH", "AUTO", ["rotor_governor_on", "eq", true]],
   ["DE-ICE SWITCH", "OFF"],
-  ["MAIN FUEL SWITCH", "ON"],
+  ["MAIN FUEL SWITCH", "ON", ["fuel_pump_on", "eq", true]],
   ["START FUEL SWITCH", "ON"],
   ["ALL OTHER FUEL SWITCHES", "OFF"],
   ["CAUTION PANEL LIGHTS", "TEST AND RESET"],
   ["HYD CONT SWITCH", "ON"],
   ["FORCE TRIM SWITCH", "ON"],
   ["CHIP DET SWITCH", "BOTH"],
+  # note: Center cyclic and pedals; collective pitch full down.
   ["FLIGHT CONTROLS", "CHECK - FULL TRAVEL"],
-  ["ALTIMETERS", "SET TO FIELD ELEVATION"],
-  ["BATTERY AND BEACON", "ON"],
-  ["GOVERNOR SWITCH", "AUTO"],
+  ["ALTIMETERS", "SET TO FIELD ELEVATION", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["BATTERY AND BEACON", "ON", [["battery_master", "eq", true], ["beacon_light", "eq", true]]],
+  ["GOVERNOR SWITCH", "AUTO", ["rotor_governor_on", "eq", true]],
 ]
 
 [[list]]
@@ -91,16 +116,24 @@ phase = "before_start"
 items = [
   ["FIREGUARD", "POSTED IF AVAILABLE"],
   ["ROTOR BLADES", "CHECK CLEAR AND UNTIED"],
-  ["IGNITION KEY LOCK SWITCH", "ON"],
+  ["IGNITION KEY LOCK SWITCH", "ON", ["ignition_on", "eq", true]],
+  # note: Position the throttle as near as possible, on the decrease side, to the engine idle stop.
   ["THROTTLE", "SET FOR START"],
-  ["START SWITCH", "PRESS AND HOLD - NOTE START TIME"],
+  # note: Note the DC voltmeter indication. Battery starts can be made below 24 volts provided the voltage is not below 14 volts when cranking through 10 percent N1. CAUTION: TM 5-7b: maximum starter energize time is 40 seconds, with a three-minute cooling time between attempts and three attempts in any one hour. Note the DC voltmeter indication. Battery starts can be made below 24 volts provided the voltage is not below 14 volts when cranking through 10 percent N1. CAUTION: TM 5-7b: maximum starter energize time is 40 seconds, with a three-minute cooling time between attempts and three attempts in any one hour. Or after 40 seconds, whichever occurs first. Note the DC voltmeter indication. Battery starts can be made below 24 volts provided the voltage is not below 14 volts when cranking through 10 percent N1. CAUTION: TM 5-7b: maximum starter energize time is 40 seconds, with a three-minute cooling time between attempts and three attempts in any one hour.
+  ["START SWITCH", "PRESS AND HOLD - NOTE START TIME", ["ignition_on", "eq", true]],
   ["MAIN ROTOR", "CHECK TURNING AT 15 PERCENT N1"],
+  # note: Flames emitting from the tailpipe are acceptable if the EGT limits are not exceeded.
   ["EXHAUST TEMPERATURE", "MONITOR"],
   ["START FUEL SWITCH", "OFF AT 40 PERCENT N1"],
-  ["START SWITCH", "RELEASE AT 40 PERCENT N1"],
-  ["THROTTLE", "ADVANCE SLOWLY TO ENGINE IDLE"],
+  # note: Or after 40 seconds, whichever occurs first. Note the DC voltmeter indication. Battery starts can be made below 24 volts provided the voltage is not below 14 volts when cranking through 10 percent N1. CAUTION: TM 5-7b: maximum starter energize time is 40 seconds, with a three-minute cooling time between attempts and three attempts in any one hour. Or after 40 seconds, whichever occurs first. Note the DC voltmeter indication. Battery starts can be made below 24 volts provided the voltage is not below 14 volts when cranking through 10 percent N1. CAUTION: TM 5-7b: maximum starter energize time is 40 seconds, with a three-minute cooling time between attempts and three attempts in any one hour.
+  ["START SWITCH", "RELEASE AT 40 PERCENT N1", ["ignition_on", "eq", false]],
+  # note: Advance slowly past the engine idle stop to the engine idle position, then manually check the engine idle stop by attempting to close the throttle. Position the throttle as near as possible, on the decrease side, to the engine idle stop.
+  ["THROTTLE", "ADVANCE SLOWLY TO ENGINE IDLE", ["throttle_pct", "max", 10]],
+  # note: Hold very slight pressure against the engine idle stop during the check. A slight rise in N1 may be anticipated after releasing pressure on the throttle.
   ["N1", "68 TO 72 PERCENT"],
+  # note: CAUTION: The copilot attitude indicator should be caged and held momentarily as inverter power is applied.
   ["INVTR SWITCH", "MAIN ON"],
+  # note: Figure 5-1: engine oil pressure minimum at engine idle is 25 PSI; 80 to 100 PSI is the continuous range and 100 PSI is the maximum. Transmission oil pressure minimum is 30 PSI, continuous 40 to 60 PSI, maximum 70 PSI.
   ["ENGINE AND TRANSMISSION OIL PRESSURES", "CHECK"],
   ["GPU", "DISCONNECT"],
 ]
@@ -110,20 +143,27 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["AVIONICS", "ON"],
-  ["STARTER GEN SWITCH", "STBY GEN"],
+  ["AVIONICS", "ON", ["avionics_master", "eq", true]],
+  ["STARTER GEN SWITCH", "STBY GEN", ["ignition_on", "eq", false]],
+  # note: Figure 5-1: fuel pressure continuous range is 5 to 35 PSI.
   ["FUEL SYSTEM", "CHECK"],
+  # note: Figure 5-1: N1 maximum is 101.5 percent. Exhaust temperature continuous range is 400 to 610 degC; 610 to 625 degC is limited to 30 minutes.
   ["ENGINE SYSTEM", "CHECK"],
+  # note: Figure 5-1: transmission oil temperature maximum is 110 degC.
   ["TRANSMISSION SYSTEM", "CHECK"],
   ["ELECTRICAL SYSTEM - AC", "112 TO 118 VOLTS"],
+  # note: 27 volts at 26 degC and above, 28 volts from 0 degC to 26 degC, 28.5 volts below 0 degC.
   ["ELECTRICAL SYSTEM - DC", "CHECK"],
+  # note: As the throttle is increased, the low rpm audio and warning light should go off at 6100 to 6300 rpm.
   ["RPM", "6600"],
   ["AVIONICS AND FLIGHT INSTRUMENTS", "CHECK AND SET AS REQUIRED"],
+  # note: Refer to the HIT/EGT log in the helicopter logbook. A difference of plus or minus 20 degC or greater from baseline EGT requires an entry on DA Form 2408-13-1; plus or minus 30 degC or greater and the aircraft shall not be flown.
   ["HEALTH INDICATOR TEST (HIT) CHECK", "PERFORM AS REQUIRED"],
+  # note: Check engine, transmission, electrical and fuel systems indications.
   ["SYSTEMS", "CHECK"],
   ["AVIONICS", "AS REQUIRED"],
   ["CREW, PASSENGERS AND MISSION EQUIPMENT", "CHECK"],
-  ["PITOT HEAT AND TRANSPONDER", "ON / ALT"],
+  ["PITOT HEAT AND TRANSPONDER", "ON / ALT", [["pitot_heat", "eq", true], ["transponder_state", "eq", 4]]],
 ]
 
 [[list]]
@@ -137,6 +177,7 @@ items = [
   ["TURN NEEDLE, HEADING INDICATOR AND MAGNETIC COMPASS", "CHECK - TURN INDICATION LEFT AND RIGHT"],
   ["ATTITUDE INDICATOR", "CHECK - NOSE HIGH AND LOW, BANKS LEFT AND RIGHT"],
   ["AIRSPEED INDICATOR", "CHECK AIRSPEED"],
+  # note: Compare the indicated torque required to hover with the predicted values from the performance charts. CAUTION: The torque gauge is marked with the maximum torque limit for the individual engine as reflected by its engine Data Plate Torque. Refer to the Torque Available chart in TM Chapter 7.
   ["POWER CHECK", "AS REQUIRED"],
 ]
 
@@ -145,11 +186,15 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Align the helicopter with the desired take-off course.
   ["HOVER", "STABILIZE AT APPROXIMATELY 3 FEET SKID HEIGHT"],
   ["CYCLIC", "APPLY FORWARD SMOOTHLY AND GRADUALLY"],
+  # note: Coordinated climb, or level acceleration at approximately 3 to 5 feet skid height (TM 8-33).
   ["COLLECTIVE", "INCREASE SIMULTANEOUSLY"],
   ["PEDALS", "ADJUST TO MAINTAIN HEADING"],
+  # note: CAUTION: Maximum torque available should be applied without exceeding helicopter limits, prior to accelerating through effective translational lift.
   ["TORQUE", "APPLY MAXIMUM AVAILABLE"],
+  # note: Approximately five knots prior to reaching the desired climb airspeed, gradually release forward cyclic pressure and allow the helicopter to begin a constant airspeed climb. CAUTION: Care must be taken not to decrease airspeed during the climb out since this may result in the helicopter descending.
   ["CLIMB AIRSPEED", "ESTABLISH"],
 ]
 
@@ -158,10 +203,12 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: TM 8-35: after take-off select the speed necessary to clear obstacles. When obstacles are cleared, adjust airspeed as desired at or above the maximum rate of climb airspeed. Refer to TM Chapter 7 for recommended airspeeds.
   ["AIRSPEED", "SELECT TO CLEAR OBSTACLES"],
   ["RPM", "6600"],
+  # note: CAUTION: Figure 5-1: exhaust temperature above 610 degC is limited to 30 minutes and 625 degC is the maximum for that period.
   ["ENGINE INSTRUMENTS", "MONITOR"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
 ]
 
 [[list]]
@@ -169,7 +216,9 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: TM 8-36: refer to Chapter 7 for recommended airspeeds, power settings and fuel flow.
   ["POWER", "ADJUST FOR REQUIRED AIRSPEED"],
+  # note: Figure 5-1: 294 to 324 rotor RPM continuous (6400 to 6600 engine RPM). 339 rotor RPM is the maximum. CAUTION: TM 5-6b: with metal main rotor blades installed, restrict rotor speed to 319 to 324 RPM (6500 to 6600 engine RPM) during cruise flight. This restriction does not apply with composite blades.
   ["ROTOR RPM", "CHECK"],
   ["AIRSPEED", "WITHIN LIMITS"],
   ["FUEL STATE", "MONITOR"],
@@ -182,9 +231,12 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: TM 8-37: adjust power and attitude as necessary to attain and maintain the desired speed and rate during descent. Refer to Chapter 7 for power requirements at selected airspeeds and rates of descent.
   ["POWER AND ATTITUDE", "ADJUST"],
+  # note: All checks of mission equipment that must be made in preparation for landing should be accomplished during descent.
   ["MISSION EQUIPMENT CHECKS", "ACCOMPLISH"],
-  ["ALTIMETER", "SET - LOCAL QNH"],
+  ["ALTIMETER", "SET - LOCAL QNH", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Note wind direction, obstacles and surface condition.
   ["LANDING ZONE", "IDENTIFY"],
 ]
 
@@ -195,7 +247,7 @@ phase = "approach"
 items = [
   ["RPM", "6600"],
   ["CREW, PASSENGERS AND MISSION EQUIPMENT", "CHECK"],
-  ["LANDING LIGHT", "ON"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
 ]
 
 [[list]]
@@ -204,9 +256,11 @@ name = "Landing"
 phase = "landing"
 items = [
   ["APPROACH", "ESTABLISH"],
+  # note: CAUTION: TM 5-8c: when flying at an aft CG (station 140 to 144) terminate the approach at a minimum of a five-foot hover prior to landing to prevent striking the tail on the ground.
   ["AFT CG CONSIDERATION", "CHECK"],
   ["TOUCHDOWN", "SKIDS ON GROUND - LEVEL ATTITUDE"],
   ["COLLECTIVE", "FULL DOWN AFTER TOUCHDOWN"],
+  # note: TM 8-39b: a run-on landing may be used during hydraulic power failure, some flight control malfunctions, and certain environmental conditions. The approach is shallow and flown at an airspeed that provides safe helicopter control, with touchdown above effective translational lift. After ground contact slowly decrease collective pitch to minimize forward speed.
   ["RUN-ON LANDING (IF REQUIRED)", "TOUCHDOWN ABOVE ETL"],
 ]
 
@@ -215,42 +269,51 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["THROTTLE", "ENGINE IDLE FOR TWO MINUTES"],
+  ["THROTTLE", "ENGINE IDLE FOR TWO MINUTES", ["throttle_pct", "max", 10]],
   ["FORCE TRIM SWITCH", "ON"],
+  # note: Steps 117 through 122 are to be completed after the last flight of the day if system operation was not verified during the mission. Place the PITOT HTR switch ON, note the loadmeter increase, then OFF.
   ["PITOT HTR", "CHECK"],
+  # note: Check for INST INVERTER caution light illumination, then switch to SPARE and check the caution light goes off.
   ["INVTR SWITCH", "OFF"],
   ["AC VOLTMETER", "CHECK 112 TO 118 VOLTS"],
-  ["MAIN GEN SWITCH", "OFF"],
-  ["MAIN GEN SWITCH", "ON - GUARD CLOSED"],
-  ["STARTER GEN SWITCH", "START"],
-  ["THROTTLE", "OFF"],
+  # note: The DC GENERATOR caution light should illuminate and the standby generator loadmeter should indicate a load.
+  ["MAIN GEN SWITCH", "OFF", ["generator_on", "eq", true]],
+  # note: The DC GENERATOR caution light should be out and the main generator loadmeter should indicate a load. The DC GENERATOR caution light should illuminate and the standby generator loadmeter should indicate a load.
+  ["MAIN GEN SWITCH", "ON - GUARD CLOSED", ["generator_on", "eq", true]],
+  ["STARTER GEN SWITCH", "START", ["ignition_on", "eq", true]],
+  ["THROTTLE", "OFF", ["throttle_pct", "max", 10]],
   ["CENTER PEDESTAL FUEL SWITCHES", "OFF"],
-  ["CENTER PEDESTAL AVIONICS", "OFF"],
+  ["CENTER PEDESTAL AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["OVERHEAD INVTR SWITCH", "OFF"],
-  ["OVERHEAD PITOT HTR SWITCH", "OFF"],
+  ["OVERHEAD PITOT HTR SWITCH", "OFF", ["pitot_heat", "eq", false]],
   ["OVERHEAD LTS SWITCHES", "OFF"],
   ["OVERHEAD MISC SWITCHES", "OFF"],
   ["OVERHEAD CABIN HEATING SWITCHES", "OFF"],
   ["OVERHEAD INST LTG SWITCHES", "OFF"],
-  ["BAT SWITCH", "OFF"],
+  # note: CAUTION: TM 5-16: the helicopter should not be towed for 25 minutes after the battery and inverter switches have been turned off, to prevent damage to the attitude and directional gyros.
+  ["BAT SWITCH", "OFF", ["battery_master", "eq", false]],
   ["IGNITION KEYLOCK SWITCH", "REMOVE KEY AS REQUIRED"],
+  # note: Check for damage, fluid leaks and levels.
   ["WALK-AROUND", "COMPLETE"],
   ["MISSION EQUIPMENT", "SECURE"],
+  # note: An entry on DA Form 2408-13 is required if the helicopter was flown in a loose grass environment, operated in a salt-laden environment, exposed to radioactivity, operated in rain, ice or snow, or operated in a volcanic ash environment. An entry is also required any time an operating limit was exceeded.
   ["DA FORMS 2408-12 AND 2408-13", "COMPLETE"],
+  # note: Install rotor blade tiedown, pitot tube cover and tailpipe cover.
   ["HELICOPTER", "SECURE"],
-  ["IDLE COOL-DOWN", "IDLE 2 MINUTES, CUTOFF"],
-  ["MAIN FUEL SWITCH", "OFF"],
-  ["AVIONICS", "OFF"],
-  ["BATTERY", "OFF"],
+  ["IDLE COOL-DOWN", "IDLE 2 MINUTES, CUTOFF", ["engines_running", "eq", false]],
+  ["MAIN FUEL SWITCH", "OFF", ["fuel_pump_on", "eq", false]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]
 
 [[list]]
 id = "after_start"
-name = "{'en': 'after start', 'fr': 'après démarrage'}"
+name = "After start"
 phase = "after_start"
 items = [
-  ["MAIN GENERATOR", "ON"],
-  ["AVIONICS", "ON"],
-  ["ENGINE AND ROTOR RPM", "CHECKED"],
-  ["GOVERNOR", "ON, 100 PERCENT"],
+  ["MAIN GENERATOR", "ON", ["generator_on", "eq", true]],
+  ["AVIONICS", "ON", ["avionics_master", "eq", true]],
+  ["ENGINE AND ROTOR RPM", "CHECKED", [["engines_running", "eq", true], ["rotor_rpm_pct", "min", 90, 5]]],
+  # note: Governor on and rotor RPM at flight speed.
+  ["GOVERNOR", "ON, 100 PERCENT", ["rotor_governor_on", "eq", true]],
 ]

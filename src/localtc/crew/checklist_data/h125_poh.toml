@@ -9,41 +9,60 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Section 2.1 para 2: operation is approved out of icing conditions for day VFR, and night VFR when the required equipment is installed and serviceable and such operation is permitted by the flight regulations of the country concerned. CAUTION: The helicopter is approved in the NORMAL category of FAR Part 27.
   ["TYPES OF OPERATION", "CONFIRMED"],
+  # note: Section 2.1 para 7.2: minimum temperature -40 degC, maximum ISA +35 degC limited to +50 degC. For cold weather operation refer to Supplement 4.
   ["WEATHER BRIEFING", "REVIEWED"],
   ["FALLING SNOW", "CHECKED"],
   ["NOTAMS / AIRSPACE", "REVIEWED"],
+  # note: Section 4.1 para 3: determine aircraft performance limits for the expected flying conditions, referring to the PERFORMANCE section.
   ["PERFORMANCE LIMITS", "DETERMINED"],
+  # note: CAUTION: Section 2.1 para 4: maximum permissible weight is 2,250 kg (4,961 lb). Weights beyond 2,250 kg must only be used with jettisonable loads. Lateral CG limits are 0.18 m (7.08 in) left and 0.14 m (5.51 in) right of the aircraft symmetry plane.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
   ["CROSS-HATCHED CG ZONE", "CHECKED"],
+  # note: Section 2.1 para 7.1: maximum substantiated pressure altitude is 23,000 ft (7,010 m).
   ["ALTITUDE PLANNING", "CHECKED"],
+  # note: Section 4.1 para 7 directs the pilot to climb while avoiding entering the height/airspeed diagram.
   ["HEIGHT / VELOCITY DIAGRAM", "REVIEWED"],
+  # note: Section 2.1 para 12.4: normal fuels include JP8/F34, Jet A1/F35, Jet A, JP5/F43 and F44. An anti-icing additive is compulsory if OAT is below -20 degC when the fuel does not already contain a fuel system icing inhibitor, at 0.10 to 0.15 percent by volume.
   ["FUEL PLANNING", "CALCULATED"],
   ["RADIO FREQUENCIES", "SET"],
+  # note: Section 4.1 para 1: ensure the inspection associated with the day's flights has been performed, either by the pilot in accordance with Flight Manual Section 8, or by the aircraft mechanic in accordance with the Master Servicing Recommendations.
   ["DAILY INSPECTION", "CONFIRMED PERFORMED"],
   ["GROUND AROUND AIRCRAFT", "CLEAN AND UNOBSTRUCTED"],
   ["BLADE SOCKS", "REMOVED (IF APPLICABLE)"],
   ["STATION 1 - TRANSPARENT PANELS", "CLEANLINESS - CONDITION"],
   ["STATION 1 - TOTAL PRESSURE HEAD (PITOT)", "COVER REMOVED - CHECK CLEAN"],
+  # note: Cross-members, skids and wear-resistant plates.
   ["STATION 1 - LANDING GEAR", "SECURITY - VISUAL CHECK"],
   ["STATION 1 - SIDESLIP INDICATOR", "CONDITION"],
+  # note: Free of water, snow and foreign matter.
   ["STATION 2 - ENGINE AIR INTAKE", "CLEAR"],
+  # note: Use the steps. Close the cowling and check it is closed.
   ["STATION 2 - MGB COWLING", "CHECK MGB OIL LEVEL"],
+  # note: Inspect star, sleeves for peeling, spherical thrust bearing and adapters for separation.
   ["STATION 2 - MAIN ROTOR HEAD", "INSPECT"],
+  # note: Check attachment and inspect from the ground for signs of impact.
   ["STATION 2 - MAIN ROTOR BLADES", "SECURITY"],
   ["STATION 2 - TAIL PIPE COVER (IF FITTED)", "REMOVED"],
+  # note: Open the engine cowling to check, then close it.
   ["STATION 2 - TRANSMISSION DECK AND ENGINE", "CONDITION AND CLEANLINESS"],
   ["STATION 2 - LOWER FAIRING PANELS", "CLOSED - CHECK"],
+  # note: Door opening action, no loose objects, closing and latching.
   ["STATION 2 - PORT HOLD", "CHECK"],
   ["STATION 2 - FUEL TANK AND SYSTEM", "FILLER PLUG CLOSED - CHECK FOR LEAKS"],
   ["STATION 3 - HEAT SHIELD ON TAIL DRIVE SHAFT FAIRING", "CONDITION AND ATTACHMENTS"],
   ["STATION 3 - OIL LEAKS", "NO OIL UNDER SCUPPERS"],
+  # note: Dzus fasteners locked.
   ["STATION 3 - TAIL BOOM AND TGB FAIRINGS", "SECURITY"],
   ["STATION 3 - TAIL ROTOR GEAR BOX", "CHECK OIL LEVEL"],
+  # note: Condition of skin, no impact damage such as dents, and laminated stops checked for separation.
   ["STATION 4 - TAIL ROTOR BLADES", "CONDITION"],
   ["STATION 4 - TAIL ROTOR GUARD (IF FITTED)", "SECURITY AND CONDITION"],
+  # note: Open the door, check no loose objects, check the battery connection, close the door and check.
   ["STATION 5 - STARBOARD HOLD", "CHECK IF NECESSARY"],
-  ["STATION 5 - EXTERNAL POWER RECEPTACLE DOOR", "CLOSED - CHECK"],
+  ["STATION 5 - EXTERNAL POWER RECEPTACLE DOOR", "CLOSED - CHECK", ["exits_open_pct", "max", 5]],
+  # note: Use the steps. Check for foreign objects on the transmission deck. Close the cowling and check.
   ["STATION 5 - MGB COWLING", "CHECK ENGINE OIL LEVEL"],
   ["STATION 5 - HYDRAULIC UNIT / SYSTEM", "CHECK RESERVOIR FLUID LEVEL"],
   ["CABIN", "CLEAN"],
@@ -53,12 +72,15 @@ items = [
   ["DOOR JETTISON", "CHECKED"],
   ["COLLECTIVE PITCH CONTROL AND YAW PEDALS", "FREE TRAVEL"],
   ["ROTOR BRAKE CONTROL", "FREE MOVEMENT"],
+  # note: Snap wire fitted, or plastic guard or snap wire fitted per the later revision. CAUTION: The fuel flow control on the collective grip must not be operated when the aircraft electrical system is switched off.
   ["FUEL SHUT-OFF CONTROL", "FORWARD POSITION"],
   ["MGB, TGB AND ENGINE FLUID LEVELS", "CHECK"],
   ["GENERAL DRAIN FOR THE ENGINE PLATFORM", "CHECK NO FLOW"],
   ["MAIN AND TAIL ROTOR BLADE SKINS", "RAPID CHECK"],
-  ["LOADS, BAGGAGE DOORS AND COWLINGS", "SECURELY TIED DOWN AND LOCKED"],
+  ["LOADS, BAGGAGE DOORS AND COWLINGS", "SECURELY TIED DOWN AND LOCKED", ["exits_open_pct", "max", 5]],
+  # note: Forward and aft plugs, without electrical indication.
   ["ENGINE REDUCTION GEAR MAGNETIC PLUGS", "CHECK EVERY 15 FLIGHT HOURS MAXIMUM"],
+  # note: Should the turnaround time be prolonged, short-term picketing is recommended: blanking plugs and covers fitted, and blade socks and poles in winds greater than 40 kt.
   ["SHORT-TERM PICKETING", "AS REQUIRED"],
 ]
 
@@ -68,28 +90,35 @@ name = "Before start"
 phase = "before_start"
 items = [
   ["SEATS AND CONTROL PEDALS", "ADJUSTED"],
+  # note: Check particularly that the copilot seat belt is fastened when that seat is not occupied.
   ["SEAT BELTS", "FASTENED"],
-  ["BATTERY AND GENERATOR", "SWITCHES ON"],
+  # note: On aircraft battery power the HYDR, GENE, MGBP, PITOT, ENG.P, FUEL.P and HORN lights come on. On external power the same lights come on plus BATT.
+  ["BATTERY AND GENERATOR", "SWITCHES ON", [["generator_on", "eq", true], ["battery_master", "eq", true]]],
   ["BATTERY VOLTAGE", "CHECKED"],
+  # note: Depressurizes the yaw hydraulic accumulator in order to centre the yaw pedals.
   ["HYD TEST PUSH-BUTTON", "PRESS FOR APPROXIMATELY 2 SECONDS"],
   ["COLLECTIVE PITCH LEVER AND YAW PEDALS", "FREEDOM OF TRAVEL"],
   ["CYCLIC PITCH CONTROL STICK", "NEUTRAL"],
   ["COLLECTIVE PITCH CONTROL LEVER", "LOCKED IN LOW PITCH"],
   ["CYCLIC STICK FRICTION LOCK", "ADJUSTED"],
   ["COLLECTIVE LEVER FRICTION LOCK", "ADJUSTED"],
-  ["ROTOR BRAKE", "RELEASED - FORWARD SAFETY GUARD REMOVED"],
+  ["ROTOR BRAKE", "RELEASED - FORWARD SAFETY GUARD REMOVED", ["rotor_brake_active", "eq", false]],
+  # note: Lockwired, or with the safety device in place per the later revision.
   ["FUEL SHUT-OFF LEVER", "FORWARD"],
+  # note: With the flight stop in position.
   ["EMERGENCY ROTARY THROTTLE CONTROL", "IN FLIGHT NOTCH"],
   ["AUTO/MAN SELECTOR", "AUTO"],
   ["STARTING SELECTOR", "OFF - SWITCH GUARD DOWN"],
+  # note: On the interseat console. Warning lights on the Caution Advisory Panel and instrument panel light, and the target and software identification number is displayed on both screens.
   ["TEST LIGHT PUSH-BUTTON", "ENGAGED"],
+  # note: On the interseat console. The ENG FIRE warning light illuminates.
   ["TEST FIRE PUSH-BUTTON", "ENGAGED"],
   ["VEMD - ENGINE OIL TEMPERATURE AND PRESSURE", "DISPLAYED"],
   ["VEMD - FUEL GAUGE", "QUANTITY CHECKED"],
   ["HYDRAULIC PRESSURE", "ON"],
   ["HEATING SYSTEM, DEMISTER, AIR CONDITIONER", "OFF"],
   ["GYROSCOPIC INSTRUMENTS", "ON"],
-  ["ROTOR BRAKE", "OFF / RELEASED"],
+  ["ROTOR BRAKE", "OFF / RELEASED", ["rotor_brake_active", "eq", false]],
 ]
 
 [[list]]
@@ -98,25 +127,36 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["WARNING LIGHTS (RED AND AMBER)", "OUT"],
-  ["BOOSTER PUMP", "ON"],
+  # note: On the console. Check that the blue indicator light on the instrument panel is on.
+  ["BOOSTER PUMP", "ON", ["fuel_pump_on", "eq", true]],
+  # note: For outside air temperatures below -20 degC refer to Supplement 4. CAUTION: Section 4.1 para 4 Note 1: in strong wind, apply a little forward cyclic. Note 2: if the starting cycle has to be aborted, return the start switch to the closed position and switch off the fuel pump and the generator.
   ["STARTING SELECTOR", "ON"],
   ["NG", "CHECK INCREASING"],
   ["T4", "CHECK BELOW LIMIT"],
   ["ROTOR", "CHECK TURNING"],
   ["ENGINE OIL PRESSURE", "CHECK INCREASING"],
+  # note: P MOT (ENG.P) should be out at 70 percent Ng. P BTP (MGB.P) and HYDR should also go out.
   ["CAUTION ADVISORY PANEL LIGHTS", "CHECK OUT"],
+  # note: Check the aural warning operates at approximately 360 rpm. Check that NR is in the green zone of the indicator, near the lower limit.
   ["HORN", "ENGAGE - HORN LIGHT EXTINGUISHES"],
   ["STARTER SWITCH GUARD", "LOWERED"],
   ["ROTOR BRAKE SAFETY DEVICE", "POSITIONED"],
+  # note: Check the Caution Advisory Panel GEN and BAT lights are off.
   ["EXTERNAL POWER", "DISCONNECT IF USED"],
-  ["PITOT HEATING", "ON"],
-  ["BOOSTER PUMP", "OFF"],
+  # note: On the pedestal panel. Check that the PITOT light goes out.
+  ["PITOT HEATING", "ON", ["pitot_heat", "eq", true]],
+  # note: PUMP and FUEL P captions extinguished. On the console. Check that the blue indicator light on the instrument panel is on.
+  ["BOOSTER PUMP", "OFF", ["fuel_pump_on", "eq", false]],
   ["WARNING AND CAUTION LIGHTS", "ALL OFF"],
   ["ELECTRICAL SYSTEM", "CHECK VOLTAGE AND CURRENT"],
   ["ENGINE OIL PRESSURE", "CHECK"],
+  # note: VHF, lights, windshield wiper and so on. Do not use the wiper on a dry windshield or in light rain.
   ["SYSTEMS", "SWITCH ON AS NECESSARY"],
+  # note: Check collective pitch locked. Cut off hydraulic pressure with the test push-button on the console; check the HYDR light illuminates and the gong sounds. Move the cyclic stick 2 or 3 times along both axes separately over about 10 percent of total travel and check for hydraulic assistance by absence of control load. Press the test push-button to restore hydraulic pressure and check the HYDR light goes out.
   ["HYDRAULIC ACCUMULATOR TEST", "CARRY OUT"],
+  # note: Isolate hydraulic pressure with the switch on the collective pitch lever: the HYDR light illuminates and control load is felt immediately, except on the yaw pedals where control load should remain low because of the load-compensating servo. Restore hydraulic pressure with the switch: the HYD light goes out after 2 to 3 seconds.
   ["HYDRAULIC PRESSURE ISOLATION CHECK", "CARRY OUT"],
+  # note: Section 4.1 para 4: on the ground, to obtain zero thrust at the tail rotor it is necessary to push the left hand pedal over approximately 2 cm (0.8 in).
   ["TAIL ROTOR PEDAL NOTE", "NOTED"],
 ]
 
@@ -125,15 +165,17 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["DOORS", "CLOSED"],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["NAVIGATION", "CHECKED"],
   ["RADIO NAVIGATION AND RADIO COMMUNICATION", "TESTS - CORRECT OPERATION"],
+  # note: Sufficient friction must be applied to the collective and cyclic so that the controls do not move without specific pilot action.
   ["COLLECTIVE AND CYCLIC FRICTION CLAMPS", "ADJUST AS REQUIRED"],
   ["PRESSURES AND TEMPERATURES", "CORRECT"],
+  # note: CAUTION: Section 4.1 para 5: P2 bleed is prohibited beyond the maximum continuous power rating (Ng/t4).
   ["WARNING AND CAUTION LIGHTS", "ALL OUT"],
-  ["PITOT HEAT", "ON"],
-  ["ALTIMETER AND TRANSPONDER", "SET / ALT"],
-  ["STROBE AND LANDING LIGHT", "ON"],
+  ["PITOT HEAT", "ON", ["pitot_heat", "eq", true]],
+  ["ALTIMETER AND TRANSPONDER", "SET / ALT", [["kohlsman_hpa", "near", "$qnh", 1.0], ["transponder_state", "eq", 4]]],
+  ["STROBE AND LANDING LIGHT", "ON", [["strobe_light", "eq", true], ["landing_light", "eq", true]]],
 ]
 
 [[list]]
@@ -141,10 +183,15 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Section 4.1 para 6: take off by gradually increasing the collective pitch.
   ["COLLECTIVE PITCH", "INCREASE GRADUALLY"],
+  # note: Head into wind.
   ["HOVER", "MAINTAIN AT ABOUT 5 FT (1.5 M)"],
+  # note: Section 2.1 para 10: First Limitation Instrument maximum continuous is 9.6, take-off zone (5 min) is 9.6 to 10, maximum take-off is 10 which activates the power alarm, and maximum transient is 10.4.
   ["ENGINE AND TRANSMISSION INSTRUMENTS", "WITHIN NORMAL OPERATING RANGES"],
+  # note: Increase speed without increasing the power demand (the power required for hover in ground effect) and without climbing, until IAS is 40 kt (74 km/h). CAUTION: Section 2.1 para 11: below 40 kt, maximum continuous torque is 100 percent and maximum transient torque is 104 percent for 10 seconds. At or above 40 kt, maximum continuous torque is 92.7 percent.
   ["TRANSITION FROM HOVER", "INCREASE SPEED TO 40 KT IAS"],
+  # note: The bleed valve flag disappears when the valve closes. The bleed valve is normally open when the engine is shut down, during starting and at low power.
   ["BLEED VALVE FLAG", "MONITOR"],
 ]
 
@@ -155,7 +202,9 @@ phase = "after_takeoff"
 items = [
   ["POWER", "MAINTAIN AND CLIMB"],
   ["ABOVE 100 FT (30 M) - POWER", "SELECT MAX CONTINUOUS"],
+  # note: Optimum climbing speed, reducing by 1 kt per 1000 ft.
   ["CLIMB SPEED (VY)", "IAS 65 KT (120 KM/H)"],
+  # note: Section 2.1 para 12 (Arriel 2B): maximum takeoff t4 is 915 degC and maximum continuous t4 is 849 degC. Maximum take-off Ng rating (5 min) is 101.1 percent with P2 air bleed off; maximum continuous Ng is 97.1 percent; maximum transient Ng is 102.3 percent for less than 5 seconds. Values are at Zp 0 m and 15 degC.
   ["ENGINE LIMITS", "MONITOR"],
 ]
 
@@ -164,13 +213,19 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Section 4.1 para 8.1.
   ["POWER", "MAX CONTINUOUS FOR FAST CRUISE"],
   ["AIRSPEED", "WITHIN VNE"],
   ["POWER-OFF AIRSPEED", "WITHIN VNE"],
+  # note: Section 2.1 para 8: power on in stabilized flight is 390 +4/-5 rpm; on the ground at low pitch it is 380 +/- 5 rpm. Power off maximum is 430 rpm and minimum is 320 rpm. The horn sounds continuously below 360 rpm and intermittently above 410 rpm.
   ["MAIN ROTOR SPEED", "MONITOR"],
+  # note: Section 4.1 para 8.2: in turns the maximum load factor is indicated by transparency of the servo-controls and is therefore not dangerous. In maximum power configuration it is advisable to decrease collective pitch slightly before initiating a turn, since power requirement increases in this manoeuvre.
   ["TURNS", "AS REQUIRED"],
+  # note: CAUTION: Section 4.1 para 8.2: in the hover, avoid rotation faster than 6 seconds for one full rotation.
   ["HOVER ROTATION RATE", "LIMIT"],
+  # note: Section 4.1 para 8.3: check that objects, cushions and documents in the cabin are correctly secured before opening one or both of the sliding doors in flight.
   ["FLIGHT WITH DOORS OPEN", "CABIN SECURED"],
+  # note: CAUTION: Section 4.1 para 12: the heating/demisting system may be used without restriction up to the Maximum Continuous Power rating. Beyond that its use is prohibited.
   ["HEATING / DEMISTING SYSTEM", "AS REQUIRED"],
 ]
 
@@ -179,10 +234,13 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
+  # note: Section 4.1 para 9.1: recommended airspeed 65 kt (120 km/h).
   ["FINAL APPROACH", "INTO WIND AT LOW SINK RATE"],
+  # note: CAUTION: Section 4.1 para 9.2: P2 bleed is prohibited beyond the maximum continuous power rating (Ng/t4).
   ["P2 BLEED", "CHECK"],
+  # note: Until initial touch-down is made.
   ["COLLECTIVE PITCH", "REDUCE VERY GRADUALLY FROM HOVER"],
-  ["LANDING LIGHT", "ON"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
   ["HORN AND HYDRAULIC TEST", "ARMED / CHECKED"],
 ]
 
@@ -201,10 +259,14 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["UNNECESSARY POWER-CONSUMING SYSTEMS", "SWITCH OFF"],
-  ["GENERATOR AND ALL SWITCHES", "SWITCH OFF"],
+  ["GENERATOR AND ALL SWITCHES", "SWITCH OFF", ["generator_on", "eq", false]],
+  # note: Section 4.1 para 10: wait 30 seconds, then position the start selector to OFF.
   ["START SELECTOR", "OFF AFTER 30 SECONDS"],
-  ["ROTOR BRAKE", "APPLY FULLY AT 140 RPM NR"],
+  # note: 170 rpm maximum NR in high wind conditions.
+  ["ROTOR BRAKE", "APPLY FULLY AT 140 RPM NR", ["rotor_brake_active", "eq", true]],
+  # note: Discharges the hydraulic accumulator and re-centres the yaw pedals if necessary.
   ["HYD TEST PUSH-BUTTON", "PRESS 1 TO 2 SECONDS WHEN ROTORS STOPPED"],
+  # note: On engine shutdown the lower VEMD screen displays the flight report: engine start number, operating time counted from Ng above 60 percent until Ng below 50 percent, number of gas generator cycles performed during the flight and in total, and number of free turbine cycles performed during the flight and in total. Check that the partial cycles figure is not zero and that it is displayed in white.
   ["VEMD FLIGHT REPORT", "RECORD"],
 ]
 
@@ -213,21 +275,22 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["BATTERY, GENERATOR AND ANTI-COLLISION", "ON"],
-  ["ENGINE SELECTOR", "FLIGHT"],
-  ["GENERATOR AND AVIONICS", "ON"],
-  ["VEMD FLI AND NR", "IN THE GREEN"],
-  ["GOVERNOR", "ON, 100 PERCENT"],
+  ["BATTERY, GENERATOR AND ANTI-COLLISION", "ON", [["battery_master", "eq", true], ["generator_on", "eq", true], ["beacon_light", "eq", true]]],
+  ["ENGINE SELECTOR", "FLIGHT", ["engines_running", "eq", true]],
+  ["GENERATOR AND AVIONICS", "ON", [["generator_on", "eq", true], ["avionics_master", "eq", true]]],
+  ["VEMD FLI AND NR", "IN THE GREEN", ["rotor_rpm_pct", "min", 90, 5]],
+  # note: Governor active at flight rotor RPM.
+  ["GOVERNOR", "ON, 100 PERCENT", ["rotor_governor_on", "eq", true]],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["IDLE COOL-DOWN", "IDLE 30 SECONDS, THEN OFF"],
-  ["ROTOR BRAKE", "APPLY AT OR BELOW 140 TO 170 RPM"],
-  ["GENERATOR", "OFF"],
-  ["AVIONICS", "OFF"],
-  ["BATTERY", "OFF"],
+  ["IDLE COOL-DOWN", "IDLE 30 SECONDS, THEN OFF", ["engines_running", "eq", false]],
+  ["ROTOR BRAKE", "APPLY AT OR BELOW 140 TO 170 RPM", ["rotor_brake_active", "eq", true]],
+  ["GENERATOR", "OFF", ["generator_on", "eq", false]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]

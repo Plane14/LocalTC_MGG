@@ -9,69 +9,103 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Approved for day and night VFR and IFR, non-icing. Flight into known icing is prohibited. Approved for day and night VFR and IFR, non-icing. Flight into known icing is prohibited. Approved for day and night VFR and IFR, non-icing. Flight into known icing is prohibited. Approved for day and night VFR and IFR, non-icing. Flight into known icing is prohibited. Approved for day and night VFR and IFR, non-icing. Flight into known icing is prohibited. Approved for day and night VFR and IFR, non-icing. Flight into known icing is prohibited. Approved for day and night VFR and IFR, non-icing. Flight into known icing is prohibited. Approved for day and night VFR and IFR, non-icing. Flight into known icing is prohibited. Approved for day and night VFR and IFR, non-icing. Flight into known icing is prohibited. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Total capacity 50 US gal, usable 48 US gal (24 per wing tank), unusable 2 US gal. Refer to the Operating Data Manual for cruise fuel flow. Total capacity 50 US gal, usable 48 US gal (24 per wing tank), unusable 2 US gal. Refer to the Operating Data Manual for cruise fuel flow. Total capacity 50 US gal, usable 48 US gal (24 per wing tank), unusable 2 US gal. Refer to the Operating Data Manual for cruise fuel flow. Total capacity 50 US gal, usable 48 US gal (24 per wing tank), unusable 2 US gal. Refer to the Operating Data Manual for cruise fuel flow. Total capacity 50 US gal, usable 48 US gal (24 per wing tank), unusable 2 US gal. Refer to the Operating Data Manual for cruise fuel flow. Total capacity 50 US gal, usable 48 US gal (24 per wing tank), unusable 2 US gal. Refer to the Operating Data Manual for cruise fuel flow. Total capacity 50 US gal, usable 48 US gal (24 per wing tank), unusable 2 US gal. Refer to the Operating Data Manual for cruise fuel flow. Total capacity 50 US gal, usable 48 US gal (24 per wing tank), unusable 2 US gal. Refer to the Operating Data Manual for cruise fuel flow. Total capacity 50 US gal, usable 48 US gal (24 per wing tank), unusable 2 US gal. Refer to the Operating Data Manual for cruise fuel flow. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: Maximum weight 2,325 lb. Maximum baggage compartment load 200 lb. Maximum useful load 972 lb, so full fuel plus four adults will exceed gross weight. CAUTION: Maximum weight 2,325 lb. Maximum baggage compartment load 200 lb. Maximum useful load 972 lb, so full fuel plus four adults will exceed gross weight. CAUTION: Maximum weight 2,325 lb. Maximum baggage compartment load 200 lb. Maximum useful load 972 lb, so full fuel plus four adults will exceed gross weight. CAUTION: Maximum weight 2,325 lb. Maximum baggage compartment load 200 lb. Maximum useful load 972 lb, so full fuel plus four adults will exceed gross weight. CAUTION: Maximum weight 2,325 lb. Maximum baggage compartment load 200 lb. Maximum useful load 972 lb, so full fuel plus four adults will exceed gross weight. CAUTION: Maximum weight 2,325 lb. Maximum baggage compartment load 200 lb. Maximum useful load 972 lb, so full fuel plus four adults will exceed gross weight. CAUTION: Maximum weight 2,325 lb. Maximum baggage compartment load 200 lb. Maximum useful load 972 lb, so full fuel plus four adults will exceed gross weight. CAUTION: Maximum weight 2,325 lb. Maximum baggage compartment load 200 lb. Maximum useful load 972 lb, so full fuel plus four adults will exceed gross weight. CAUTION: Maximum weight 2,325 lb. Maximum baggage compartment load 200 lb. Maximum useful load 972 lb, so full fuel plus four adults will exceed gross weight. Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: 160 HP normally aspirated Lycoming O-320 with a fixed-pitch propeller. Service ceiling 13,000 ft, range 637 nm at maximum payload.
   ["TAKEOFF AND LANDING DISTANCE", "CALCULATED"],
+  # note: Set up the EFB and load the route into the avionics before engine start.
   ["CHARTS AND FLIGHT PLAN", "PREPARED"],
+  # note: One passenger door on the right side plus a baggage door aft of the rear seat. Both door latches must be rotated to LATCH or the door will not shut fully.
   ["PASSENGER BRIEFING", "COMPLETE"],
-  ["PARKING BRAKE", "SET"],
-  ["AVIONICS", "OFF"],
-  ["MIXTURE", "IDLE CUT-OFF"],
-  ["MAGNETO SWITCH", "OFF"],
-  ["BATT MASTR SWITCH", "ON"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["MIXTURE", "IDLE CUT-OFF", ["mixture_pct", "max", 5]],
+  ["MAGNETO SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["BATT MASTR SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: There is a separate fuel quantity gauge for each tank.
   ["FUEL GAUGES", "CHECK QUANTITY"],
+  # note: The panel carries alternator, low oil pressure and low vacuum warning lights.
   ["ANNUNCIATOR PANEL", "CHECK"],
-  ["BATT MASTR SWITCH", "OFF"],
+  ["BATT MASTR SWITCH", "OFF", ["battery_master", "eq", false]],
   ["PRIMARY FLIGHT CONTROLS", "CHECK OPERATION"],
+  # note: Manual flap handle between the front seats with detents at 10, 25 and 40 degrees. Retracted, the right flap locks over centre and acts as the cabin step.
   ["FLAPS", "CHECK OPERATION"],
-  ["TRIM", "NEUTRAL"],
-  ["BAGGAGE DOOR", "CLOSED"],
+  ["TRIM", "NEUTRAL", ["elevator_trim_pct", "near", 0, 3]],
+  ["BAGGAGE DOOR", "CLOSED", ["exits_open_pct", "max", 5]],
   ["FLAP AND AILERON", "CHECK"],
   ["WING TIP AND LIGHTS", "UNDAMAGED"],
   ["TIE-DOWN", "REMOVED"],
+  # note: One 25 US gal tank in each wing, 24 US gal usable per side.
   ["FUEL TANK", "CHECK LEVEL"],
   ["CHOCKS", "REMOVED"],
   ["TOWBAR", "REMOVED (NOSE GEAR)"],
+  # note: Oil capacity is 8 US quarts.
   ["OIL", "CHECK LEVEL"],
+  # note: Two-blade fixed-pitch propeller, 74 inch diameter.
   ["PROPELLER", "GOOD CONDITION"],
   ["AIR INLETS", "CLEAR"],
   ["LANDING LIGHT", "CHECK"],
   ["FIN", "CHECK CONDITION"],
   ["RUDDER", "CHECK CONTROLS"],
+  # note: The all-moving stabilator carries an anti-servo tab that provides trim and increases longitudinal stability.
   ["STABILATOR AND TRIM TAB", "CHECK CONTROLS"],
   ["TAIL CONE", "CHECK CONDITION"],
   ["THROTTLE", "2,000 RPM"],
+  # note: CAUTION: Maximum drop 175 RPM.
   ["MAGNETOS", "CHECK"],
+  # note: Red line 6.0 in Hg. The vacuum system drives the attitude and directional gyros.
   ["VACUUM", "4.8-5.1 IN HG"],
+  # note: Green arc 75-245 degF (24-118 degC), red line 245 degF (118 degC).
   ["OIL TEMPERATURE", "CHECK"],
+  # note: Green arc 60-90 PSI. Minimum red line 25 PSI, maximum red line 100 PSI. Caution ranges 25-60 PSI at idle and 90-100 PSI during start and warm-up.
   ["OIL PRESSURE", "CHECK"],
+  # note: The ammeter shows total electrical load, not battery discharge. Night flight with radios is typically about 30 amperes plus 2 for battery charging.
   ["AMMETER", "CHECK"],
+  # note: The panel carries alternator, low oil pressure and low vacuum warning lights.
   ["ANNUNCIATOR PANEL", "PRESS-TO-TEST"],
   ["CARBURETTOR HEAT", "CHECK"],
-  ["FUEL PUMP", "OFF"],
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  # note: Green arc 0.5-8 PSI, red line 8 PSI. Confirm pressure holds on the engine-driven pump alone.
   ["FUEL PRESSURE", "CHECK"],
   ["THROTTLE", "RETARD"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MAGNETOS SWITCH", "OFF"],
-  ["MASTER SWITCH", "ON"],
+  ["MAGNETOS SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -79,10 +113,12 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: TEST and SET.
   ["BRAKES", "SET"],
   ["CIRCUIT BREAKERS", "IN"],
   ["CARBURETTOR HEAT", "OFF"],
-  ["AVIONICS", "OFF"],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  # note: The selector has three positions only: OFF, LEFT TANK and RIGHT TANK. There is no BOTH position.
   ["FUEL SELECTOR", "DESIRED TANK"],
 ]
 
@@ -91,16 +127,21 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["THROTTLE", "1/4 INCH OPEN"],
-  ["ALTR SWITCH", "ON"],
-  ["BATT MASTR SWITCH", "ON"],
-  ["FUEL PUMP", "ON"],
-  ["MIXTURE", "FULL RICH"],
+  # note: Cold engine 1/4 inch open. Hot engine 1/2 inch open.
+  ["THROTTLE", "1/4 INCH OPEN", ["throttle_pct", "near", 25, 10]],
+  ["ALTR SWITCH", "ON", ["battery_master", "eq", true]],
+  ["BATT MASTR SWITCH", "ON", ["battery_master", "eq", true]],
+  ["FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
   ["PROPELLER", "CLEAR"],
-  ["STARTER", "ENGAGE"],
-  ["MAGNETO SELECTOR", "BOTH"],
+  # note: If the engine does not start within 10 seconds, prime and repeat the starting procedure.
+  ["STARTER", "ENGAGE", ["ignition_on", "eq", true]],
+  # note: Once the engine starts.
+  ["MAGNETO SELECTOR", "BOTH", ["magneto_pos", "eq", 3]],
+  # note: Cold engine 1/4 inch open. Hot engine 1/2 inch open.
   ["THROTTLE", "ADJUST"],
   ["OIL PRESSURE", "CHECK"],
+  # note: Cold engine 1/4 inch open. Hot engine 1/2 inch open.
   ["THROTTLE", "800-1,200 RPM"],
 ]
 
@@ -110,10 +151,12 @@ name = "Taxi"
 phase = "taxi"
 items = [
   ["TAXI AREA", "CLEAR"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
   ["THROTTLE", "APPLY SLOWLY"],
   ["BRAKES", "CHECK"],
+  # note: Rudder pedals alone are generally sufficient. Combined rudder and brake permits tight turns. The nose gear steers through 30 degrees each side of centre.
   ["STEERING", "CHECK"],
+  # note: Check the attitude, heading and turn and bank indicators by means of alternate turns.
   ["GYROSCOPIC INSTRUMENTS", "CHECK IN ALTERNATE TURNS"],
 ]
 
@@ -122,19 +165,21 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["BATT MASTR SWITCH", "ON"],
+  ["BATT MASTR SWITCH", "ON", ["battery_master", "eq", true]],
   ["ALTR SWITCH", "ON"],
   ["FLIGHT INSTRUMENTS", "CHECK"],
   ["FUEL SELECTOR", "AS REQUIRED"],
-  ["FUEL PUMP", "ON"],
+  ["FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
   ["ENGINE GAUGES", "CHECK"],
   ["CARBURETTOR HEAT", "OFF"],
   ["MIXTURE", "SET"],
   ["PRIMER", "LOCKED"],
+  # note: Maximum flap speed 103 KIAS.
   ["FLAPS", "SET"],
   ["TRIM", "SET"],
   ["CONTROLS", "FREE"],
-  ["DOORS", "LATCHED"],
+  # note: CAUTION: Both door latches must be rotated to the LATCH position or the door will not be fully shut and significant wind noise will enter the cabin at higher airspeeds.
+  ["DOORS", "LATCHED", ["exits_open_pct", "max", 5]],
 ]
 
 [[list]]
@@ -143,10 +188,13 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["LINED UP ON RUNWAY", "CHECK COMPASS"],
+  # note: Normal technique flaps as set. Short field and obstacle clearance technique uses 25 degrees, the second notch.
   ["FLAPS", "SET"],
   ["TRIM", "SET"],
+  # note: Short field and obstacle clearance technique: accelerate to 52 KIAS.
   ["ACCELERATE", "40-55 KIAS"],
   ["YOKE", "BACK PRESSURE TO ROTATE SMOOTHLY TO CLIMB ATTITUDE"],
+  # note: Short field technique only. Retract the flaps slowly once accelerating.
   ["OBSTACLE CLEARANCE CLIMB", "52 KIAS UNTIL CLEAR, THEN 79 KIAS"],
 ]
 
@@ -158,7 +206,7 @@ items = [
   ["BEST RATE OF CLIMB (FLAPS UP)", "79 KIAS"],
   ["BEST ANGLE OF CLIMB (FLAPS UP)", "63 KIAS"],
   ["EN ROUTE CLIMB", "87 KIAS"],
-  ["FUEL PUMP", "OFF"],
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
 ]
 
 [[list]]
@@ -166,11 +214,16 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Normal maximum cruising power is 75 percent of rated horsepower. Refer to the Operating Data Manual for cruise power settings. Tachometer green arc 500-2,700 RPM, red line 2,700 RPM.
   ["CRUISE POWER", "75 PERCENT MAXIMUM"],
+  # note: CAUTION: If there is any doubt as to the power being used, set the mixture to FULL RICH for all operations.
   ["MIXTURE", "LEAN AT 75 PERCENT POWER OR LESS"],
+  # note: Monitor the weather and be alert to conditions that might lead to carburettor icing.
   ["CARBURETTOR HEAT", "ON IF ICING IS EXPECTED"],
+  # note: Use fuel alternately from each tank at 15-minute intervals to keep the aircraft in best lateral trim.
   ["FUEL TANKS", "ALTERNATE EVERY 15 MINUTES"],
-  ["FUEL PUMP", "ON BEFORE SWITCHING TANKS"],
+  # note: CAUTION: The electric fuel pump must be ON before switching tanks and left on for a short period afterwards.
+  ["FUEL PUMP", "ON BEFORE SWITCHING TANKS", ["fuel_pump_on", "eq", true]],
 ]
 
 [[list]]
@@ -180,9 +233,11 @@ phase = "descent"
 items = [
   ["THROTTLE (NORMAL DESCENT)", "2,000 RPM"],
   ["AIRSPEED (NORMAL DESCENT)", "100 KIAS"],
-  ["MIXTURE (NORMAL DESCENT)", "FULL RICH"],
+  ["MIXTURE (NORMAL DESCENT)", "FULL RICH", ["mixture_pct", "min", 95]],
   ["CARBURETTOR HEAT", "ON IF REQUIRED"],
-  ["THROTTLE (POWER-OFF DESCENT)", "CLOSED"],
+  # note: Power-off descent: carburettor heat ON if required, airspeed AS REQUIRED, mixture AS REQUIRED.
+  ["THROTTLE (POWER-OFF DESCENT)", "CLOSED", ["throttle_pct", "max", 10]],
+  # note: CAUTION: Apply engine power every 1,500 ft during a power-off descent to prevent excess engine cooling and spark plug fouling.
   ["ENGINE POWER", "APPLY EVERY 1,500 FT"],
 ]
 
@@ -192,10 +247,12 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["FUEL SELECTOR", "FULLEST TANK"],
-  ["FUEL PUMP", "ON"],
+  ["FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
   ["MIXTURE", "SET"],
+  # note: CAUTION: Maximum flap speed 103 KIAS.
   ["FLAPS", "SET"],
   ["TRIM", "70 KIAS"],
+  # note: Maximum demonstrated crosswind is 17 KIAS. Power-off full-flap stall speed at 2,325 lb is 44 KIAS.
   ["FINAL APPROACH SPEED (FLAPS 40 DEGREES)", "63 KIAS"],
 ]
 
@@ -204,14 +261,15 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["FLAPS", "RETRACT"],
-  ["FUEL PUMP", "OFF"],
-  ["AVIONICS", "OFF"],
+  ["FLAPS", "RETRACT", ["flaps_index", "eq", 0]],
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["ELECTRICAL SWITCHES", "OFF"],
-  ["THROTTLE", "CLOSED"],
-  ["MIXTURE", "IDLE CUT-OFF"],
-  ["MAGNETOS", "OFF"],
+  ["THROTTLE", "CLOSED", ["throttle_pct", "max", 10]],
+  # note: The engine is shut down with the mixture control, not the magnetos.
+  ["MIXTURE", "IDLE CUT-OFF", ["mixture_pct", "max", 5]],
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
   ["ALTR SWITCH", "OFF"],
-  ["BATT MASTR SWITCH", "OFF"],
-  ["PARKING BRAKE", "SET"],
+  ["BATT MASTR SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
 ]

@@ -9,65 +9,90 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check ceiling, visibility and wind for the route. Turbulent air penetration speed is 141 kts. Check ceiling, visibility and wind for the route. Turbulent air penetration speed is 141 kts. Check ceiling, visibility and wind for the route. Turbulent air penetration speed is 141 kts. Check ceiling, visibility and wind for the route. Turbulent air penetration speed is 141 kts. Check ceiling, visibility and wind for the route. Turbulent air penetration speed is 141 kts. Check ceiling, visibility and wind for the route. Turbulent air penetration speed is 141 kts. Check ceiling, visibility and wind for the route. Turbulent air penetration speed is 141 kts. Check ceiling, visibility and wind for the route. Turbulent air penetration speed is 141 kts. Check ceiling, visibility and wind for the route. Turbulent air penetration speed is 141 kts. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check TFRs, runway closures and airspace restrictions. Check TFRs, runway closures and airspace restrictions. Check TFRs, runway closures and airspace restrictions. Check TFRs, runway closures and airspace restrictions. Check TFRs, runway closures and airspace restrictions. Check TFRs, runway closures and airspace restrictions. Check TFRs, runway closures and airspace restrictions. Check TFRs, runway closures and airspace restrictions. Check TFRs, runway closures and airspace restrictions. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: POH Section 2: total capacity 80 gal, total usable 74 gal (two 40 gal tanks, 37 usable each). Maximum fuel flow 27.4 gph. POH Section 2: total capacity 80 gal, total usable 74 gal (two 40 gal tanks, 37 usable each). Maximum fuel flow 27.4 gph. POH Section 2: total capacity 80 gal, total usable 74 gal (two 40 gal tanks, 37 usable each). Maximum fuel flow 27.4 gph. POH Section 2: total capacity 80 gal, total usable 74 gal (two 40 gal tanks, 37 usable each). Maximum fuel flow 27.4 gph. POH Section 2: total capacity 80 gal, total usable 74 gal (two 40 gal tanks, 37 usable each). Maximum fuel flow 27.4 gph. POH Section 2: total capacity 80 gal, total usable 74 gal (two 40 gal tanks, 37 usable each). Maximum fuel flow 27.4 gph. POH Section 2: total capacity 80 gal, total usable 74 gal (two 40 gal tanks, 37 usable each). Maximum fuel flow 27.4 gph. POH Section 2: total capacity 80 gal, total usable 74 gal (two 40 gal tanks, 37 usable each). Maximum fuel flow 27.4 gph. POH Section 2: total capacity 80 gal, total usable 74 gal (two 40 gal tanks, 37 usable each). Maximum fuel flow 27.4 gph. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: POH Section 2 weight limits: max ramp weight 3,663 lb, max takeoff weight 3,650 lb, max landing weight 3,650 lb. Max zero fuel weight has no structural limitation. Baggage: 200 lb between spars, 400 lb rear spar to Sta. 170, 70 lb aft compartment. CAUTION: POH Section 2 weight limits: max ramp weight 3,663 lb, max takeoff weight 3,650 lb, max landing weight 3,650 lb. Max zero fuel weight has no structural limitation. Baggage: 200 lb between spars, 400 lb rear spar to Sta. 170, 70 lb aft compartment. CAUTION: POH Section 2 weight limits: max ramp weight 3,663 lb, max takeoff weight 3,650 lb, max landing weight 3,650 lb. Max zero fuel weight has no structural limitation. Baggage: 200 lb between spars, 400 lb rear spar to Sta. 170, 70 lb aft compartment. CAUTION: POH Section 2 weight limits: max ramp weight 3,663 lb, max takeoff weight 3,650 lb, max landing weight 3,650 lb. Max zero fuel weight has no structural limitation. Baggage: 200 lb between spars, 400 lb rear spar to Sta. 170, 70 lb aft compartment. CAUTION: POH Section 2 weight limits: max ramp weight 3,663 lb, max takeoff weight 3,650 lb, max landing weight 3,650 lb. Max zero fuel weight has no structural limitation. Baggage: 200 lb between spars, 400 lb rear spar to Sta. 170, 70 lb aft compartment. CAUTION: POH Section 2 weight limits: max ramp weight 3,663 lb, max takeoff weight 3,650 lb, max landing weight 3,650 lb. Max zero fuel weight has no structural limitation. Baggage: 200 lb between spars, 400 lb rear spar to Sta. 170, 70 lb aft compartment. CAUTION: POH Section 2 weight limits: max ramp weight 3,663 lb, max takeoff weight 3,650 lb, max landing weight 3,650 lb. Max zero fuel weight has no structural limitation. Baggage: 200 lb between spars, 400 lb rear spar to Sta. 170, 70 lb aft compartment. CAUTION: POH Section 2 weight limits: max ramp weight 3,663 lb, max takeoff weight 3,650 lb, max landing weight 3,650 lb. Max zero fuel weight has no structural limitation. Baggage: 200 lb between spars, 400 lb rear spar to Sta. 170, 70 lb aft compartment. CAUTION: POH Section 2 weight limits: max ramp weight 3,663 lb, max takeoff weight 3,650 lb, max landing weight 3,650 lb. Max zero fuel weight has no structural limitation. Baggage: 200 lb between spars, 400 lb rear spar to Sta. 170, 70 lb aft compartment. Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Section 5 charts. Maximum demonstrated crosswind component is 17 kts.
   ["TAKEOFF AND LANDING PERFORMANCE", "CALCULATED"],
+  # note: Load route into the G1000. Prepare approach plates for the destination.
   ["FLIGHT PLAN / CHARTS", "PREPARED"],
   ["ATIS", "OBTAINED"],
-  ["EMERGENCY EXITS AND WINDOWS", "CHECK - CLOSED AND LOCKED"],
+  # note: Verify the safety wire beneath the emergency exit cover is intact.
+  ["EMERGENCY EXITS AND WINDOWS", "CHECK - CLOSED AND LOCKED", ["exits_open_pct", "max", 5]],
   ["SEATS, SEAT BELTS AND BAGGAGE", "PROPERLY INSTALLED AND SECURE"],
   ["LANDING GEAR EMERGENCY HANDCRANK", "STOWED AND ACCESSIBLE"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["CONTROL LOCKS", "REMOVE"],
   ["ALL SWITCHES", "OFF"],
-  ["LANDING GEAR HANDLE", "DOWN"],
+  ["LANDING GEAR HANDLE", "DOWN", ["gear_down", "eq", true]],
   ["TRIM TABS", "SET TO ZERO"],
+  # note: Battery 1 ON, verify PFD in reversionary mode, check Bus 1 at 23 volts minimum and Bus 2 approximately 2 volts less. Battery 2 ON, Battery 1 OFF, check Bus 1 at 0 volts and Bus 2 at 20 volts minimum, then Battery 1 ON.
   ["BATTERY SYSTEM", "CHECK"],
   ["LANDING GEAR POSITION LIGHTS", "CHECK 3 GREEN"],
   ["ANNUNCIATOR TEST BUTTON", "PRESS - GEAR IN-TRANSIT AND FLAP LIGHTS ILLUMINATED"],
   ["EXTERIOR / INTERIOR LIGHTS", "CHECK, AS REQUIRED"],
   ["STANDBY ATTITUDE INDICATOR", "FLAG PULLED"],
-  ["BATTERY 1 AND BATTERY 2", "OFF"],
+  ["BATTERY 1 AND BATTERY 2", "OFF", ["battery_master", "eq", false]],
   ["STATIC PORTS (BOTH SIDES)", "CLEAR"],
   ["EMPENNAGE - STABILIZERS, RUDDER, ELEVATOR AND TRIM TAB", "CHECK MOVEMENT, SECURITY AND ALIGNMENT"],
   ["STATIC WICKS AND ANTENNAS", "CHECK"],
   ["FLAPS, AILERONS AND AILERON TRIM TAB", "CHECK MOVEMENT AND SECURITY"],
   ["STALL WARNING VANE", "CHECK MOVEMENT"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE", "CLEAR"],
   ["FUEL TANKS (BOTH WINGS)", "CHECK QUANTITY, O-RING, CAP SECURE"],
   ["FUEL SUMPS (BOTH WINGS)", "DRAIN AND CHECK FUEL"],
   ["FUEL SELECTOR VALVE SUMP (UNDER ACCESS DOOR)", "DRAIN AND CHECK FUEL - DOOR SECURE"],
   ["FUEL VENT TUBES AND SIPHON BREAK PORTS", "CLEAR"],
+  # note: Gear doors secure and flush, uplock roller free to rotate, weight-on-wheels switch linkage and scissors linkage secure, shock struts properly inflated, tires serviceable, chocks removed.
   ["MAIN AND NOSE LANDING GEAR", "CHECK"],
   ["COWL FLAPS (BOTH SIDES)", "SECURE"],
   ["BRAKE FLUID RESERVOIR", "CHECK QUANTITY"],
+  # note: CAUTION: The POH preflight specifies a 10 quart minimum for the IO-550-B.
   ["ENGINE OIL", "10 QUARTS MINIMUM - CAP SECURE"],
-  ["ENGINE BAFFLES AND COWL DOORS", "SECURE - CLOSED AND SECURE"],
+  ["ENGINE BAFFLES AND COWL DOORS", "SECURE - CLOSED AND SECURE", ["exits_open_pct", "max", 5]],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK - NICKS, LEAKS, DEICE BOOTS"],
   ["COOLING AIR INLET AND INDUCTION AIR INLET", "CLEAR - BAFFLES INTACT"],
   ["LANDING AND TAXI LIGHTS", "CHECK"],
   ["TIE DOWNS AND CHOCKS", "REMOVE"],
-  ["UTILITY DOORS", "CLOSED AND LOCKED"],
+  ["UTILITY DOORS", "CLOSED AND LOCKED", ["exits_open_pct", "max", 5]],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MAGNETOS SWITCH", "OFF"],
-  ["MASTER SWITCH", "ON"],
+  ["MAGNETOS SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -78,25 +103,27 @@ items = [
   ["SEATS", "POSITION FOR TAKEOFF"],
   ["RUDDER PEDALS", "ADJUST"],
   ["SEAT BELTS AND SHOULDER HARNESS", "FASTEN / ADJUST"],
-  ["PARKING BRAKE", "CONFIRM SET"],
+  ["PARKING BRAKE", "CONFIRM SET", ["parking_brake", "eq", true]],
   ["LEFT SIDE CIRCUIT BREAKERS", "IN"],
   ["ALTERNATE STATIC AIR SOURCE", "NORMAL"],
   ["SUBPANEL SWITCHES", "OFF, BEACON ON"],
   ["LANDING GEAR HANDLE", "DN"],
-  ["THROTTLE", "CLOSED"],
-  ["PROPELLER", "HIGH RPM"],
-  ["MIXTURE", "FULL RICH"],
-  ["COWL FLAPS", "OPEN"],
-  ["FLAPS", "UP"],
+  ["THROTTLE", "CLOSED", ["throttle_pct", "max", 10]],
+  ["PROPELLER", "HIGH RPM", ["prop_pct", "min", 95]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["AVIONICS CIRCUIT BREAKERS", "IN"],
   ["ELT SWITCH", "ARM"],
   ["BATTERY SYSTEM CHECK", "CONFIRM COMPLETE"],
-  ["BATTERY 1 AND 2, ALTERNATOR 1 AND 2", "ON"],
+  ["BATTERY 1 AND 2, ALTERNATOR 1 AND 2", "ON", [["alternator_on", "eq", true], ["battery_master", "eq", true]]],
   ["PFD", "VERIFY REVERSIONARY MODE"],
+  # note: If TAWS-B is installed, the white TAWS TEST annunciation illuminates during the self test and extinguishes when it is complete.
   ["ALERTS", "CHECK AND CONSIDERED"],
+  # note: Select the ENGINE and SYSTEM soft keys. With full fuel press RST FUEL to reset to 74 gallons; with partial fuel use DEC FUEL or INC FUEL to adjust GAL REM.
   ["FUEL REMAINING", "SET"],
   ["FUEL SELECTOR VALVE", "CHECK OPERATION, THEN SELECT FULLER TANK"],
-  ["AUX FUEL PUMP", "SELECT LO, LISTEN FOR OPERATION, THEN OFF"],
+  ["AUX FUEL PUMP", "SELECT LO, LISTEN FOR OPERATION, THEN OFF", ["fuel_pump_on", "eq", false]],
 ]
 
 [[list]]
@@ -104,12 +131,16 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["THROTTLE", "FULL OPEN"],
-  ["PROPELLER", "HIGH RPM"],
-  ["MIXTURE", "FULL RICH"],
-  ["AUX FUEL PUMP", "HI UNTIL FUEL FLOW PEAKS, THEN OFF"],
+  # note: CAUTION: Do not engage the starter for more than 30 seconds in any 4-minute time period.
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
+  ["PROPELLER", "HIGH RPM", ["prop_pct", "min", 95]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["AUX FUEL PUMP", "HI UNTIL FUEL FLOW PEAKS, THEN OFF", ["fuel_pump_on", "eq", false]],
+  # note: CAUTION: Do not engage the starter for more than 30 seconds in any 4-minute time period.
   ["THROTTLE", "CLOSE, THEN OPEN APPROXIMATELY 1/2 INCH"],
-  ["MAGNETO / START SWITCH", "START (RELEASE TO BOTH WHEN ENGINE STARTS)"],
+  # note: The STARTER ENGD caution alert will illuminate during the start and should extinguish when the starter is released.
+  ["MAGNETO / START SWITCH", "START (RELEASE TO BOTH WHEN ENGINE STARTS)", ["magneto_pos", "in", [3, 4]]],
+  # note: CAUTION: Do not engage the starter for more than 30 seconds in any 4-minute time period.
   ["THROTTLE", "1000 TO 1200 RPM AFTER START"],
 ]
 
@@ -119,8 +150,10 @@ name = "After start"
 phase = "after_start"
 items = [
   ["THROTTLE", "1000 TO 1200 RPM"],
+  # note: CAUTION: Engine oil temperature and oil pressure must be in the green band prior to engine run-up above 1200 RPM.
   ["OIL TEMPERATURE AND PRESSURE", "CHECK"],
-  ["AVIONICS MASTER", "ON"],
+  ["AVIONICS MASTER", "ON", ["avionics_master", "eq", true]],
+  # note: Red AFCS message illuminates while AHRS aligns then extinguishes; white PFT message illuminates for about 5 seconds then extinguishes; autopilot disconnect tone sounds.
   ["AUTOPILOT PREFLIGHT TEST", "COMPLETE"],
   ["MFD AVIATION DATABASE", "ACKNOWLEDGED"],
   ["PFD AND MFD", "DISPLAYED IN NORMAL MODE"],
@@ -129,9 +162,12 @@ items = [
   ["BUS 1 AND BUS 2 VOLTAGES", "BUS 1 27.5-29.0 V / BUS 2 25.5-27.0 V"],
   ["ALERTS / MESSAGES", "CHECK - BUSES TIED ILLUMINATED"],
   ["LIGHTS", "AS REQUIRED"],
-  ["AVIONICS", "CHECK AND SET"],
+  # note: COM and NAV radios, altimeter, CDI nav source, transponder, altitude preselect and flight plan.
+  ["AVIONICS", "CHECK AND SET", ["avionics_master", "eq", true]],
+  # note: CAUTION: The indicator may be damaged if the PULL-TO-CAGE knob is released with a snap. Release it slowly.
   ["STANDBY ATTITUDE INDICATOR", "PULL KNOB TO ERECT"],
-  ["STANDBY ALTIMETER", "SET"],
+  ["STANDBY ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: CAUTION: Never taxi with a flat shock strut.
   ["BRAKES", "RELEASE AND CHECK"],
 ]
 
@@ -140,31 +176,36 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["SEAT BELTS AND SHOULDER HARNESSES", "CONFIRM BUCKLED"],
   ["ENGINE INSTRUMENTS", "CHECK WITHIN OPERATING LIMITS"],
   ["FLIGHT INSTRUMENTS", "CHECK"],
   ["THROTTLE", "1700 RPM"],
   ["PROPELLER", "EXERCISE - 200 TO 300 RPM DROP"],
+  # note: Maximum drop should not exceed 150 RPM. Variance between individual magnetos should not exceed 50 RPM.
   ["MAGNETOS", "CHECK INDIVIDUALLY"],
+  # note: At 2000 RPM or above, BUSES TIED extinguished, Voltmeter 2 at 27.5-29.0 volts and Loadmeter 2 showing positive load. Back at 1000-1200 RPM, BUSES TIED illuminated.
   ["ALTERNATOR 2 AND BUS TIE", "CHECK"],
   ["STANDBY ATTITUDE INDICATOR", "ERECT - STBY PWR LED EXTINGUISHED, FLAG PULLED"],
+  # note: Actuate left and right segments individually and verify no trim movement, then together and verify proper movement. Actuate AP DISC with trim in motion and verify trim stops.
   ["ELECTRIC ELEVATOR TRIM", "CHECK"],
-  ["TRIM", "SET - AILERON NEUTRAL, ELEVATOR 3 DEG NOSE UP"],
+  # note: Set 6 degrees nose up if only the front seats are occupied.
+  ["TRIM", "SET - AILERON NEUTRAL, ELEVATOR 3 DEG NOSE UP", ["elevator_trim_pct", "near", 0, 3]],
   ["FLAPS", "CHECK OPERATION, SET FOR TAKEOFF"],
   ["FLIGHT CONTROLS", "CHECK FREEDOM OF MOVEMENT AND PROPER DIRECTION OF TRAVEL"],
-  ["DOORS AND WINDOWS", "SECURE - CABIN DOOR LOCK INDICATOR CHECK CLOSED"],
+  ["DOORS AND WINDOWS", "SECURE - CABIN DOOR LOCK INDICATOR CHECK CLOSED", ["exits_open_pct", "max", 5]],
   ["FUEL SELECTOR VALVE", "CHECK TANK SELECTED"],
-  ["AUX FUEL PUMP", "OFF"],
+  ["AUX FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
   ["ALERTS / MESSAGES", "EXTINGUISHED OR CONSIDERED"],
   ["PFD ATTITUDE AND HEADING", "NORMAL"],
   ["GPS POSITION", "VALID - LOI NOT ANNUNCIATED ON HSI"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
   ["PITOT HEAT", "AS REQUIRED"],
   ["LIGHTS", "AS REQUIRED"],
   ["AIR CONDITIONING (IF INSTALLED)", "OFF"],
   ["FLAPS", "CONFIRM SET"],
-  ["TRANSPONDER CODE", "CONFIRM SET"],
+  ["TRANSPONDER CODE", "CONFIRM SET", ["transponder_code", "eq", "$squawk"]],
+  # note: At 3,650 lb: flaps UP 73 kts, flaps APPROACH (12 deg) 67 kts. 50-ft speed is 84 kts flaps UP and 77 kts flaps APPROACH.
   ["ROTATION SPEED", "CONFIRM"],
 ]
 
@@ -173,8 +214,10 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Throttle full forward, propeller HIGH RPM, mixture set to place fuel flow at the cyan climb fuel flow marker.
   ["TAKE-OFF POWER", "SET"],
   ["BUSES TIED", "EXTINGUISHED"],
+  # note: TEST and SET.
   ["BRAKES", "RELEASE"],
   ["INSTRUMENTS", "CHECK - MAP, RPM, FUEL FLOW, OIL TEMP / PRESS"],
   ["ROTATION SPEED", "ROTATE"],
@@ -187,11 +230,16 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: Throttle full forward. Propeller 2700 RPM for maximum continuous power climb, 2500 RPM for cruise climb. The fuel flow marker will not revert to the cruise climb schedule until RPM is initially reduced to 2490 or below.
   ["POWER", "SET"],
+  # note: Cyan climb fuel flow marker at 2700 RPM: 25.7 GPH at sea level, 25.1 at 4,000 ft, 24.0 at 6,000 ft, 22.4 at 8,000 ft, 20.9 at 10,000 ft. Subtract 2 GPH when cruise climbing at 2500 RPM.
   ["MIXTURE", "MAINTAIN FUEL FLOW AT CYAN CLIMB FUEL FLOW MARKER"],
   ["COWL FLAPS", "AS REQUIRED"],
+  # note: Best rate of climb (Vy) is 100 kts and best angle of climb (Vx) is 84 kts.
   ["AIRSPEED", "100 KTS MCP CLIMB / 110 KTS CRUISE CLIMB"],
+  # note: CAUTION: Maximum cylinder head temperature is 238 degC (460 degF).
   ["ENGINE TEMPERATURES", "MONITOR"],
+  # note: Engine roughness, fuel flow fluctuation or low fuel flow can occur when climbing on hot days. These can be eliminated by switching the auxiliary fuel pump from OFF to LO and leaning to the cyan climb fuel flow marker.
   ["AUX FUEL PUMP", "AS REQUIRED"],
 ]
 
@@ -200,10 +248,14 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["COWL FLAPS", "CLOSE"],
+  ["COWL FLAPS", "CLOSE", ["eng_cowl_pct", "max", 5]],
+  # note: See the cruise tables in Section 5 Performance.
   ["POWER", "SET"],
-  ["AUX FUEL PUMP (IF SELECTED ON FOR CLIMB)", "OFF"],
+  # note: CAUTION: Return the mixture control to full rich before turning the aux fuel pump off.
+  ["AUX FUEL PUMP (IF SELECTED ON FOR CLIMB)", "OFF", ["fuel_pump_on", "eq", false]],
+  # note: The cyan climb fuel flow marker will extinguish as fuel flow is leaned. See Leaning Using EGT Indication in Other Normal Procedures.
   ["MIXTURE", "LEAN USING EGT"],
+  # note: CAUTION: Maximum fuel imbalance with the autopilot engaged is 15 gal (approximately 90 lb). Maximum slip duration is 30 seconds.
   ["FUEL BALANCE", "MONITOR"],
 ]
 
@@ -212,12 +264,15 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
-  ["ALTIMETERS (PFD AND STANDBY)", "SET"],
-  ["COWL FLAPS", "CONFIRM CLOSED"],
+  ["ALTIMETERS (PFD AND STANDBY)", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["COWL FLAPS", "CONFIRM CLOSED", ["eng_cowl_pct", "max", 5]],
+  # note: CAUTION: Avoid prolonged idle settings. Cylinder head temperature should not fall below the green band.
   ["POWER", "AS REQUIRED"],
+  # note: The mixture must be manually enriched as the airplane descends. Optionally retard the throttle during the descent to maintain constant manifold pressure, then adjust mixture to keep EGT within limits.
   ["MIXTURE", "AS REQUIRED"],
   ["ENGINE TEMPERATURES", "MONITOR"],
   ["FLAPS", "AS REQUIRED"],
+  # note: On before descent into warm, moist air.
   ["WINDSHIELD DEFROSTER", "AS REQUIRED"],
 ]
 
@@ -230,10 +285,12 @@ items = [
   ["SEAT BACKS", "POSITION FOR LANDING"],
   ["FUEL SELECTOR VALVE", "SELECT FULLER TANK"],
   ["COWL FLAPS", "AS REQUIRED"],
-  ["MIXTURE", "FULL RICH"],
-  ["LANDING GEAR (154 KTS OR BELOW)", "DOWN AND CHECK"],
+  # note: Or as required by field elevation.
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  # note: CAUTION: VLO / VLE is 154 KIAS. Do not extend, retract or operate with gear extended above this speed except in an emergency.
+  ["LANDING GEAR (154 KTS OR BELOW)", "DOWN AND CHECK", ["gear_down", "eq", true]],
   ["LANDING LIGHTS", "AS REQUIRED"],
-  ["PROPELLER", "HIGH RPM"],
+  ["PROPELLER", "HIGH RPM", ["prop_pct", "min", 95]],
 ]
 
 [[list]]
@@ -241,7 +298,9 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: CAUTION: VFE is 154 KIAS with APPROACH flaps (12 deg) and 124 KIAS with flaps FULL DOWN (30 deg).
   ["FLAPS (124 KTS OR BELOW)", "DOWN"],
+  # note: Landing approach: 79 kts flaps DOWN (30 deg), 90 kts flaps UP.
   ["AIRSPEED", "ESTABLISH NORMAL APPROACH SPEED"],
   ["YAW DAMP", "OFF"],
 ]
@@ -251,8 +310,8 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["COWL FLAPS", "OPEN"],
-  ["FLAPS", "UP"],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["LANDING, TAXI AND STROBE LIGHTS", "AS REQUIRED"],
   ["TRIM TABS", "RESET AS REQUIRED"],
   ["BUSES TIED", "ILLUMINATED"],
@@ -263,15 +322,16 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["AVIONICS", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: MFD extinguished, PFD verified in reversionary mode.
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["ELECTRICAL EQUIPMENT", "OFF"],
   ["AIR CONDITIONER (IF INSTALLED)", "OFF"],
   ["THROTTLE", "1000 RPM"],
   ["MIXTURE", "CUT OFF"],
-  ["MAGNETOS", "OFF (AFTER ENGINE STOPS)"],
-  ["BATTERY 1 AND 2, ALTERNATOR 1 AND 2", "OFF"],
+  ["MAGNETOS", "OFF (AFTER ENGINE STOPS)", ["magneto_pos", "eq", 0]],
+  ["BATTERY 1 AND 2, ALTERNATOR 1 AND 2", "OFF", [["alternator_on", "eq", false], ["battery_master", "eq", false]]],
   ["CONTROL LOCKS", "INSTALL"],
   ["WHEEL CHOCKS", "INSTALL"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
 ]

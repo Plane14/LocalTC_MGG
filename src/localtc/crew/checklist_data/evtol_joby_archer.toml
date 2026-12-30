@@ -6,28 +6,28 @@ match = ["jas4", "mdnt", "joby", "archer midnight", "archer-midnight", "volocity
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+name = "Before start"
 phase = "before_start"
 items = [
-  ["HV BATTERY BUS", "ON, BALANCED"],
-  ["AVIONICS AND DISPLAYS", "ON"],
-  ["ANTI-COLLISION BEACON", "ON"],
+  ["HV BATTERY BUS", "ON, BALANCED", ["battery_master", "eq", true]],
+  ["AVIONICS AND DISPLAYS", "ON", ["avionics_master", "eq", true]],
+  ["ANTI-COLLISION BEACON", "ON", ["beacon_light", "eq", true]],
 ]
 
 [[list]]
 id = "before_takeoff"
-name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+name = "Before takeoff"
 phase = "line_up"
 items = [
   ["LIFT ROTORS", "VERTICAL HOVER MODE"],
-  ["STROBE AND LANDING LIGHT", "ON"],
+  ["STROBE AND LANDING LIGHT", "ON", [["strobe_light", "eq", true], ["landing_light", "eq", true]]],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["AVIONICS", "OFF"],
-  ["HV BUS", "OFF"],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["HV BUS", "OFF", ["battery_master", "eq", false]],
 ]

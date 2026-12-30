@@ -6,30 +6,30 @@ match = ["cbri", "cabri g2", "cabri-g2", "guimbal cabri", "guimbal-cabri"]
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+name = "Before start"
 phase = "before_start"
 items = [
-  ["MASTER AND STROBE", "ON"],
-  ["MIXTURE", "FULL RICH"],
-  ["ROTOR BRAKE", "OFF"],
+  ["MASTER AND STROBE", "ON", [["battery_master", "eq", true], ["strobe_light", "eq", true]]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["ROTOR BRAKE", "OFF", ["rotor_brake_active", "eq", false]],
 ]
 
 [[list]]
 id = "after_start"
-name = "{'en': 'after start', 'fr': 'après démarrage'}"
+name = "After start"
 phase = "after_start"
 items = [
-  ["CLUTCH", "ENGAGED, GREEN"],
-  ["GOVERNOR", "ON"],
-  ["EPM POWER AND NR", "100 PERCENT GREEN"],
+  ["CLUTCH", "ENGAGED, GREEN", ["rotor_clutch_active", "eq", true]],
+  ["GOVERNOR", "ON", ["rotor_governor_on", "eq", true]],
+  ["EPM POWER AND NR", "100 PERCENT GREEN", ["engines_running", "eq", true]],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["MIXTURE", "IDLE CUTOFF"],
-  ["ROTOR BRAKE", "APPLY BELOW 180 RPM"],
-  ["MASTER SWITCH", "OFF"],
+  ["MIXTURE", "IDLE CUTOFF", ["mixture_pct", "max", 5]],
+  ["ROTOR BRAKE", "APPLY BELOW 180 RPM", ["rotor_brake_active", "eq", true]],
+  ["MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
 ]

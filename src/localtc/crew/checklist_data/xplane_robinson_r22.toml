@@ -9,23 +9,37 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: POH Section 2: VFR day and night operations are approved. Night VFR is permitted only when landing, navigation, instrument and anti-collision lights are operational. Flight in known icing conditions is prohibited. Aerobatic flight is prohibited.
   ["KINDS OF OPERATION", "VFR DAY OR NIGHT CONFIRMED"],
+  # note: CAUTION: POH Section 2 (FAA AD 95-26-04): unless the pilot has 200 or more helicopter hours, 50 of them in the R22, and has completed SFAR 73 awareness training, flight is prohibited when surface winds exceed 25 knots including gusts, when gust spreads exceed 15 knots, and continued flight in moderate, severe or extreme turbulence is prohibited.
   ["WEATHER AND SURFACE WIND", "CHECKED"],
+  # note: POH Section 4: carburetor ice is most likely when OAT is between -4 and 30 degC (25 and 86 degF) and the OAT to dew point spread is less than 15 degC (27 degF).
   ["CARBURETOR ICING RISK", "ASSESSED"],
   ["NOTAMS / AIRSPACE", "REVIEWED"],
+  # note: POH Section 2: maximum operating density altitude is 14,000 ft. POH Section 5: IGE hover controllability is substantiated in a 17 knot wind from any direction up to 9,800 ft density altitude; hover charts are with carb heat off, and full carb heat reduces hover ceilings by up to 2,000 ft. The Laminar specification table gives a hover ceiling of 9,400 ft.
   ["DENSITY ALTITUDE AND HOVER PERFORMANCE", "CHECKED"],
+  # note: Laminar load sheet tables use a basic empty weight of 830 lb and 200 lb per occupant; every listed loading shows CG CENTER in X-Plane. POH: with both doors installed, a solo pilot plus baggage of 135 lb (61 kg) or more ensures CG within limits. CAUTION: POH Section 2: maximum gross weight (Beta II) is 1,370 lb (622 kg), minimum gross weight 920 lb (417 kg). Maximum per seat including its baggage compartment is 240 lb (109 kg), and 50 lb (23 kg) in either baggage compartment.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: POH Section 2: minimum crew is one pilot in the right seat; a flight instructor may act as pilot in command from the left seat. The left seat belt must be buckled. Placard: minimum solo pilot weight 130 lb (135 lb with full aux fuel).
   ["SEATING", "SOLO FROM RIGHT SEAT"],
+  # note: POH Section 2 (bladder tanks): usable fuel 16.9 US gal main and 9.4 US gal aux, 26.3 US gal combined. Approved grades include 100, 100LL and UL 91 / UL 94. The Laminar specification table gives 9 gal/hour as a representative burn; its load sheets allow about 20 lb of fuel per 60 minutes in the X-Plane R22. CAUTION: POH Section 3: the LOW FUEL light means about 1.5 gal usable (bladder tanks), roughly ten minutes at cruise power. Do not use it as a working indication of fuel quantity.
   ["FUEL PLANNING", "CALCULATED"],
+  # note: POH Section 2: the alternator, RPM governor, low rotor RPM warning system and OAT gage must be operational for dispatch. A functioning headset must be worn by each pilot.
   ["DISPATCH EQUIPMENT", "OPERATIONAL"],
+  # note: Laminar manual: the GNS 530 accepts a pre-determined flight plan shown in plan view. Operation is covered in the X-Plane G530 Manual.
   ["GNS 530 FLIGHT PLAN", "PREPARED"],
-  ["MASTER BATTERY", "ON"],
+  # note: The Laminar inspection replaces the POH 13-station walkaround (cowl doors, engine right side, engine rear, empennage, tail rotor, tailcone, engine left side, main fuel tank, main rotor, fuselage sides, nose and cabin interior), which has no clickable counterpart in X-Plane.
+  ["MASTER BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: POH daily check: with the battery switch on and the engine stopped, the oil pressure and alternator lights should be on.
   ["OIL AND ALT WARNING LIGHTS", "ON"],
+  # note: Main and aux fuel gauges on the engine instrument cluster. POH placards: main 16.9 US gal, aux 9.4 US gal usable (bladder tanks).
   ["FUEL QUANTITY", "CHECK"],
   ["TAIL ROTOR", "CHECK BLADES MOVE WITH YAW INPUT"],
   ["MAIN ROTOR", "CHECK BLADES MOVE WITH PITCH AND ROLL INPUTS"],
-  ["LANDING LIGHTS", "CHECK"],
-  ["MASTER BATTERY", "OFF"],
+  # note: Switch on the collective; twin landing lights in the nose.
+  ["LANDING LIGHTS", "CHECK", ["landing_light", "eq", true]],
+  # note: The Laminar inspection replaces the POH 13-station walkaround (cowl doors, engine right side, engine rear, empennage, tail rotor, tailcone, engine left side, main fuel tank, main rotor, fuselage sides, nose and cabin interior), which has no clickable counterpart in X-Plane.
+  ["MASTER BATTERY", "OFF", ["battery_master", "eq", false]],
 ]
 
 [[list]]
@@ -33,21 +47,33 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["DOORS", "CLOSED AND LATCHED"],
+  # note: POH: operation is approved with either or both doors removed; loose items must then be secured.
+  ["DOORS", "CLOSED AND LATCHED", ["exits_open_pct", "max", 5]],
+  # note: POH Before Starting Engine.
   ["SEAT BELTS", "FASTENED"],
-  ["FUEL SHUT-OFF", "ON"],
-  ["CYCLIC/COLLECTIVE FRICTION", "OFF"],
+  # note: R22 POH Before Starting Engine. The model animates its fuel-selector knob from X-Plane fuel selector ALL.
+  ["FUEL SHUT-OFF", "ON", [["fuel_selector", "in", [1]], ["fuel_selector", "in", [1]]]],
+  # note: R22 POH Before Starting Engine: cyclic/collective friction OFF. The X-Plane model publishes only cyclic friction; collective friction is not modelled.
+  ["CYCLIC/COLLECTIVE FRICTION", "OFF", [["rotor_cyclic_friction_ratio", "max", 0.02], ["rotor_cyclic_friction_ratio", "max", 0.02]]],
+  # note: POH Before Starting Engine.
   ["CYCLIC, COLLECTIVE, PEDALS", "FULL TRAVEL FREE"],
-  ["THROTTLE", "IDLE"],
-  ["COLLECTIVE", "FULL DOWN, FRICTION ON"],
-  ["CYCLIC AND PEDALS", "NEUTRAL, CYCLIC FRICTION ON"],
-  ["GOVERNOR", "OFF"],
-  ["CARB HEAT", "OFF"],
-  ["MIXTURE", "FULL RICH (DOWN)"],
-  ["LANDING LIGHTS", "OFF"],
-  ["CLUTCH", "DISENGAGED"],
-  ["ALTIMETER", "SET"],
-  ["ROTOR BRAKE", "DISENGAGED (SEATED)"],
+  # note: POH: check throttle full travel free first. The throttle is the twist grip on the collective.
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
+  # note: R22 POH Before Starting Engine. The X-Plane model does not publish or implement a collective-friction control; the physical collective is held full down.
+  ["COLLECTIVE", "FULL DOWN, FRICTION ON", [["rotor_collective_ratio", "max", 0.1], ["collective_position", "max", 10]]],
+  # note: R22 POH Before Starting Engine: cyclic neutral with friction ON, pedals neutral. Neutral input positions remain pilot-observed; the cyclic friction control is physical.
+  ["CYCLIC AND PEDALS", "NEUTRAL, CYCLIC FRICTION ON", [["rotor_cyclic_friction_ratio", "min", 0.98], ["rotor_cyclic_friction_ratio", "min", 0.98]]],
+  # note: The orange GOV OFF light illuminates. The POH sets the governor ON before start; the Laminar checklist leaves it off until after the magneto check. The orange GOV OFF light illuminates. The POH sets the governor ON before start; the Laminar checklist leaves it off until after the magneto check. The orange GOV OFF light illuminates. The POH sets the governor ON before start; the Laminar checklist leaves it off until after the magneto check. The orange GOV OFF light illuminates. The POH sets the governor ON before start; the Laminar checklist leaves it off until after the magneto check. The orange GOV OFF light illuminates. The POH sets the governor ON before start; the Laminar checklist leaves it off until after the magneto check. The orange GOV OFF light illuminates. The POH sets the governor ON before start; the Laminar checklist leaves it off until after the magneto check. The orange GOV OFF light illuminates. The POH sets the governor ON before start; the Laminar checklist leaves it off until after the magneto check. The orange GOV OFF light illuminates. The POH sets the governor ON before start; the Laminar checklist leaves it off until after the magneto check. The orange GOV OFF light illuminates. The POH sets the governor ON before start; the Laminar checklist leaves it off until after the magneto check. Robinson R22 POH section 4, Before Starting Engine: governor switch ON.
+  ["GOVERNOR", "OFF", ["rotor_governor_on", "eq", false]],
+  ["CARB HEAT", "OFF", ["carb_heat_pct", "max", 5]],
+  ["MIXTURE", "FULL RICH (DOWN)", ["mixture_pct", "min", 95]],
+  # note: POH Before Starting Engine.
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["CLUTCH", "DISENGAGED", ["rotor_clutch_active", "eq", false]],
+  # note: Current baro setting or field elevation.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: POH Section 3: the BRAKE light indicates the rotor brake is engaged; release it before starting the engine.
+  ["ROTOR BRAKE", "DISENGAGED (SEATED)", ["rotor_brake_active", "eq", false]],
 ]
 
 [[list]]
@@ -55,27 +81,43 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["MASTER BATTERY", "ON"],
-  ["THROTTLE", "CLOSED"],
-  ["STROBE", "ON"],
+  ["MASTER BATTERY", "ON", ["battery_master", "eq", true]],
+  ["THROTTLE", "CLOSED", ["throttle_pct", "max", 10]],
+  ["STROBE", "ON", ["strobe_light", "eq", true]],
+  # note: POH Starting Engine and Run-Up.
   ["AREA", "CLEAR"],
-  ["STARTER KEY", "START, THEN BOTH"],
+  # note: Laminar: click and hold the left mouse button on the key to engage the starter.
+  ["STARTER KEY", "START, THEN BOTH", ["ignition_on", "eq", true]],
+  # note: CAUTION: POH Section 3: if the light does not go out when the key is released from START, immediately pull the mixture off and turn the battery switch off.
   ["STARTER ON LIGHT", "OUT"],
+  # note: POH Starting Engine and Run-Up.
   ["ENGINE RPM", "SET 50 TO 60%"],
-  ["CLUTCH", "ENGAGED"],
-  ["ALTERNATOR", "ON"],
-  ["OIL PRESSURE", "CHECK"],
-  ["TRANSPONDER", "STBY"],
+  # note: Guarded switch on the electrical panel; open the guard first. The CLUTCH light comes on while the belts tension. POH: blades should start turning in less than 5 seconds.
+  ["CLUTCH", "ENGAGED", ["rotor_clutch_active", "eq", true]],
+  ["ALTERNATOR", "ON", ["alternator_on", "eq", true]],
+  ["OIL PRESSURE", "CHECK", ["oil_pressure_psi", "min", 10]],
+  # note: Laminar avionics: set the code and leave the transponder in STBY on the ground.
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
+  # note: CAUTION: POH Section 3: never take off before the clutch light goes out.
   ["CLUTCH LIGHT", "WAIT FOR LIGHT OUT"],
+  # note: CAUTION: POH: avoid continuous operation at rotor speed of 60 to 70% to minimize tail resonance.
   ["WARM-UP RPM", "70 TO 75%"],
   ["ENGINE GAGES", "GREEN"],
-  ["MAGNETOS", "LEFT CHECK, RIGHT CHECK, SET BOTH"],
+  # note: Starter key positions LEFT, RIGHT, BOTH. POH: mag drop at 75% RPM is 7% maximum in 2 seconds.
+  ["MAGNETOS", "LEFT CHECK, RIGHT CHECK, SET BOTH", ["magneto_pos", "eq", 3]],
+  # note: POH: when icing is suspected use full carb heat during warm-up to preheat the induction system (the air is filtered).
   ["CARB HEAT", "CHECK CAT RISE/DROP, SET AS REQUIRED"],
+  # note: POH Starting Engine and Run-Up. Watch the engine (left) and rotor (right) tachometer needles separate.
   ["SPRAG CLUTCH CHECK", "NEEDLES SPLIT"],
+  # note: POH Beta II placard: maximum continuous power MAP is 21.5 to 23.2 in. Hg at sea level depending on OAT, falling with altitude; add 0.9 in. Hg for 5-minute takeoff power. Laminar Appendix A prints a different table (128 HP MCP, add 2.8 in. for takeoff).
   ["LIMIT MAP CHART", "CHECK"],
-  ["CYCLIC AND COLLECTIVE FRICTION", "OFF"],
-  ["GOVERNOR", "ON"],
+  # note: R22 POH engine-start/warm-up sequence: cyclic and collective friction OFF before governor ON. The X-Plane model publishes only cyclic friction.
+  ["CYCLIC AND COLLECTIVE FRICTION", "OFF", [["rotor_cyclic_friction_ratio", "max", 0.02], ["rotor_cyclic_friction_ratio", "max", 0.02]]],
+  # note: GOV OFF light goes out. The governor holds engine RPM around 104%. POH: increase throttle so RPM reaches 102 to 104%. CAUTION: POH: on slippery surfaces be prepared to counter nose-right rotation with left pedal as the governor increases RPM.
+  ["GOVERNOR", "ON", ["rotor_governor_on", "eq", true]],
+  # note: POH Starting Engine and Run-Up.
   ["WARNING LIGHTS", "OUT"],
+  # note: POH: lift collective slightly and reduce RPM; the LOW RPM light and horn come on at 97%. They are disabled with the collective full down.
   ["LOW RPM WARNING", "CHECK HORN / LIGHT AT 97%"],
 ]
 
@@ -84,14 +126,20 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["DOORS, GOVERNOR, RPM", "LATCHED, ON, 102 TO 104%"],
+  # note: POH Takeoff Procedure: verify doors latched, governor ON and RPM stabilized at 102 to 104%.
+  ["DOORS, GOVERNOR, RPM", "LATCHED, ON, 102 TO 104%", ["exits_open_pct", "max", 5]],
+  # note: CAUTION: Laminar manual: trim must not be in effect during takeoff and landing.
   ["RT TRIM", "OFF"],
   ["AREA", "CLEAR"],
+  # note: POH: reposition cyclic as required for equilibrium.
   ["COLLECTIVE", "RAISE SLOWLY UNTIL LIGHT ON SKIDS"],
   ["HOVER", "LIFT GENTLY INTO HOVER"],
+  # note: POH: use carb heat as required to keep the CAT gage out of the yellow arc (-15 to 5 degC). On the O-360 Beta II, carb heat assist adds heat as the collective is lowered; recheck CAT after lift to hover.
   ["GAGES AND CARB HEAT", "GREEN, ADJUST CARB HEAT IF REQUIRED"],
+  # note: POH: follow the profile of the height-velocity diagram in Section 5. Recommended takeoff and climb speed 60 KIAS; best rate of climb (Vy) 53 KIAS.
   ["ACCELERATE TO CLIMB SPEED", "LOWER NOSE, 60 KIAS"],
-  ["TRANSPONDER", "ALT"],
+  # note: Laminar avionics: ON or ALT when airborne. ALT reports position and altitude.
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
 ]
 
 [[list]]
@@ -99,13 +147,19 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: CAUTION: POH: the governor holds MAP and RPM as ice forms, so the pilot may not notice carburetor ice. Apply carb heat whenever icing conditions are suspected.
   ["CARB HEAT", "ADJUST AS REQUIRED"],
+  # note: POH: rotor tachometer green arc 101 to 104%.
   ["ROTOR RPM", "NEAR TOP OF GREEN ARC"],
+  # note: CAUTION: POH: observe MAP and airspeed limits. Beta II manifold pressure red line 24.1 in. Hg; the maximum continuous MAP varies with altitude and OAT (Limit MAP placard).
   ["MANIFOLD PRESSURE", "SET WITH COLLECTIVE"],
   ["AIRSPEED", "WITHIN VNE"],
+  # note: Applies right force to the cyclic to relieve its left pull in high-speed flight.
   ["RT TRIM KNOB", "PULL"],
   ["GAGES AND WARNING LIGHTS", "GREEN, LIGHTS OUT"],
+  # note: CAUTION: POH: never inadvertently pull the mixture control, as engine stoppage will result. In-flight leaning is not recommended because there is no propeller to keep the engine turning if it is overleaned. The Laminar manual's control description mentions leaning with altitude; the POH does not recommend it.
   ["MIXTURE", "DO NOT LEAN"],
+  # note: CAUTION: POH: in turbulence reduce power and use a slower than normal cruise speed; if turbulence is significant use 60 to 70 KIAS.
   ["TURBULENCE", "60 TO 70 KIAS"],
   ["CYCLIC INPUTS", "NO LOW-G PUSHOVERS"],
 ]
@@ -116,9 +170,13 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["POWER", "REDUCE WITH COLLECTIVE"],
+  # note: POH placard: below 18 in. MAP, ignore the CAT gage and apply full carb heat.
   ["CARB HEAT", "FULL BELOW 18 IN. MAP"],
+  # note: Laminar manual: trim must not be in effect during landing.
   ["RT TRIM", "OFF"],
+  # note: POH: lowest practical rate of descent with an initial airspeed of 60 knots.
   ["FINAL APPROACH", "INTO WIND, 60 KIAS"],
+  # note: CAUTION: POH: be sure rate of descent is less than 300 FPM before airspeed is reduced below 30 KIAS.
   ["AIRSPEED AND ALTITUDE", "REDUCE SMOOTHLY TO HOVER"],
 ]
 
@@ -128,8 +186,9 @@ name = "Landing"
 phase = "landing"
 items = [
   ["COLLECTIVE", "LOWER GRADUALLY UNTIL GROUND CONTACT"],
+  # note: CAUTION: POH: when landing on a slope, return cyclic to neutral before reducing rotor RPM. Never leave the flight controls unattended while the engine is running.
   ["COLLECTIVE", "FULL DOWN AFTER CONTACT"],
-  ["TRANSPONDER", "STBY"],
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
 ]
 
 [[list]]
@@ -137,21 +196,29 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["COLLECTIVE", "DOWN, FRICTION ON"],
+  # note: R22 POH shutdown. Collective friction is not implemented by the X-Plane model; collective position is verified at the rotor.
+  ["COLLECTIVE", "DOWN, FRICTION ON", [["rotor_collective_ratio", "max", 0.1], ["collective_position", "max", 10]]],
+  # note: POH: above 100 degF (38 degC) ambient, cool down at 70 to 75% for at least one minute before reducing to idle.
   ["ENGINE RPM", "70 TO 75%"],
-  ["CYCLIC FRICTION", "ON"],
-  ["GOVERNOR", "OFF"],
-  ["THROTTLE", "CLOSED"],
-  ["CLUTCH", "DISENGAGED"],
-  ["MIXTURE", "IDLE CUT-OFF"],
-  ["ROTOR BRAKE", "ENGAGED (UNTIL ROTOR STATIONARY)"],
+  # note: R22 POH shutdown: cyclic friction ON.
+  ["CYCLIC FRICTION", "ON", [["rotor_cyclic_friction_ratio", "min", 0.98], ["rotor_cyclic_friction_ratio", "min", 0.98]]],
+  ["GOVERNOR", "OFF", ["rotor_governor_on", "eq", false]],
+  # note: POH: close the throttle after the CHT drops.
+  ["THROTTLE", "CLOSED", ["throttle_pct", "max", 10]],
+  ["CLUTCH", "DISENGAGED", ["rotor_clutch_active", "eq", false]],
+  # note: POH: wait 30 seconds after disengaging the clutch, then mixture off.
+  ["MIXTURE", "IDLE CUT-OFF", ["mixture_pct", "max", 5]],
+  # note: Overhead lever: pull and hold until the rotor stops. POH: wait 30 seconds after mixture off before applying the rotor brake. CAUTION: POH: do not slow the rotor by raising collective during shutdown. Blades may flap and strike the tailcone. Overhead lever: pull and hold until the rotor stops. POH: wait 30 seconds after mixture off before applying the rotor brake. CAUTION: POH: do not slow the rotor by raising collective during shutdown. Blades may flap and strike the tailcone. Overhead lever: pull and hold until the rotor stops. POH: wait 30 seconds after mixture off before applying the rotor brake. CAUTION: POH: do not slow the rotor by raising collective during shutdown. Blades may flap and strike the tailcone. Overhead lever: pull and hold until the rotor stops. POH: wait 30 seconds after mixture off before applying the rotor brake. CAUTION: POH: do not slow the rotor by raising collective during shutdown. Blades may flap and strike the tailcone. Overhead lever: pull and hold until the rotor stops. POH: wait 30 seconds after mixture off before applying the rotor brake. CAUTION: POH: do not slow the rotor by raising collective during shutdown. Blades may flap and strike the tailcone. Overhead lever: pull and hold until the rotor stops. POH: wait 30 seconds after mixture off before applying the rotor brake. CAUTION: POH: do not slow the rotor by raising collective during shutdown. Blades may flap and strike the tailcone. Overhead lever: pull and hold until the rotor stops. POH: wait 30 seconds after mixture off before applying the rotor brake. CAUTION: POH: do not slow the rotor by raising collective during shutdown. Blades may flap and strike the tailcone. Overhead lever: pull and hold until the rotor stops. POH: wait 30 seconds after mixture off before applying the rotor brake. CAUTION: POH: do not slow the rotor by raising collective during shutdown. Blades may flap and strike the tailcone. Overhead lever: pull and hold until the rotor stops. POH: wait 30 seconds after mixture off before applying the rotor brake. CAUTION: POH: do not slow the rotor by raising collective during shutdown. Blades may flap and strike the tailcone. UNVERIFIED: the sim may not model the R22's rotor brake.
+  ["ROTOR BRAKE", "ENGAGED (UNTIL ROTOR STATIONARY)", ["rotor_brake_active", "eq", true]],
+  # note: POH Shutdown Procedure.
   ["CLUTCH LIGHT", "EXTINGUISHES"],
-  ["NAV LIGHTS", "OFF"],
-  ["STROBE", "OFF"],
-  ["ALTERNATOR", "OFF"],
-  ["STARTER KEY", "OFF"],
-  ["MASTER BATTERY", "OFF"],
-  ["ELECTRICAL SWITCHES", "NAV LIGHTS OFF, STROBE OFF, ALTERNATOR OFF"],
+  ["NAV LIGHTS", "OFF", ["nav_light", "eq", false]],
+  ["STROBE", "OFF", ["strobe_light", "eq", false]],
+  ["ALTERNATOR", "OFF", ["alternator_on", "eq", false]],
+  # note: POH: avionics, alternator, battery and ignition switches OFF.
+  ["STARTER KEY", "OFF", ["ignition_on", "eq", false]],
+  ["MASTER BATTERY", "OFF", ["battery_master", "eq", false]],
+  ["ELECTRICAL SWITCHES", "NAV LIGHTS OFF, STROBE OFF, ALTERNATOR OFF", [["nav_light", "eq", false], ["strobe_light", "eq", false], ["alternator_on", "eq", false]]],
 ]
 
 [[list]]
@@ -159,11 +226,11 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["ENGINE RUNNING AND MAGNETOS", "BOTH, STARTER DISENGAGED"],
-  ["CLUTCH", "ENGAGED"],
-  ["ALTERNATOR", "ON"],
-  ["OIL PRESSURE", "CHECK"],
+  ["ENGINE RUNNING AND MAGNETOS", "BOTH, STARTER DISENGAGED", [["engines_running", "eq", true], ["starter_active", "eq", false]]],
+  ["CLUTCH", "ENGAGED", ["rotor_clutch_active", "eq", true]],
+  ["ALTERNATOR", "ON", ["alternator_on", "eq", true]],
+  ["OIL PRESSURE", "CHECK", ["oil_pressure_psi", "min", 10]],
   ["ENGINE GAUGES", "GREEN"],
-  ["MAGNETOS", "LEFT ONLY CHECK, RIGHT ONLY CHECK, SET BOTH"],
-  ["GOVERNOR", "ON"],
+  ["MAGNETOS", "LEFT ONLY CHECK, RIGHT ONLY CHECK, SET BOTH", ["magneto_pos", "eq", 3]],
+  ["GOVERNOR", "ON", ["rotor_governor_on", "eq", true]],
 ]

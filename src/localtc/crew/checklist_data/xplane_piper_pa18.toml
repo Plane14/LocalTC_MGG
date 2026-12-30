@@ -9,18 +9,31 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check wind against the X-Plane manual's maximum demonstrated crosswind of 10 knots. Handbook: check carburetor heat in flight occasionally when the outside air temperature is between 20 and 70 degF, as carburetor icing may be occurring.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: The X-Plane aircraft carries a KX-style NAV/COM radio, a VOR/ILS indicator and a transponder. X-Plane manual figures: max cruise 96 KIAS, range 400 nm, service ceiling 16,000 ft.
   ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  # note: 36 US gal in two 18 gal wing tanks (Handbook, TCDS and X-Plane manual). Handbook: about 9 gal/hr at 75% power (about 115 MPH), about 5 gal/hr slowed to about 100 MPH. Minimum grade 80/87 avgas (Handbook).
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: TCDS 1A2: max weight 1,750 lb Normal category, 1,500 lb Utility; 2 seats; max baggage 50 lb; CG +14.0 to +20.0 in at 1,750 lb. Handbook standard empty weight 930 lb, useful load 820 lb. The X-Plane manual lists 800 lb empty, 700 lb payload and 3 persons, and its Weight & Balance chapter is blank pending XP12 changes.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: Handbook, gross weight, standard sea level, flaps extended: takeoff run 200 ft, 500 ft over a 50 ft barrier; landing roll 350 ft.
   ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  # note: Handbook: seat belts and shoulder harnesses fastened; cabin door closed and secured. Occupants must have belts fastened before the door or window is opened in flight.
   ["PASSENGER BRIEFING", "COMPLETED"],
-  ["IGNITION AND MASTER SWITCHES", "OFF"],
-  ["MIXTURE", "IDLE CUT-OFF"],
+  # note: Handbook Preflight item 1a. The Laminar magnetos are a rotary switch on the left-side panel; the Master switch is on the overhead electrical panel.
+  ["IGNITION AND MASTER SWITCHES", "OFF", ["magneto_pos", "eq", 0]],
+  # note: Handbook Preflight item 1b.
+  ["MIXTURE", "IDLE CUT-OFF", ["mixture_pct", "max", 5]],
+  # note: Handbook Preflight item 2.
   ["WINGS AND CONTROL SURFACES", "NO DAMAGE, ICE OR FROST"],
+  # note: Handbook Preflight item 3. The overhead sight gauges float on the fuel and lose accuracy below 1/4 full (X-Plane manual).
   ["FUEL SUPPLY AND CAPS", "CHECKED / SECURED"],
+  # note: Hold the roll axis at full deflection and visually check the corresponding aileron movement.
   ["AILERONS", "CHECK MOVEMENT"],
+  # note: Hold the pitch axis at full deflection and visually check the corresponding elevator movement.
   ["ELEVATORS", "CHECK MOVEMENT"],
+  # note: Hold the yaw axis at full deflection and visually check the corresponding rudder movement.
   ["RUDDER", "CHECK MOVEMENT"],
 ]
 
@@ -29,17 +42,25 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: Handbook Preflight item 6d.
   ["SEAT BELTS AND SHOULDER HARNESSES", "FASTENED"],
-  ["CABIN DOOR", "CLOSED (WINDOW OPTIONAL)"],
-  ["PARKING BRAKE", "CHECK ON"],
-  ["FUEL SELECTOR", "BOTH"],
-  ["MASTER (BATTERY)", "ON"],
-  ["MIXTURE", "FULL RICH"],
-  ["CARBURETOR HEAT", "OFF"],
-  ["THROTTLE", "IDLE"],
+  # note: Use the click-spots on the interior door handle and the window above to open or close. Click-spots are also on the outside of the door and window.
+  ["CABIN DOOR", "CLOSED (WINDOW OPTIONAL)", ["exits_open_pct", "max", 5]],
+  # note: The parking brake lever is not modelled. Map a peripheral button or keyboard key to toggle it. A new flight starts with the brake ON. The parking brake lever is not modelled. Map a peripheral button or keyboard key to toggle it. A new flight starts with the brake ON. The parking brake lever is not modelled. Map a peripheral button or keyboard key to toggle it. A new flight starts with the brake ON. The parking brake lever is not modelled. Map a peripheral button or keyboard key to toggle it. A new flight starts with the brake ON. The parking brake lever is not modelled. Map a peripheral button or keyboard key to toggle it. A new flight starts with the brake ON. The parking brake lever is not modelled. Map a peripheral button or keyboard key to toggle it. A new flight starts with the brake ON. The parking brake lever is not modelled. Map a peripheral button or keyboard key to toggle it. A new flight starts with the brake ON. The parking brake lever is not modelled. Map a peripheral button or keyboard key to toggle it. A new flight starts with the brake ON. The parking brake lever is not modelled. Map a peripheral button or keyboard key to toggle it. A new flight starts with the brake ON. The manual notes the lever is unmodelled; a mapped key toggles it.
+  ["PARKING BRAKE", "CHECK ON", ["parking_brake", "eq", true]],
+  # note: Rotary selector: BOTH, RIGHT or LEFT. Normal practice in the X-Plane aircraft is both tanks together; select a single tank for uneven fuel or when fuelling on uneven ground.
+  ["FUEL SELECTOR", "BOTH", ["fuel_selector", "in", [1]]],
+  ["MASTER (BATTERY)", "ON", ["battery_master", "eq", true]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["CARBURETOR HEAT", "OFF", ["carb_heat_pct", "max", 5]],
+  # note: X-Plane manual wording. Handbook Starting: open the throttle about 1/8 inch; if the engine does not start in the first few revolutions, open the throttle while it is turning over.
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
+  # note: Handbook: prime three to five strokes when the engine is cold; do not prime a warm engine. Engine fires during start are usually the result of over priming.
   ["FUEL PRIMER", "3 CYCLES (COLD WEATHER ONLY)"],
+  # note: Handbook Fuel System: the primer should be locked at all times except when in use, to prevent malfunctioning of the engine.
   ["PRIMER", "LOCKED"],
-  ["MAGNETOS", "BOTH"],
+  # note: Handbook Starting: turn the ignition switch to BOTH before engaging the starter. The Laminar start list checks the magnetos only before takeoff.
+  ["MAGNETOS", "BOTH", ["magneto_pos", "eq", 3]],
 ]
 
 [[list]]
@@ -47,10 +68,11 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["STARTER BUTTON", "PUSH (PUSH AND RELEASE TO START)"],
+  # note: The engine starts if the battery is charged, there is fuel in the tanks, the fuel selector is on LEFT, RIGHT or BOTH and the mixture is not at cut-off. Handbook: when the engine starts, reduce throttle.
+  ["STARTER BUTTON", "PUSH (PUSH AND RELEASE TO START)", ["ignition_on", "eq", true]],
   ["FUEL QUANTITY", "CHECK"],
-  ["OIL PRESSURE", "CHECK (WITHIN GREEN ARC)"],
-  ["AMMETER", "CHECK (CHARGING)"],
+  ["OIL PRESSURE", "CHECK (WITHIN GREEN ARC)", ["oil_pressure_psi", "min", 10]],
+  ["AMMETER", "CHECK (CHARGING)", ["battery_amps", "min", 0]],
 ]
 
 [[list]]
@@ -58,14 +80,20 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["AVIONICS", "ON"],
-  ["TRANSPONDER", "STANDBY"],
+  ["AVIONICS", "ON", ["avionics_master", "eq", true]],
+  # note: Function selector rotary: SBY (powered, silent), ON (replies to ATC radar), TST (servicing only).
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  # note: Handbook: warm up for not more than two minutes in warm weather, four minutes in cold weather.
   ["ENGINE WARM-UP", "800-1000 RPM"],
   ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
+  # note: Use the lower-left PUSH knob to align the heading with the magnetic compass. The lower-right knob sets the heading bug.
   ["DIRECTIONAL GYRO", "SET (FROM MAGNETIC COMPASS)"],
+  # note: Tune the standby frequency with the outer (integer) and inner (decimal) rotaries, then press the toggle button to make it active. The left knobs power the COM and NAV radios.
   ["COM / NAV FREQUENCIES", "SET"],
-  ["TRANSPONDER", "ON"],
-  ["PARKING BRAKE", "OFF"],
+  # note: Function selector rotary: SBY (powered, silent), ON (replies to ATC radar), TST (servicing only).
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  # note: Steer at low speed with the brake pedals individually and slow or stop with both together (X-Plane manual). Handbook: the steerable tail wheel gives directional control.
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -73,17 +101,21 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "ON"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  # note: X-Plane manual normal ranges: oil temperature 120 to 245 degF, oil pressure 60 to 86 PSI. Lycoming O-320: normal oil pressure 60 to 90 psi, max oil inlet temperature 245 degF.
   ["OIL TEMP & PRESSURE", "CHECK"],
   ["THROTTLE", "1800 RPM"],
-  ["MAGNETOS", "TEST (RPM DROP)"],
-  ["CARBURETOR HEAT", "TEST (RPM DROP)"],
-  ["AMMETER", "CHECK"],
-  ["THROTTLE", "IDLE"],
-  ["PARKING BRAKE", "OFF"],
+  # note: CAUTION: Handbook: the drop should not exceed 100 RPM. Lycoming: a few seconds on a single magneto is usually sufficient and minimises plug fouling. Return to BOTH.
+  ["MAGNETOS", "TEST (RPM DROP)", ["magneto_pos", "eq", 3]],
+  # note: Handbook: check carburetor heat during warm-up to confirm it works and to clear out any ice that has formed. Return to OFF.
+  ["CARBURETOR HEAT", "TEST (RPM DROP)", ["carb_heat_pct", "max", 5]],
+  ["AMMETER", "CHECK", ["battery_amps", "min", 0]],
+  # note: Handbook: the engine is warm enough for takeoff when the throttle can be opened without the engine faltering.
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
   ["OIL TEMPERATURE AND PRESSURE", "CHECK"],
   ["THROTTLE", "EIGHTEEN HUNDRED RPM"],
-  ["CABIN DOOR AND WINDOW", "CHECK CLOSED"],
+  ["CABIN DOOR AND WINDOW", "CHECK CLOSED", ["exits_open_pct", "max", 5]],
 ]
 
 [[list]]
@@ -91,19 +123,28 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["CABIN DOOR", "CHECK CLOSED"],
-  ["WINDOW", "CLOSED"],
+  ["CABIN DOOR", "CHECK CLOSED", ["exits_open_pct", "max", 5]],
+  ["WINDOW", "CLOSED", ["exits_open_pct", "max", 5]],
+  # note: Handbook Takeoff: fuel selector on the correct tank.
   ["FUEL SELECTOR", "CHECK BOTH"],
-  ["MIXTURE", "CHECK FULL RICH"],
-  ["CARBURETOR HEAT", "CHECK OFF"],
+  # note: Handbook: a minimum amount of leaning is permitted for smooth engine operation when taking off at high elevation.
+  ["MIXTURE", "CHECK FULL RICH", ["mixture_pct", "min", 95]],
+  ["CARBURETOR HEAT", "CHECK OFF", ["carb_heat_pct", "max", 5]],
+  # note: With one notch of flap, trim slightly nose-down before takeoff. Handbook: stabilizer adjustment approximately neutral for takeoff. The trim handle is a rotary on the left-side panel.
   ["ELEVATOR TRIM", "SET"],
+  # note: Half flap reduces takeoff distance. Handbook: minimum takeoff distance is obtained by starting the roll with flaps up, then applying full flaps at takeoff speed (30-35 MPH).
   ["FLAPS", "SET (ONE NOTCH)"],
-  ["ALTIMETER", "SET"],
-  ["MAGNETOS", "BOTH"],
-  ["THROTTLE", "TAKEOFF POWER"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["MAGNETOS", "BOTH", ["magneto_pos", "eq", 3]],
+  # note: TCDS: 2700 RPM for all operations (150 hp). Handbook: for training, the standard 56 inch pitch metal propeller may be operated at 2200 RPM or less during takeoff, climb and cruise.
+  ["THROTTLE", "TAKEOFF POWER", ["throttle_pct", "min", 95]],
+  # note: X-Plane manual representative Vr. The cockpit airspeed indicator face reads MPH.
   ["ROTATE", "40 KIAS (X-PLANE MANUAL)"],
-  ["FLAPS", "RETRACTED"],
+  # note: Handbook: retract as soon as climbing airspeed has been reached to achieve maximum rate of climb. Half flap reduces takeoff distance. Handbook: minimum takeoff distance is obtained by starting the roll with flaps up, then applying full flaps at takeoff speed (30-35 MPH).
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  # note: Handbook best rate of climb speed at gross load, reduced proportionally at lighter weights; 960 ft/min at sea level. Best angle of climb 45 MPH, attained with full flap. X-Plane manual: Vy 60 KIAS, Vx 55 KIAS.
   ["CLIMB AIRSPEED", "75 MPH (BEST RATE)"],
+  # note: TCDS: 2700 RPM for all operations (150 hp). Handbook: for training, the standard 56 inch pitch metal propeller may be operated at 2200 RPM or less during takeoff, climb and cruise.
   ["THROTTLE", "SET AS REQUIRED"],
 ]
 
@@ -112,11 +153,16 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Handbook: 75% power gives about 115 MPH and about 9 gal/hr at gross weight, standard sea level. Lycoming O-320-A: 75% performance cruise at 2450 RPM.
   ["CRUISE POWER", "2400-2450 RPM"],
+  # note: CAUTION: Handbook: lean only at 75% power or less. Pull until the engine roughens, then enrich until it runs smoothly. If in doubt about the power used, keep FULL RICH. Always enrich before increasing power.
   ["MIXTURE", "LEAN AS REQUIRED"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: X-Plane manual: the gyro precesses over time; reset it periodically from the magnetic compass in level flight.
   ["DIRECTIONAL GYRO", "RESET (FROM MAGNETIC COMPASS)"],
-  ["CARBURETOR HEAT", "OFF (CHECK PERIODICALLY)"],
+  # note: Handbook: unless carburetor icing is severe, do not cruise with heat on; apply full heat only for a few seconds at intervals. Partial heat may be worse than none.
+  ["CARBURETOR HEAT", "OFF (CHECK PERIODICALLY)", ["carb_heat_pct", "max", 5]],
+  # note: Lycoming: keep CHT below 435 degF in performance cruise and below 400 degF in economy cruise. The X-Plane CHT gauge reads degC; the X-Plane manual quotes Lycoming's 225 degC for maximum engine life.
   ["ENGINE GAUGES", "MONITOR"],
 ]
 
@@ -125,11 +171,15 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Handbook Approach and Landing: fuel valve on correct tank.
   ["FUEL SELECTOR", "CHECK BOTH"],
+  # note: Handbook: carburetor heat need not be used unless icing conditions prevail, but clear the engine frequently by opening the throttle.
   ["CARBURETOR HEAT", "AS REQUIRED"],
-  ["MIXTURE", "FULL RICH"],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  # note: Handbook: trim with the stabilizer adjustment until no stick force is needed to hold a gliding speed of 70 MPH.
   ["ELEVATOR TRIM", "SET FOR 70 MPH GLIDE"],
+  # note: CAUTION: Handbook: lower the flaps at an airspeed not exceeding 85 MPH (TCDS flaps extended 85 MPH / 74 knots). The lever has three positions: up, half, full.
   ["FLAPS", "AS REQUIRED"],
 ]
 
@@ -138,7 +188,9 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: Handbook: full flap is recommended for minimum speed landings. Power-off stall with full flaps at gross weight 43 MPH (X-Plane manual: Vso 33 KIAS).
   ["FLAPS", "FULL"],
+  # note: Handbook: use the steerable tail wheel for directional control and the brakes as little as possible to avoid brake and tire wear.
   ["LANDING ROLL", "DIRECTIONAL CONTROL WITH TAIL WHEEL"],
 ]
 
@@ -147,8 +199,9 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["CARBURETOR HEAT", "OFF"],
+  # note: X-Plane manual wording. The Handbook retracts the flaps after the engine stops.
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["CARBURETOR HEAT", "OFF", ["carb_heat_pct", "max", 5]],
 ]
 
 [[list]]
@@ -156,15 +209,18 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["THROTTLE", "IDLE"],
-  ["PARKING BRAKE", "ON"],
-  ["TRANSPONDER", "OFF"],
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["TRANSPONDER", "OFF", ["transponder_state", "eq", 0]],
+  # note: CAUTION: Handbook: before shutting down, with the throttle at idle, turn the ignition switch off momentarily to check that both magnetos ground, then back to BOTH.
   ["MAGNETO GROUNDING", "CHECK"],
-  ["MIXTURE", "CUT OFF"],
-  ["MAGNETOS", "OFF"],
-  ["FUEL SELECTOR", "OFF"],
-  ["AVIONICS", "OFF"],
-  ["MASTER (BATTERY)", "OFF"],
+  # note: Handbook: always stop the engine with the idle cut-off. After using alternate (higher leaded) fuels, run at 1200 RPM for one minute first.
+  ["MIXTURE", "CUT OFF", ["mixture_pct", "max", 5]],
+  # note: Handbook: after the engine stops, turn the ignition and master switch off.
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
+  ["FUEL SELECTOR", "OFF", ["fuel_selector", "eq", 0]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["MASTER (BATTERY)", "OFF", ["battery_master", "eq", false]],
 ]
 
 [[list]]
@@ -174,8 +230,8 @@ phase = "taxi"
 items = [
   ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
   ["DIRECTIONAL GYRO", "SET FROM MAGNETIC COMPASS"],
-  ["TRANSPONDER", "ON"],
-  ["PARKING BRAKE", "OFF"],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -183,6 +239,6 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["FLAPS", "RETRACTED"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
   ["THROTTLE", "SET AS REQUIRED"],
 ]

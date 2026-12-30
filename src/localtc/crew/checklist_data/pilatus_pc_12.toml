@@ -9,21 +9,32 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: CAUTION: This checklist follows the PC-12/47E POH for MSN 2001 and up (PC-12 NGX, PT6E-67XP with EPECS). The earlier PC-12 NG (PT6A-67P) uses a separate condition lever and a manual start sequence and does not match these steps.
   ["AIRCRAFT VARIANT", "PC-12 NGX (PT6E-67XP) CONFIRMED"],
+  # note: The PC-12/47E is approved for flight into known icing. Review icing, ceiling, visibility and alternates. The PC-12/47E is approved for flight into known icing. Review icing, ceiling, visibility and alternates. The PC-12/47E is approved for flight into known icing. Review icing, ceiling, visibility and alternates. The PC-12/47E is approved for flight into known icing. Review icing, ceiling, visibility and alternates. The PC-12/47E is approved for flight into known icing. Review icing, ceiling, visibility and alternates. The PC-12/47E is approved for flight into known icing. Review icing, ceiling, visibility and alternates. The PC-12/47E is approved for flight into known icing. Review icing, ceiling, visibility and alternates. The PC-12/47E is approved for flight into known icing. Review icing, ceiling, visibility and alternates. The PC-12/47E is approved for flight into known icing. Review icing, ceiling, visibility and alternates. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Total fuel capacity 406.8 US gal, 2736.5 lb (1540 litres, 1241.3 kg). Total usable 402 US gal, 2703.6 lb (1521.5 litres, 1226.4 kg). Total fuel capacity 406.8 US gal, 2736.5 lb (1540 litres, 1241.3 kg). Total usable 402 US gal, 2703.6 lb (1521.5 litres, 1226.4 kg). Total fuel capacity 406.8 US gal, 2736.5 lb (1540 litres, 1241.3 kg). Total usable 402 US gal, 2703.6 lb (1521.5 litres, 1226.4 kg). Total fuel capacity 406.8 US gal, 2736.5 lb (1540 litres, 1241.3 kg). Total usable 402 US gal, 2703.6 lb (1521.5 litres, 1226.4 kg). Total fuel capacity 406.8 US gal, 2736.5 lb (1540 litres, 1241.3 kg). Total usable 402 US gal, 2703.6 lb (1521.5 litres, 1226.4 kg). Total fuel capacity 406.8 US gal, 2736.5 lb (1540 litres, 1241.3 kg). Total usable 402 US gal, 2703.6 lb (1521.5 litres, 1226.4 kg). Total fuel capacity 406.8 US gal, 2736.5 lb (1540 litres, 1241.3 kg). Total usable 402 US gal, 2703.6 lb (1521.5 litres, 1226.4 kg). Total fuel capacity 406.8 US gal, 2736.5 lb (1540 litres, 1241.3 kg). Total usable 402 US gal, 2703.6 lb (1521.5 litres, 1226.4 kg). Total fuel capacity 406.8 US gal, 2736.5 lb (1540 litres, 1241.3 kg). Total usable 402 US gal, 2703.6 lb (1521.5 litres, 1226.4 kg). Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: MRW 10,495 lb (4760 kg), MTOW 10,450 lb (4740 kg), MLW 9,921 lb (4500 kg), MZFW 9,039 lb (4100 kg). CAUTION: MRW 10,495 lb (4760 kg), MTOW 10,450 lb (4740 kg), MLW 9,921 lb (4500 kg), MZFW 9,039 lb (4100 kg). CAUTION: MRW 10,495 lb (4760 kg), MTOW 10,450 lb (4740 kg), MLW 9,921 lb (4500 kg), MZFW 9,039 lb (4100 kg). CAUTION: MRW 10,495 lb (4760 kg), MTOW 10,450 lb (4740 kg), MLW 9,921 lb (4500 kg), MZFW 9,039 lb (4100 kg). CAUTION: MRW 10,495 lb (4760 kg), MTOW 10,450 lb (4740 kg), MLW 9,921 lb (4500 kg), MZFW 9,039 lb (4100 kg). CAUTION: MRW 10,495 lb (4760 kg), MTOW 10,450 lb (4740 kg), MLW 9,921 lb (4500 kg), MZFW 9,039 lb (4100 kg). CAUTION: MRW 10,495 lb (4760 kg), MTOW 10,450 lb (4740 kg), MLW 9,921 lb (4500 kg), MZFW 9,039 lb (4100 kg). CAUTION: MRW 10,495 lb (4760 kg), MTOW 10,450 lb (4740 kg), MLW 9,921 lb (4500 kg), MZFW 9,039 lb (4100 kg). CAUTION: MRW 10,495 lb (4760 kg), MTOW 10,450 lb (4740 kg), MLW 9,921 lb (4500 kg), MZFW 9,039 lb (4100 kg). Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Maximum demonstrated crosswind (not a limitation): 30 kts flaps 0, 25 kts flaps 15, 20 kts flaps 30, 15 kts flaps 40.
   ["TAKEOFF PERFORMANCE", "CALCULATED"],
+  # note: Honeywell Primus Apex avionics. Engine inlet altitude range sea level to 30,000 ft.
   ["ROUTE / FLIGHT PLAN", "PREPARED AND LOADED"],
   ["ATIS", "OBTAINED"],
   ["LUGGAGE", "CHECKED AND SECURED"],
+  # note: Cargo located against retainer angles installed on the seat rails.
   ["CARGO (COMBI INTERIOR)", "CHECK AGAINST RETAINER ANGLES"],
   ["TIE DOWN STRAPS (COMBI INTERIOR)", "CHECK FITTINGS AND TENSION"],
-  ["CARGO DOOR", "CLOSED AND LOCKED - CHECK GREEN FLAGS"],
+  # note: After cargo loading or unloading also check the lower attachment lugs for condition.
+  ["CARGO DOOR", "CLOSED AND LOCKED - CHECK GREEN FLAGS", ["exits_open_pct", "max", 5]],
+  # note: CAUTION: RVSM critical area: inspect the static port plates and 18 in forward, 6 in aft, 8 in above and 6 in below. No paint ridges, corrosion, elongation, deformation or foreign matter.
   ["STATIC PORTS AND SKIN", "CHECKED"],
   ["TAIL TIE-DOWN", "DISCONNECTED"],
   ["EXTERNAL POWER DOOR", "CLOSED / AS REQUIRED"],
+  # note: If a larger capacity oxygen system is installed in the rear fuselage.
   ["OXYGEN RUPTURE DISC", "INTACT"],
   ["RUDDER AND TRIM TAB", "CHECK VISUALLY"],
   ["VERTICAL STABILIZER", "CHECK VISUALLY"],
@@ -52,13 +63,16 @@ items = [
   ["RIGHT MAIN LANDING GEAR", "CHECK"],
   ["RIGHT BRAKE ASSEMBLY", "CHECK"],
   ["TWO FUEL DRAINS", "SAMPLE AND SECURE"],
+  # note: If a standard oxygen system is installed.
   ["SERVICE BAY (RIGHT) - OXYGEN PRESSURE", "CHECK"],
-  ["SERVICE BAY (RIGHT) - OXYGEN AND ECS DOORS", "CLOSED"],
+  ["SERVICE BAY (RIGHT) - OXYGEN AND ECS DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["SERVICE BAY (RIGHT) - OXYGEN RUPTURE DISC", "INTACT"],
   ["COWLING RH", "CHECK AND SECURE"],
   ["PROPELLER BLADE ANCHOR", "REMOVED AND STOWED"],
+  # note: The manual recommends keeping a copy of Hartzell Service Letter 61-360 (latest issue) in the aircraft for damage assessment.
   ["PROPELLER BLADES", "CHECK"],
   ["PROPELLER DE-ICING BOOTS", "CHECK GENERAL CONDITION"],
+  # note: CHECK for nicks and security.
   ["PROPELLER SPINNER", "CHECK"],
   ["AIR INLET AND EXHAUST COVERS", "REMOVED AND STOWED"],
   ["AIR INLETS", "CHECK ENGINE AIR INTAKE, OIL COOLER, ECS AND GENERATOR CLEAR"],
@@ -67,38 +81,53 @@ items = [
   ["WHEEL CHOCKS", "REMOVED"],
   ["ENGINE DRAIN MAST (LH)", "CHECK - NO LEAKS PERMITTED"],
   ["ENGINE DRAIN (LH)", "SAMPLE AND SECURE"],
+  # note: Check oil level in the green range of the sight glass within 10 to 20 minutes after shutdown. Total oil capacity 3.6 US gal (13.6 litres); operating range 1.0 US gal (3.8 litres). Takeoff is not approved with ENGINE OIL LEVEL illuminated. Check oil level in the green range of the sight glass within 10 to 20 minutes after shutdown. Total oil capacity 3.6 US gal (13.6 litres); operating range 1.0 US gal (3.8 litres). Takeoff is not approved with ENGINE OIL LEVEL illuminated. Check oil level in the green range of the sight glass within 10 to 20 minutes after shutdown. Total oil capacity 3.6 US gal (13.6 litres); operating range 1.0 US gal (3.8 litres). Takeoff is not approved with ENGINE OIL LEVEL illuminated. Check oil level in the green range of the sight glass within 10 to 20 minutes after shutdown. Total oil capacity 3.6 US gal (13.6 litres); operating range 1.0 US gal (3.8 litres). Takeoff is not approved with ENGINE OIL LEVEL illuminated. Check oil level in the green range of the sight glass within 10 to 20 minutes after shutdown. Total oil capacity 3.6 US gal (13.6 litres); operating range 1.0 US gal (3.8 litres). Takeoff is not approved with ENGINE OIL LEVEL illuminated. Check oil level in the green range of the sight glass within 10 to 20 minutes after shutdown. Total oil capacity 3.6 US gal (13.6 litres); operating range 1.0 US gal (3.8 litres). Takeoff is not approved with ENGINE OIL LEVEL illuminated. Check oil level in the green range of the sight glass within 10 to 20 minutes after shutdown. Total oil capacity 3.6 US gal (13.6 litres); operating range 1.0 US gal (3.8 litres). Takeoff is not approved with ENGINE OIL LEVEL illuminated. Check oil level in the green range of the sight glass within 10 to 20 minutes after shutdown. Total oil capacity 3.6 US gal (13.6 litres); operating range 1.0 US gal (3.8 litres). Takeoff is not approved with ENGINE OIL LEVEL illuminated. Check oil level in the green range of the sight glass within 10 to 20 minutes after shutdown. Total oil capacity 3.6 US gal (13.6 litres); operating range 1.0 US gal (3.8 litres). Takeoff is not approved with ENGINE OIL LEVEL illuminated. CHECK VISUALLY.
   ["OIL QUANTITY", "CHECK SIGHT GLASS AND DIPSTICK"],
   ["COWLING LH", "CHECK AND SECURE"],
   ["WINDSHIELD", "CHECK CLEAN"],
-  ["SERVICE BAY (LEFT) DOORS", "CLOSED"],
+  ["SERVICE BAY (LEFT) DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["LEFT MAIN LANDING GEAR", "CHECK"],
   ["LEFT BRAKE ASSEMBLY", "CHECK"],
   ["AILERON AND TRIM TAB", "CHECK CONDITION"],
-  ["PASSENGER DOOR", "CLOSED AND LOCKED - CHECK 6 GREEN FLAGS"],
+  ["PASSENGER DOOR", "CLOSED AND LOCKED - CHECK 6 GREEN FLAGS", ["exits_open_pct", "max", 5]],
   ["HAND LUGGAGE", "SECURED / STOWED"],
   ["PASSENGER SEATS", "BACKRESTS UPRIGHT"],
   ["PASSENGER SEAT BELTS", "FASTENED"],
-  ["OVERWING EMERGENCY EXIT", "LOCK PIN REMOVED, EXIT CHECKED AND LOCKED"],
+  ["OVERWING EMERGENCY EXIT", "LOCK PIN REMOVED, EXIT CHECKED AND LOCKED", ["exits_open_pct", "max", 5]],
   ["FIRE EXTINGUISHER", "CHECK ATTACHMENT AND PRESSURE"],
+  # note: Required for each passenger for flights above 10,000 ft.
   ["PASSENGER OXYGEN MASKS", "CONNECTED AND STOWED"],
   ["FLIGHT CONTROL LOCK", "REMOVED AND PLACED IN STOWAGE POINT"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MASTER SWITCH", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -107,6 +136,7 @@ name = "Before start"
 phase = "before_start"
 items = [
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: Wait until the MFD powers up (about 30 seconds) before switching the batteries on.
   ["STBY BUS SWITCH", "ON"],
   ["DISPLAY REVERSION CONTROL PANEL", "PILOTS PFD NORM / CO-PILOTS PFD NORM"],
   ["ATIS AND START UP CLEARANCE", "RECEIVED"],
@@ -118,23 +148,25 @@ items = [
   ["EPS SWITCH", "ARMED"],
   ["EPS RED EPS ON INDICATOR", "ON"],
   ["EPS ESIS", "ALIGNING"],
-  ["BAT 1 AND BAT 2 SWITCHES", "ON"],
+  ["BAT 1 AND BAT 2 SWITCHES", "ON", ["battery_master", "eq", true]],
   ["RED EPS ON INDICATOR", "CHECK OFF"],
   ["BAT 1 AND BAT 2 INDICATORS", "CHECK 24 VDC MINIMUM"],
   ["EXTERNAL POWER UNIT (IF AVAILABLE)", "ON - CHECK 28 VDC"],
   ["EXTERNAL POWER UNIT", "CONNECT - CHECK OHP AVAIL ON"],
   ["EXT PWR SWITCH", "ON"],
+  # note: The aircraft external power control unit disconnects the EPU if output voltage is above 29.5 or below 22 VDC.
   ["BAT 1 AND BAT 2 INDICATORS", "CHECK 28 VDC"],
   ["LANDING GEAR 3 GREENS", "CHECK"],
   ["FUEL QUANTITY", "SUFFICIENT FOR FLIGHT - BALANCED WITHIN 3 SEGMENTS"],
   ["FIRE WARN TEST SWITCH", "PUSH"],
   ["LAMP TEST SWITCH", "PUSH"],
   ["OXYGEN PRESSURE GAGE", "CHECK 1,850 PSI MAX"],
+  # note: Set the switch to OFF if no passengers are on board.
   ["PASSENGER OXYGEN SELECTOR", "AUTO"],
-  ["DIRECT VISION WINDOW", "CLOSED AND LOCKED"],
+  ["DIRECT VISION WINDOW", "CLOSED AND LOCKED", ["exits_open_pct", "max", 5]],
   ["RADIOS / AVIONICS", "SET AS REQUIRED - ESIS ALIGNED"],
-  ["BATTERIES 1 AND 2", "ON"],
-  ["BEACON", "ON"],
+  ["BATTERIES 1 AND 2", "ON", ["battery_master", "eq", true]],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
 ]
 
 [[list]]
@@ -142,9 +174,12 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: Avoid prolonged use of the beacon and logo lights, which decreases battery power and can affect engine starting.
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
   ["PROPELLER AREA", "CLEAR - CONFIRM CLEAR OF OBSTRUCTIONS"],
+  # note: CAUTION: Do not make control inputs or start the engine before the cyan autopilot messages extinguish, or autopilot availability in the air may be affected.
   ["CAS WINDOW", "CHECK NO DOOR, OIL TEMPERATURE OR CYAN AUTOPILOT MESSAGES"],
+  # note: The EPECS automatically aborts a start on ITT exceedance, hung start, no light-off, or if the starter switch is pushed during the sequence, and commands a 30 second dry motor run.
   ["ENGINE SWITCH", "RUN"],
   ["FUEL WINDOW", "CHECK TWO GREEN PUMP INDICATIONS"],
   ["STARTER SWITCH", "PUSH MOMENTARILY"],
@@ -152,6 +187,7 @@ items = [
   ["NG APPROX 16%", "CHECK LIGHT UP"],
   ["ITT", "MONITOR"],
   ["STARTER SWITCH (RAPID ITT RISE TOWARD 1000 DEGC, START NOT AUTO-ABORTED)", "PUSH MOMENTARILY"],
+  # note: Minimum idle limits: ITT 750 degC, Ng 64.5%.
   ["NG", "STABLE AT 64.5%"],
   ["STARTER SWITCH (IF NG STAYS BELOW 50% AND START NOT AUTO-ABORTED)", "PUSH MOMENTARILY"],
   ["STARTER SEQUENCE", "COMPLETED"],
@@ -167,14 +203,17 @@ name = "After start"
 phase = "after_start"
 items = [
   ["FLAPS LEVER", "15 DEG"],
+  # note: Required if icing conditions are expected or on the first flight of the day. Windshield to heavy.
   ["ICE PROTECTION SWITCHES", "ALL ON FOR 1 MINUTE"],
   ["CAS WINDOW", "NO CAUTIONS - PROPELLER, INERT SEP AND BOOTS ON"],
+  # note: Required if icing conditions are expected or on the first flight of the day. Windshield to heavy.
   ["ICE PROTECTION SWITCHES", "SET AS REQUIRED"],
   ["INERTIAL SEPARATOR", "OPEN IF ON UNPREPARED SURFACE OR FOR BIRD STRIKE PROTECTION"],
   ["PCL (STICK PUSHER TEST)", "SET 5 - 10 PSI"],
   ["STICK PUSHER TEST SWITCH (OVERHEAD)", "PUSH AND HOLD"],
   ["PCL", "SET TO IDLE"],
   ["ELEVATOR CONTROL", "PULL"],
+  # note: Shaker 2 sec, break 1 sec, shaker 2 sec, break 1 sec, then pusher and shaker.
   ["SHAKER / BREAK SEQUENCE", "CHECK CORRECT OPERATION"],
   ["ICE PROTECTION PUSHER ICE MODE ADVISORY", "CHECK ON"],
   ["PUSHER INTR SWITCH (CONTROL WHEEL)", "PRESS AND HOLD - CHECK PUSHER INTERRUPTS"],
@@ -185,6 +224,7 @@ items = [
   ["PUSHER", "CHECK OFF - VISUAL AND AURAL"],
   ["ELEVATOR CONTROL", "CHECK FULL AND FREE MOVEMENT"],
   ["PFD, MFD, CAS, ESIS", "NO FLAGS OR RED WARNINGS - ALL ALIGNED"],
+  # note: Engine takeoff power is calculated based on the displayed T1.
   ["PFD ENGINE WINDOW", "CHECK T1"],
 ]
 
@@ -195,8 +235,10 @@ phase = "taxi"
 items = [
   ["EXTERNAL LIGHTS SWITCHES", "AS REQUIRED"],
   ["PASSENGER WARNING SWITCHES (IF INSTALLED)", "ON"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
+  # note: TEST and SET.
   ["BRAKES", "CHECK"],
+  # note: CAUTION: To avoid propeller damage, do not allow stabilized propeller operation between 350 and 900 RPM with the propeller not feathered. Do not leave the PCL stationary for more than 30 seconds in the beta range.
   ["PCL", "CHECK BETA AVAILABLE - RETURN TO IDLE"],
   ["DISPLAY UNITS", "COMPARE ADI, SPEEDS, ALTITUDE, HEADING - NO FLAGS"],
 ]
@@ -206,12 +248,17 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: Takeoff rating 1200 SHP, torque 44.84 psi, ITT 850 degC, Ng 104%, Np 1700 RPM. Takeoff power is limited to 5 minutes.
   ["TAKEOFF POWER SETTING", "CALCULATED"],
   ["ENGINE INSTRUMENTS", "CHECK"],
+  # note: Flaps 30 deg may be used for reduced takeoff distance.
   ["FLAPS", "15 DEG"],
+  # note: Set to the green diamond if the CG is 236 inches (6 metres) or further aft of datum.
   ["TRIM", "SET GREEN RANGE"],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
   ["CPCS", "CHECK FMS IDENTIFIER AND ELEV - NO CPCS FAULTS"],
+  # note: CAUTION: If greater than 30 amps is indicated, delay takeoff until indications are at or below 30 amps.
   ["DC AMPS BATTERIES", "CHECK BAT 1 AND BAT 2 BELOW 30 AMPS"],
   ["FLIGHT CONTROLS", "FULL, FREE AND CORRECT"],
   ["RADIOS / NAVIGATION / FD / CLEARANCE", "SET AND CHECKED"],
@@ -230,15 +277,19 @@ items = [
   ["TRANSPONDER", "AS REQUIRED"],
   ["RUNWAY", "IDENTIFIED - HEADING VERIFIED AND BUG SYNCHRONIZED"],
   ["CAS WINDOW", "CHECK"],
+  # note: Used if static takeoff torque is below flat rating and additional torque is required.
   ["ACS BLEED AIR SWITCH", "INHIBIT"],
+  # note: The EPECS sets power to ambient conditions. CAUTION: Monitor for exceedances. EPECS will not protect against all possibilities of exceedance.
   ["POWER CONTROL LEVER", "SET TO T/O"],
   ["ENGINE INSTRUMENTS", "MONITOR TORQUE, ITT, GAS GENERATOR RPM, OIL TEMP AND PRESSURE"],
+  # note: VR is 82 KIAS with flaps 15 deg and 76 KIAS with flaps 30 deg at MTOW 10,450 lb (4740 kg), sea level ISA.
   ["ROTATE", "VR THEN INITIAL CLIMB AT VX OR VY"],
   ["BRAKES (AFTER LIFT-OFF, POSITIVE RATE)", "PRESS TO STOP WHEEL ROTATION"],
-  ["LANDING GEAR SELECTOR", "UP"],
-  ["YAW DAMPER", "ON"],
+  # note: CAUTION: Maximum landing gear operating speed (VLO) 180 KIAS.
+  ["LANDING GEAR SELECTOR", "UP", ["gear_down", "eq", false]],
+  ["YAW DAMPER", "ON", ["yaw_damper_on", "eq", true]],
   ["FLAPS", "0 DEG ABOVE 100 KIAS"],
-  ["TAXI AND LANDING LIGHTS", "OFF"],
+  ["TAXI AND LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
 ]
 
 [[list]]
@@ -249,13 +300,16 @@ items = [
   ["ICE PROTECTION SYSTEM", "AS REQUIRED"],
   ["AUTOPILOT", "AS REQUIRED"],
   ["FMS AUTO SPEED (IF SELECTED)", "VERIFY AND CONFIRM CORRECT"],
+  # note: CAUTION: Monitor for exceedances. EPECS will not protect against all possibilities of exceedance.
   ["POWER CONTROL LEVER", "SET TO MCP"],
+  # note: If INHIBIT was selected for takeoff.
   ["ACS BLEED AIR SWITCH", "AUTO"],
   ["CABIN PRESSURE", "MONITOR"],
   ["TORQUE", "MONITOR - MAX 44.8 PSI"],
   ["ITT", "MONITOR - MAX 825 DEGC"],
   ["NG", "MONITOR - MAX 104%"],
-  ["BARO (PASSING TRANSITION ALTITUDE)", "SET STD AND CROSS CHECK"],
+  ["BARO (PASSING TRANSITION ALTITUDE)", "SET STD AND CROSS CHECK", ["kohlsman_hpa", "near", 1013.25, 1.0]],
+  # note: VX is 120 KIAS. Recommended climb speed with flaps retracted and Pusher Ice Mode is 135 KIAS. CAUTION: If autothrottle is installed and engaged with FD/AP OFF, monitor for torque exceedances; levelling off below 18,000 ft in this state can command torque above the max cruise limit.
   ["CLIMB SPEED REFERENCE", "VY 130 KIAS SL / 125 KIAS TO 15,000 FT / 120 KIAS ABOVE 20,000 FT"],
 ]
 
@@ -265,12 +319,16 @@ name = "Cruise"
 phase = "cruise"
 items = [
   ["CABIN PRESSURIZATION", "MONITOR"],
+  # note: Cruise rating 1100 SHP, torque 40.63 psi, ITT 820 degC, Ng 104%, Np 1700 RPM.
   ["POWER CONTROL LEVER", "SET AS REQUIRED"],
+  # note: CAUTION: VMO 240 KIAS at or below 16,300 ft; MMO 0.49 above, per the VMO schedule.
   ["ENGINE INSTRUMENTS", "MONITOR"],
+  # note: On longer flights the digital fuel quantity can be updated with the FUEL RESET soft key. Reset only wings level, pitch within 3 deg, unaccelerated and without turbulence.
   ["FUEL STATE", "MONITOR"],
   ["FMS AUTO SPEED (IF SELECTED)", "VERIFY AND CONFIRM CORRECT"],
   ["ICE PROTECTION SYSTEM", "AS REQUIRED"],
   ["RVSM - CROSS CHECK ALTIMETERS", "MAXIMUM DIFFERENCE 200 FEET"],
+  # note: Record pilot, co-pilot and ESIS readings on entering RVSM airspace and hourly thereafter.
   ["RVSM - ALTIMETERS", "RECORD INDICATED ALTITUDES"],
   ["RVSM - AUTOPILOT / ALTITUDE HOLD", "VERIFY ALTITUDE HOLD WITHIN 65 FEET"],
 ]
@@ -294,12 +352,15 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["ICE PROTECTION SYSTEM", "AS REQUIRED"],
   ["INERTIAL SEPARATOR", "OPEN IF ON UNPREPARED SURFACE OR FOR BIRD STRIKE PROTECTION"],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
-  ["LANDING GEAR", "DOWN BELOW 180 KIAS"],
+  # note: CAUTION: VLO 180 KIAS; VLE 240 KIAS.
+  ["LANDING GEAR", "DOWN BELOW 180 KIAS", ["gear_down", "eq", true]],
   ["TAXI AND LANDING LIGHTS", "AS REQUIRED"],
+  # note: CAUTION: VFE 165 KIAS at or below 15 deg, 130 KIAS above 15 deg. With residual airframe ice set a maximum of 15 deg; with boot failure maintain 0 deg.
   ["FLAPS", "AS REQUIRED"],
   ["SPEED", "AS INDICATED BY DYNAMIC SPEED BUG (1.3 VS)"],
   ["FMS AUTO SPEED (IF SELECTED)", "VERIFY AND CONFIRM CORRECT"],
@@ -311,9 +372,12 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["LANDING GEAR", "3 GREEN LIGHTS"],
+  # note: CAUTION: With residual airframe ice set a maximum of 15 deg; with boot failure maintain 0 deg.
   ["FLAPS", "40 DEG OR AS REQUIRED"],
+  # note: Landing approach speeds at MLW 9,921 lb (4500 kg): flaps 0 deg 120 KIAS, flaps 15 deg 99 KIAS, flaps 30 deg 89 KIAS, flaps 40 deg 85 KIAS. Boot failure 130 KIAS; AOA deice or Pusher Ice Mode failure 105 KIAS.
   ["SPEED", "REDUCE TO DYNAMIC SPEED BUG (1.3 VS) AND STABILIZED"],
   ["CABIN PRESSURIZATION", "DIFF PRESSURE BELOW 0.7 PSI DECREASING"],
+  # note: Use the red AP QD button on the yoke.
   ["AP, AT (IF INSTALLED), YD", "DISENGAGED PRIOR TO LANDING"],
 ]
 
@@ -324,10 +388,12 @@ phase = "landing"
 items = [
   ["AIRCRAFT", "TOUCH DOWN MAIN WHEELS FIRST"],
   ["AIRCRAFT", "DO NOT FLARE WITH HIGH PITCH ANGLE"],
-  ["POWER CONTROL LEVER", "IDLE DETENT"],
+  ["POWER CONTROL LEVER", "IDLE DETENT", ["throttle_pct", "max", 10]],
   ["BRAKING", "AS REQUIRED"],
+  # note: Short field procedure: touch down main wheels first, do not flare with high pitch angle, PCL to REVERSE, braking FIRM, then PCL to IDLE. CAUTION: Max reverse limits: 900 SHP, torque 34.26 psi, ITT 820 degC, Np 1650 RPM.
   ["SHORT FIELD - POWER CONTROL LEVER", "REVERSE"],
   ["SHORT FIELD - BRAKING", "FIRM"],
+  # note: Short field procedure: touch down main wheels first, do not flare with high pitch angle, PCL to REVERSE, braking FIRM, then PCL to IDLE. CAUTION: Max reverse limits: 900 SHP, torque 34.26 psi, ITT 820 degC, Np 1650 RPM.
   ["SHORT FIELD - POWER CONTROL LEVER", "IDLE"],
 ]
 
@@ -336,11 +402,12 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "UP"],
+  # note: Actioned when the runway is vacated.
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["TRIMS", "SET GREEN RANGE"],
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
   ["ICE PROTECTION SWITCHES", "OFF OR AS REQUIRED"],
-  ["TRANSPONDER", "STBY OR CHECK GND"],
+  ["TRANSPONDER", "STBY OR CHECK GND", ["transponder_state", "eq", 1]],
   ["WX RADAR", "STBY"],
 ]
 
@@ -349,33 +416,40 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["POWER CONTROL LEVER", "IDLE DETENT"],
-  ["PARKING BRAKE", "SET / PEDALS PUSH"],
+  # note: Allow ITT to stabilize at least two minutes at ground idle. Monitor compressor deceleration after shutdown for possible engine damage.
+  ["POWER CONTROL LEVER", "IDLE DETENT", ["throttle_pct", "max", 10]],
+  ["PARKING BRAKE", "SET / PEDALS PUSH", ["parking_brake", "eq", true]],
   ["ICE PROTECTION SWITCHES", "OFF"],
   ["INERTIAL SEPARATOR", "OPEN IF ON UNPREPARED SURFACE"],
+  # note: CAUTION: After 9 consecutive shutdowns using the propeller feather inhibit function, a normal engine shutdown must be performed.
   ["FEATHER INHIBIT SWITCH (IF INSTALLED)", "PUSH AND HOLD IF DESIRED"],
-  ["ENGINE SWITCH", "OFF"],
+  # note: If T1 is at or above approximately 23 degC the EPECS commands a momentary 15 second dry motoring cycle during shutdown.
+  ["ENGINE SWITCH", "OFF", ["engines_running", "eq", false]],
   ["CAS FEATHER INHIBIT STATUS", "CHECK"],
   ["FEATHER INHIBIT SWITCH", "RELEASE"],
   ["EXTERNAL LIGHTS SWITCHES", "OFF"],
   ["PASS-WARNING SWITCHES (IF INSTALLED)", "OFF"],
-  ["MAIN OXYGEN LEVER", "OFF"],
+  ["MAIN OXYGEN LEVER", "OFF", ["oxygen_on", "eq", false]],
+  # note: Minimum 60 seconds after shutdown.
   ["ENGINE OIL LEVEL", "CHECK - REFILL WITH APPROVED OIL"],
   ["CPCS", "CHECK CABIN DEPRESSURIZED"],
   ["STBY BUS SWITCH", "OFF"],
   ["EPS SWITCH", "OFF"],
-  ["BATTERY 1 AND 2 SWITCHES", "OFF"],
+  ["BATTERY 1 AND 2 SWITCHES", "OFF", ["battery_master", "eq", false]],
+  # note: If the oxygen system was used.
   ["CREW OXYGEN MASKS", "CHECK 100%"],
   ["FLIGHT CONTROL LOCK", "INSTALLED"],
   ["WHEEL CHOCKS", "AS REQUIRED"],
+  # note: Install the tail stand when the aircraft is parked outside and wet snowfall is expected.
   ["TAIL STAND", "AS REQUIRED"],
   ["TIE DOWNS", "AS REQUIRED"],
+  # note: CAUTION: Make sure the propeller anchor is properly installed to prevent engine damage from windmilling with zero oil pressure.
   ["PROPELLER ANCHOR", "INSTALLED"],
   ["EXTERNAL COVERS", "INSTALLED"],
-  ["POWER CONTROL LEVER", "IDLE FOR 2 MINUTE ITT STABILIZATION"],
+  ["POWER CONTROL LEVER", "IDLE FOR 2 MINUTE ITT STABILIZATION", ["throttle_pct", "max", 10]],
   ["ICE PROTECTION", "OFF"],
-  ["AVIONICS", "OFF"],
-  ["BEACON AND EXTERIOR LIGHTS", "OFF"],
-  ["GENERATORS", "OFF"],
-  ["BATTERIES 1 AND 2", "OFF"],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["BEACON AND EXTERIOR LIGHTS", "OFF", ["beacon_light", "eq", false]],
+  ["GENERATORS", "OFF", ["generator_on", "eq", false]],
+  ["BATTERIES 1 AND 2", "OFF", ["battery_master", "eq", false]],
 ]

@@ -9,56 +9,75 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Manual temperature limits: minimum -40 degC at start and takeoff; maximum ISA +37 degC (+67 degF) from 0 to 8000 ft pressure altitude. Manual temperature limits: minimum -40 degC at start and takeoff; maximum ISA +37 degC (+67 degF) from 0 to 8000 ft pressure altitude. Manual temperature limits: minimum -40 degC at start and takeoff; maximum ISA +37 degC (+67 degF) from 0 to 8000 ft pressure altitude. Manual temperature limits: minimum -40 degC at start and takeoff; maximum ISA +37 degC (+67 degF) from 0 to 8000 ft pressure altitude. Manual temperature limits: minimum -40 degC at start and takeoff; maximum ISA +37 degC (+67 degF) from 0 to 8000 ft pressure altitude. Manual temperature limits: minimum -40 degC at start and takeoff; maximum ISA +37 degC (+67 degF) from 0 to 8000 ft pressure altitude. Manual temperature limits: minimum -40 degC at start and takeoff; maximum ISA +37 degC (+67 degF) from 0 to 8000 ft pressure altitude. Manual temperature limits: minimum -40 degC at start and takeoff; maximum ISA +37 degC (+67 degF) from 0 to 8000 ft pressure altitude. Manual temperature limits: minimum -40 degC at start and takeoff; maximum ISA +37 degC (+67 degF) from 0 to 8000 ft pressure altitude. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Two tanks of 150.5 USG each. Total fuel 301 USG (1140 litres), usable 292 USG (1106 litres), unusable 9 USG. CAUTION: Maximum fuel imbalance is 15 USG (57 litres). Two tanks of 150.5 USG each. Total fuel 301 USG (1140 litres), usable 292 USG (1106 litres), unusable 9 USG. CAUTION: Maximum fuel imbalance is 15 USG (57 litres). Two tanks of 150.5 USG each. Total fuel 301 USG (1140 litres), usable 292 USG (1106 litres), unusable 9 USG. CAUTION: Maximum fuel imbalance is 15 USG (57 litres). Two tanks of 150.5 USG each. Total fuel 301 USG (1140 litres), usable 292 USG (1106 litres), unusable 9 USG. CAUTION: Maximum fuel imbalance is 15 USG (57 litres). Two tanks of 150.5 USG each. Total fuel 301 USG (1140 litres), usable 292 USG (1106 litres), unusable 9 USG. CAUTION: Maximum fuel imbalance is 15 USG (57 litres). Two tanks of 150.5 USG each. Total fuel 301 USG (1140 litres), usable 292 USG (1106 litres), unusable 9 USG. CAUTION: Maximum fuel imbalance is 15 USG (57 litres). Two tanks of 150.5 USG each. Total fuel 301 USG (1140 litres), usable 292 USG (1106 litres), unusable 9 USG. CAUTION: Maximum fuel imbalance is 15 USG (57 litres). Two tanks of 150.5 USG each. Total fuel 301 USG (1140 litres), usable 292 USG (1106 litres), unusable 9 USG. CAUTION: Maximum fuel imbalance is 15 USG (57 litres). Two tanks of 150.5 USG each. Total fuel 301 USG (1140 litres), usable 292 USG (1106 litres), unusable 9 USG. CAUTION: Maximum fuel imbalance is 15 USG (57 litres). Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: MRW 7430 lb (3370 kg), MTOW 7394 lb (3354 kg), MLW 7024 lb (3186 kg), MZFW 6032 lb (2736 kg). CAUTION: MRW 7430 lb (3370 kg), MTOW 7394 lb (3354 kg), MLW 7024 lb (3186 kg), MZFW 6032 lb (2736 kg). CAUTION: MRW 7430 lb (3370 kg), MTOW 7394 lb (3354 kg), MLW 7024 lb (3186 kg), MZFW 6032 lb (2736 kg). CAUTION: MRW 7430 lb (3370 kg), MTOW 7394 lb (3354 kg), MLW 7024 lb (3186 kg), MZFW 6032 lb (2736 kg). CAUTION: MRW 7430 lb (3370 kg), MTOW 7394 lb (3354 kg), MLW 7024 lb (3186 kg), MZFW 6032 lb (2736 kg). CAUTION: MRW 7430 lb (3370 kg), MTOW 7394 lb (3354 kg), MLW 7024 lb (3186 kg), MZFW 6032 lb (2736 kg). CAUTION: MRW 7430 lb (3370 kg), MTOW 7394 lb (3354 kg), MLW 7024 lb (3186 kg), MZFW 6032 lb (2736 kg). CAUTION: MRW 7430 lb (3370 kg), MTOW 7394 lb (3354 kg), MLW 7024 lb (3186 kg), MZFW 6032 lb (2736 kg). CAUTION: MRW 7430 lb (3370 kg), MTOW 7394 lb (3354 kg), MLW 7024 lb (3186 kg), MZFW 6032 lb (2736 kg). Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Flight load factor limits flaps up: -1.5 to +3.8 g below 6579 lb (2984 kg), -1.5 to +3.5 g above. Flaps down: 0 to +2.0 g.
   ["TAKEOFF PERFORMANCE", "CALCULATED"],
+  # note: Garmin G3000 integrated flight deck. Approved for IFR en-route, terminal and RNP APCH (LNAV, LNAV/VNAV and LPV minima).
   ["ROUTE / FLIGHT PLAN", "PREPARED AND LOADED"],
   ["ATIS", "OBTAINED"],
-  ["OXYGEN CYLINDER", "OPEN"],
+  # note: The manual requires the oxygen cylinder open before the inside inspection is started.
+  ["OXYGEN CYLINDER", "OPEN", ["oxygen_on", "eq", true]],
+  # note: Manual 4.4: initial inside inspection, cabin, LH wing, fuselage forward section, RH wing, fuselage rear section / empennages.
   ["PREFLIGHT SCAN METHOD", "6 SUBPARTS"],
   ["INSPECTION DOORS AND GENERAL CONDITION", "CHECKED VISUALLY"],
   ["FROST, ICE OR SNOW", "REMOVED"],
+  # note: Remove covers on pitots (2), static ports (2), static dischargers (2), engine air inlet (1), air inlets (2), exhaust cover and propeller locks (2).
   ["COVERS AND LOCKS", "REMOVED"],
   ["TIE-DOWNS", "REMOVED"],
+  # note: Jet A / Jet A1 / JP-5 / JP-8 per manual figure 2.3.1. CAUTION: AVGAS use is restricted to emergency purposes only and to 150 cumulative hours between engine overhauls.
   ["FUEL TYPE AND QUANTITY", "CORRECT FOR REFUELING"],
+  # note: Night flight: check operation of all lights and confirm an emergency lamp is on board.
   ["NAVIGATION, LANDING AND STROBE LIGHTS", "CHECKED"],
+  # note: If icing conditions are foreseen, check operation of all electrical and pneumatic ice protection systems.
   ["ICE PROTECTION SYSTEMS", "CHECKED"],
+  # note: Normally stowed in the front cargo compartment with the towing bar and blanking covers.
   ["FLIGHT CONTROLS LOCK", "REMOVED / STOWED"],
   ["FLIGHT CONTROL DEFLECTIONS", "CHECK"],
+  # note: CAUTION: With the engine shut down, do not set PROP DE ICE to ON for more than 10 seconds; damage to the propeller blades could result.
   ["PROP DE ICE", "DO NOT TEST ON GROUND"],
   ["MAN OVRD CONTROL", "BACKWARD"],
-  ["THROTTLE", "CUT OFF"],
-  ["LANDING GEAR EMERGENCY CONTROL", "LEVER PUSHED DOWN / BY-PASS FULLY DEPRESSED"],
+  # note: CAUTION: With the engine shut down the throttle must not be moved into the reverse area; lack of hydraulic pressure prevents movement into reverse and forcing the mechanism causes damage.
+  ["THROTTLE", "CUT OFF", ["throttle_pct", "max", 10]],
+  # note: Door must be in place; the by-pass selector must be pushed to its maximum stop.
+  ["LANDING GEAR EMERGENCY CONTROL", "LEVER PUSHED DOWN / BY-PASS FULLY DEPRESSED", ["gear_down", "eq", true]],
   ["BREAKERS PANEL", "ALL BREAKERS CHECKED"],
   ["ELT SWITCH", "ARM / OFF"],
+  # note: CAUTION: Before selecting source, check the position of the IGNITION and STARTER switches.
   ["SOURCE SELECTOR", "BATT OR GPU"],
+  # note: GPU source should read approximately 28 V. A GPU is recommended in cold weather after more than 3 hours below -10 degC (+14 degF).
   ["BATTERY VOLTAGE", "CHECK GREATER THAN 24.5 V"],
   ["STANDBY INSTRUMENT BATTERY SYMBOL", "NOT DISPLAYED"],
-  ["CABIN DOOR AND PILOT DOOR (IF INSTALLED)", "CLOSED / LOCKED"],
+  ["CABIN DOOR AND PILOT DOOR (IF INSTALLED)", "CLOSED / LOCKED", ["exits_open_pct", "max", 5]],
   ["BAGGAGE", "STOWED"],
   ["EMERGENCY EXIT PIN", "REMOVED"],
   ["SEAT, PEDALS, HARNESS", "ADJUST / LOCK"],
-  ["PASSENGER OXYGEN", "STBY"],
-  ["OXYGEN", "ON"],
+  ["PASSENGER OXYGEN", "STBY", ["oxygen_on", "eq", false]],
+  ["OXYGEN", "ON", ["oxygen_on", "eq", true]],
   ["CREW OXYGEN MASKS", "TEST"],
   ["EXT LIGHTS", "ALL OFF"],
   ["INT LIGHTS", "ALL OFF"],
   ["CRASH LEVER", "DOWN"],
-  ["STARTER", "OFF"],
+  ["STARTER", "OFF", ["ignition_on", "eq", false]],
   ["IGNITION", "AUTO"],
   ["AUX BP", "OFF"],
   ["FUEL SEL", "MAN"],
   ["AP / TRIMS", "OFF"],
   ["A/C", "OFF"],
+  # note: Airplanes with the seat heater system, Post-MOD70-0588-25.
   ["SEATS HTRS MASTER (IF INSTALLED)", "OFF"],
   ["CB LIGHTS", "OFF"],
   ["MICRO / MASK", "MICRO / GUARDED"],
   ["DE ICE SYSTEM", "ALL OFF"],
   ["INERT SEP", "OFF"],
   ["PARK BRAKE", "RESET / ON"],
-  ["LANDING GEAR", "DN"],
+  ["LANDING GEAR", "DN", ["gear_down", "eq", true]],
   ["DUMP", "NORM / GUARDED"],
   ["BLEED", "OFF"],
   ["HOT AIR FLOW", "FULLY TURNED TO THE RIGHT"],
@@ -69,26 +88,40 @@ items = [
   ["ESS BUS TIE", "NORM / GUARDED"],
   ["BREAKERS", "ALL PUSHED"],
   ["LANDING GEAR EMERGENCY PUMP HANDLE", "CHECK"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MASTER SWITCH", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -105,14 +138,16 @@ items = [
   ["LANDING GEAR LIGHTS / CHECK DOWN", "TEST"],
   ["MFD", "INITIALIZE"],
   ["FUEL ON BOARD", "CHECK"],
+  # note: CAUTION: If residual ITT is above 150 degC, perform the Motoring procedure before starting.
   ["RESIDUAL ITT", "CHECK"],
+  # note: Manual motoring procedure: IGNITION OFF, AUX BP ON, check AUX BOOST PMP ON, propeller area clear, STARTER ON (2 sec then OFF), abort after 30 seconds maximum then STARTER OFF and AUX BP OFF.
   ["MOTORING (IF RESIDUAL ITT ABOVE 150 DEGC)", "IGNITION OFF / AUX BP ON / STARTER ON 2 SEC THEN OFF"],
   ["VOLTS", "BATT GREATER THAN 24.5 V / GPU APPROX 28 V"],
   ["CAS", "CHECK"],
-  ["SOURCE / BATTERY SWITCH", "BATT"],
-  ["POWER LEVER", "CUT-OFF"],
-  ["AUX BOOST PUMP", "ON / AUTO"],
-  ["BEACON / PULSE LIGHTS", "ON"],
+  ["SOURCE / BATTERY SWITCH", "BATT", ["battery_master", "eq", true]],
+  ["POWER LEVER", "CUT-OFF", ["throttle_pct", "max", 10]],
+  ["AUX BOOST PUMP", "ON / AUTO", ["fuel_pump_on", "eq", true]],
+  ["BEACON / PULSE LIGHTS", "ON", ["beacon_light", "eq", true]],
 ]
 
 [[list]]
@@ -120,24 +155,29 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: CAUTION: After an aborted engine start wait 1 min / 5 min / 30 min before the 2nd / 3rd / 4th new start attempt. AUTO ignition is a mode not represented by the boolean turbine ignition state.
   ["IGNITION", "AUTO"],
   ["AUX BP", "ON"],
   ["AUX BOOST PMP ON", "CHECK ON"],
   ["PROPELLER AREA", "CLEAR"],
+  # note: Momentary starter engagement followed by automatic release is a timed sequence, not a single boolean cockpit state.
   ["STARTER", "ON - 2 SEC THEN OFF"],
-  ["THROTTLE (WHEN NG AROUND 13%)", "LO-IDLE"],
+  ["THROTTLE (WHEN NG AROUND 13%)", "LO-IDLE", ["throttle_pct", "max", 10]],
+  # note: CAUTION: Ng must reach 30% before 30 seconds and 50% before 1 minute.
   ["ITT, NG, OIL DEGC AND OIL PSI", "MONITOR"],
-  ["STARTER (NG ABOVE 50%, 1 MINUTE MAX)", "CHECK OFF AUTOMATICALLY"],
+  ["STARTER (NG ABOVE 50%, 1 MINUTE MAX)", "CHECK OFF AUTOMATICALLY", ["ignition_on", "eq", false]],
   ["SOURCE (IF GPU USED)", "BATT"],
   ["GPU (IF USED)", "DISCONNECT - CHECK GPU DOOR OFF"],
-  ["THROTTLE", "LO-IDLE OR FLIGHT IDLE"],
+  ["THROTTLE", "LO-IDLE OR FLIGHT IDLE", ["throttle_pct", "max", 10]],
   ["NG", "CHECK 70% PLUS OR MINUS 2%"],
+  # note: Normal oil pressure 105 to 135 psi. Minimum 60 psi; maximum 135 psi with a transient up to 170 psi acceptable for 20 seconds maximum. Maximum oil temperature 104 degC.
   ["OIL DEGC AND OIL PSI", "CHECK"],
   ["AUX BP", "AUTO"],
   ["FUEL SEL", "AUTO"],
   ["SHIFT", "TEST"],
   ["AP / TRIMS", "ON"],
   ["GENERATOR (IF BATT BELOW 80 AMPS)", "ST-BY / TEST"],
+  # note: CAUTION: Generator load must be below 200 A when the airplane is on the ground.
   ["GENERATOR", "MAIN"],
   ["CAS", "CHECK"],
   ["A/C", "AS REQUIRED"],
@@ -155,14 +195,14 @@ items = [
   ["INERT SEP", "ON"],
   ["FLIGHT CONTROLS", "CHECK"],
   ["TRIMS", "TEST"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["MFD - FPL", "SET"],
   ["MFD - LFE", "SET / CHECK"],
   ["MFD - WX RADAR", "STBY"],
   ["THROTTLE", "FEATHER TWICE"],
   ["EIS", "CHECK"],
   ["CAS", "CHECK"],
-  ["TAXI LIGHTS", "ON"],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
 ]
 
 [[list]]
@@ -172,18 +212,19 @@ phase = "line_up"
 items = [
   ["LDG LIGHTS", "ON"],
   ["NAV", "ON"],
-  ["STROBE", "ON"],
+  ["STROBE", "ON", ["strobe_light", "eq", true]],
   ["IGNITION", "AS REQUIRED - AUTO OR ON"],
   ["AUX BP", "AUTO"],
   ["FUEL SEL", "AUTO"],
   ["DE ICE SYSTEM", "AS REQUIRED"],
-  ["PITOT L HTR / PITOT R AND STALL HTR", "ON"],
+  ["PITOT L HTR / PITOT R AND STALL HTR", "ON", ["pitot_heat", "eq", true]],
   ["INERT SEP", "ON"],
   ["TRIMS", "TO"],
   ["FLAPS", "TO"],
   ["A/C", "AS REQUIRED"],
   ["BLEED", "AUTO OR MAX DIFF"],
   ["LFE", "CHECK"],
+  # note: CAUTION: Maximum fuel imbalance 15 USG (57 litres).
   ["FUEL GAGES", "CHECK IMBALANCE"],
   ["BATT", "CHECK BELOW 50 AMPS"],
   ["EIS", "CHECK"],
@@ -194,16 +235,21 @@ items = [
   ["ALT SEL", "SET"],
   ["XPDR SQUAWK", "SET"],
   ["ADI, HSI, HEADINGS", "CHECK"],
+  # note: Np limitation 2000 RPM plus or minus 40 RPM.
   ["PROP RPM", "GREEN SECTOR"],
+  # note: TEST and SET.
   ["BRAKES", "RELEASE"],
   ["TRQ", "100%"],
+  # note: VR at maximum takeoff weight 7394 lb (3354 kg), flaps TO.
   ["ROTATION AIRSPEED", "VR 90 KIAS - FLAPS TO"],
   ["ATTITUDE", "10 DEG UP"],
   ["BRAKES (POSITIVE VERTICAL SPEED)", "APPLY"],
-  ["LANDING GEAR", "UP"],
+  # note: Maximum landing gear retraction speed 150 KIAS.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
   ["FLAPS (ABOVE 115 KIAS)", "UP"],
-  ["LANDING GEAR", "CHECK UP"],
-  ["FLAPS", "CHECK UP"],
+  # note: Maximum landing gear retraction speed 150 KIAS.
+  ["LANDING GEAR", "CHECK UP", ["gear_down", "eq", false]],
+  ["FLAPS", "CHECK UP", ["flaps_index", "eq", 0]],
   ["TRQ", "CHECK MAX 100%"],
   ["INERT SEP", "AS REQUIRED"],
 ]
@@ -215,6 +261,7 @@ phase = "after_takeoff"
 items = [
   ["ALT SEL", "CHECK"],
   ["ALTIMETERS SETTING", "AS REQUIRED"],
+  # note: CAUTION: Do not engage the autopilot below 1000 ft (300 m) AGL in cruise or climb, and not below 85 KIAS.
   ["AUTOPILOT", "CHECK"],
   ["TRQ ADJUSTMENT / ITT / NG", "CHECK"],
   ["EIS", "CHECK"],
@@ -226,6 +273,7 @@ items = [
   ["DE ICE SYSTEM", "AS REQUIRED"],
   ["INERT SEP", "AS REQUIRED"],
   ["LDG LIGHTS", "AS REQUIRED"],
+  # note: Best rate of climb 124 KIAS and best angle of climb 100 KIAS, landing gear and flaps UP.
   ["CLIMB SPEED REFERENCE", "VY 124 KIAS / VX 100 KIAS"],
 ]
 
@@ -236,6 +284,7 @@ phase = "cruise"
 items = [
   ["ALTIMETERS SETTING", "CHECK"],
   ["AUTOPILOT", "CHECK"],
+  # note: CAUTION: Maximum cruise ITT 840 degC. VMO 266 KIAS.
   ["TRQ ADJUSTMENT / ITT / NG", "CHECK"],
   ["EIS", "CHECK"],
   ["CAS", "CHECK"],
@@ -268,7 +317,7 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
-  ["ALTIMETERS SETTING (QNH)", "SET / CHECK"],
+  ["ALTIMETERS SETTING (QNH)", "SET / CHECK", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["MINIMUMS", "SET / CHECK"],
   ["COM / NAV / GPS", "SET / CHECK"],
   ["PRESSURIZATION", "CHECK"],
@@ -286,10 +335,15 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["LDG LIGHTS", "ON"],
-  ["LANDING GEAR", "DN - CHECK 3 GREEN"],
+  # note: CAUTION: Maximum landing gear extension speed 178 KIAS.
+  ["LANDING GEAR", "DN - CHECK 3 GREEN", ["gear_down", "eq", true]],
+  # note: CAUTION: Maximum flaps extended speed, takeoff configuration, 178 KIAS.
   ["FLAPS", "TO"],
-  ["LANDING GEAR", "CHECK DN AND 3 GREEN"],
+  # note: CAUTION: Maximum landing gear extension speed 178 KIAS.
+  ["LANDING GEAR", "CHECK DN AND 3 GREEN", ["gear_down", "eq", true]],
+  # note: CAUTION: Maximum flaps extended speed, landing configuration, 122 KIAS. CAUTION: Maximum flaps extended speed, takeoff configuration, 178 KIAS.
   ["FLAPS", "LDG"],
+  # note: Approach airspeed with flaps LDG is 85 KIAS at maximum landing weight 7024 lb (3186 kg).
   ["AP / YD", "DISCONNECT"],
 ]
 
@@ -298,12 +352,12 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["TAXI LIGHT", "ON"],
+  ["TAXI LIGHT", "ON", ["taxi_light", "eq", true]],
   ["NAV", "AS REQUIRED"],
   ["STROBE", "AS REQUIRED"],
   ["DE ICE SYSTEM", "AS REQUIRED"],
   ["TRIMS", "RESET TO TO"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["A/C", "AS REQUIRED"],
   ["XPDR", "CHECK"],
   ["WX RADAR", "CHECK"],
@@ -314,31 +368,33 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARK BRAKE", "SET / ON"],
-  ["EXT LIGHTS", "ALL OFF"],
+  ["PARK BRAKE", "SET / ON", ["parking_brake", "eq", true]],
+  ["EXT LIGHTS", "ALL OFF", ["beacon_light", "eq", false]],
   ["INT LIGHTS", "AS REQUIRED"],
-  ["OXYGEN", "OFF"],
+  ["OXYGEN", "OFF", ["oxygen_on", "eq", false]],
   ["FUEL SEL", "MAN"],
   ["AP / TRIMS", "OFF"],
   ["A/C", "OFF"],
   ["SEATS HTRS MASTER (IF INSTALLED)", "OFF"],
   ["BLEED", "OFF"],
-  ["THROTTLE", "FLIGHT IDLE FOR 2 MIN"],
-  ["THROTTLE", "LO-IDLE FOR 15 SEC"],
-  ["THROTTLE", "CUT OFF"],
+  ["THROTTLE", "FLIGHT IDLE FOR 2 MIN", ["throttle_pct", "max", 10]],
+  ["THROTTLE", "LO-IDLE FOR 15 SEC", ["throttle_pct", "max", 10]],
+  ["THROTTLE", "CUT OFF", ["throttle_pct", "max", 10]],
   ["INERT SEP", "OFF"],
-  ["AUX BOOST PMP ON", "CHECK ON"],
+  ["AUX BOOST PMP ON", "CHECK ON", ["fuel_pump_on", "eq", false]],
   ["AUX BP", "OFF"],
-  ["GENERATOR", "OFF"],
+  ["GENERATOR", "OFF", ["generator_on", "eq", false]],
+  # note: After the inertial separator is retracted, approximately 40 seconds.
   ["SOURCE", "OFF"],
   ["CRASH LEVER", "PULL DOWN"],
   ["STAND-BY INSTRUMENTS", "OFF"],
   ["OXYGEN CYLINDER (RIGHT WING FAIRING)", "CLOSE"],
+  # note: Check engine oil level 15 to 20 minutes after engine shutdown. CAUTION: Be careful of exhaust stub temperature before installing covers.
   ["AIR INLET, STATIC PORT, EXHAUST AND PITOT COVERS", "INSTALL"],
-  ["POWER LEVER", "LOW IDLE FOR 2 MINUTE ITT STABILIZATION"],
-  ["AUX BOOST PUMP", "OFF"],
-  ["IGNITION", "OFF"],
+  ["POWER LEVER", "LOW IDLE FOR 2 MINUTE ITT STABILIZATION", ["throttle_pct", "max", 10]],
+  ["AUX BOOST PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
   ["BLEED AND AIR CONDITIONING", "OFF"],
-  ["EXTERIOR LIGHTS", "OFF"],
-  ["SOURCE / BATTERY SWITCH", "OFF"],
+  ["EXTERIOR LIGHTS", "OFF", ["beacon_light", "eq", false]],
+  ["SOURCE / BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
 ]

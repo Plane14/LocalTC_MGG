@@ -9,45 +9,69 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: The Caravan works low and slow in weather. Check icing carefully - it is a known icing airframe but performance suffers. The Caravan works low and slow in weather. Check icing carefully - it is a known icing airframe but performance suffers. The Caravan works low and slow in weather. Check icing carefully - it is a known icing airframe but performance suffers. The Caravan works low and slow in weather. Check icing carefully - it is a known icing airframe but performance suffers. The Caravan works low and slow in weather. Check icing carefully - it is a known icing airframe but performance suffers. The Caravan works low and slow in weather. Check icing carefully - it is a known icing airframe but performance suffers. The Caravan works low and slow in weather. Check icing carefully - it is a known icing airframe but performance suffers. The Caravan works low and slow in weather. Check icing carefully - it is a known icing airframe but performance suffers. The Caravan works low and slow in weather. Check icing carefully - it is a known icing airframe but performance suffers. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: 332 US gal usable across the two wing tanks. Each gauge reads to 1,100 lbs / 160 gal per side. Fuel flow redline is 500 lb/hr. 332 US gal usable across the two wing tanks. Each gauge reads to 1,100 lbs / 160 gal per side. Fuel flow redline is 500 lb/hr. 332 US gal usable across the two wing tanks. Each gauge reads to 1,100 lbs / 160 gal per side. Fuel flow redline is 500 lb/hr. 332 US gal usable across the two wing tanks. Each gauge reads to 1,100 lbs / 160 gal per side. Fuel flow redline is 500 lb/hr. 332 US gal usable across the two wing tanks. Each gauge reads to 1,100 lbs / 160 gal per side. Fuel flow redline is 500 lb/hr. 332 US gal usable across the two wing tanks. Each gauge reads to 1,100 lbs / 160 gal per side. Fuel flow redline is 500 lb/hr. 332 US gal usable across the two wing tanks. Each gauge reads to 1,100 lbs / 160 gal per side. Fuel flow redline is 500 lb/hr. 332 US gal usable across the two wing tanks. Each gauge reads to 1,100 lbs / 160 gal per side. Fuel flow redline is 500 lb/hr. 332 US gal usable across the two wing tanks. Each gauge reads to 1,100 lbs / 160 gal per side. Fuel flow redline is 500 lb/hr. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: MTOW 8,750 lbs for the 208B. The cargo pod changes both the empty weight and the drag. CAUTION: MTOW 8,750 lbs for the 208B. The cargo pod changes both the empty weight and the drag. CAUTION: MTOW 8,750 lbs for the 208B. The cargo pod changes both the empty weight and the drag. CAUTION: MTOW 8,750 lbs for the 208B. The cargo pod changes both the empty weight and the drag. CAUTION: MTOW 8,750 lbs for the 208B. The cargo pod changes both the empty weight and the drag. CAUTION: MTOW 8,750 lbs for the 208B. The cargo pod changes both the empty weight and the drag. CAUTION: MTOW 8,750 lbs for the 208B. The cargo pod changes both the empty weight and the drag. CAUTION: MTOW 8,750 lbs for the 208B. The cargo pod changes both the empty weight and the drag. CAUTION: MTOW 8,750 lbs for the 208B. The cargo pod changes both the empty weight and the drag. Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Density altitude matters. A hot, high, heavy Caravan uses a lot of runway.
   ["TAKEOFF AND LANDING DISTANCE", "CALCULATED"],
+  # note: Cargo, pod contents and passenger seating all move the CG. Set the payload on the tablet.
   ["LOAD PLAN", "SET"],
+  # note: Caravan Professional ships in analog and glass variants, with wheeled and amphibian airframes and several radio fits.
   ["PANEL CONFIGURATION", "SELECTED ON THE TABLET"],
+  # note: Custom turbine simulation includes FOD damage and gyroscopic effects.
   ["FAILURE SETTINGS", "REVIEWED"],
   ["AIRCRAFT DOCUMENTS", "ON BOARD"],
   ["CONTROL LOCK", "REMOVED"],
-  ["BATTERY SWITCH", "ON - CHECK FUEL AND LIGHTS"],
+  ["BATTERY SWITCH", "ON - CHECK FUEL AND LIGHTS", ["battery_master", "eq", true]],
   ["FUEL QUANTITY AND CAPS", "CHECK BOTH WINGS"],
+  # note: CAUTION: The Caravan has multiple drain points including the reservoir and filter. Drain all of them.
   ["FUEL SUMPS AND RESERVOIR", "DRAINED - CHECK FOR WATER"],
   ["ENGINE OIL", "CHECK QUANTITY"],
   ["ENGINE INLET", "CLEAR OF FOD"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK BLADES FOR NICKS"],
   ["EXHAUST STACKS", "CHECK CONDITION"],
   ["CARGO POD", "DOORS SECURE (IF FITTED)"],
   ["DE-ICE BOOTS", "CHECK CONDITION"],
+  # note: Fixed gear on the wheeled airframe. The amphibian has retractable gear with four green / four blue indicators.
   ["LANDING GEAR AND TYRES", "CHECK"],
   ["PITOT TUBE AND STATIC PORTS", "CLEAR - COVERS REMOVED"],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "FREE AND CORRECT"],
   ["CHOCKS AND TIE-DOWNS", "REMOVED"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MASTER SWITCH", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -56,30 +80,34 @@ name = "Before start"
 phase = "before_start"
 items = [
   ["PREFLIGHT INSPECTION", "COMPLETE"],
-  ["PASSENGER CABIN DOORS", "UNLOCKED"],
-  ["CABIN DOORS", "LATCHED"],
-  ["PARKING BRAKE", "SET"],
+  ["PASSENGER CABIN DOORS", "UNLOCKED", ["exits_open_pct", "max", 5]],
+  ["CABIN DOORS", "LATCHED", ["exits_open_pct", "max", 5]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["CONTROL LOCK", "REMOVED"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEATBELTS", "SECURE"],
   ["SWITCHES", "OFF"],
-  ["LANDING GEAR", "UP WATER / DOWN LAND"],
+  # note: Amphibian model only.
+  ["LANDING GEAR", "UP WATER / DOWN LAND", ["gear_down", "eq", true]],
   ["IGNITION SWITCH", "NORM"],
   ["CIRCUIT BREAKERS", "ALL IN"],
   ["FUEL SELECTORS", "BOTH ON"],
+  # note: Green arc is 1,550-1,850 psi. Below 500 psi is in the yellow.
   ["OXYGEN PRESSURE", "1,850 PSI"],
   ["VENTILATION AND A/C", "OFF"],
   ["BLEED AIR HEAT", "OFF"],
   ["CABIN MIXING AIR", "FLT-PUSH"],
+  # note: CAUTION: The manual override bypasses the fuel control unit. It stays in NORMAL unless the FCU fails.
   ["EMERGENCY POWER LEVER", "NORMAL"],
-  ["POWER LEVER", "IDLE"],
-  ["PROPELLER LEVER", "FULL FORWARD"],
-  ["FUEL CONDITION LEVER", "CUTOFF"],
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
+  ["PROPELLER LEVER", "FULL FORWARD", ["prop_pct", "min", 95]],
+  ["FUEL CONDITION LEVER", "CUTOFF", ["condition_pct", "max", 10]],
   ["FUEL CUTOFF", "PUSHED IN"],
   ["FIREWALL VALVE", "PUSHED IN"],
-  ["BATTERY SWITCH", "ON"],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
   ["ANNUNCIATORS", "TEST"],
   ["FIRE DETECTOR / WARNING", "TEST"],
-  ["FLAP LEVER", "UP"],
+  ["FLAP LEVER", "UP", ["flaps_index", "eq", 0]],
   ["NO SMOKING / SEATBELT LIGHTS", "AS REQUIRED"],
 ]
 
@@ -88,32 +116,35 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["BEACON LIGHT", "ON"],
-  ["AVIONICS SWITCH 1", "ON"],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["AVIONICS SWITCH 1", "ON", ["avionics_master", "eq", true]],
+  # note: CAUTION: A weak battery is the main cause of hot starts. Use external power if the bus is below limits.
   ["BUS VOLTS", "24V MINIMUM"],
   ["EMERGENCY POWER ANNUNCIATOR", "EXTINGUISHED"],
   ["PROPELLER AREA", "CLEAR"],
-  ["FUEL BOOST PUMP", "ON"],
+  ["FUEL BOOST PUMP", "ON", ["fuel_pump_on", "eq", true]],
   ["FUEL PRESS LOW ANNUNCIATOR", "EXTINGUISHED"],
   ["FUEL FLOW", "NONE"],
-  ["STARTER SWITCH", "START"],
+  ["STARTER SWITCH", "START", ["ignition_on", "eq", true]],
   ["OIL PRESSURE", "RISING"],
+  # note: CAUTION: Introducing fuel below 12% Ng will cause a hot start.
   ["NG RPM STABLE", "GREATER THAN 12%"],
-  ["FUEL CONDITION LEVER", "LOW IDLE"],
+  ["FUEL CONDITION LEVER", "LOW IDLE", ["condition_pct", "near", 50, 15]],
   ["FUEL FLOW", "90 TO 140 LB/HR"],
   ["ITT", "1,090 DEGC MAX FOR 2 SECONDS"],
   ["NG RPM", "GREATER THAN 52%"],
-  ["STARTER SWITCH", "OFF"],
+  ["STARTER SWITCH", "OFF", ["ignition_on", "eq", false]],
   ["STARTER ENGAGED ANNUNCIATOR", "EXTINGUISHED"],
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["GENERATOR SWITCH", "RESET"],
   ["GENERATOR LOAD", "POSITIVE"],
   ["BATTERY CHARGING CURRENT", "NEGATIVE"],
   ["GEN OFF ANNUNCIATOR", "EXTINGUISHED"],
-  ["FUEL BOOST PUMP", "NORM"],
+  ["FUEL BOOST PUMP", "NORM", ["fuel_pump_on", "eq", true]],
   ["FUEL BOOST PUMP ANNUNCIATOR", "EXTINGUISHED"],
   ["BATTERY VOLTS", "20V MINIMUM"],
   ["EXTERNAL POWER", "BUS"],
+  # note: CAUTION: A weak battery is the main cause of hot starts. Use external power if the bus is below limits.
   ["BUS VOLTS", "24-28.5V"],
   ["EXTERNAL POWER", "OFF"],
 ]
@@ -124,8 +155,9 @@ name = "After start"
 phase = "after_start"
 items = [
   ["WEATHER RADAR", "OFF / STANDBY"],
-  ["AVIONICS SWITCH 2", "ON"],
+  ["AVIONICS SWITCH 2", "ON", ["avionics_master", "eq", true]],
   ["NAV LIGHTS", "AS REQUIRED"],
+  # note: Green arc is 4.5-5.5 inHg to 15,000 ft, tapering to 3.0-3.5 inHg at 30,000 ft.
   ["SUCTION", "CHECK"],
   ["REMOTE COMPASS", "SLAVED AND ALIGNED"],
   ["VENTILATION AND DEFROST", "AS REQUIRED"],
@@ -141,10 +173,13 @@ items = [
   ["CABIN LIGHTS", "OFF"],
   ["COCKPIT LIGHTING", "DIM FOR TAXI"],
   ["TAXI / RECOG LIGHT", "AS REQUIRED"],
+  # note: Deploy on unpaved or contaminated surfaces to keep debris out of the compressor.
   ["INERTIAL SEPARATOR", "AS REQUIRED"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
+  # note: TEST and SET.
   ["BRAKES", "TEST"],
   ["REMOTE COMPASS", "ALIGNED"],
+  # note: Amphibian model only.
   ["WATER RUDDER", "DOWN WATER / UP LAND"],
 ]
 
@@ -153,17 +188,18 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["SEATS AND SEATBELTS", "SECURE"],
   ["FLIGHT CONTROLS", "FREE AND CORRECT"],
-  ["STANDBY ALTERNATOR", "ON"],
-  ["STANDBY ALTERNATOR", "CHECK ZERO AMPS"],
+  ["STANDBY ALTERNATOR", "ON", ["alternator_on", "eq", true]],
+  ["STANDBY ALTERNATOR", "CHECK ZERO AMPS", ["alternator_on", "eq", true]],
   ["GENERATOR LOAD", "LOAD TO 30-60 AMPS"],
   ["GENERATOR SWITCH", "TRIP"],
   ["STANDBY ALTERNATOR LOAD", "POSITIVE"],
   ["GENERATOR SWITCH", "RESET"],
   ["FUEL BOOST PUMP", "NORM"],
   ["FUEL SELECTORS", "BOTH ON"],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
   ["FUEL CUTOFF", "PUSH IN"],
   ["TRIMS", "SET FOR TAKEOFF"],
@@ -172,16 +208,17 @@ items = [
   ["SUCTION", "CHECK"],
   ["BUS VOLTS", "24V MINIMUM"],
   ["INERTIAL SEPARATOR", "ON"],
+  # note: The separator blocks ram air, so ITT should rise when it deploys. That is the test.
   ["ITT", "CHECK INCREASE"],
   ["INERTIAL SEPARATOR", "OFF"],
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["POWER LEVER", "1,800 RPM"],
   ["OVERSPEED GOVERNOR", "PRESS AND HOLD"],
   ["PROPELLER RPM", "CHECK 1,750 +/- 60 RPM"],
-  ["POWER LEVER", "IDLE"],
-  ["PITOT HEAT", "ON"],
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
+  ["PITOT HEAT", "ON", ["pitot_heat", "eq", true]],
   ["GENERATOR LOAD", "INCREASE"],
-  ["PITOT HEAT", "OFF"],
+  ["PITOT HEAT", "OFF", ["pitot_heat", "eq", false]],
   ["WINDSHIELD ANTI-ICE", "ON"],
   ["WINDSHIELD ANTI-ICE", "OFF"],
   ["PROPELLER DE-ICE", "ON"],
@@ -190,7 +227,7 @@ items = [
   ["AIRFRAME DE-ICE", "ON"],
   ["AIRFRAME DE-ICE ANNUNCIATOR", "OBSERVE CYCLE"],
   ["AIRFRAME DE-ICE", "OFF"],
-  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC"],
+  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC", ["pitot_heat", "eq", true]],
   ["ICE PROTECTION", "AS REQUIRED"],
   ["HEADING BUG", "30 DEGREES LEFT"],
   ["AUTOPILOT HEADING MODE", "ENGAGE"],
@@ -198,15 +235,16 @@ items = [
   ["HEADING BUG", "30 DEGREES RIGHT"],
   ["AUTOPILOT DISCONNECT", "TEST"],
   ["AUTOPILOT", "SET FOR CLIMB"],
+  # note: CAUTION: A battery still taking more than 10A has not recovered from the start. Wait before departing.
   ["BATTERY CHARGING CURRENT", "LESS THAN 10A"],
   ["WEATHER RADAR", "AS REQUIRED"],
   ["STROBE LIGHTS", "AS REQUIRED"],
   ["ANNUNCIATORS", "TEST AND CONSIDER"],
   ["FLIGHT INSTRUMENTS", "SET AND CHECK"],
-  ["STORM WINDOWS", "CLOSED"],
+  ["STORM WINDOWS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["CABIN MIXING AIR", "FLT-PUSH"],
-  ["FUEL CONDITION LEVER", "HIGH IDLE"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["FUEL CONDITION LEVER", "HIGH IDLE", ["condition_pct", "min", 90]],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -214,16 +252,19 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["TRANSPONDER", "ALT MODE"],
-  ["LANDING LIGHTS", "ON"],
+  ["TRANSPONDER", "ALT MODE", ["transponder_state", "eq", 4]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  # note: CAUTION: The separator costs torque and climb performance. Leave it off unless conditions demand it.
   ["INERTIAL SEPARATOR", "AS REQUIRED"],
+  # note: Amphibian model only.
   ["WATER RUDDER", "UP"],
   ["POWER LEVER", "SET FOR TAKEOFF (SEE POH)"],
   ["ANNUNCIATORS", "CHECK"],
   ["ENGINE INSTRUMENTS", "GREEN"],
   ["BRAKES", "RELEASE"],
   ["ITT", "805 DEGC MAXIMUM"],
-  ["LANDING GEAR", "UP - NO RUNWAY REMAINING"],
+  # note: Amphibian model only.
+  ["LANDING GEAR", "UP - NO RUNWAY REMAINING", ["gear_down", "eq", false]],
   ["FLAPS", "RETRACT AT 95 KTS"],
 ]
 
@@ -232,10 +273,12 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC"],
+  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC", ["pitot_heat", "eq", true]],
+  # note: CAUTION: Deploy the inertial separator and run the boots before entering visible moisture near freezing.
   ["ICE PROTECTION", "AS REQUIRED"],
   ["PROPELLER LEVER", "1,600-1,900 RPM"],
   ["POWER LEVER", "1,865 FT-LBS"],
+  # note: The enroute limit is the top of the green arc, 25 degC lower than the max performance climb limit.
   ["ITT", "LESS THAN 740 DEGC"],
   ["AIR CONDITIONING / HEAT", "AS REQUIRED"],
 ]
@@ -245,14 +288,17 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["LANDING AND TAXI LIGHTS", "OFF"],
-  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC"],
+  ["LANDING AND TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
+  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC", ["pitot_heat", "eq", true]],
   ["ICE PROTECTION", "AS REQUIRED"],
   ["NO SMOKING / SEATBELT LIGHTS", "AS REQUIRED"],
+  # note: Unpressurised. Plan oxygen above 12,500 ft.
   ["OXYGEN", "AS REQUIRED"],
   ["INERTIAL SEPARATOR", "AS REQUIRED"],
+  # note: Reducing prop RPM in cruise cuts noise and fuel flow.
   ["PROPELLER LEVER", "1,600-1,900 RPM"],
   ["POWER LEVER", "SET FOR CRUISE (SEE POH)"],
+  # note: Correct an imbalance before it passes 200 lbs by selecting the emptier tank off.
   ["FUEL BALANCE", "MONITOR BOTH TANKS"],
 ]
 
@@ -262,11 +308,12 @@ name = "Descent"
 phase = "descent"
 items = [
   ["ATIS / DESTINATION WEATHER", "OBTAINED"],
-  ["ALTIMETER", "SET TO LOCAL QNH"],
-  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC"],
+  ["ALTIMETER", "SET TO LOCAL QNH", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC", ["pitot_heat", "eq", true]],
   ["ICE PROTECTION", "AS REQUIRED"],
-  ["NO SMOKING / SEATBELT LIGHTS", "ON"],
+  ["NO SMOKING / SEATBELT LIGHTS", "ON", ["no_smoking_sign", "eq", true]],
   ["PROPELLER LEVER", "1,600-1,900 RPM"],
+  # note: CAUTION: Reduce gradually and keep torque on. Chopping to idle shock cools the hot section.
   ["POWER LEVER", "REDUCE"],
   ["DESCENT SPEED", "BELOW 175 KIAS (VNE)"],
   ["APPROACH BRIEF", "COMPLETE"],
@@ -279,15 +326,19 @@ phase = "approach"
 items = [
   ["SEATS AND SEATBELTS", "SECURE"],
   ["FUEL SELECTORS", "BOTH ON"],
-  ["OXYGEN", "OFF"],
-  ["LANDING LIGHTS", "ON"],
+  ["OXYGEN", "OFF", ["oxygen_on", "eq", false]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
   ["INERTIAL SEPARATOR", "AS REQUIRED"],
-  ["FUEL CONDITION LEVER", "HIGH IDLE"],
-  ["PROPELLER LEVER", "FULL FORWARD"],
+  ["FUEL CONDITION LEVER", "HIGH IDLE", ["condition_pct", "min", 90]],
+  # note: Full RPM ensures go-around power and reverse are available.
+  ["PROPELLER LEVER", "FULL FORWARD", ["prop_pct", "min", 95]],
+  # note: 10 and 20 degrees below 110 KIAS, full 30 below 100 KIAS.
   ["FLAPS", "AS REQUIRED"],
-  ["LANDING GEAR", "UP WATER / DOWN LAND"],
+  # note: Amphibian model only. Confirm four green for a land landing.
+  ["LANDING GEAR", "UP WATER / DOWN LAND", ["gear_down", "eq", true]],
+  # note: Amphibian model only.
   ["WATER RUDDER", "UP"],
-  ["AUTOPILOT", "DISCONNECT"],
+  ["AUTOPILOT", "DISCONNECT", ["autopilot", "eq", false]],
 ]
 
 [[list]]
@@ -295,13 +346,17 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: Add speed for gusts. The Caravan sinks quickly with full flap and low power.
   ["FINAL APPROACH SPEED", "85 KIAS (FLAPS 30)"],
   ["FLAPS", "FULL"],
+  # note: CAUTION: A power-off approach in the Caravan produces a very high sink rate.
   ["POWER", "MAINTAIN - DO NOT CHOP"],
   ["TOUCHDOWN", "MAIN WHEELS FIRST, NOSEWHEEL LOWERED PROMPTLY"],
+  # note: CAUTION: On unpaved surfaces come out of reverse early to avoid ingesting debris.
   ["POWER LEVER", "BETA AFTER LANDING"],
   ["BRAKES", "AS REQUIRED"],
-  ["POWER LEVER", "IDLE BEFORE 25 KTS"],
+  # note: CAUTION: On unpaved surfaces come out of reverse early to avoid ingesting debris.
+  ["POWER LEVER", "IDLE BEFORE 25 KTS", ["throttle_pct", "max", 10]],
 ]
 
 [[list]]
@@ -310,14 +365,15 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["CLEAR OF RUNWAY", "CONFIRM PAST HOLD SHORT"],
+  # note: Amphibian model only.
   ["WATER RUDDER", "DOWN WATER / UP LAND"],
-  ["FLAPS", "UP"],
-  ["PITOT HEAT", "OFF"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["PITOT HEAT", "OFF", ["pitot_heat", "eq", false]],
   ["ICE PROTECTION", "OFF"],
-  ["STROBE LIGHTS", "OFF"],
+  ["STROBE LIGHTS", "OFF", ["strobe_light", "eq", false]],
   ["TAXI / RECOG LIGHT", "ON"],
-  ["LANDING LIGHTS", "OFF"],
-  ["FUEL CONDITION LEVER", "LOW IDLE"],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["FUEL CONDITION LEVER", "LOW IDLE", ["condition_pct", "near", 50, 15]],
   ["WEATHER RADAR", "OFF / STANDBY"],
   ["INERTIAL SEPARATOR", "AS REQUIRED"],
 ]
@@ -327,18 +383,18 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["AVIONICS", "OFF"],
-  ["STANDBY ALTERNATOR", "OFF"],
-  ["FUEL BOOST PUMP", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["STANDBY ALTERNATOR", "OFF", ["alternator_on", "eq", false]],
+  ["FUEL BOOST PUMP", "OFF", ["fuel_pump_on", "eq", false]],
   ["HEAT AND A/C", "OFF"],
-  ["POWER LEVER", "IDLE FOR 1 MINUTE"],
-  ["PROPELLER LEVER", "FEATHER"],
-  ["FUEL CONDITION LEVER", "CUTOFF"],
-  ["EXTERIOR LIGHTS", "OFF"],
-  ["BATTERY SWITCH", "OFF"],
-  ["FUEL SELECTORS", "BOTH OFF"],
-  ["OXYGEN", "OFF"],
+  ["POWER LEVER", "IDLE FOR 1 MINUTE", ["throttle_pct", "max", 10]],
+  ["PROPELLER LEVER", "FEATHER", ["prop_pct", "max", 5]],
+  ["FUEL CONDITION LEVER", "CUTOFF", ["condition_pct", "max", 10]],
+  ["EXTERIOR LIGHTS", "OFF", ["nav_light", "eq", false]],
+  ["BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["FUEL SELECTORS", "BOTH OFF", ["fuel_selector", "eq", 0]],
+  ["OXYGEN", "OFF", ["oxygen_on", "eq", false]],
   ["INERTIAL SEPARATOR", "OFF"],
   ["CONTROL LOCK, CHOCKS, COVERS", "INSTALLED"],
 ]

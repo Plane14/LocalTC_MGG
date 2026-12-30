@@ -9,66 +9,102 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: POH Section 5 Cruise Performance (Figure 5-7) at 1670 lb, recommended lean mixture: 6.1 GPH at 75% power, down to about 3.7 GPH at 2000 RPM. Standard tanks hold 26 US gal total, 24.5 gal usable; optional long range tanks hold 39 US gal total, 37.5 gal usable. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-7) at 1670 lb, recommended lean mixture: 6.1 GPH at 75% power, down to about 3.7 GPH at 2000 RPM. Standard tanks hold 26 US gal total, 24.5 gal usable; optional long range tanks hold 39 US gal total, 37.5 gal usable. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-7) at 1670 lb, recommended lean mixture: 6.1 GPH at 75% power, down to about 3.7 GPH at 2000 RPM. Standard tanks hold 26 US gal total, 24.5 gal usable; optional long range tanks hold 39 US gal total, 37.5 gal usable. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-7) at 1670 lb, recommended lean mixture: 6.1 GPH at 75% power, down to about 3.7 GPH at 2000 RPM. Standard tanks hold 26 US gal total, 24.5 gal usable; optional long range tanks hold 39 US gal total, 37.5 gal usable. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-7) at 1670 lb, recommended lean mixture: 6.1 GPH at 75% power, down to about 3.7 GPH at 2000 RPM. Standard tanks hold 26 US gal total, 24.5 gal usable; optional long range tanks hold 39 US gal total, 37.5 gal usable. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-7) at 1670 lb, recommended lean mixture: 6.1 GPH at 75% power, down to about 3.7 GPH at 2000 RPM. Standard tanks hold 26 US gal total, 24.5 gal usable; optional long range tanks hold 39 US gal total, 37.5 gal usable. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-7) at 1670 lb, recommended lean mixture: 6.1 GPH at 75% power, down to about 3.7 GPH at 2000 RPM. Standard tanks hold 26 US gal total, 24.5 gal usable; optional long range tanks hold 39 US gal total, 37.5 gal usable. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-7) at 1670 lb, recommended lean mixture: 6.1 GPH at 75% power, down to about 3.7 GPH at 2000 RPM. Standard tanks hold 26 US gal total, 24.5 gal usable; optional long range tanks hold 39 US gal total, 37.5 gal usable. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-7) at 1670 lb, recommended lean mixture: 6.1 GPH at 75% power, down to about 3.7 GPH at 2000 RPM. Standard tanks hold 26 US gal total, 24.5 gal usable; optional long range tanks hold 39 US gal total, 37.5 gal usable. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: POH Section 2: max ramp weight 1675 lb, max takeoff and landing weight 1670 lb. CG range 31.0 in aft of datum at 1350 lb or less, varying linearly to 32.65 in at 1670 lb; aft limit 36.5 in at all weights. Max combined baggage 120 lb (Area 1 120 lb, Area 2 40 lb). CAUTION: POH Section 2: max ramp weight 1675 lb, max takeoff and landing weight 1670 lb. CG range 31.0 in aft of datum at 1350 lb or less, varying linearly to 32.65 in at 1670 lb; aft limit 36.5 in at all weights. Max combined baggage 120 lb (Area 1 120 lb, Area 2 40 lb). CAUTION: POH Section 2: max ramp weight 1675 lb, max takeoff and landing weight 1670 lb. CG range 31.0 in aft of datum at 1350 lb or less, varying linearly to 32.65 in at 1670 lb; aft limit 36.5 in at all weights. Max combined baggage 120 lb (Area 1 120 lb, Area 2 40 lb). CAUTION: POH Section 2: max ramp weight 1675 lb, max takeoff and landing weight 1670 lb. CG range 31.0 in aft of datum at 1350 lb or less, varying linearly to 32.65 in at 1670 lb; aft limit 36.5 in at all weights. Max combined baggage 120 lb (Area 1 120 lb, Area 2 40 lb). CAUTION: POH Section 2: max ramp weight 1675 lb, max takeoff and landing weight 1670 lb. CG range 31.0 in aft of datum at 1350 lb or less, varying linearly to 32.65 in at 1670 lb; aft limit 36.5 in at all weights. Max combined baggage 120 lb (Area 1 120 lb, Area 2 40 lb). CAUTION: POH Section 2: max ramp weight 1675 lb, max takeoff and landing weight 1670 lb. CG range 31.0 in aft of datum at 1350 lb or less, varying linearly to 32.65 in at 1670 lb; aft limit 36.5 in at all weights. Max combined baggage 120 lb (Area 1 120 lb, Area 2 40 lb). CAUTION: POH Section 2: max ramp weight 1675 lb, max takeoff and landing weight 1670 lb. CG range 31.0 in aft of datum at 1350 lb or less, varying linearly to 32.65 in at 1670 lb; aft limit 36.5 in at all weights. Max combined baggage 120 lb (Area 1 120 lb, Area 2 40 lb). CAUTION: POH Section 2: max ramp weight 1675 lb, max takeoff and landing weight 1670 lb. CG range 31.0 in aft of datum at 1350 lb or less, varying linearly to 32.65 in at 1670 lb; aft limit 36.5 in at all weights. Max combined baggage 120 lb (Area 1 120 lb, Area 2 40 lb). CAUTION: POH Section 2: max ramp weight 1675 lb, max takeoff and landing weight 1670 lb. CG range 31.0 in aft of datum at 1350 lb or less, varying linearly to 32.65 in at 1670 lb; aft limit 36.5 in at all weights. Max combined baggage 120 lb (Area 1 120 lb, Area 2 40 lb). Verify within limits.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: POH performance specification at 1670 lb, sea level, standard day: takeoff ground roll 725 ft, 1340 ft over a 50 ft obstacle; landing ground roll 475 ft, 1200 ft over a 50 ft obstacle. Account for density altitude, runway surface, and slope.
   ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  # note: Mark waypoints, frequencies, and altitudes on sectional chart or EFB.
   ["VFR CHARTS / FLIGHT PLAN", "PREPARED"],
+  # note: Brief seat belt use, doors, fire extinguisher location, and sterile cockpit during critical phases.
   ["PASSENGER BRIEFING", "COMPLETED"],
   ["PILOT'S OPERATING HANDBOOK", "AVAILABLE IN THE AIRPLANE"],
   ["CONTROL WHEEL LOCK", "REMOVE"],
-  ["IGNITION SWITCH", "OFF"],
-  ["AVIONICS MASTER SWITCH", "OFF"],
-  ["MASTER SWITCH", "ON"],
+  ["IGNITION SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["AVIONICS MASTER SWITCH", "OFF", ["avionics_master", "eq", false]],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
   ["FUEL QUANTITY INDICATORS", "CHECK QUANTITY"],
+  # note: Check to ensure that all are working.
   ["EXTERNAL AND INTERIOR LIGHTS", "ON IF NIGHT FLIGHT IS CONTEMPLATED"],
-  ["PITOT HEAT", "ON IF FLIGHT IN INSTRUMENT CONDITIONS IS CONTEMPLATED"],
-  ["LIGHTS AND PITOT HEAT", "OFF"],
-  ["MASTER SWITCH", "OFF"],
+  # note: Check to ensure that the pitot tube is warm to the touch within 30 seconds.
+  ["PITOT HEAT", "ON IF FLIGHT IN INSTRUMENT CONDITIONS IS CONTEMPLATED", ["pitot_heat", "eq", true]],
+  ["LIGHTS AND PITOT HEAT", "OFF", ["pitot_heat", "eq", false]],
+  ["MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
   ["FUEL VALVE", "ON"],
   ["EMPENNAGE - RUDDER GUST LOCK", "REMOVE"],
   ["EMPENNAGE - TAIL TIEDOWN", "DISCONNECT"],
+  # note: Check for freedom of movement and security. Check for freedom of movement and security. Check for freedom of movement and security. Check for freedom of movement and security. Check for freedom of movement and security. Check for freedom of movement and security. Check for freedom of movement and security. CHECK freedom of movement.
   ["EMPENNAGE - CONTROL SURFACES", "CHECK"],
+  # note: Check freedom of movement and security.
   ["RIGHT WING TRAILING EDGE - AILERON", "CHECK"],
   ["RIGHT WING - WING TIEDOWN", "DISCONNECT"],
+  # note: Check for proper inflation, cuts, and wear.
   ["RIGHT WING - MAIN WHEEL TIRE", "CHECK"],
+  # note: Before the first flight of the day and after each refueling, drain a fuel sample from the sump and check for water and other contaminants.
   ["RIGHT WING - FUEL SUMP", "DRAIN"],
   ["RIGHT WING - FUEL QUANTITY", "CHECK VISUALLY"],
   ["RIGHT WING - FUEL FILLER CAP", "SECURE"],
+  # note: CAUTION: 4 quarts minimum. 5 quarts maximum for flights of less than 3 hours; 6 quarts maximum otherwise.
   ["NOSE - ENGINE OIL", "CHECK"],
   ["NOSE - ENGINE OIL CAP", "SECURE"],
+  # note: Before the first flight of the day and after each refueling, pull out the fuel strainer knob for 4 seconds.
   ["NOSE - FUEL STRAINER", "DRAIN"],
+  # note: Check for nicks and cracks. Check for nicks and cracks. Check for nicks and cracks. Check for nicks and cracks. Check for nicks and cracks. Check for nicks and cracks. Check for nicks and cracks. Check for nicks and cracks. Check for nicks and cracks. CHECK for nicks and security.
   ["NOSE - PROPELLER AND SPINNER", "CHECK"],
+  # note: Check for obstructions.
   ["NOSE - AIR INTAKE", "CHECK"],
+  # note: Check for proper inflation.
   ["NOSE - NOSE WHEEL STRUT", "CHECK"],
+  # note: Check for inflation, cuts, and wear.
   ["NOSE - NOSE WHEEL TIRE", "CHECK"],
   ["NOSE - NOSE TIEDOWN", "REMOVE"],
+  # note: Check for proper inflation, cuts, and wear.
   ["LEFT WING - MAIN WHEEL TIRE", "CHECK"],
+  # note: Before the first flight of the day and after each refueling, drain a fuel sample from the sump and check for water and other contaminants.
   ["LEFT WING - FUEL SUMP", "DRAIN"],
   ["LEFT WING - FUEL QUANTITY", "CHECK VISUALLY"],
   ["LEFT WING - FUEL FILLER CAP", "SECURE"],
+  # note: Check for obstruction and damage.
   ["LEFT WING LEADING EDGE - PITOT TUBE", "REMOVE COVER AND CHECK"],
   ["LEFT WING LEADING EDGE - STALL WARNING VANE", "CHECK"],
+  # note: Check for stoppage.
   ["LEFT WING LEADING EDGE - FUEL TANK VENT OPENING", "CHECK"],
   ["LEFT WING LEADING EDGE - WING TIEDOWN", "DISCONNECT"],
+  # note: Check freedom of movement and security.
   ["LEFT WING TRAILING EDGE - AILERON", "CHECK"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MAGNETOS SWITCH", "OFF"],
+  ["MAGNETOS SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -80,7 +116,9 @@ items = [
   ["SEATS, BELTS, SHOULDER HARNESSES", "ADJUST AND LOCK"],
   ["FUEL SHUTOFF VALVE", "ON"],
   ["RADIOS, ELECTRICAL EQUIPMENT", "OFF"],
+  # note: TEST and SET.
   ["BRAKES", "TEST AND SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK IN"],
 ]
 
@@ -89,13 +127,18 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["MIXTURE", "RICH"],
+  ["MIXTURE", "RICH", ["mixture_pct", "min", 95]],
+  # note: The carburetor heat control knob should be pushed full in during all ground operations unless heat is absolutely necessary; in the heat position the induction air is unfiltered.
   ["CARBURETOR HEAT", "COLD"],
+  # note: In warm weather one stroke should be sufficient; in temperatures near freezing up to 3 strokes may be necessary. Below freezing, refer to the POH Cold Weather Operation paragraphs.
   ["PRIME", "AS REQUIRED (UP TO 3 STROKES)"],
-  ["THROTTLE", "OPEN 1/2 INCH"],
+  # note: CAUTION: The carburetor has no accelerator pump, so pumping the throttle during starting must be avoided; it will only cause excessive leaning.
+  ["THROTTLE", "OPEN 1/2 INCH", ["throttle_pct", "near", 50, 15]],
   ["PROPELLER AREA", "CLEAR"],
-  ["MASTER SWITCH", "ON"],
-  ["IGNITION SWITCH", "START (RELEASE WHEN ENGINE STARTS)"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: Weak intermittent firing followed by puffs of black smoke indicates overpriming or flooding. To clear: mixture IDLE CUT-OFF, throttle full open, crank through several revolutions, then repeat the start without additional priming.
+  ["IGNITION SWITCH", "START (RELEASE WHEN ENGINE STARTS)", ["magneto_pos", "in", [3, 4]]],
+  # note: CAUTION: The carburetor has no accelerator pump, so pumping the throttle during starting must be avoided; it will only cause excessive leaning.
   ["THROTTLE", "ADJUST FOR 1000 RPM OR LESS"],
   ["OIL PRESSURE", "CHECK"],
 ]
@@ -105,16 +148,19 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["CABIN DOORS", "CLOSED AND LATCHED"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["CABIN DOORS", "CLOSED AND LATCHED", ["exits_open_pct", "max", 5]],
   ["FLIGHT CONTROLS", "FREE AND CORRECT"],
   ["FLIGHT INSTRUMENTS", "SET"],
   ["FUEL SHUTOFF VALVE", "ON"],
-  ["MIXTURE", "RICH (BELOW 3000 FEET)"],
+  # note: Prior to takeoff from fields above 3000 feet elevation, lean the mixture to give maximum RPM in a full-throttle static runup.
+  ["MIXTURE", "RICH (BELOW 3000 FEET)", ["mixture_pct", "min", 95]],
   ["ELEVATOR TRIM", "TAKEOFF"],
   ["THROTTLE", "1700 RPM"],
+  # note: Move the ignition switch to R and note RPM, back to BOTH to clear the other set of plugs, then to L, note RPM, and return to BOTH. RPM drop should not exceed 125 RPM on either magneto or 50 RPM differential between magnetos.
   ["MAGNETOS", "CHECK"],
   ["CARBURETOR HEAT", "CHECK (FOR RPM DROP)"],
+  # note: Alternator check: load the electrical system momentarily (3 to 5 seconds) with the landing light, or operate the wing flaps at 1700 RPM. The ammeter should remain within a needle width of its initial position.
   ["ENGINE INSTRUMENTS AND AMMETER", "CHECK"],
   ["SUCTION GAGE", "CHECK"],
   ["RADIOS", "SET"],
@@ -128,11 +174,16 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Using 10 deg of flap reduces the total distance over an obstacle by approximately 10%. Flap deflections greater than 10 deg are not approved for takeoff. Short field takeoff uses 10 deg with the brakes applied before full throttle.
   ["WING FLAPS", "0 DEG TO 10 DEG"],
   ["CARBURETOR HEAT", "COLD"],
-  ["THROTTLE", "FULL OPEN"],
+  # note: CAUTION: Check full-throttle engine operation early in the takeoff run. The engine should turn approximately 2280 to 2380 RPM with carburetor heat off and mixture leaned to maximum RPM. Any sign of rough running or sluggish acceleration is good cause for discontinuing the takeoff.
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
+  # note: Short field and soft field technique: lift off in a slightly tail-low attitude.
   ["ELEVATOR CONTROL", "LIFT NOSE WHEEL AT 50 KIAS"],
+  # note: Short field: climb at 54 KIAS until all obstacles are cleared.
   ["CLIMB SPEED", "65 - 75 KIAS"],
+  # note: If 10 deg of flap was used for takeoff, leave it down until all obstacles are cleared and a safe flap retraction speed of 60 KIAS is reached. Using 10 deg of flap reduces the total distance over an obstacle by approximately 10%. Flap deflections greater than 10 deg are not approved for takeoff. Short field takeoff uses 10 deg with the brakes applied before full throttle.
   ["WING FLAPS", "RETRACT AFTER REACHING 60 KIAS"],
 ]
 
@@ -141,8 +192,9 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: If a maximum performance climb is necessary, refer to POH Section 5: 67 KIAS at sea level, decreasing to 60 KIAS at 12,000 ft MSL. Best angle-of-climb speed is 55 KIAS from sea level through 10,000 ft.
   ["AIRSPEED", "70 - 80 KIAS"],
-  ["THROTTLE", "FULL OPEN"],
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
   ["MIXTURE", "RICH BELOW 3000 FEET; LEAN FOR MAXIMUM RPM ABOVE 3000 FEET"],
 ]
 
@@ -151,9 +203,12 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: CAUTION: No more than 75% power. Normal cruising is performed between 55% and 75% power. Cruise at 65% to 75% power until 50 hours have accumulated or oil consumption has stabilized on a new or newly overhauled engine.
   ["POWER", "1900 - 2550 RPM"],
   ["ELEVATOR TRIM", "ADJUST"],
+  # note: Lean until engine RPM peaks and drops 25-50 RPM. At lower powers it may be necessary to enrich slightly for smooth operation.
   ["MIXTURE", "LEAN"],
+  # note: CAUTION: Carburetor ice shows as an unexplained drop in RPM and is removed with full carburetor heat. Heated air enriches the mixture, so readjust the mixture if carburetor heat is used continuously. Full carburetor heat is recommended in very heavy rain to avoid engine stoppage from water ingestion.
   ["CARBURETOR HEAT", "AS REQUIRED"],
 ]
 
@@ -163,8 +218,9 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["SEATS, BELTS, HARNESSES", "ADJUST AND LOCK"],
-  ["MIXTURE", "RICH"],
-  ["CARBURETOR HEAT", "ON"],
+  ["MIXTURE", "RICH", ["mixture_pct", "min", 95]],
+  # note: CAUTION: Apply full heat before closing the throttle.
+  ["CARBURETOR HEAT", "ON", ["carb_heat_pct", "min", 95]],
 ]
 
 [[list]]
@@ -173,10 +229,14 @@ name = "Landing"
 phase = "landing"
 items = [
   ["AIRSPEED", "60 - 70 KIAS (FLAPS UP)"],
+  # note: CAUTION: Vfe is 85 KIAS. Approved landing flap range is 10 deg to 30 deg. In a strong crosswind use the minimum flap setting required for the field length.
   ["WING FLAPS", "AS DESIRED (BELOW 85 KIAS)"],
+  # note: Short field landing: 30 deg flaps and 54 KIAS maintained until the obstacle is cleared, then reduce power to idle.
   ["AIRSPEED", "55 - 65 KIAS (FLAPS DOWN)"],
+  # note: Actual touchdown should be made with power off.
   ["TOUCHDOWN", "MAIN WHEELS FIRST"],
   ["LANDING ROLL", "LOWER NOSE WHEEL GENTLY"],
+  # note: Short field landing: lower the nose wheel immediately, apply heavy braking, and retract the flaps for maximum brake effectiveness. Balked landing: throttle FULL OPEN, carburetor heat COLD, flaps retract to 20 deg, airspeed 55 KIAS, then retract flaps slowly.
   ["BRAKING", "MINIMUM REQUIRED"],
 ]
 
@@ -185,7 +245,7 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["WING FLAPS", "UP"],
+  ["WING FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["CARBURETOR HEAT", "COLD"],
 ]
 
@@ -194,10 +254,10 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["RADIOS, ELECTRICAL EQUIPMENT", "OFF"],
-  ["MIXTURE", "IDLE CUT-OFF (PULL FULL OUT)"],
-  ["IGNITION SWITCH", "OFF"],
-  ["MASTER SWITCH", "OFF"],
+  ["MIXTURE", "IDLE CUT-OFF (PULL FULL OUT)", ["mixture_pct", "max", 5]],
+  ["IGNITION SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
   ["CONTROL LOCK", "INSTALL"],
 ]

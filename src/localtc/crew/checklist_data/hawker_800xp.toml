@@ -9,32 +9,48 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: If icing is expected on the approach, add 10 KIAS to the approach and landing speeds and 15 percent to the landing distance. The APU is not approved for use in icing conditions.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
   ["NOTAMS", "REVIEWED"],
+  # note: The EFB SimBrief icon imports the OFP. Service ceiling 41,000 ft.
   ["FLIGHT PLAN / OFP", "LOADED"],
+  # note: Maximum fuel 10,000 lb (1,474 US gal usable), about 1,500 lb of it in the ventral tank. The ventral tank can only be filled once each wing holds at least 3,450 lb. CAUTION: The ventral tank must be completely full or completely empty for flight.
   ["FUEL PLANNING", "BLOCK FUEL CALCULATED"],
+  # note: MRW 28,120 lb, MTOW 28,000 lb, MLW 23,350 lb, MZFW 18,450 lb. Typical basic operating weight 16,010 lb.
   ["WEIGHT AND BALANCE", "ZFW, TOW AND CG SET"],
+  # note: From the manual's Takeoff V-Speed Tables. Sea level, 28,000 lb, flaps 0°, 15 °C: V1 127, VR 136, V2 144 KIAS, TOFL 5,377 ft. With engine anti-ice ON, add 10 °C to the OAT before entering the table.
   ["TAKEOFF V-SPEEDS (V1 / VR / V2)", "CALCULATED"],
+  # note: Take Off N1 Percent Reference Tables, APR armed (not operating), cabin air OFF.
   ["TAKEOFF N1", "CALCULATED"],
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: Flaps 45°, sea level, dry, 23,350 lb: 4,420 ft required at VREF 127 kt (factored 1.67 dry, 1.92 wet).
   ["DESTINATION LANDING DISTANCE", "REVIEWED"],
+  # note: Click a chock in walkaround mode, or use the Ground tab on the EFB.
   ["WHEEL CHOCKS", "REMOVED"],
   ["PITOT COVERS (BOTH SIDES)", "REMOVED"],
   ["ENGINE COVERS (FRONT AND REAR)", "REMOVED"],
+  # note: Once removed, these can only be reinstalled from the EFB Ground tab.
   ["INSTRUMENT COVERS AND SAFETY PINS", "REMOVED"],
   ["EXTERNAL PANELS", "CLOSED"],
+  # note: Opened and closed from the EFB Ground tab or its walkaround clickspot.
   ["CABIN DOOR", "AS REQUIRED"],
+  # note: Ground tab on the EFB. Skip for a battery-only power up.
   ["GPU (GPU POWER UP ONLY)", "SELECTED - GREEN CHECKMARK"],
-  ["BATT", "ON - GEAR 3 GREENS"],
+  ["BATT", "ON - GEAR 3 GREENS", ["battery_master", "eq", true]],
   ["BATT ISOLATE", "NORM"],
   ["BUS TIE OPEN ANNUNCIATOR (BATTERY POWER UP ONLY)", "CHECK ILLUMINATED"],
   ["EXT PWR (GPU POWER UP ONLY)", "ON"],
+  # note: CAUTION: Any battery which does not indicate a minimum of 23 V must be recharged.
   ["BATTERY VOLTS (SELECTORS TO B1 - B6)", "CHECK ALL OVER 23 V"],
   ["FIRE EXTINGUISHER SWITCHES", "OFF (2) - INDICATORS CLEAR (2)"],
-  ["NAV LIGHTS AND LOGO", "ON"],
+  # note: Logo only in low visibility.
+  ["NAV LIGHTS AND LOGO", "ON", ["nav_light", "eq", true]],
+  # note: Engines can be started on GPU, APU or battery power. For an APU or GPU start, complete this and the next item before starting the engine.
   ["EXT PWR", "AS REQUIRED"],
-  ["EXT BATT CHG", "OFF"],
+  ["EXT BATT CHG", "OFF", ["battery_master", "eq", false]],
+  # note: The APU panel is on the left wall of the flight deck entryway.
   ["LEFT LP COCK (PEDESTAL)", "OPEN (UP)"],
+  # note: CAUTION: The APU is not approved for use in icing conditions. Starting is limited to 20,000 ft and operation to 30,000 ft.
   ["APU MASTER SWITCH", "ON (DO NOT START)"],
   ["L PUMP (FUEL, OVERHEAD)", "EMERG"],
   ["FUEL 1 LO PRESS ANNUNCIATOR", "OFF"],
@@ -43,63 +59,80 @@ items = [
   ["GEN SWITCH", "CLOSE"],
   ["BLEED AIR SWITCH", "OFF"],
   ["FIRE EXTINGUISHING SWITCH", "GUARDED"],
+  # note: APU FIRE light ON and the fire bell sounds.
   ["APU FIRE BUTTON", "PUSH IN"],
-  ["APU LOW OIL PRESS LIGHT", "ON"],
-  ["APU GEN LIGHT", "ON"],
-  ["REMAINING APU LIGHTS", "ALL OFF"],
-  ["APU MASTER SWITCH", "START (HOLD MOMENTARILY)"],
-  ["APU LOW OIL PRESS LIGHT", "OFF"],
-  ["APU GEN LIGHT", "OFF"],
+  ["APU LOW OIL PRESS LIGHT", "ON", ["apu_on", "eq", true]],
+  ["APU GEN LIGHT", "ON", ["apu_on", "eq", true]],
+  ["REMAINING APU LIGHTS", "ALL OFF", ["apu_on", "eq", false]],
+  # note: CAUTION: Abort the start within 10 seconds if the APU fails to accelerate above 95% RPM, and shut down if READY TO LOAD does not illuminate within 60 seconds. CAUTION: The APU is not approved for use in icing conditions. Starting is limited to 20,000 ft and operation to 30,000 ft.
+  ["APU MASTER SWITCH", "START (HOLD MOMENTARILY)", ["battery_master", "eq", true]],
+  ["APU LOW OIL PRESS LIGHT", "OFF", ["apu_on", "eq", false]],
+  ["APU GEN LIGHT", "OFF", ["apu_on", "eq", false]],
   ["READY TO LOAD LIGHT", "ON"],
+  # note: The APU starter/generator is limited to 300 A.
   ["AMMETER", "INDICATES LOAD"],
+  # note: Maximum 110%.
   ["RPM GAUGE", "CHECK 100%"],
+  # note: 732 °C normal operating. Up to 974 °C is permitted during a start for no more than 10 seconds.
   ["EGT GAUGE", "WITHIN LIMITS"],
+  # note: CAUTION: Never run APU and engine bleed air together, except for a brief 1-minute change-over.
   ["BLEED AIR SWITCH", "ON (AFTER 2 MINUTES OF APU RUNNING)"],
   ["BLEED AIR ON LIGHT", "ON"],
   ["BLEED AIR VALVE FAIL LIGHT", "OFF"],
   ["RPM GAUGE, EGT GAUGE AND AMMETER", "RECHECK"],
   ["CABIN AIR CONDITION CONTROLS (OVERHEAD)", "SET AS DESIRED"],
+  # note: Right hand side panel, inside the lid marked LIFT COVER FOR ACCESS TO.
   ["PRESSURIZATION CONTROL LEVER", "NORMAL POSITION"],
   ["MANUAL CABIN ALTITUDE CONTROL KNOB", "FULL DECREASE (CW)"],
   ["PRESSN (OVERHEAD)", "AUTO"],
   ["F/DK VLV, CABIN FLOOD, MAIN AIR VALV 1 & 2", "ALL CLOSED"],
+  # note: Forward panel right of the FO PFD. Cruising above 25,000 ft: cruise altitude + 2,000 ft. Below 25,000 ft: 2,000 ft above the departure airport. Always at least 1,000 ft above airport altitude.
   ["CONTROLLER PRESET", "SET"],
   ["RIGHT HAND SIDE PANELS", "CHECK"],
   ["GLARESHIELD", "CHECK"],
+  # note: On GPU or APU power, test every function. With No. 2 engine running, test all functions except ENG FIRE 1 & 2.
   ["OVERHEAD TEST PANEL", "TEST ALL FUNCTIONS"],
   ["OVERHEAD PANEL", "CHECK"],
   ["AP / YD", "CHECK"],
   ["ELECTRIC TRIM", "TEST MOVEMENT"],
   ["FMS, NAVAIDS AND V BUGS", "SET"],
   ["N1 REF", "SET"],
-  ["ALTIMETERS", "SET"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["ESIS", "CHECK NO FAILURE FLAGS"],
   ["CABIN SIGNS (OVERHEAD)", "ON"],
   ["EMERG LIGHTS", "ARM"],
+  # note: Under the guards forward of the AIRBRAKE handle, below the OAT gauge. Set the sim view so the rudder pedals can be seen.
   ["RUDDER BIAS SWITCHES A & B", "OFF"],
   ["RUDDER BIAS ANNUNCIATOR", "ILLUMINATED"],
+  # note: Verify no rudder pedal movement from rudder bias.
   ["LEFT THRUST LEVER", "ADVANCE TO APPROX. 85% N2"],
   ["RUDDER BIAS SWITCH A", "ON - PEDALS DEFLECT SLIGHTLY LEFT"],
   ["RUDDER BIAS SWITCH A", "OFF - PEDALS RETURN TO CENTER"],
   ["RUDDER BIAS SWITCH B", "ON - PEDALS DEFLECT SLIGHTLY LEFT"],
   ["RUDDER BIAS SWITCH A", "ON - PEDALS DEFLECT FURTHER LEFT"],
-  ["LEFT THRUST LEVER", "RETURN TO IDLE"],
+  # note: Verify no rudder pedal movement from rudder bias.
+  ["LEFT THRUST LEVER", "RETURN TO IDLE", ["throttle_pct", "max", 10]],
   ["RUDDER BIAS CHECK - RIGHT THRUST LEVER", "REPEAT"],
+  # note: CAUTION: Both rudder bias switches must be ON and fully operational for every takeoff. Under the guards forward of the AIRBRAKE handle, below the OAT gauge. Set the sim view so the rudder pedals can be seen.
   ["RUDDER BIAS SWITCHES A & B", "ON"],
   ["RUDDER BIAS ANNUNCIATOR", "EXTINGUISHED"],
+  # note: Verify the rudder pedals deflect to the left. Verify no rudder pedal movement from rudder bias.
   ["LEFT THRUST LEVER", "ADVANCE TO APPROX. 85.5% N2"],
   ["LEFT T/R ARM ANNUNCIATOR", "EXTINGUISHED"],
+  # note: Verify the rudder bias input is removed.
   ["RIGHT ENGINE T/R", "DEPLOY"],
   ["REVERSER ANNUNCIATOR", "REMAINS OFF"],
   ["RIGHT T/R UNLCK & REVRS ANNUNCIATORS", "ILLUMINATED"],
+  # note: Verify the rudder bias input is removed.
   ["RIGHT ENGINE T/R", "RETURN TO IDLE"],
   ["RIGHT T/R UNLCK & REVRS ANNUNCIATORS", "EXTINGUISHED"],
+  # note: CAUTION: Idle reverse may be used to hold taxi speed and save the brakes. Powered reverse thrust is prohibited during taxi.
   ["THRUST REVERSER CHECK - OTHER THRUST LEVER", "REPEAT"],
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
   ["NOTAMS", "CHECK"],
   ["WEIGHT, FUEL AND PERFORMANCE", "CHECK"],
-  ["PARKING BRAKE", "SET"],
-  ["BATTERIES", "ON"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BATTERIES", "ON", ["battery_master", "eq", true]],
 ]
 
 [[list]]
@@ -107,31 +140,42 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: Inside the top left panel above the forward luggage compartment / vestibule, across from the entry door, next to the cabin light control panel.
   ["REFUEL SWITCHES", "ALL OFF"],
+  # note: Circuit breakers are not currently simulated.
   ["CIRCUIT BREAKERS", "SET"],
+  # note: Left side of the pedestal, forward of the trim wheel.
   ["PUMP HANDLE", "STOWED"],
-  ["LANDING GEAR", "SELECTOR DOWN"],
+  # note: CAUTION: Make sure the GEAR OVRD button is not pushed.
+  ["LANDING GEAR", "SELECTOR DOWN", ["gear_down", "eq", true]],
   ["BRAKES", "PARK"],
   ["ALL TRIMS", "CHECK AND SET"],
   ["THRUST REVERSE LEVERS", "STOW - POWER OFF"],
-  ["HP COCKS", "CLOSE"],
+  ["HP COCKS", "CLOSE", ["engines_running", "eq", false]],
+  # note: The two round red knobs under the guard labelled L.P. COCKS.
   ["LP COCKS", "LEVERS UP"],
   ["X-FEED AND TRANSFER", "LEVERS UP"],
   ["BUS TIE (IF EXT PWR OFF)", "CLOSE"],
   ["INVERTERS", "ON AND CHECK"],
   ["AIR CONDITIONING", "AS REQUIRED"],
   ["ESIS (STANDBY HORIZON)", "DISARM - OFF"],
+  # note: Pilot side below the MFD, near the LH TRANSFER buttons, labelled RADIO.
   ["RADIO 1 & 2 MASTERS", "ON"],
+  # note: CDU TUN button, ATC1 and TCAS Mode.
   ["TRANSPONDERS", "CHECK"],
-  ["PASSENGER SUPPLY OXYGEN", "ON"],
-  ["OXYGEN", "SUPPLY ON"],
+  ["PASSENGER SUPPLY OXYGEN", "ON", ["oxygen_on", "eq", true]],
+  ["OXYGEN", "SUPPLY ON", ["oxygen_on", "eq", true]],
   ["LEFT HAND SIDE PANELS", "CHECK"],
+  # note: ON for departure airports above 9,000 ft.
   ["CABIN HIGH DATUM", "AS REQUIRED"],
   ["EGPWS SWITCHES", "DESELECTED"],
   ["MWS (BELOW THE LANDING GEAR INDICATORS)", "TEST - DIM OVRD TO NORM"],
+  # note: Next to LH TRANSFER and RH TRANSFER. Hide the pilot yoke to see them.
   ["AHRS MODE (L & R)", "NORM"],
   ["LH AND RH TRANSFER SWITCH LIGHTS", "OFF"],
+  # note: Next to the left CDU.
   ["AUX HYD SYSTEM HANDLE", "FULLY IN"],
+  # note: Next to the right CDU, below the ELT.
   ["DUMP VALVE", "SHUT"],
 ]
 
@@ -141,9 +185,10 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["BRAKES", "PARK"],
-  ["BEACON", "ON"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
   ["ENG CMPTRS", "AUTO"],
-  ["FUEL PUMPS", "ON"],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: During start there may be a slow or erratic indication of fuel flow.
   ["START PWR", "PUSH PWR ON - LIGHT ILLUMINATES"],
   ["LP COCKS", "BOTH UP AND GUARDED"],
   ["ENG 2 (IF NOT RUNNING)", "PUSH OPERATING - LIGHT ILLUMINATES"],
@@ -159,26 +204,37 @@ phase = "after_start"
 items = [
   ["START PWR", "OFF"],
   ["EXT PWR (IF USED)", "DISCONNECT AND OFF"],
-  ["GENERATORS 1 & 2", "CHECK ON LINE"],
-  ["APU GEN (IF APU INSTALLED)", "TRIP (READY TO LOAD LIGHT ON)"],
+  ["GENERATORS 1 & 2", "CHECK ON LINE", ["generator_on", "eq", true]],
+  ["APU GEN (IF APU INSTALLED)", "TRIP (READY TO LOAD LIGHT ON)", ["apu_on", "eq", true]],
+  # note: Each generator is limited to 300 A continuous.
   ["VOLTS AND AMPS", "CHECK"],
+  # note: If the APU is supplying air conditioning, MAIN AIR VLVs 1 & 2 should be CLOSED.
   ["AIR CONDITIONING", "AS REQUIRED"],
-  ["ALTERNATORS", "ON"],
-  ["HEATERS (WINDSHIELD AND PITOT)", "ON"],
+  ["ALTERNATORS", "ON", ["alternator_on", "eq", true]],
+  ["HEATERS (WINDSHIELD AND PITOT)", "ON", ["pitot_heat", "eq", true]],
   ["PITOT AMPS", "CHECK"],
   ["ENG ANTICE", "AS REQUIRED"],
   ["AIR BRAKES", "SHUT"],
+  # note: White APR ARMED light ON.
   ["APR ARM SWITCHLIGHT (FORWARD PANEL)", "PRESS AND ARM"],
+  # note: Until Engine 2 N2 is approximately 5% greater than Engine 1 N2.
   ["RIGHT THRUST LEVER", "SLOWLY INCREASE"],
+  # note: Between the N1 gauges on the MFD, the green APR box flashes and then stays on.
   ["APR OVRIDE SWITCHLIGHT", "GREEN APR LIGHT ON"],
-  ["RIGHT THRUST LEVER", "DECREASE TO IDLE"],
+  # note: Until Engine 2 N2 is approximately 5% greater than Engine 1 N2.
+  ["RIGHT THRUST LEVER", "DECREASE TO IDLE", ["eng2_throttle_pct", "max", 10]],
+  # note: APR ARMED light OFF.
   ["APR ARM SWITCHLIGHT", "PRESS AND DISARM"],
+  # note: The green APR box on the MFD is no longer visible. Between the N1 gauges on the MFD, the green APR box flashes and then stays on.
   ["APR OVRIDE SWITCHLIGHT", "GREEN APR OFF"],
+  # note: Directly above the CDUs, the two inner buttons next to POWER.
   ["THRUST REVERSER SWITCHLIGHTS", "PRESS AND ARM"],
   ["ENG CMPTRS (OVERHEAD)", "SELECT OVRSPD PROT"],
   ["ENG 1 & ENG 2 CMPTR ANNUNCIATORS", "ILLUMINATED"],
+  # note: With the DEEC off, engine acceleration and deceleration feel different. Just ensure the RPM does not run away and stays fully controllable with the throttle.
   ["THRUST LEVERS", "ADVANCE SLOWLY - VERIFY RESPONSE"],
-  ["THRUST LEVERS", "IDLE"],
+  # note: With the DEEC off, engine acceleration and deceleration feel different. Just ensure the RPM does not run away and stays fully controllable with the throttle.
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["ENG CMPTRS", "SELECT AUTO"],
   ["ENG 1 & ENG 2 CMPTR ANNUNCIATORS", "EXTINGUISHED"],
 ]
@@ -192,15 +248,19 @@ items = [
   ["INSTRUMENTS", "CHECK"],
   ["ALTIMETERS", "READING WITHIN 40 FT OF EACH OTHER"],
   ["THRUST REVERSERS", "ENSURE STILL ARMED"],
+  # note: The takeoff V-speed tables are published for flaps 0° and 15°.
   ["FLAPS", "SET"],
   ["SEATS AND HARNESSES", "SECURE"],
-  ["WINDOWS", "CLOSED"],
+  ["WINDOWS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["BRIEFING", "COMPLETE"],
+  # note: CAUTION: The battery charge rate must be below 20 A before takeoff.
   ["BATT AMPS", "BELOW 20"],
+  # note: CAUTION: Maximum wing tank imbalance is 500 lb at any time, including takeoff and landing.
   ["FUEL", "CHECK QUANTITY AND BALANCE"],
   ["FMS", "CHECK"],
-  ["TCAS", "TA / RA"],
-  ["APU", "ON"],
+  ["TCAS", "TA / RA", ["transponder_state", "eq", 4]],
+  # note: Left on for air conditioning and pressurization management.
+  ["APU", "ON", ["apu_on", "eq", true]],
   ["FLIGHT CONTROLS", "FULL AND FREE MOVEMENT"],
 ]
 
@@ -212,18 +272,23 @@ items = [
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["TRANSPONDERS", "CHECK"],
   ["ANTICE AND ENG IGNITION", "AS REQUIRED"],
+  # note: White messages, such as APU, are OK.
   ["MWS", "CHECK NO WARNING MESSAGE"],
   ["F.A.T.S.", "CHECK - FLAPS, AIRBRAKES, TRIMS AND V-SPEEDS"],
+  # note: CAUTION: Main air valves 1 and 2 and the flight deck heat valve must be closed for takeoff and landing.
   ["MAIN AIR VALV (1 & 2)", "CLOSED"],
   ["PRESSN", "AUTO"],
   ["F/DK VLV", "CLOSED"],
   ["TAKEOFF THRUST", "SET"],
   ["APR", "ARM"],
-  ["LANDING GEAR", "UP"],
+  # note: CAUTION: VLO / VLE 220 KIAS.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
   ["MAIN AIR VLVS 1 & 2", "OPEN"],
-  ["APU (IF LEFT ON FOR TAKEOFF)", "APU BLEED OFF AND APU SHUTDOWN"],
-  ["YAW DAMPER", "ENGAGE"],
-  ["FLAPS", "UP"],
+  ["APU (IF LEFT ON FOR TAKEOFF)", "APU BLEED OFF AND APU SHUTDOWN", ["apu_on", "eq", false]],
+  ["YAW DAMPER", "ENGAGE", ["yaw_damper_on", "eq", true]],
+  # note: CAUTION: VFE 220 KIAS at flaps 15°.
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  # note: Normal climb: 160 KIAS at 1,000 ft, 250 KIAS from 5,000 ft to 32,000 ft, then 0.70 IMN. Recommended speed in turbulence is 230 KIAS / 0.70 Mach.
   ["THRUST", "SET CLIMB POWER"],
   ["APR", "DISARM"],
   ["ENG SYNC", "N1 OR N2"],
@@ -235,9 +300,11 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Maximum differential 8.55 psi.
   ["PRESSURIZATION", "CHECK"],
   ["OXYGEN", "CHECK LEVELS"],
   ["ANTICE AND ENG IGNITION", "AS REQUIRED"],
+  # note: CAUTION: To extend engine life, ITT should not exceed 932 °C in cruise.
   ["SYSTEMS", "CHECK AND MONITOR"],
 ]
 
@@ -247,7 +314,9 @@ name = "Descent"
 phase = "descent"
 items = [
   ["MAIN AIR VLVS 1 & 2", "OPEN"],
+  # note: Add the correction for destination QNH to the field elevation: 970 hPa +1,500 ft, 975 +1,350, 980 +1,250, 985 +1,100, 990 +950, 995 +800, 1000 +650, 1005 +550, 1010 +400, 1015 +250, 1020 +100, 1025 0, 1030 -150, 1035 -300.
   ["PRESSURIZATION", "SET CONTROLLER TO DESTINATION ELEVATION + QNH CORRECTION"],
+  # note: Descent tables assume 0.76 IMN / 285 / 250 KIAS. At low thrust lever settings the fuel flow indication may become erratic or read zero. This is normal.
   ["DESCENT BRIEFING", "COMPLETE"],
 ]
 
@@ -256,13 +325,15 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
-  ["ALTIMETERS", "SET AND CHECKED"],
+  # note: The manual notes a real-world pilot suggestion to start the APU at this point.
+  ["ALTIMETERS", "SET AND CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["F/DK VLV", "CLOSE"],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["CABIN SIGNS", "ON"],
   ["SEATS AND HARNESSES", "SECURE"],
   ["NOSEWHEEL STEERING", "HANDWHEEL CLEAR"],
   ["FUEL", "CHECK QUANTITY AND BALANCE"],
+  # note: VREF 108 KIAS at 17,000 lb to 127 KIAS at 23,350 lb (MLW); minimum single-engine VREF 111 KIAS. Add 10 for icing, 15 for no flap, 30 for icing with no flap. The FMS sets VAPP to VREF + 10, adjustable in the PFD REFS menu.
   ["VREF / VAPP / LANDING DISTANCE", "SET AND COMPUTED"],
   ["THRUST", "AS REQUIRED"],
   ["FLAPS", "RETRACT TO 15°"],
@@ -276,15 +347,19 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: CAUTION: Airbrakes must not be extended in flight with the flaps in any position.
   ["AIR BRAKES", "SHUT"],
   ["APR", "ARM"],
-  ["LANDING GEAR", "DOWN"],
+  # note: CAUTION: VLO / VLE 220 KIAS.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
   ["NOSEWHEEL STEERING", "CENTERED"],
   ["ENG SYNC", "OFF"],
-  ["ALTIMETERS", "SET AND CHECKED"],
+  ["ALTIMETERS", "SET AND CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: CAUTION: VFE 175 KIAS at flaps 25° and 165 KIAS at flaps 45°. In icing, add 10 KIAS to the approach and landing speeds; landing distance increases by 15 percent.
   ["FLAPS", "SET (45° FOR LIFT DUMP)"],
   ["MAIN AIR VLVS 1 & 2", "CLOSE"],
   ["AP & YD", "DISENGAGE"],
+  # note: Works only with weight on wheels and the flaps already at 45°. The flaps then run to 75° and the airbrakes open further. Keyboard users press the spoiler toggle (/ by default). CAUTION: Lift dump is restricted to ground operations.
   ["LIFT DUMP (AT TOUCHDOWN)", "AIR BRAKES HANDLE FULLY BACK"],
 ]
 
@@ -294,12 +369,12 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["AIRBRAKES / LIFT DUMP", "SHUT"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
-  ["PITOT / VANE HEAT L & R", "OFF"],
+  ["PITOT / VANE HEAT L & R", "OFF", ["pitot_heat", "eq", false]],
   ["ANTICE", "AS REQUIRED"],
   ["APR", "DISARM"],
-  ["TRANSPONDER", "STDBY"],
+  ["TRANSPONDER", "STDBY", ["transponder_state", "eq", 1]],
   ["RADAR", "OFF"],
   ["APU", "AS REQUIRED"],
   ["AIR CONDITIONING", "AS REQUIRED"],
@@ -310,37 +385,38 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
+  # note: Use this phase when the APU is running, and mark Shutdown (No APU) complete. Without the APU, do the reverse.
   ["BRAKES", "PARK"],
   ["THRUST REVERSERS", "OFF"],
   ["EMERG LIGHTS", "OFF"],
-  ["HP COCKS", "CLOSE"],
-  ["FUEL PUMPS", "OFF"],
+  ["HP COCKS", "CLOSE", ["engines_running", "eq", false]],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["ENG CMPTRS", "OFF"],
-  ["BEACON", "OFF"],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
   ["CABIN NOTICES", "OFF"],
   ["GEN FAIL 1 & 2 ANNUNCIATORS", "ILLUMINATED"],
-  ["SCREEN HEAT AND ALTERNATORS", "OFF"],
-  ["RADIO 1 & 2 MASTERS", "OFF"],
+  ["SCREEN HEAT AND ALTERNATORS", "OFF", ["alternator_on", "eq", false]],
+  ["RADIO 1 & 2 MASTERS", "OFF", ["avionics_master", "eq", false]],
   ["ESIS", "DISARM"],
-  ["APU", "SHUT DOWN"],
-  ["LP COCKS", "DOWN"],
+  ["APU", "SHUT DOWN", ["apu_on", "eq", true]],
+  ["LP COCKS", "DOWN", ["engines_running", "eq", false]],
   ["EXTERIOR & INTERIOR LIGHTS", "OFF"],
-  ["OXYGEN SUPPLY", "OFF"],
-  ["BATT", "OFF"],
+  ["OXYGEN SUPPLY", "OFF", ["oxygen_on", "eq", false]],
+  ["BATT", "OFF", ["battery_master", "eq", false]],
   ["VESTIBULE / CABIN LIGHTS", "OFF"],
   ["MAIN AIR VLV 1", "CLOSE"],
-  ["HP COCK 1", "CLOSE"],
-  ["L FUEL PUMP", "OFF"],
+  ["HP COCK 1", "CLOSE", ["engines_running", "eq", false]],
+  ["L FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
   ["ENG CMPTR 1", "OFF"],
   ["GEN FAIL 1 ANNUNCIATOR", "ILLUMINATED"],
   ["MAIN AIR VLV 2", "CLOSE"],
   ["STBY INV", "OFF"],
-  ["HP COCK 2", "CLOSE"],
-  ["R FUEL PUMP", "OFF"],
+  ["HP COCK 2", "CLOSE", ["engines_running", "eq", false]],
+  ["R FUEL PUMP", "OFF", ["eng2_fuel_pump_on", "eq", false]],
   ["ENG CMPTR 2", "OFF"],
   ["GEN FAIL 2 ANNUNCIATOR", "ILLUMINATED"],
   ["THRUST REVERSERS AND EMERGENCY LIGHTS", "OFF"],
-  ["RADIO 1 AND 2 MASTERS", "OFF"],
-  ["APU", "OFF"],
-  ["BATTERY", "OFF"],
+  ["RADIO 1 AND 2 MASTERS", "OFF", ["avionics_master", "eq", false]],
+  ["APU", "OFF", ["apu_pct", "max", 5]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]

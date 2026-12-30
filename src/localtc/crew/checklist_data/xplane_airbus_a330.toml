@@ -9,27 +9,46 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Departure, destination and alternates. For an autoland, the Laminar manual requires an ILS that is CAT-3 approved at the chosen runway (check on the X-Plane map).
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
   ["NOTAMS", "REVIEWED"],
+  # note: The Laminar manual recommends generating the plan before using the MCDU. The MCDU loads saved .fms or .flp plans from the X-Plane Output/FMS Plans folder.
   ["FLIGHT PLAN", "PREPARED"],
+  # note: Laminar manual: average fuel burn 15,800 lb per hour, capacity 240,000 lb / 109,000 kg. EASA TCDS A.004 usable fuel for the 3-tank A330-343: 139,090 L (111,272 kg at 0.8 kg/L); 2-tank aircraft 97,530 L (78,024 kg).
   ["FUEL PLANNING", "CALCULATED"],
+  # note: CAUTION: EASA TCDS A.004, A330-343: max takeoff mass 242 t, max landing mass 187 t, max zero fuel mass 175 t. Laminar manual: empty operating weight 123,000 kg, max payload 52,000 kg, max 440 passengers.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: Laminar manual: takeoff distance 8,200 ft / 2,500 m, landing distance 4,750 ft / 1,450 m. EASA TCDS maximum airfield altitude 12,500 ft.
   ["TAKEOFF & LANDING DISTANCES", "CHECKED"],
+  # note: Laminar manual hint when no performance tool is available: use the MCDU Flap Retraction speed for V2, VR = V2 minus 5, V1 = V2 minus 10, with takeoff flaps 2.
   ["TAKEOFF SPEEDS (V1 / VR / V2)", "CALCULATED"],
+  # note: Removes CHECK DATA BASE CYCLE from the scratchpad. The start page shows the engine type, RR TRENT-772B.
   ["CLR KEY", "PRESS"],
   ["INIT PAGE", "SELECT"],
+  # note: Key origin and destination ICAO codes separated by a slash, for example KJFK/KBOS. To load a saved plan instead, type its file name (no path) and press the key next to CO RTE.
   ["FROM/TO (LSK 1R)", "ENTER"],
+  # note: Key the flight level only; the temperature is auto-filled. Amber prompts must be completed during preflight.
   ["CRZ FL/TEMP (LSK 6L)", "ENTER"],
   ["FLT NBR (LSK 3L)", "ENTER (OPTIONAL)"],
+  # note: Direction/speed format, for example 065/35. NEXT PHASE moves to the descent wind page; RETURN completes the task.
   ["WIND (CLIMB / DESCENT)", "ENTER (AS REQUIRED)"],
+  # note: Press the key next to the departure airport, then DEPARTURE, the runway, the SID and any transition.
   ["F-PLN: DEPARTURE RUNWAY AND SID", "SELECT"],
+  # note: From the last departure waypoint use NEXT WPT for waypoints or AIRWAYS (VIA / TO) for airways.
   ["F-PLN: ENROUTE WAYPOINTS / AIRWAYS", "ENTER"],
+  # note: The flight plan turns green when inserted. UNABLE CRZ ALT means the plan is too short for the cruise level; CRUISE FL ABOVE MAX FL means the aircraft is too heavy. Lower the level on the INIT page if needed.
   ["TMPY INSERT", "PRESS"],
+  # note: CLR, then the key next to F-PLN DISCONTINUITY, then TMPY INSERT.
   ["F-PLN DISCONTINUITIES", "CLEARED"],
+  # note: Key each speed into the scratchpad and press LSK 1L for V1, then repeat for VR and V2.
   ["PERF PAGE: V1 / VR / V2", "ENTER"],
+  # note: Takeoff flap 1, 2 or 3 and trim, for example 1/DN.7. The Laminar checklist uses flap 2 when the V-speeds were derived from the Flap Retraction speed.
   ["PERF PAGE: FLAPS/THS (LSK 3R)", "ENTER"],
+  # note: A FLEX temperature above the actual OAT gives a reduced-thrust takeoff when takeoff weight is below the performance-limited weight.
   ["PERF PAGE: FLEX TO TEMP", "ENTER (AS REQUIRED)"],
+  # note: Shows fuel on board and computed remaining fuel at the end of the flight.
   ["FUEL PRED PAGE", "CHECK"],
+  # note: Set the ND to PLAN and adjust range until all legs are visible. On the F-PLN page note speed restrictions, top of climb, top of descent and the decel point; missed-approach waypoints show in blue.
   ["FLIGHT PLAN REVIEW (ND PLAN MODE)", "CHECKED"],
 ]
 
@@ -38,36 +57,43 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["PARKING BRAKE", "ON"],
-  ["TRANSPONDER", "STANDBY"],
-  ["BAT 1", "ON"],
-  ["BAT 2", "ON"],
+  # note: PARK BRK rotary on the center pedestal.
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["BAT 1", "ON", ["battery_master", "eq", true]],
+  ["BAT 2", "ON", ["battery_master", "eq", true]],
+  # note: Only if external power is connected. Without it, use APU BAT to start the APU.
   ["EXT A (EXTERNAL POWER)", "ON"],
-  ["BEACON", "ON"],
-  ["NAV LIGHTS", "ON"],
-  ["APU BAT", "ON"],
-  ["APU MASTER SW", "ON"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["NAV LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["APU BAT", "ON", ["battery_master", "eq", true]],
+  ["APU MASTER SW", "ON", ["apu_on", "eq", true]],
   ["APU START", "PRESS"],
+  # note: The APU takes a short while to reach 100% RPM; the START button then shows AVAIL and bleed air is available for engine start.
   ["APU AVAIL", "DISPLAYED"],
-  ["APU GEN", "ON"],
+  ["APU GEN", "ON", ["apu_on", "eq", true]],
+  # note: Only if external power was used. Only if external power is connected. Without it, use APU BAT to start the APU.
   ["EXT A (EXTERNAL POWER)", "OFF"],
   ["IR 1 / IR 2 / IR 3", "ON"],
   ["ADR 1 / ADR 2 / ADR 3", "ON"],
+  # note: IR indicators show ALIGN until each unit is ready to navigate.
   ["ADIRS ROTARIES", "NAV"],
-  ["PACKS (PNEUMATIC AIR CYCLE KIT)", "ON"],
-  ["APU BLEED", "ON"],
+  ["PACKS (PNEUMATIC AIR CYCLE KIT)", "ON", ["pack_left_on", "eq", true]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  # note: PRIM 1, PRIM 2, PRIM 3, SEC 1 and SEC 2 on the left and right flight control panels.
   ["FLIGHT CONTROL SYSTEMS (PRIM / SEC)", "ALL ON"],
   ["GPWS AURAL ALERTS (TERR / SYS / G/L / FLAP MODE)", "ALL ON"],
-  ["HYDRAULIC / FUEL PUMPS", "ALL ON"],
+  ["HYDRAULIC / FUEL PUMPS", "ALL ON", ["fuel_pump_on", "eq", true]],
   ["ELECTRICAL BUS TIE", "ON"],
-  ["BATTERIES ONE AND TWO", "ON"],
+  ["BATTERIES ONE AND TWO", "ON", ["battery_master", "eq", true]],
   ["EXTERNAL POWER", "ON"],
-  ["APU BATTERY AND MASTER", "ON"],
-  ["APU", "START; WAIT FOR APU AVAIL"],
-  ["APU GENERATOR", "ON"],
+  ["APU BATTERY AND MASTER", "ON", ["apu_on", "eq", true]],
+  ["APU", "START; WAIT FOR APU AVAIL", ["apu_pct", "min", 80]],
+  ["APU GENERATOR", "ON", ["apu_gen_on", "eq", true]],
   ["EXTERNAL POWER", "OFF"],
   ["ADIRS, IR AND ADR ONE TWO THREE", "ON, ROTARIES NAV"],
   ["PAX SYSTEM", "ON"],
+  # note: The manual: without calculated V-speeds use the flap-retraction speed for V2, VR as V2 minus 5, V1 as V2 minus 10; takeoff flap 1 or 2.
   ["MCDU", "FLIGHT PLAN, CRUISE FLIGHT LEVEL AND V-SPEEDS ENTERED"],
   ["FLIGHT CONTROL SYSTEMS", "ALL ON"],
   ["GPWS AURAL ALERTS", "ALL ON"],
@@ -80,20 +106,22 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["ENG START ROTARY", "IGN START"],
-  ["ENG 2 MASTER", "ON"],
+  ["ENG 2 MASTER", "ON", ["eng2_mixture_pct", "min", 95]],
+  # note: Wait for engine 2 to stabilise on the upper ECAM (EPR, EGT, N1, N2, N3). CAUTION: Trent 700 TCDS: maximum turbine gas temperature during ground starts below 50% HP speed is 700 C. Minimum oil temperature for starting is -40 C.
   ["ENGINE 2 PARAMETERS", "MONITOR"],
-  ["ENG 1 MASTER", "ON"],
+  ["ENG 1 MASTER", "ON", ["mixture_pct", "min", 95]],
+  # note: Wait for engine 1 to stabilise.
   ["ENGINE 1 PARAMETERS", "MONITOR"],
   ["ENG START ROTARY", "NORM"],
   ["ENG GEN 1", "ON"],
   ["ENG GEN 2", "ON"],
-  ["APU GEN", "OFF"],
-  ["APU BLEED", "OFF"],
+  ["APU GEN", "OFF", ["apu_on", "eq", false]],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
   ["ENG 1 BLEED", "ON"],
   ["ENG 2 BLEED", "ON"],
-  ["PACK 1", "ON"],
-  ["PACK 2", "ON"],
-  ["APU MASTER SW", "OFF"],
+  ["PACK 1", "ON", ["pack_left_on", "eq", true]],
+  ["PACK 2", "ON", ["pack_left_on", "eq", true]],
+  ["APU MASTER SW", "OFF", ["apu_on", "eq", false]],
 ]
 
 [[list]]
@@ -101,19 +129,23 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["SEATBELT SIGN", "ON"],
-  ["TAXI LIGHTS", "TAXI"],
+  ["SEATBELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["TAXI LIGHTS", "TAXI", ["taxi_light", "eq", true]],
+  # note: AUTO operates Mode S on the ground and Mode C when airborne.
   ["TRANSPONDER", "AUTO"],
-  ["PARKING BRAKE", "OFF"],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
+  # note: Match the FLAPS/THS entry on the PERF page.
   ["FLAPS", "AS REQUIRED"],
-  ["SPEEDBRAKES", "ARMED"],
-  ["AUTO BRAKES", "MAX"],
+  # note: Lift the lever from the RET position to arm.
+  ["SPEEDBRAKES", "ARMED", ["spoilers_armed", "eq", true]],
+  # note: MAX is used for aborted takeoffs and can only be set on the ground.
+  ["AUTO BRAKES", "MAX", ["autobrake_pos", "min", 4]],
   ["ENGINE START ROTARY", "NORMAL"],
-  ["ENGINE GENERATORS ONE AND TWO", "ON"],
-  ["APU GENERATOR AND BLEED", "OFF"],
-  ["ENGINE BLEEDS ONE AND TWO", "ON"],
-  ["ENGINE PACKS ONE AND TWO", "ON"],
-  ["APU MASTER", "OFF"],
+  ["ENGINE GENERATORS ONE AND TWO", "ON", ["generator_on", "eq", true]],
+  ["APU GENERATOR AND BLEED", "OFF", [["apu_gen_on", "eq", false], ["apu_bleed_on", "eq", false]]],
+  ["ENGINE BLEEDS ONE AND TWO", "ON", ["bleed_air_on", "eq", true]],
+  ["ENGINE PACKS ONE AND TWO", "ON", ["pack_left_on", "eq", true]],
+  ["APU MASTER", "OFF", ["apu_pct", "max", 5]],
 ]
 
 [[list]]
@@ -121,10 +153,12 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["ALTIMETER", "SET"],
-  ["LANDING LIGHTS", "ON"],
-  ["TAXI LIGHTS", "TAKEOFF"],
-  ["STROBES", "ON"],
+  # note: Baro rotary on the EFIS control panel.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["TAXI LIGHTS", "TAKEOFF", ["taxi_light", "eq", false]],
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
+  # note: FD button on each EFIS control panel.
   ["FLIGHT DIRECTORS", "ON"],
 ]
 
@@ -133,13 +167,17 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["THRUST LEVERS", "FLEX OR TOGA"],
+  # note: FLEX when a FLEX TO TEMP was entered on the PERF page. CAUTION: Trent 700 TCDS: takeoff rating limited to 5 minutes (10 minutes after an engine failure), turbine gas temperature 900 C. Stabilised static operation between 51% and 74% N1 is not permitted; pass through that range.
+  ["THRUST LEVERS", "FLEX OR TOGA", ["throttle_pct", "min", 95]],
+  # note: EPR, EGT and N1 on the upper ECAM.
   ["ENGINE PARAMETERS", "CHECK"],
   ["ROTATE", "AT VR"],
-  ["LANDING GEAR", "UP"],
-  ["FLAPS", "RETRACTED"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  # note: Trent 700 TCDS maximum continuous turbine gas temperature 850 C. The TCDS notes that the maximum continuous shaft speed limits are not displayed on the A330 flight deck.
   ["THRUST", "SET AS REQUIRED"],
-  ["SPEEDBRAKES", "DISARMED"],
+  ["SPEEDBRAKES", "DISARMED", ["spoilers_armed", "eq", false]],
+  # note: AP1 / AP2 on the FCU. Push a rotary for managed mode, pull it for selected mode.
   ["AUTOPILOT", "AP1 ENGAGED (AS REQUIRED)"],
 ]
 
@@ -148,7 +186,9 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: Inner rotary in 100 ft steps, outer in 1,000 ft steps. Pull to capture, push for managed climb.
   ["ALTITUDE PRE-SELECT", "SET"],
+  # note: The PERF page switches from TAKE OFF to CLB automatically and shows top of climb and the distance to it.
   ["PERF CLB PAGE", "MONITOR"],
 ]
 
@@ -157,13 +197,16 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["SEATBELT SIGN", "OFF"],
-  ["LANDING LIGHTS", "OFF"],
-  ["TAXI LIGHTS", "OFF"],
-  ["ALTIMETER", "SET"],
+  ["SEATBELT SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Shows estimated time and fuel at destination and time and distance to top of descent. Laminar manual cruise speed Mach 0.86.
   ["PERF CRZ PAGE", "CHECK"],
   ["ECAM MEMO", "CHECK"],
+  # note: Use the ECAM control panel keys (ENG, BLEED, PRESS, EL/AC, EL/DC, HYD, FUEL and so on).
   ["ECAM SYSTEM PAGES", "REVIEW"],
+  # note: CAUTION: At each waypoint check that fuel on board plus fuel used matches the fuel on board at departure. A significantly lower sum indicates a fuel leak (A330 FUEL LEAK procedure).
   ["FUEL", "MONITOR"],
   ["NAVIGATION ACCURACY", "CHECK"],
 ]
@@ -173,15 +216,23 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Press the key next to the destination airport, then ARRIVAL, the runway or approach, the STAR and the approach transition from <VIAS.
   ["F-PLN: ARRIVAL RUNWAY / STAR / VIA", "SELECT"],
   ["TMPY INSERT", "PRESS"],
   ["F-PLN DISCONTINUITIES", "CLEARED"],
+  # note: Enter destination QNH, wind, transition altitude and MDA or DH from the approach chart. The page shows VAPP, S (slat) and F (flap) speeds and O (green dot, best endurance).
   ["PERF APPR PAGE", "COMPLETE"],
+  # note: NAV RAD key, enter the ILS identifier or frequency, then the key next to LS/FREQ.
   ["RAD NAV: ILS (LS) FREQUENCY", "SET"],
+  # note: Shows the glideslope display on the PFD during an ILS approach.
   ["LS PUSHBUTTON", "ON"],
+  # note: Set the cleared altitude and push for managed descent, or pull to descend in selected mode.
   ["ALTITUDE PRE-SELECT", "SET"],
+  # note: Shows time and distance to end of descent and the managed speed target.
   ["PERF DES PAGE", "MONITOR"],
+  # note: The lever can be placed anywhere between RET and FULL.
   ["SPEEDBRAKES", "AS REQUIRED"],
+  # note: From the DES page press the key next to CONFIRM APPR PHASE, or the phase activates automatically at the decel point. Speed is then managed by flap selection.
   ["APPROACH PHASE", "ACTIVATE"],
 ]
 
@@ -190,10 +241,10 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["SEATBELT SIGN", "ON"],
-  ["ALTIMETER", "SET"],
-  ["LANDING LIGHTS", "ON"],
-  ["TAXI LIGHTS", "TAKEOFF"],
+  ["SEATBELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["TAXI LIGHTS", "TAKEOFF", ["taxi_light", "eq", false]],
 ]
 
 [[list]]
@@ -202,11 +253,15 @@ name = "Approach"
 phase = "approach"
 items = [
   ["AP1", "ENGAGED"],
+  # note: HDG rotary, pulled up to capture the heading.
   ["HEADING FOR LOCALIZER INTERCEPT", "SET AND PULL"],
   ["ALTITUDE FOR GLIDESLOPE INTERCEPT", "SET AND PULL"],
   ["A/THR", "ON"],
+  # note: The auto-thrust then manages airspeed throughout the approach.
   ["SPEED ROTARY", "PUSH (MANAGED)"],
+  # note: When positioned to intercept the localizer and glideslope.
   ["APPR PUSHBUTTON", "PRESS"],
+  # note: Both autopilots for an autoland. At touchdown the autopilot flares and slows the aircraft with speedbrakes and autobrakes.
   ["AP2", "ENGAGED"],
 ]
 
@@ -215,10 +270,14 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["SPEEDBRAKES", "ARMED"],
+  ["SPEEDBRAKES", "ARMED", ["spoilers_armed", "eq", true]],
+  # note: LO for a long or dry runway, MED for a short or wet runway.
   ["AUTO BRAKES", "AS REQUIRED"],
+  # note: Laminar lever presets: 1 = slats 16 / flaps 8, 2 = 20 / 14, 3 = 23 / 22, FULL = 23 / 32. PERF APPR page: S = initial slat deploy speed (flap 1), F = final flap deploy speed (flap FULL).
   ["FLAPS", "AS REQUIRED"],
-  ["LANDING GEAR", "DOWN"],
+  # note: Three green indications when down and locked.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  # note: Laminar manual: 140 to 160 KIAS with full flap and gear down.
   ["FINAL APPROACH SPEED", "VAPP"],
 ]
 
@@ -227,11 +286,12 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["AUTOPILOTS", "OFF"],
-  ["FLAPS", "RETRACTED"],
-  ["SPEEDBRAKES", "DISARMED"],
-  ["LANDING LIGHTS", "OFF"],
-  ["TAXI LIGHTS", "TAXI"],
+  # note: Disable both autopilots and take manual control before vacating the runway.
+  ["AUTOPILOTS", "OFF", ["autopilot", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["SPEEDBRAKES", "DISARMED", ["spoilers_armed", "eq", false]],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["TAXI LIGHTS", "TAXI", ["taxi_light", "eq", true]],
 ]
 
 [[list]]
@@ -239,30 +299,31 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "ON"],
-  ["SEATBELT SIGN", "OFF"],
-  ["TRANSPONDER", "STANDBY"],
-  ["ENG 1 MASTER", "OFF"],
-  ["ENG 2 MASTER", "OFF"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["SEATBELT SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["ENG 1 MASTER", "OFF", ["mixture_pct", "max", 5]],
+  ["ENG 2 MASTER", "OFF", ["eng2_mixture_pct", "max", 5]],
   ["ELECTRICAL BUS TIE", "OFF"],
-  ["HYDRAULIC / FUEL PUMPS", "ALL OFF"],
+  ["HYDRAULIC / FUEL PUMPS", "ALL OFF", ["fuel_pump_on", "eq", false]],
   ["GPWS AURAL ALERTS", "ALL OFF"],
   ["FLIGHT CONTROL SYSTEMS (PRIM / SEC)", "ALL OFF"],
-  ["PACKS (PNEUMATIC AIR CYCLE KIT)", "OFF"],
+  ["PACKS (PNEUMATIC AIR CYCLE KIT)", "OFF", ["pack_left_on", "eq", false]],
   ["IR 1 / IR 2 / IR 3", "OFF"],
   ["ADR 1 / ADR 2 / ADR 3", "OFF"],
   ["ADIRS ROTARIES", "OFF"],
+  # note: If external power is available.
   ["EXT A (EXTERNAL POWER)", "ON"],
-  ["BEACON", "OFF"],
-  ["NAV LIGHTS", "OFF"],
-  ["BAT 1", "OFF"],
-  ["BAT 2", "OFF"],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
+  ["NAV LIGHTS", "OFF", ["nav_light", "eq", false]],
+  ["BAT 1", "OFF", ["battery_master", "eq", false]],
+  ["BAT 2", "OFF", ["battery_master", "eq", false]],
   ["ENGINE START SWITCHES ONE AND TWO", "OFF"],
   ["HYDRAULIC AND FUEL PUMPS", "ALL OFF"],
   ["FLIGHT CONTROL SYSTEMS", "ALL OFF"],
   ["PAX SYSTEM", "OFF"],
   ["ADIRS", "IR, ADR AND ROTARIES ALL OFF"],
-  ["BATTERIES ONE AND TWO", "OFF"],
+  ["BATTERIES ONE AND TWO", "OFF", ["battery_master", "eq", false]],
 ]
 
 [[list]]
@@ -270,11 +331,11 @@ id = "taxi"
 name = "Before taxi"
 phase = "taxi"
 items = [
-  ["SEATBELT SIGN", "ON"],
-  ["TAXI LIGHTS", "TAXI"],
+  ["SEATBELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["TAXI LIGHTS", "TAXI", ["taxi_light", "eq", true]],
   ["TRANSPONDER", "AUTO"],
-  ["PARKING BRAKE", "OFF"],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
   ["FLAPS", "AS REQUIRED"],
-  ["SPEEDBRAKES", "ARMED"],
-  ["AUTO BRAKES", "MAX"],
+  ["SPEEDBRAKES", "ARMED", ["spoilers_armed", "eq", true]],
+  ["AUTO BRAKES", "MAX", ["autobrake_pos", "min", 4]],
 ]

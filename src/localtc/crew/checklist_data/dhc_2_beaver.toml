@@ -9,55 +9,87 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, enroute and destination weather. The Beaver is a low-level VFR bush aircraft; service ceiling is 18,000 ft for the landplane and 15,750 ft for the seaplane. Check departure, enroute and destination weather. The Beaver is a low-level VFR bush aircraft; service ceiling is 18,000 ft for the landplane and 15,750 ft for the seaplane. Check departure, enroute and destination weather. The Beaver is a low-level VFR bush aircraft; service ceiling is 18,000 ft for the landplane and 15,750 ft for the seaplane. Check departure, enroute and destination weather. The Beaver is a low-level VFR bush aircraft; service ceiling is 18,000 ft for the landplane and 15,750 ft for the seaplane. Check departure, enroute and destination weather. The Beaver is a low-level VFR bush aircraft; service ceiling is 18,000 ft for the landplane and 15,750 ft for the seaplane. Check departure, enroute and destination weather. The Beaver is a low-level VFR bush aircraft; service ceiling is 18,000 ft for the landplane and 15,750 ft for the seaplane. Check departure, enroute and destination weather. The Beaver is a low-level VFR bush aircraft; service ceiling is 18,000 ft for the landplane and 15,750 ft for the seaplane. Check departure, enroute and destination weather. The Beaver is a low-level VFR bush aircraft; service ceiling is 18,000 ft for the landplane and 15,750 ft for the seaplane. Check departure, enroute and destination weather. The Beaver is a low-level VFR bush aircraft; service ceiling is 18,000 ft for the landplane and 15,750 ft for the seaplane. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check airspace restrictions, runway or water-lane closures and TFRs along the route. Check airspace restrictions, runway or water-lane closures and TFRs along the route. Check airspace restrictions, runway or water-lane closures and TFRs along the route. Check airspace restrictions, runway or water-lane closures and TFRs along the route. Check airspace restrictions, runway or water-lane closures and TFRs along the route. Check airspace restrictions, runway or water-lane closures and TFRs along the route. Check airspace restrictions, runway or water-lane closures and TFRs along the route. Check airspace restrictions, runway or water-lane closures and TFRs along the route. Check airspace restrictions, runway or water-lane closures and TFRs along the route. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Section I fuel capacities: front tank 29 Imp (35 US) gal, centre tank 29 Imp (35 US) gal, rear tank 21 Imp (25 US) gal - 79 Imp (95 US) gal total. Optional wing tip tanks add 36 Imp (43 US) gal for 115 Imp (138 US) gal. Appendix Cruise Power Chart (Auto Lean): 240 BHP burns 16.5 Imp (19.8 US) gal/hr, 280 BHP burns 20.8 Imp (25 US) gal/hr, 300 BHP burns 23.1 Imp (28.5 US) gal/hr. Section I fuel capacities: front tank 29 Imp (35 US) gal, centre tank 29 Imp (35 US) gal, rear tank 21 Imp (25 US) gal - 79 Imp (95 US) gal total. Optional wing tip tanks add 36 Imp (43 US) gal for 115 Imp (138 US) gal. Appendix Cruise Power Chart (Auto Lean): 240 BHP burns 16.5 Imp (19.8 US) gal/hr, 280 BHP burns 20.8 Imp (25 US) gal/hr, 300 BHP burns 23.1 Imp (28.5 US) gal/hr. Section I fuel capacities: front tank 29 Imp (35 US) gal, centre tank 29 Imp (35 US) gal, rear tank 21 Imp (25 US) gal - 79 Imp (95 US) gal total. Optional wing tip tanks add 36 Imp (43 US) gal for 115 Imp (138 US) gal. Appendix Cruise Power Chart (Auto Lean): 240 BHP burns 16.5 Imp (19.8 US) gal/hr, 280 BHP burns 20.8 Imp (25 US) gal/hr, 300 BHP burns 23.1 Imp (28.5 US) gal/hr. Section I fuel capacities: front tank 29 Imp (35 US) gal, centre tank 29 Imp (35 US) gal, rear tank 21 Imp (25 US) gal - 79 Imp (95 US) gal total. Optional wing tip tanks add 36 Imp (43 US) gal for 115 Imp (138 US) gal. Appendix Cruise Power Chart (Auto Lean): 240 BHP burns 16.5 Imp (19.8 US) gal/hr, 280 BHP burns 20.8 Imp (25 US) gal/hr, 300 BHP burns 23.1 Imp (28.5 US) gal/hr. Section I fuel capacities: front tank 29 Imp (35 US) gal, centre tank 29 Imp (35 US) gal, rear tank 21 Imp (25 US) gal - 79 Imp (95 US) gal total. Optional wing tip tanks add 36 Imp (43 US) gal for 115 Imp (138 US) gal. Appendix Cruise Power Chart (Auto Lean): 240 BHP burns 16.5 Imp (19.8 US) gal/hr, 280 BHP burns 20.8 Imp (25 US) gal/hr, 300 BHP burns 23.1 Imp (28.5 US) gal/hr. Section I fuel capacities: front tank 29 Imp (35 US) gal, centre tank 29 Imp (35 US) gal, rear tank 21 Imp (25 US) gal - 79 Imp (95 US) gal total. Optional wing tip tanks add 36 Imp (43 US) gal for 115 Imp (138 US) gal. Appendix Cruise Power Chart (Auto Lean): 240 BHP burns 16.5 Imp (19.8 US) gal/hr, 280 BHP burns 20.8 Imp (25 US) gal/hr, 300 BHP burns 23.1 Imp (28.5 US) gal/hr. Section I fuel capacities: front tank 29 Imp (35 US) gal, centre tank 29 Imp (35 US) gal, rear tank 21 Imp (25 US) gal - 79 Imp (95 US) gal total. Optional wing tip tanks add 36 Imp (43 US) gal for 115 Imp (138 US) gal. Appendix Cruise Power Chart (Auto Lean): 240 BHP burns 16.5 Imp (19.8 US) gal/hr, 280 BHP burns 20.8 Imp (25 US) gal/hr, 300 BHP burns 23.1 Imp (28.5 US) gal/hr. Section I fuel capacities: front tank 29 Imp (35 US) gal, centre tank 29 Imp (35 US) gal, rear tank 21 Imp (25 US) gal - 79 Imp (95 US) gal total. Optional wing tip tanks add 36 Imp (43 US) gal for 115 Imp (138 US) gal. Appendix Cruise Power Chart (Auto Lean): 240 BHP burns 16.5 Imp (19.8 US) gal/hr, 280 BHP burns 20.8 Imp (25 US) gal/hr, 300 BHP burns 23.1 Imp (28.5 US) gal/hr. Section I fuel capacities: front tank 29 Imp (35 US) gal, centre tank 29 Imp (35 US) gal, rear tank 21 Imp (25 US) gal - 79 Imp (95 US) gal total. Optional wing tip tanks add 36 Imp (43 US) gal for 115 Imp (138 US) gal. Appendix Cruise Power Chart (Auto Lean): 240 BHP burns 16.5 Imp (19.8 US) gal/hr, 280 BHP burns 20.8 Imp (25 US) gal/hr, 300 BHP burns 23.1 Imp (28.5 US) gal/hr. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: Section IV: all-up weight must not exceed 5,100 lb for the landplane and skiplane, 5,090 lb for the seaplane. CG datum lies 17.45 in behind the wing leading edge. Landplane extreme forward CG is station +6.6 at 3,800 lb and station -1.25 at 5,100 lb; extreme aft is station -7.7 at 5,100 lb. CAUTION: Section IV: all-up weight must not exceed 5,100 lb for the landplane and skiplane, 5,090 lb for the seaplane. CG datum lies 17.45 in behind the wing leading edge. Landplane extreme forward CG is station +6.6 at 3,800 lb and station -1.25 at 5,100 lb; extreme aft is station -7.7 at 5,100 lb. CAUTION: Section IV: all-up weight must not exceed 5,100 lb for the landplane and skiplane, 5,090 lb for the seaplane. CG datum lies 17.45 in behind the wing leading edge. Landplane extreme forward CG is station +6.6 at 3,800 lb and station -1.25 at 5,100 lb; extreme aft is station -7.7 at 5,100 lb. CAUTION: Section IV: all-up weight must not exceed 5,100 lb for the landplane and skiplane, 5,090 lb for the seaplane. CG datum lies 17.45 in behind the wing leading edge. Landplane extreme forward CG is station +6.6 at 3,800 lb and station -1.25 at 5,100 lb; extreme aft is station -7.7 at 5,100 lb. CAUTION: Section IV: all-up weight must not exceed 5,100 lb for the landplane and skiplane, 5,090 lb for the seaplane. CG datum lies 17.45 in behind the wing leading edge. Landplane extreme forward CG is station +6.6 at 3,800 lb and station -1.25 at 5,100 lb; extreme aft is station -7.7 at 5,100 lb. CAUTION: Section IV: all-up weight must not exceed 5,100 lb for the landplane and skiplane, 5,090 lb for the seaplane. CG datum lies 17.45 in behind the wing leading edge. Landplane extreme forward CG is station +6.6 at 3,800 lb and station -1.25 at 5,100 lb; extreme aft is station -7.7 at 5,100 lb. CAUTION: Section IV: all-up weight must not exceed 5,100 lb for the landplane and skiplane, 5,090 lb for the seaplane. CG datum lies 17.45 in behind the wing leading edge. Landplane extreme forward CG is station +6.6 at 3,800 lb and station -1.25 at 5,100 lb; extreme aft is station -7.7 at 5,100 lb. CAUTION: Section IV: all-up weight must not exceed 5,100 lb for the landplane and skiplane, 5,090 lb for the seaplane. CG datum lies 17.45 in behind the wing leading edge. Landplane extreme forward CG is station +6.6 at 3,800 lb and station -1.25 at 5,100 lb; extreme aft is station -7.7 at 5,100 lb. CAUTION: Section IV: all-up weight must not exceed 5,100 lb for the landplane and skiplane, 5,090 lb for the seaplane. CG datum lies 17.45 in behind the wing leading edge. Landplane extreme forward CG is station +6.6 at 3,800 lb and station -1.25 at 5,100 lb; extreme aft is station -7.7 at 5,100 lb. Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Section IV performance at maximum gross weight, standard conditions: take-off distance to clear a 50 ft obstacle (flaps TAKE-OFF, still air, ICAO technique) 1,250 ft landplane / 1,610 ft seaplane. Landing distance over a 50 ft obstacle (flaps LANDING) 1,250 ft landplane / 1,510 ft seaplane. Initial rate of climb at take-off power, flaps up: 1,020 fpm landplane / 920 fpm seaplane.
   ["TAKEOFF AND LANDING DISTANCES", "CALCULATED"],
+  # note: Review departure, enroute and destination charts. For bush operations identify alternate landing sites along the route.
   ["CHARTS AND ROUTE", "REVIEWED"],
   ["FLIGHT PLAN", "FILED"],
+  # note: CAUTION: Section IV: the lateral component of wind velocity at and below which it is safe to take off and land is not more than 10 mph at 90 degrees, for landplane, skiplane and seaplane.
   ["CROSSWIND COMPONENT", "CHECKED"],
+  # note: Start at the pilot's cockpit and work around the aircraft as detailed in Figure 2-1. Check all surfaces for cracks, distortion, loose rivets and indication of damage; check all access doors for security; check surfaces and hinges of all flight control surfaces.
   ["EXTERIOR INSPECTION", "CARRY OUT"],
   ["FUEL FILLER CAPS AND ACCESS PANEL", "CHECK SECURITY"],
+  # note: Check that the aircraft has been serviced with the required quantities of fuel, oil and hydraulic fluid.
   ["SERVICING", "CHECK"],
+  # note: Check wheels are chocked. Check security of landing gear and fairings, tires for cuts, bruises and slippage, tire pressures, and wheel brake hoses and pipes for oil leaks.
   ["WHEELS, LANDING GEAR AND BRAKES", "CHECK"],
   ["CARBURETTOR AND OIL COOLER INTAKES", "CHECK CLEAR"],
+  # note: Check propeller for nicks and oil leaks. Check cowl and panels for dents, scratches and security.
   ["PROPELLER, COWL AND PANELS", "CHECK"],
+  # note: Check for cuts, bruises and slippage, and check tire pressure.
   ["TAILWHEEL TIRE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT HEAD COVER", "CHECK REMOVED"],
+  # note: Check storage of cargo and baggage and determine load distribution and CG position.
   ["CARGO AND BAGGAGE", "CHECK STOWAGE"],
-  ["IGNITION", "OFF"],
-  ["PARKING BRAKE", "SET"],
+  ["IGNITION", "OFF", ["magneto_pos", "eq", 0]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["CONTROLS", "UNLOCKED"],
   ["CONTROLS", "FREE, CORRECT AND FULL MOVEMENT"],
   ["PILOT'S SEAT", "ADJUST"],
   ["TRIMS", "AS REQUIRED"],
+  # note: Except the generator field switch, which should be ON.
   ["ALL SWITCHES", "OFF"],
-  ["BATTERY MASTER SWITCH", "ON"],
+  ["BATTERY MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITIES", "CHECK"],
-  ["ALTIMETER AND CLOCK", "SET"],
+  ["ALTIMETER AND CLOCK", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: If external power is not available, make the test during the final period of engine warm-up.
   ["COMMUNICATION EQUIPMENT", "TEST"],
+  # note: With the help of an outside observer if possible: landing light; navigation and identification lights if fitted; panel and interior lights; flashlight on board.
   ["NIGHT FLYING CHECKS (IF ANTICIPATED)", "COMPLETE"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MAGNETOS SWITCH", "OFF"],
-  ["MASTER SWITCH", "ON"],
+  ["MAGNETOS SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -67,11 +99,13 @@ phase = "before_start"
 items = [
   ["FIRE GUARD", "IN POSITION"],
   ["PROPELLER AREA", "CLEAR"],
+  # note: Except the generator field switch.
   ["ALL SWITCHES", "OFF"],
-  ["THROTTLE LEVER", "1/4 TO 1/2 IN. OPEN"],
-  ["PROPELLER LEVER", "FULLY DECREASE RPM"],
-  ["MIXTURE LEVER", "IDLE CUT-OFF"],
+  ["THROTTLE LEVER", "1/4 TO 1/2 IN. OPEN", ["throttle_pct", "near", 25, 10]],
+  ["PROPELLER LEVER", "FULLY DECREASE RPM", ["prop_pct", "min", 95]],
+  ["MIXTURE LEVER", "IDLE CUT-OFF", ["mixture_pct", "max", 5]],
   ["CARBURETTOR HOT AIR LEVER", "COLD"],
+  # note: Ask the ground crew, or use the starter, to turn the propeller to make sure an excessive amount of oil is not trapped in the lower cylinders forming a hydraulic lock. If a hydraulic lock is indicated, drain the excess oil from the lower cylinders by removing their spark plugs. CAUTION: Turn the propeller in a clockwise direction only. Turning it counter-clockwise returns excess fuel to the induction system, hampers starting, creates a fire hazard and increases the risk of hydraulicing.
   ["PROPELLER", "TURN TO CHECK FOR HYDRAULIC LOCK"],
 ]
 
@@ -81,23 +115,25 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["PROPELLER AREA", "CLEAR"],
-  ["BATTERY MASTER SWITCH", "ON"],
+  ["BATTERY MASTER SWITCH", "ON", ["battery_master", "eq", true]],
   ["FUEL AND OIL EMERGENCY CUT-OFF LEVER", "OPEN"],
   ["FUEL SELECTOR", "FULLEST TANK"],
-  ["MIXTURE LEVER", "AUTO RICH"],
-  ["THROTTLE LEVER", "1/4 TO 1/2 IN. OPEN"],
+  ["MIXTURE LEVER", "AUTO RICH", ["mixture_pct", "min", 95]],
+  ["THROTTLE LEVER", "1/4 TO 1/2 IN. OPEN", ["throttle_pct", "near", 25, 10]],
   ["FUEL PRESSURE", "BUILD UP WITH WOBBLE PUMP TO MAXIMUM 5 PSI"],
   ["PRIMER", "PRIME 4 STROKES"],
-  ["BOTH IGNITION SWITCHES", "ON"],
-  ["STARTER SWITCH (DIRECT CRANKING STARTER)", "HOLD TO STARTER POSITION"],
-  ["STARTER SWITCH (ELECTRICAL INERTIA STARTER)", "HOLD TO STARTER UNTIL WHINE CEASES TO RISE IN PITCH"],
+  ["BOTH IGNITION SWITCHES", "ON", ["magneto_pos", "eq", 3]],
+  ["STARTER SWITCH (DIRECT CRANKING STARTER)", "HOLD TO STARTER POSITION", ["ignition_on", "eq", true]],
+  # note: Then release the starter switch and simultaneously hold the clutch engagement switch to the STARTER CLUTCH position. A hot engine may be cranked directly for starting by energizing the starter and clutch together.
+  ["STARTER SWITCH (ELECTRICAL INERTIA STARTER)", "HOLD TO STARTER UNTIL WHINE CEASES TO RISE IN PITCH", ["ignition_on", "eq", true]],
   ["BOOSTER COIL SWITCH", "HOLD TO BOOSTER COIL POSITION"],
-  ["STARTER SWITCH(ES)", "RELEASE TO OFF AS SOON AS ENGINE FIRES"],
+  ["STARTER SWITCH(ES)", "RELEASE TO OFF AS SOON AS ENGINE FIRES", ["ignition_on", "eq", false]],
   ["BOOST COIL SWITCH", "RELEASE"],
   ["PRIMING PUMP", "LOCKED OFF"],
+  # note: CAUTION: Do not pump the throttle to catch a dying engine.
   ["THROTTLE", "BACK TO ABOUT 500 TO 800 RPM AS SOON AS ENGINE FIRES"],
   ["OIL PRESSURE", "CHECK REGISTERS WITHIN 30 SECONDS"],
-  ["PROPELLER LEVER", "FULL INCREASE RPM WHEN OIL PRESSURE REACHES A STEADY 50 PSI"],
+  ["PROPELLER LEVER", "FULL INCREASE RPM WHEN OIL PRESSURE REACHES A STEADY 50 PSI", ["prop_pct", "min", 95]],
 ]
 
 [[list]]
@@ -106,27 +142,36 @@ name = "After start"
 phase = "after_start"
 items = [
   ["THROTTLE", "1000 RPM"],
-  ["PROPELLER LEVER", "FULLY FORWARD TO INCREASE RPM"],
+  # note: As soon as oil pressure reaches 50 psi.
+  ["PROPELLER LEVER", "FULLY FORWARD TO INCREASE RPM", ["prop_pct", "min", 95]],
   ["OIL TEMPERATURE", "CHECK REACHED 100 DEGF (40 DEGC)"],
+  # note: After oil temperature has reached 100 degF (40 degC).
   ["ENGINE SPEED", "ADJUST TO SMOOTHEST BETWEEN 1000 AND 1400 RPM"],
-  ["MIXTURE LEVER", "FULL RICH"],
-  ["PROPELLER LEVER", "COARSER PITCH AT 1000 RPM, THEN RETURN TO INCREASE RPM"],
+  ["MIXTURE LEVER", "FULL RICH", ["mixture_pct", "min", 95]],
+  # note: Circulates the oil in the constant speed unit and propeller cylinder. CAUTION: Never rush engine warm-up. As soon as oil pressure reaches 50 psi.
+  ["PROPELLER LEVER", "COARSER PITCH AT 1000 RPM, THEN RETURN TO INCREASE RPM", ["prop_pct", "min", 95]],
   ["OIL PRESSURE, FUEL PRESSURE AND TEMPERATURE", "CHECK"],
   ["TANK FEEDS", "CHECK BY ROTATING FUEL SELECTOR TO EACH TANK"],
+  # note: Section II: oil inlet temperature should be above 100 degF (40 degC) and never rise above 200 degF (90 degC). Cylinder head temperatures must not exceed 450 degF (230 degC).
   ["AIRCRAFT", "HEAD INTO WIND"],
-  ["PARKING BRAKE", "ON, CONTROL COLUMN FULLY BACK"],
+  ["PARKING BRAKE", "ON, CONTROL COLUMN FULLY BACK", ["parking_brake", "eq", true]],
+  # note: If wing tip tanks are installed select FRONT TANK; if a belly tank is installed select CENTRE TANK.
   ["FUEL SELECTOR", "FULLEST TANK"],
-  ["PROPELLER LEVER", "FULL INCREASE RPM"],
+  # note: As soon as oil pressure reaches 50 psi.
+  ["PROPELLER LEVER", "FULL INCREASE RPM", ["prop_pct", "min", 95]],
   ["THROTTLE LEVER", "1750 RPM"],
-  ["MAGNETO CHECK", "L - BOTH - R - BOTH"],
+  # note: Return to BOTH between selections to allow engine speed to stabilize. In cold weather keep the carburettor mixture temperature at 40 degF (4 degC) for this check. CAUTION: The drop in RPM should not exceed 100 RPM; it is normally in the region of 50 to 75 RPM. If the magneto drop is more than 100 RPM, recheck at aerodrome pressure.
+  ["MAGNETO CHECK", "L - BOTH - R - BOTH", ["magneto_pos", "eq", 3]],
   ["THROTTLE LEVER", "600 RPM"],
+  # note: Carry out this check with minimum delay in the OFF position to prevent backfiring when the switch is returned to BOTH.
   ["IGNITION SWITCH", "MOMENTARILY OFF - ENGINE MUST STOP FIRING COMPLETELY"],
   ["THROTTLE", "OPEN UNTIL MANIFOLD PRESSURE EQUALS AERODROME PRESSURE"],
   ["GENERATOR", "CHECK CUTS IN AT APPROXIMATELY 1400 RPM"],
   ["STATIC RPM", "CHECK 2100 PLUS OR MINUS 20 APPROXIMATELY"],
   ["OIL, FUEL AND VACUUM PRESSURES, CYLINDER HEAD AND OIL TEMPERATURES", "WITHIN RANGES"],
   ["THROTTLE", "RETARD TO 1600 RPM"],
-  ["PROPELLER LEVER", "COARSE PITCH, THEN RETURN TO FULL INCREASE RPM"],
+  # note: Note the recovery of RPM to 1600 RPM. As soon as oil pressure reaches 50 psi.
+  ["PROPELLER LEVER", "COARSE PITCH, THEN RETURN TO FULL INCREASE RPM", ["prop_pct", "min", 95]],
 ]
 
 [[list]]
@@ -135,10 +180,13 @@ name = "Taxi"
 phase = "taxi"
 items = [
   ["FLAPS", "CRUISE POSITION"],
-  ["PROPELLER LEVER", "FULL INCREASE RPM"],
+  ["PROPELLER LEVER", "FULL INCREASE RPM", ["prop_pct", "min", 95]],
+  # note: If necessary, run the engine at higher RPM to provide additional cooling during taxiing.
   ["OIL AND CYLINDER TEMPERATURES", "WATCH"],
   ["BRAKES", "TEST AS SOON AS AIRCRAFT STARTS MOVING"],
+  # note: The steerable tailwheel gives 25 degrees to each side. Use brakes for larger tailwheel angles.
   ["STEERING", "RUDDER PEDALS / STEERABLE TAILWHEEL"],
+  # note: Prevents spark plug fouling and creates a propeller blast for engine cooling.
   ["ENGINE SPEED WHEN STOPPED DURING TAXI", "1200 TO 1400 RPM"],
 ]
 
@@ -147,22 +195,26 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["ALL DOORS AND WINDOWS", "CLOSED"],
+  ["ALL DOORS AND WINDOWS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["ELEVATOR TRIM", "SET TO MEET CG REQUIREMENTS"],
-  ["MIXTURE LEVER", "AUTO RICH"],
-  ["PROPELLER LEVER", "INCREASE RPM"],
+  ["MIXTURE LEVER", "AUTO RICH", ["mixture_pct", "min", 95]],
+  ["PROPELLER LEVER", "INCREASE RPM", ["prop_pct", "min", 95]],
   ["FUEL SELECTOR", "DESIRED TANK POSITION"],
   ["FLAPS", "TAKE-OFF POSITION"],
   ["DIRECTIONAL GYRO AND ARTIFICIAL HORIZON", "UNCAGED AND SET"],
-  ["PITOT HEAT", "ON IF NECESSARY"],
+  # note: In cold weather or when icing conditions are anticipated.
+  ["PITOT HEAT", "ON IF NECESSARY", ["pitot_heat", "eq", true]],
   ["CARBURETTOR HEAT", "COLD"],
   ["CYLINDER HEAD TEMPERATURE", "CHECK BELOW 450 DEGF (230 DEGC)"],
   ["THROTTLE LEVER FRICTION KNOB", "ADJUST"],
   ["LINE UP", "ON TAKE-OFF RUNWAY"],
+  # note: Figure 4-1: take-off power is 36.5 in.Hg and 2300 RPM, time limited to 1 minute. Power limits are based on fuel grade 80/87. CAUTION: At ambient temperatures below standard altitude temperature (15 degC / 59 degF at sea level) with carburettor air at COLD, over-boosting and detonation are possible at manifold pressure settings below the normal maximum permissible. Take-off manifold pressure must therefore be reduced by 2 percent per 11 degC (20 degF) below standard if engine life is to be preserved.
   ["THROTTLE", "OPEN SMOOTHLY TO MAXIMUM PERMISSIBLE TAKE-OFF POWER"],
   ["SWING", "ANTICIPATE TENDENCY OF AIRCRAFT TO SWING TO THE LEFT"],
+  # note: Tail down attitude. Section IV notes the aircraft will fly itself off at 50 to 60 mph IAS in a tail low attitude.
   ["LIFT-OFF", "ALLOW AIRCRAFT TO FLY ITSELF OFF AT 55 TO 65 MPH IAS"],
   ["INITIAL CLIMB", "65 MPH IAS"],
+  # note: 33.5 in.Hg and 2200 RPM if the aircraft is fully loaded (R-985 SB3), or 30 in.Hg and 2000 RPM for normal weight. CAUTION: Supplement 2: if an R-985-AN-1, AN-3, -39 or -39A engine is installed, use 34.5 in.Hg and 2200 RPM when fully loaded.
   ["POWER", "REDUCE AS SOON AS SAFE HEIGHT IS ATTAINED"],
   ["AIRSPEED", "SLOWLY INCREASE TO 80 MPH IAS AND RE-TRIM"],
   ["FLAPS", "CLIMB AT 500 FT, THEN RE-TRIM"],
@@ -173,10 +225,13 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: Figure 4-1 maximum continuous power is 2200 RPM / 33.5 in.Hg, FULL RICH. CAUTION: Supplement 2: 34.5 in.Hg and 2200 RPM if an R-985-AN-1, AN-3, -39 or -39A engine is installed.
   ["POWER", "MAXIMUM CONTINUOUS - 2200 RPM, 33.5 IN.HG"],
   ["BEST RATE OF CLIMB SPEED", "95 MPH IAS"],
   ["BEST ANGLE OF CLIMB SPEED", "80 MPH IAS"],
+  # note: Rates of climb are then 540 fpm for the landplane and 460 fpm for the seaplane.
   ["REDUCED-WEAR CLIMB SETTING (RECOMMENDED BY ENGINE MANUFACTURER)", "2000 RPM, 30 IN.HG, AUTO RICH"],
+  # note: Low RPM at high manifold pressure helps maintain climbing mixture strength and materially assists engine and oil cooling.
   ["CYLINDER HEAD TEMPERATURE", "KEEP CONSISTENT WITH FIGURE 4-1 LIMITS"],
 ]
 
@@ -186,11 +241,15 @@ name = "Cruise"
 phase = "cruise"
 items = [
   ["FLAPS", "CRUISE"],
+  # note: For continuous cruise, use Maximum Weak Mixture Power or less.
   ["THROTTLE", "BACK TO 29.7 IN.HG OR LESS MANIFOLD PRESSURE"],
   ["PROPELLER LEVER", "2000 RPM OR LESS"],
+  # note: Carburettor mixture temperature 40 degF (4 degC). The Appendix Cruise Power Chart notes that the stated fuel consumption is only attained with carburettor mixture temperature between 40 and 45 degF (+4 to +7 degC); if that cannot be obtained, operate below 28 degF (-2 degC).
   ["MIXTURE LEVER", "AUTO LEAN"],
   ["CYLINDER HEAD AND OIL INLET TEMPERATURES", "CONSISTENT WITH FIGURE 4-1 LIMITS"],
+  # note: Gives favourable CG travel by moving the CG progressively forward. With wing tip tanks, take off, climb and cruise on the FRONT tank until almost empty before transferring.
   ["FUEL MANAGEMENT", "EMPTY REAR TANK FIRST IF FULLY LOADED"],
+  # note: Section 2.11.2: subtract 5 mph from all indicated cruising speeds, and 5 mph from the indicated airspeed when flaps are in the DOWN position, to obtain calibrated airspeed.
   ["AIRSPEED CORRECTION", "SUBTRACT 5 MPH FROM INDICATED CRUISING SPEED"],
 ]
 
@@ -199,6 +258,7 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: CAUTION: Section IV: normal operating limit speed is 145 mph IAS and maximum permissible diving speed is 180 mph IAS. Manoeuvring speed is 125 mph IAS.
   ["AIRSPEED AND POWER", "REDUCE AS REQUIRED"],
   ["FUEL SELECTOR", "FULLEST TANK"],
   ["INSTRUMENTS", "IN CORRECT RANGES"],
@@ -210,11 +270,15 @@ name = "Approach"
 phase = "approach"
 items = [
   ["AIRSPEED", "REDUCE TO 90 MPH IAS"],
-  ["PROPELLER LEVER", "INCREASE RPM"],
-  ["MIXTURE LEVER", "AUTO RICH"],
+  ["PROPELLER LEVER", "INCREASE RPM", ["prop_pct", "min", 95]],
+  ["MIXTURE LEVER", "AUTO RICH", ["mixture_pct", "min", 95]],
+  # note: Maximum speed for lowering flaps is 105 mph IAS. FULL FLAP is only required for emergency landing in very restricted areas.
   ["FLAPS", "LANDING OR AS DESIRED"],
+  # note: Rate of descent will be approximately 1000 ft per minute.
   ["FINAL APPROACH AIRSPEED", "80 MPH IAS"],
+  # note: Clears the engine and prevents too rapid engine cooling.
   ["THROTTLE", "OPEN SEVERAL TIMES DURING APPROACH"],
+  # note: CAUTION: If carburettor heat has been used during the approach, select COLD late on final to insure that full power will be available in case of a baulked landing.
   ["CARBURETTOR HEAT", "COLD LATE ON FINAL APPROACH"],
 ]
 
@@ -224,12 +288,16 @@ name = "Landing"
 phase = "landing"
 items = [
   ["TRIM", "AS REQUIRED"],
+  # note: With flaps at LANDING, the power-off approach produces a marked nose down attitude.
   ["POWER", "INCREASE TO DECREASE RATE OF DESCENT"],
+  # note: In a normal stalled landing the tailwheel will touch first when landing without flap.
   ["CONTROL COLUMN", "PULL BACK GENTLY FOR THREE-POINT TOUCH-DOWN"],
   ["TOUCH-DOWN", "NO TENDENCY TO SWING EXCEPT IN CROSSWINDS"],
+  # note: In a normal stalled landing the tailwheel will touch first when landing without flap.
   ["CONTROL COLUMN", "HOLD FULLY BACK AFTER TOUCH-DOWN"],
   ["RUDDER AND STEERABLE TAILWHEEL", "MAINTAIN STRAIGHT PATH"],
   ["WHEEL BRAKES", "APPLY AS NECESSARY TO CONTROL LANDING RUN"],
+  # note: Reduce the airspeed on final approach to 65-68 mph and maintain that speed to the point of flare-out. CAUTION: Minimum run landings may be necessary under extraordinary circumstances and should only be performed by pilots familiar with the aircraft and experienced in short landing technique.
   ["MINIMUM RUN LANDING (IF REQUIRED)", "FULL FLAP, 65 TO 68 MPH ON FINAL"],
 ]
 
@@ -239,7 +307,7 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["FLAPS", "CRUISE WHEN LANDING RUN IS COMPLETED"],
-  ["ELEVATOR TRIM", "NEUTRAL"],
+  ["ELEVATOR TRIM", "NEUTRAL", ["elevator_trim_pct", "near", 0, 3]],
 ]
 
 [[list]]
@@ -247,7 +315,8 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKES", "SET"],
+  # note: Section 2.17: these checks are for the last flight of the day only.
+  ["PARKING BRAKES", "SET", ["parking_brake", "eq", true]],
   ["CARBURETTOR HEAT", "COLD"],
   ["IGNITION SAFETY CHECK - ENGINE", "IDLING SPEED"],
   ["IGNITION SAFETY CHECK - IGNITION SWITCH", "MOMENTARILY OFF - ENGINE MUST STOP FIRING COMPLETELY"],
@@ -255,19 +324,26 @@ items = [
   ["CONTROL COLUMN", "FULLY BACK"],
   ["THROTTLE LEVER", "ADVANCE TO AERODROME BAROMETRIC PRESSURE"],
   ["RPM", "CHECK 2100 PLUS OR MINUS 20"],
-  ["MAGNETO CHECK", "L MOMENTARILY, BOTH, THEN R MOMENTARILY"],
+  # note: CAUTION: When running on one magneto, the drop in RPM should not exceed 100 RPM.
+  ["MAGNETO CHECK", "L MOMENTARILY, BOTH, THEN R MOMENTARILY", ["magneto_pos", "eq", 3]],
   ["IDLE SPEED CHECK - THROTTLE LEVER", "RETARD TO IDLING POSITION"],
   ["IDLE SPEED CHECK - ENGINE RPM", "450 TO 550 RPM"],
   ["IDLE SPEED CHECK - OIL AND FUEL PRESSURE", "REMAIN WITHIN OPERATING LIMITS"],
+  # note: Assists the engine in gradually cooling down.
   ["ENGINE", "IDLE FOR A SHORT PERIOD"],
   ["THROTTLE", "OPEN TO GIVE 1000 TO 1200 RPM"],
-  ["PROPELLER LEVER", "FULL DECREASE RPM"],
+  ["PROPELLER LEVER", "FULL DECREASE RPM", ["prop_pct", "min", 95]],
+  # note: RPM will drop off as the propeller changes pitch.
   ["RPM", "MAINTAIN AT 800 RPM WITH THE THROTTLE"],
+  # note: When a cold weather start is anticipated, the engine oil may be diluted before stopping the engine. For dilution percentages and times see Section V.
   ["OIL DILUTION", "AS REQUIRED"],
-  ["MIXTURE LEVER", "IDLE CUT-OFF"],
-  ["IGNITION", "OFF AFTER PROPELLER HAS STOPPED TURNING"],
+  ["MIXTURE LEVER", "IDLE CUT-OFF", ["mixture_pct", "max", 5]],
+  ["IGNITION", "OFF AFTER PROPELLER HAS STOPPED TURNING", ["magneto_pos", "eq", 0]],
+  # note: If tanks are fitted.
   ["WING TIP TANK SELECTOR", "OFF"],
-  ["MAIN FUEL TANK SELECTOR", "OFF"],
+  ["MAIN FUEL TANK SELECTOR", "OFF", ["fuel_selector", "eq", 0]],
+  # note: Except the generator field switch.
   ["ALL SWITCHES", "OFF"],
+  # note: Check magnetos again, close throttle to idling, turn the fuel selector OFF, maintain 800 RPM, wait until the engine has stopped through fuel starvation, switch ignition OFF, then close the throttle lever fully.
   ["IF ENGINE FAILS TO STOP", "STARVE OF FUEL"],
 ]

@@ -228,6 +228,73 @@ AIRCRAFT_MORE += (
     for index in range(1, 9)
 )
 
+# A fourth request: the switches, levers and gauges the type checklist cards verify their items against (0 /
+# False / -1 where the aircraft doesn't publish them). Apart so a sim refusing one loses only this read.
+AIRCRAFT_CHECKS: tuple[Datum, ...] = (
+    Datum("avionics", "AVIONICS MASTER SWITCH:1", "Bool", I32),
+    Datum("pitot_heat", "PITOT HEAT", "Bool", I32),
+    Datum("window_heat", "WINDSHIELD DEICE SWITCH", "Bool", I32),
+    Datum("no_smoking", "CABIN NO SMOKING ALERT SWITCH", "Bool", I32),
+    Datum("yaw_damper", "AUTOPILOT YAW DAMPER", "Bool", I32),
+    Datum("athr_active", "AUTOTHROTTLE ACTIVE", "Bool", I32),
+    Datum("hydraulic_pressure", "HYDRAULIC PRESSURE:1", "pounds per square inch"),
+    Datum("main_bus_volts", "ELECTRICAL MAIN BUS VOLTAGE", "volts"),
+    Datum("battery_amps", "ELECTRICAL BATTERY LOAD", "amperes"),
+    Datum("suction_inhg", "SUCTION PRESSURE", "inches of mercury"),
+    Datum("exit1", "EXIT OPEN:1", "percent over 100"),
+    Datum("exit2", "EXIT OPEN:2", "percent over 100"),
+    Datum("exit3", "EXIT OPEN:3", "percent over 100"),
+    Datum("exit4", "EXIT OPEN:4", "percent over 100"),
+    Datum("brake_left_pct", "BRAKE LEFT POSITION", "percent"),
+    Datum("brake_right_pct", "BRAKE RIGHT POSITION", "percent"),
+    Datum("minimums_ft", "DECISION HEIGHT", "feet"),
+    Datum("cabin_altitude_ft", "PRESSURIZATION CABIN ALTITUDE", "feet"),
+    Datum("cabin_altitude_goal_ft", "PRESSURIZATION CABIN ALTITUDE GOAL", "feet"),
+    Datum("bleed_source", "BLEED AIR SOURCE CONTROL", "Enum", I32),
+    Datum("bleed1", "BLEED AIR ENGINE:1", "Bool", I32), Datum("bleed2", "BLEED AIR ENGINE:2", "Bool", I32),
+    Datum("bleed3", "BLEED AIR ENGINE:3", "Bool", I32), Datum("bleed4", "BLEED AIR ENGINE:4", "Bool", I32),
+    Datum("apu_on", "APU SWITCH", "Bool", I32),
+    Datum("apu_gen", "APU GENERATOR SWITCH:1", "Bool", I32),
+    Datum("apu_bleed", "APU BLEED AIR SOURCE", "Bool", I32),
+    Datum("prop_deice1", "PROP DEICE SWITCH:1", "Bool", I32), Datum("prop_deice2", "PROP DEICE SWITCH:2", "Bool", I32),
+    Datum("prop_deice3", "PROP DEICE SWITCH:3", "Bool", I32), Datum("prop_deice4", "PROP DEICE SWITCH:4", "Bool", I32),
+    Datum("cowl1", "RECIP ENG COWL FLAP POSITION:1", "percent"),
+    Datum("cowl2", "RECIP ENG COWL FLAP POSITION:2", "percent"),
+    Datum("cowl3", "RECIP ENG COWL FLAP POSITION:3", "percent"),
+    Datum("cowl4", "RECIP ENG COWL FLAP POSITION:4", "percent"),
+    Datum("carb1", "RECIP CARBURETOR HEAT POSITION:1", "percent"),
+    Datum("carb2", "RECIP CARBURETOR HEAT POSITION:2", "percent"),
+    Datum("carb3", "RECIP CARBURETOR HEAT POSITION:3", "percent"),
+    Datum("carb4", "RECIP CARBURETOR HEAT POSITION:4", "percent"),
+    Datum("proppos1", "GENERAL ENG PROPELLER LEVER POSITION:1", "percent"),
+    Datum("proppos2", "GENERAL ENG PROPELLER LEVER POSITION:2", "percent"),
+    Datum("proppos3", "GENERAL ENG PROPELLER LEVER POSITION:3", "percent"),
+    Datum("proppos4", "GENERAL ENG PROPELLER LEVER POSITION:4", "percent"),
+    Datum("start1", "GENERAL ENG STARTER:1", "Bool", I32), Datum("start2", "GENERAL ENG STARTER:2", "Bool", I32),
+    Datum("start3", "GENERAL ENG STARTER:3", "Bool", I32), Datum("start4", "GENERAL ENG STARTER:4", "Bool", I32),
+    Datum("pump1", "GENERAL ENG FUEL PUMP ON:1", "Bool", I32),
+    Datum("pump2", "GENERAL ENG FUEL PUMP ON:2", "Bool", I32),
+    Datum("pump3", "GENERAL ENG FUEL PUMP ON:3", "Bool", I32),
+    Datum("pump4", "GENERAL ENG FUEL PUMP ON:4", "Bool", I32),
+    Datum("gen1", "GENERAL ENG GENERATOR SWITCH:1", "Bool", I32),
+    Datum("gen2", "GENERAL ENG GENERATOR SWITCH:2", "Bool", I32),
+    Datum("gen3", "GENERAL ENG GENERATOR SWITCH:3", "Bool", I32),
+    Datum("gen4", "GENERAL ENG GENERATOR SWITCH:4", "Bool", I32),
+    Datum("magL1", "RECIP ENG LEFT MAGNETO:1", "Bool", I32), Datum("magR1", "RECIP ENG RIGHT MAGNETO:1", "Bool", I32),
+    Datum("magL2", "RECIP ENG LEFT MAGNETO:2", "Bool", I32), Datum("magR2", "RECIP ENG RIGHT MAGNETO:2", "Bool", I32),
+    Datum("magL3", "RECIP ENG LEFT MAGNETO:3", "Bool", I32), Datum("magR3", "RECIP ENG RIGHT MAGNETO:3", "Bool", I32),
+    Datum("magL4", "RECIP ENG LEFT MAGNETO:4", "Bool", I32), Datum("magR4", "RECIP ENG RIGHT MAGNETO:4", "Bool", I32),
+    Datum("ign1", "TURB ENG IGNITION SWITCH EX1:1", "Enum", I32),
+    Datum("ign2", "TURB ENG IGNITION SWITCH EX1:2", "Enum", I32),
+    Datum("ign3", "TURB ENG IGNITION SWITCH EX1:3", "Enum", I32),
+    Datum("ign4", "TURB ENG IGNITION SWITCH EX1:4", "Enum", I32),
+    Datum("oilp1", "ENG OIL PRESSURE:1", "psi"), Datum("oilp2", "ENG OIL PRESSURE:2", "psi"),
+    Datum("oilp3", "ENG OIL PRESSURE:3", "psi"), Datum("oilp4", "ENG OIL PRESSURE:4", "psi"),
+    Datum("anti_ice2", "ENG ANTI ICE:2", "Bool", I32), Datum("anti_ice3", "ENG ANTI ICE:3", "Bool", I32),
+    Datum("anti_ice4", "ENG ANTI ICE:4", "Bool", I32),
+    Datum("rotor_brake", "ROTOR BRAKE ACTIVE", "Bool", I32),
+)
+
 TRAFFIC: tuple[Datum, ...] = (
     Datum("atc_id", "ATC ID", None, S32),
     Datum("airline", "ATC AIRLINE", None, S64),
@@ -388,7 +455,7 @@ RADIO_HEIGHT_TOP_FT = 2500.0
 
 
 def systems_from_raw(raw: dict[str, Any], t: float, extra: dict[str, Any] | None = None,
-                     more: dict[str, Any] | None = None) -> AircraftSystems:
+                     more: dict[str, Any] | None = None, checks: dict[str, Any] | None = None) -> AircraftSystems:
     flags = ("spoilers_armed", "light_landing", "light_taxi", "light_strobe", "light_beacon", "light_nav", "light_logo",
              "ap_master", "ap_heading", "ap_nav", "ap_approach", "ap_altitude", "ap_vs", "ap_flc", "athr_armed", "battery")
     return AircraftSystems(
@@ -416,6 +483,7 @@ def systems_from_raw(raw: dict[str, Any], t: float, extra: dict[str, Any] | None
         mach=round(raw["mach"], 2),
         **_extra(extra or {}),
         **_more(more or {}),
+        **_checks(checks or {}, more or {}),
     )
 
 
@@ -460,6 +528,7 @@ def _more(raw: dict[str, Any]) -> dict[str, Any]:
         # To 0.05 g: turbulence shows in how it varies, and a level cruise doesn't send a new message every second.
         "g_force": round(raw["g_force"] * 20) / 20, "ice_pct": float(round(max(0.0, raw["ice_pct"]))),
         "anti_ice": bool(raw["eng_anti_ice"]) or bool(raw["wing_deice"]),
+        "wing_heat": bool(raw["wing_deice"]),
         "autobrake": int(raw["autobrake"]), "autobrake_active": bool(raw["autobrake_active"]),
         "reverser_pct": float(round(max(raw["rev1"], raw["rev2"], 0.0), -1)), "jet": int(raw["engine_type"]) == 1,
         "piston": int(raw["engine_type"]) == 0,
@@ -481,6 +550,48 @@ def _more(raw: dict[str, Any]) -> dict[str, Any]:
         "fuel_system_capacities_gal": tuple(round(float(raw.get(f"fuel_system_{index}_capacity_gal", 0.0)), 2)
                                             for index in range(1, max(1, int(raw.get("fuel_system_count", 0) or 0)) + 1))
         if raw.get("new_fuel_system") else (),
+    }
+
+
+def _checks(raw: dict[str, Any], more: dict[str, Any]) -> dict[str, Any]:
+    if not raw:
+        return {}
+    return {
+        "avionics": bool(raw["avionics"]), "pitot_heat": bool(raw["pitot_heat"]),
+        "window_heat": bool(raw["window_heat"]), "no_smoking": bool(raw["no_smoking"]),
+        "yaw_damper": bool(raw["yaw_damper"]), "autothrottle_active": bool(raw["athr_active"]),
+        "hydraulic_pressure": float(raw.get("hydraulic_pressure", -1.0)),
+        "main_bus_volts": float(raw.get("main_bus_volts", -1.0)),
+        "battery_amps": round(float(raw.get("battery_amps", 0.0)), 1),
+        "suction_inhg": round(float(raw.get("suction_inhg", 0.0)), 2),
+        "doors_open_pct": float(round(max(raw["exit1"], raw["exit2"], raw["exit3"], raw["exit4"], 0.0), -1)),
+        "brake_left_pct": round(float(raw["brake_left_pct"]), 1),
+        "brake_right_pct": round(float(raw["brake_right_pct"]), 1),
+        "minimums_ft": round(float(raw.get("minimums_ft", 0.0)), 1),
+        "cabin_altitude_ft": round(float(raw.get("cabin_altitude_ft", 0.0)), 1),
+        "cabin_altitude_goal_ft": round(float(raw.get("cabin_altitude_goal_ft", 0.0)), 1),
+        # BLEED AIR SOURCE CONTROL: 0 auto, 1 off, 2 apu, 3 engines.
+        "bleed_air_on": int(raw.get("bleed_source", 0)) != 1,
+        "apu_on": bool(raw["apu_on"]), "apu_gen": bool(raw["apu_gen"]), "apu_bleed": bool(raw["apu_bleed"]),
+        "engine_prop_ratio": tuple(round(float(raw.get(f"proppos{i}", 0.0)) / 100.0, 2) for i in range(1, 5)),
+        "engine_mixture_pct": tuple(round(float(raw.get(f"mixpos{i}", 0.0)), 1) for i in range(1, 5)),
+        # The piston magnetos as the key position (0 off, 1 left, 2 right, 3 both); a turbine's ignition switch.
+        "engine_ignition": tuple(
+            float(max(raw.get(f"ign{i}", 0) or 0,
+                      (1 if raw.get(f"magL{i}") else 0) + (2 if raw.get(f"magR{i}") else 0)))
+            for i in range(1, 5)),
+        "engine_igniters": tuple(float(raw.get(f"ign{i}", 0) or 0) for i in range(1, 5)),
+        "engine_starter": tuple(float(raw.get(f"start{i}", 0)) for i in range(1, 5)),
+        "engine_fuel_pump": tuple(float(raw.get(f"pump{i}", 0)) for i in range(1, 5)),
+        "engine_generator": tuple(float(raw.get(f"gen{i}", 0)) for i in range(1, 5)),
+        "engine_anti_ice_on": (float(more.get("eng_anti_ice", 0)),) + tuple(
+            float(raw.get(f"anti_ice{i}", 0)) for i in range(2, 5)),
+        "engine_prop_deice_on": tuple(float(raw.get(f"prop_deice{i}", 0)) for i in range(1, 5)),
+        "engine_cowl_pct": tuple(round(float(raw.get(f"cowl{i}", 0.0)), 1) for i in range(1, 5)),
+        "engine_carb_heat_pct": tuple(round(float(raw.get(f"carb{i}", 0.0)), 1) for i in range(1, 5)),
+        "engine_oil_pressure_psi": tuple(round(float(raw.get(f"oilp{i}", 0.0)), 1) for i in range(1, 5)),
+        "engine_bleed_on": tuple(float(raw.get(f"bleed{i}", 0)) for i in range(1, 5)),
+        "rotor_brake": bool(raw.get("rotor_brake", 0)),
     }
 
 

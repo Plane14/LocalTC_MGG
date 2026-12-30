@@ -9,23 +9,35 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Configure in the MSFS aircraft selection: RR Trent 972-84 or EA GP7270 engines, plus cabin and livery.
   ["AIRCRAFT VARIANT", "SELECTED"],
+  # note: The EFB Flight Planner app builds a SimBrief plan. A SimBrief account is required for it to work.
   ["ROUTE AND OFP", "GENERATED"],
+  # note: The EFB home screen carries departure, arrival and alternate weather. Cycle METAR and TAF from the same panel.
   ["WEATHER AND ATIS", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Block, trip, contingency, alternate and final reserve from the OFP. Maximum capacity is 253,963 kg. Block, trip, contingency, alternate and final reserve from the OFP. Maximum capacity is 253,963 kg. Block, trip, contingency, alternate and final reserve from the OFP. Maximum capacity is 253,963 kg. Block, trip, contingency, alternate and final reserve from the OFP. Maximum capacity is 253,963 kg. Block, trip, contingency, alternate and final reserve from the OFP. Maximum capacity is 253,963 kg. Block, trip, contingency, alternate and final reserve from the OFP. Maximum capacity is 253,963 kg. Block, trip, contingency, alternate and final reserve from the OFP. Maximum capacity is 253,963 kg. Block, trip, contingency, alternate and final reserve from the OFP. Maximum capacity is 253,963 kg. Block, trip, contingency, alternate and final reserve from the OFP. Maximum capacity is 253,963 kg. Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLAN", "CHECKED"],
+  # note: EFB Ground Operations, Loading page: payload, fuel and water weights against live ZFW and GW.
   ["PAYLOAD AND LOADSHEET", "PLANNED"],
+  # note: MTOW 572,000 kg, MLW 391,000 kg, MZFW 366,000 kg.
   ["WEIGHT LIMITS", "CONFIRMED"],
   ["DEPARTURE, SID AND RUNWAY", "BRIEFED"],
   ["ARRIVAL, STAR AND APPROACH", "BRIEFED"],
+  # note: iniBuilds TrueNAV terminal charts app. Pin what you need to the pinboard before you get busy.
   ["TERMINAL CHARTS", "PINNED"],
+  # note: EFB throttle calibration app: set the detents, reversers on axis and input axis count for your hardware.
   ["THROTTLE CALIBRATION", "VERIFIED"],
+  # note: EFB failures app. Each system can be disabled, instant or dynamic.
   ["FAILURES AND SITUATIONS", "SET AS DESIRED"],
   ["ENG MASTERS 1, 2, 3, 4", "OFF"],
   ["ENG START SELECTOR", "NORM"],
-  ["LANDING GEAR LEVER", "CHECK DOWN"],
-  ["WIPERS", "OFF"],
-  ["BATTERIES", "ON"],
+  ["LANDING GEAR LEVER", "CHECK DOWN", ["gear_down", "eq", true]],
+  ["WIPERS", "OFF", ["wiper_pos", "eq", 0]],
+  # note: Turn on in the order BAT 1, ESS, BAT 2, APU BAT.
+  ["BATTERIES", "ON", ["battery_master", "eq", true]],
+  # note: Only if the AVAIL light is on. External power is selected in the EFB, in the order EXT 2, EXT 3, EXT 1, EXT 4. CAUTION: At least two external power units are required to supply the entire electrical network. Only if the AVAIL light is on. External power is selected in the EFB, in the order EXT 2, EXT 3, EXT 1, EXT 4. CAUTION: At least two external power units are required to supply the entire electrical network. Only if the AVAIL light is on. External power is selected in the EFB, in the order EXT 2, EXT 3, EXT 1, EXT 4. CAUTION: At least two external power units are required to supply the entire electrical network. Only if the AVAIL light is on. External power is selected in the EFB, in the order EXT 2, EXT 3, EXT 1, EXT 4. CAUTION: At least two external power units are required to supply the entire electrical network. Only if the AVAIL light is on. External power is selected in the EFB, in the order EXT 2, EXT 3, EXT 1, EXT 4. CAUTION: At least two external power units are required to supply the entire electrical network. Only if the AVAIL light is on. External power is selected in the EFB, in the order EXT 2, EXT 3, EXT 1, EXT 4. CAUTION: At least two external power units are required to supply the entire electrical network. Only if the AVAIL light is on. External power is selected in the EFB, in the order EXT 2, EXT 3, EXT 1, EXT 4. CAUTION: At least two external power units are required to supply the entire electrical network. Only if the AVAIL light is on. External power is selected in the EFB, in the order EXT 2, EXT 3, EXT 1, EXT 4. CAUTION: At least two external power units are required to supply the entire electrical network. Only if the AVAIL light is on. External power is selected in the EFB, in the order EXT 2, EXT 3, EXT 1, EXT 4. CAUTION: At least two external power units are required to supply the entire electrical network. ON if available.
   ["EXTERNAL POWER", "ON"],
   ["COCKPIT LIGHTS", "AS REQUIRED"],
   ["LAPTOPS", "ON"],
@@ -34,58 +46,70 @@ items = [
   ["EFB LOADING", "GSX OR LOAD AIRCRAFT"],
   ["MFD INIT", "ACCESS"],
   ["ACFT STATUS", "CHECK AND RETURN"],
+  # note: Only if a SimBrief plan is available.
   ["CPNY F-PLN REQUEST", "PERFORM"],
   ["RECEIVED CPNY F-PLN", "INSERT"],
+  # note: The manual entry path, used when no SimBrief plan is available.
   ["FLT NBR AND FROM/TO", "INSERT"],
   ["OIT SIDE SWITCH", "FLT OPS"],
   ["OIS LOGIN", "SELECT AS PILOT"],
   ["SYNCHRO AVIONICS", "SELECT"],
+  # note: Hold for at least 3 seconds to recall every alert that was cleared or cancelled, then check them all.
   ["ECAM RCL", "PRESS AND HOLD"],
   ["RMP 1 AND 2", "ON"],
   ["STBY RAD NAV", "OFF"],
   ["COMMUNICATION FREQUENCIES", "TUNE"],
   ["INT RECEPTION KNOBS", "RELEASE AND ADJUST"],
   ["APU FIRE PUSHBUTTONS", "CHECK IN AND GUARDED"],
-  ["APU AGENT LIGHTS", "CHECK OFF"],
+  ["APU AGENT LIGHTS", "CHECK OFF", ["apu_on", "eq", false]],
   ["ENG FIRE PUSHBUTTONS", "CHECK IN AND GUARDED"],
   ["ENG AGENT 1 AND 2 LIGHTS", "CHECK OFF"],
   ["FIRE TEST", "PRESS AND HOLD"],
-  ["APU MASTER", "ON"],
-  ["APU START", "ON"],
-  ["APU", "CHECK AVAIL"],
-  ["APU BLEED", "ON"],
+  ["APU MASTER", "ON", ["apu_on", "eq", true]],
+  # note: CAUTION: Wait at least 5 seconds after selecting APU MASTER on before pressing APU START.
+  ["APU START", "ON", ["apu_on", "eq", true]],
+  ["APU", "CHECK AVAIL", ["apu_on", "eq", true]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["XBLEED SELECTOR", "AUTO"],
   ["AIR FLOW SELECTOR", "NORM"],
   ["CKPT TEMPERATURE SELECTOR", "AS REQUIRED"],
   ["CABIN TEMPERATURE SELECTOR", "PURS SEL"],
   ["EXT POWER", "AS REQUIRED"],
+  # note: A preliminary computation, to confirm the intended take-off weight and the runway and weather conditions allow a safe departure.
   ["OIT MENU", "T.O PERF"],
+  # note: Enter manually or use the SYNC buttons.
   ["T.O PERF DATA", "COMPLETE"],
+  # note: CAUTION: If safe performance is not available at the desired weight, reduce weight and obtain a new flight plan before boarding.
   ["BOARDING", "COMMENCE"],
+  # note: Ensure all white lights are extinguished as you work through the flow.
   ["RCDR GND CTL", "ON"],
-  ["OXYGEN CREW SUPPLY", "ON"],
+  ["OXYGEN CREW SUPPLY", "ON", ["oxygen_on", "eq", true]],
   ["EVAC CAPT/CAPT AND PURS", "AS REQUIRED"],
   ["PROBE AND WINDOW HEAT", "AUTO"],
   ["ALL IR MODE SELECTORS", "NAV"],
   ["ELT", "ARMED"],
   ["STROBE", "AUTO"],
-  ["BEACON", "OFF"],
-  ["NAV LIGHTS", "ON"],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
+  ["NAV LIGHTS", "ON", ["nav_light", "eq", true]],
   ["LOGO LIGHTS", "NIGHT AUTO, DAY OFF"],
   ["REMAINING EXTERIOR LIGHTS", "AS REQUIRED"],
-  ["SEAT BELTS", "ON"],
+  # note: Set to ON when refuelling is complete.
+  ["SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
   ["NO MOBILE", "AUTO"],
   ["EMER EXIT LT", "ARM"],
   ["ELEC DC SD PAGE", "DISPLAY"],
   ["ALL BATTERIES", "OFF THEN ON"],
+  # note: On the ELEC DC SD page, all four batteries below 60 A and decreasing.
   ["BATTERY CURRENT", "CHECK BELOW 60 A"],
-  ["ALL FUEL PUMPS", "ON"],
+  ["ALL FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
   ["TRIM TK FEED", "AUTO"],
   ["CARGO AIR COND SELECTORS", "AS REQUIRED"],
   ["RMP 3", "ON AND SET"],
+  # note: Note the absence of ECAM RECORDER messages.
   ["CVR TEST", "PRESS"],
   ["SWITCHING SELECTORS", "NORM"],
   ["ISIS BRIGHTNESS", "ADJUST"],
+  # note: Airspeed, baro setting, altitude, attitude and heading.
   ["ISIS INDICATIONS", "CHECK"],
   ["L/G GRVTY", "OFF"],
   ["CLOCK", "CHECK AND SET"],
@@ -93,9 +117,10 @@ items = [
   ["A-SKID", "ON"],
   ["PARK BRK", "ON"],
   ["BODY ACCU PRESSURE INDICATION", "CHECK IN GREEN BAND"],
+  # note: Only if the body accumulator pressure is outside the green band.
   ["ACCU REINFLATE", "PRESS"],
   ["LEFT AND RIGHT BRK PRESSURE", "CHECK ABOVE 3500 PSI"],
-  ["THRUST LEVERS", "IDLE"],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["THRUST REVERSE LEVERS", "STOWED"],
   ["MFD ATC COM PAGE", "DISPLAY"],
   ["MSG RECORD", "ALL MSG"],
@@ -113,13 +138,16 @@ items = [
   ["FUEL AND LOAD", "COMPLETE"],
   ["PERF", "SELECT"],
   ["T.O PANEL", "COMPLETE"],
+  # note: RR: AUTO-DERATE or CLB. EA is weight banded: below 420 T CLB 3, 420 to 510 T CLB 2, 510 to 540 T CLB 1, above 540 T none.
   ["CLB PANEL, CLB THR", "SELECT"],
   ["CLB AND CRZ PRESEL SPEEDS", "AS REQUIRED"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK OR COMPLETE"],
   ["SECONDARY FLIGHT PLANS", "AS REQUIRED"],
   ["ROUTE SUMMARY", "CHECK"],
   ["LOUDSPEAKER KNOBS", "SET"],
-  ["BARO REFERENCE", "SET QNH"],
+  # note: Select between HPA and INHG as required.
+  ["BARO REFERENCE", "SET QNH", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["ND RANGE SELECTOR", "ZOOM"],
   ["ND STATUS PANEL", "CHECK DATABASE VALIDITY"],
   ["TRAF", "ON"],
@@ -138,28 +166,41 @@ items = [
   ["ND INDICATIONS", "CHECK"],
   ["ND HEADING", "CHECK AGAINST COMPASS AND ISIS"],
   ["INITIAL WAYPOINT", "CHECK"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["APU MASTER SWITCH", "ON"],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
   ["ADIRS", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["FCU ALTITUDE", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["PARKING BRAKE", "SET"],
-  ["BEACON LIGHT", "ON"],
-  ["DOORS", "CLOSED"],
+  # note: SET Initial Climb Altitude.
+  ["FCU ALTITUDE", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE MODE SELECTOR", "CHECK"],
 ]
@@ -171,18 +212,21 @@ phase = "before_start"
 items = [
   ["LOAD SHEET", "CHECK"],
   ["MFD FUEL AND LOAD", "CHECK OR REVISE"],
+  # note: Amend the MFD take-off performance page, and the ZFW, ZFWCG and block fuel, if the final figures differ from the preliminary ones.
   ["FINAL TAKE-OFF PERFORMANCE", "CONFIRM OR RECOMPUTE"],
   ["MFD PF SIDE", "PERF"],
   ["MFD PM SIDE", "F-PLN"],
   ["EXT PWR BUTTONS", "PRESS TO SET AVAIL"],
   ["GPU IN EFB", "DISCONNECT"],
   ["ACU IN EFB", "DISCONNECT"],
-  ["WINDOWS AND DOORS", "CLOSED"],
+  ["WINDOWS AND DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["MFD SURV DEFAULT SETTINGS", "SELECT"],
-  ["BEACON", "ON"],
-  ["THRUST LEVERS", "IDLE"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["BODY ACCU PRESSURE INDICATION", "CHECK IN GREEN BAND"],
+  # note: The no pushback case.
   ["PARK BRK", "CHECK ON"],
+  # note: The pushback case. Set it back on when the pushback is complete. The no pushback case.
   ["PARK BRK", "OFF"],
 ]
 
@@ -191,11 +235,14 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: Internal from the APU, or external from a GPU plus an Air Start Unit. Both ground units are selected in the EFB.
   ["ENGINE START BLEED SOURCE", "DETERMINE"],
   ["ENG START SELECTOR", "IGN START"],
+  # note: Engines start in pairs. There is no need to delay the second master, both can be lifted in quick succession.
   ["ENG MASTER 1 THEN 2", "ON"],
   ["ENGINES 1 AND 2", "CHECK IDLE"],
   ["ENG MASTER 3 THEN 4", "ON"],
+  # note: Approximately N1 20 percent, N2 50 percent, EGT 400 degC and fuel flow 600 kg/h. N3 around 60 percent on RR only.
   ["ENGINE PARAMETERS", "CHECK NORMAL"],
 ]
 
@@ -205,9 +252,10 @@ name = "After start"
 phase = "after_start"
 items = [
   ["ENG START SELECTOR", "NORM"],
-  ["APU BLEED", "OFF"],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  # note: On the ground, select on whenever the SAT is +10 degC or below with visible moisture.
   ["ENG ANTI-ICE", "AS REQUIRED"],
-  ["APU MASTER", "OFF"],
+  ["APU MASTER", "OFF", ["apu_on", "eq", false]],
   ["GND SPLRS", "ARM"],
   ["RUDDER TRIM", "ZERO"],
   ["FLAPS", "SET"],
@@ -229,12 +277,14 @@ items = [
   ["AUTO BRAKE RTO", "ARM"],
   ["TO CONFIG", "PRESS TO TEST"],
   ["T.O MEMO", "NO BLUE LINES"],
+  # note: Only if the cabin is not ready.
   ["PURS CALL", "AS REQUIRED"],
   ["EFIS PF SIDE", "WX"],
   ["EFIS PM SIDE", "TERR"],
+  # note: Entering the runway.
   ["LAND LIGHTS", "ON"],
   ["NOSE LIGHTS", "T.O"],
-  ["STROBE", "ON"],
+  ["STROBE", "ON", ["strobe_light", "eq", true]],
   ["SLIDING TABLE", "STOW"],
 ]
 
@@ -243,23 +293,32 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Confirm the pack configuration matches the one the performance was computed for.
   ["PACKS", "AS REQUIRED"],
+  # note: Set the thrust in two stages. The standing setting differs between the two engine options.
   ["THRUST, FIRST STAGE", "RR 30 PERCENT, EA 25 PERCENT"],
+  # note: Select once the engines are stable. TOGA is always available even with a FLX temperature inserted.
   ["THRUST, SECOND STAGE", "FLX OR TOGA"],
   ["FMA MODES", "CHECK"],
   ["ACCELERATION AND ENGINE PARAMETERS", "MONITOR"],
+  # note: 3 degrees per second to a pitch target of 12.5 degrees with all engines operative.
   ["AT VR", "ROTATE"],
+  # note: Allow it to stabilise, then follow its guidance.
   ["FLIGHT DIRECTOR", "FOLLOW"],
-  ["POSITIVE RATE OF CLIMB", "GEAR UP"],
+  ["POSITIVE RATE OF CLIMB", "GEAR UP", ["gear_down", "eq", false]],
   ["AT THRUST REDUCTION ALTITUDE, THRUST LEVERS", "CLIMB"],
-  ["PACKS", "ON"],
+  # note: Only if the take-off was performed with packs off. Confirm the pack configuration matches the one the performance was computed for.
+  ["PACKS", "ON", [["pack_left_on", "eq", true], ["pack_right_on", "eq", true]]],
+  # note: From a CONF 3 take-off the flaps still retract straight to 1. There is no need for the intermediate position.
   ["AT F SPEED", "FLAPS 1"],
+  # note: Green dot is the minimum clean speed.
   ["AT S SPEED", "FLAPS 0"],
   ["GND SPLRS", "DISARM"],
   ["NOSE LIGHTS", "OFF"],
   ["RWY TURNOFF AND CAMERA", "OFF"],
-  ["APU BLEED", "OFF"],
-  ["APU MASTER", "OFF"],
+  # note: Only if the APU supplied air conditioning during the take-off.
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU MASTER", "OFF", ["apu_on", "eq", false]],
 ]
 
 [[list]]
@@ -267,14 +326,17 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["AT TRANSITION ALTITUDE, BARO REFERENCE", "SET STD"],
+  ["AT TRANSITION ALTITUDE, BARO REFERENCE", "SET STD", ["kohlsman_hpa", "near", 1013.25, 1.0]],
   ["AT 10,000 FT AGL, LAND LIGHTS", "OFF"],
   ["SEAT BELTS", "AS REQUIRED"],
   ["ECAM MEMO", "REVIEW"],
   ["NAVAIDS", "CLEAR MANUALLY TUNED"],
   ["OPT/MAX ALT", "CHECK TARGET BELOW MAX"],
+  # note: RR has derated and non-derated climb. EA has derated CLB 3, CLB 2, CLB 1 and non-derated.
   ["CLIMB THRUST RATING", "AS REQUIRED"],
+  # note: Between green dot and ECON for best rate. Green dot itself for best angle.
   ["CLIMB SPEED", "AS REQUIRED"],
+  # note: Airborne, select on whenever icing is encountered or expected with TAT below +10 degC and SAT above -40 degC.
   ["ENG ANTI-ICE", "AS REQUIRED"],
 ]
 
@@ -284,12 +346,18 @@ name = "Cruise"
 phase = "cruise"
 items = [
   ["ECAM MEMO", "REVIEW"],
+  # note: Oil pressure and quantity.
   ["SD ENG PAGE", "REVIEW"],
   ["SD BLEED PAGE", "REVIEW"],
+  # note: Parameters and loads.
   ["SD ELEC PAGE", "REVIEW"],
+  # note: Fluid quantities.
   ["SD HYD PAGE", "REVIEW"],
+  # note: Control surface position.
   ["SD F/CTL PAGE", "REVIEW"],
+  # note: Quantity and distribution.
   ["SD FUEL PAGE", "REVIEW"],
+  # note: Oxygen pressure.
   ["SD DOOR PAGE", "REVIEW"],
   ["STEP FLIGHT LEVELS", "AS APPROPRIATE"],
 ]
@@ -299,27 +367,38 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Determine the likely approach runway and procedure.
   ["DESTINATION WEATHER AND ATIS", "OBTAIN"],
+  # note: Assess the stopping distance, the autobrake selection and the expected runway exit.
   ["LANDING PERFORMANCE APP", "COMPUTE"],
-  ["BARO REFERENCE", "PRESET"],
+  # note: Preset QNH on the EFIS control panel.
+  ["BARO REFERENCE", "PRESET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["ECAM STATUS", "REVIEW"],
   ["ARRIVAL RUNWAY, STAR AND APPROACH", "SELECT AND INSERT"],
+  # note: Complete the DES, APPR and GA panels.
   ["PERF", "SELECT AND INSERT"],
   ["NAVAIDS", "SET OR DESELECT"],
   ["SECONDARY FLIGHT PLANS", "AS REQUIRED"],
   ["ND MODE SELECTOR", "PLAN"],
   ["ND RANGE SELECTOR", "ZOOM"],
+  # note: Left click on the landing threshold.
   ["BTV RUNWAY", "SELECT"],
+  # note: Left click on the taxiway indicator.
   ["BTV RUNWAY EXIT", "SELECT"],
   ["ND", "KEEP IN PLAN UNTIL AUTOBRAKE SET"],
+  # note: CAUTION: On a contaminated runway do not use BTV. Use autobrake HI.
   ["AUTO BRK SELECTOR", "BTV OR AS REQUIRED"],
   ["TARGET ALTITUDE", "SET BELOW CURRENT"],
+  # note: DES only engages from NAV. On HDG use OP DES or V/S.
   ["VERTICAL MODE", "ENGAGE"],
+  # note: Intervene as required and use speed brakes if necessary.
   ["DESCENT", "MONITOR"],
-  ["AT 20,000 FT AGL, SEAT BELTS", "ON"],
-  ["AT TRANSITION LEVEL, BARO REFERENCE", "SET QNH"],
+  ["AT 20,000 FT AGL, SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
+  ["AT TRANSITION LEVEL, BARO REFERENCE", "SET QNH", ["kohlsman_hpa", "near", 1013.25, 1.0]],
   ["AT 10,000 FT AGL, LAND LIGHTS", "ON"],
+  # note: Press for ILS, GLS, LOC and FLS. Do not press for an approach flown with FINAL APPR.
   ["LS", "AS REQUIRED"],
+  # note: With no GPS PRIMARY, monitor navigation accuracy.
   ["MFD POSITION/MONITOR", "CHECK GPS PRIMARY"],
 ]
 
@@ -328,29 +407,36 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
+  # note: Automatic on sequencing the decel pseudo-waypoint, or activate it manually on the MFD approach panel.
   ["APPROACH PHASE", "CHECK ACTIVE"],
   ["AT GREEN DOT SPEED", "FLAPS 1"],
   ["AT S SPEED", "FLAPS 2"],
-  ["WHEN FLAPS ARE AT 2", "GEAR DOWN"],
+  ["WHEN FLAPS ARE AT 2", "GEAR DOWN", ["gear_down", "eq", true]],
   ["GND SPLRS", "ARM"],
   ["NOSE LIGHTS", "ON"],
   ["RWY TURNOFF AND CAMERA", "T.O"],
   ["WHEN THE GEAR IS DOWN", "FLAPS 3"],
   ["WHEN THE FLAPS ARE AT 3", "FLAPS FULL"],
   ["LANDING MEMO", "CHECK NO BLUE LINES"],
+  # note: Press when cleared for the approach, on an intercept heading to the final approach course.
   ["APPR ON AFS CP", "PRESS"],
   ["AP 1+2", "ON"],
+  # note: ILS and GLS approaches.
   ["LOC", "CHECK ARMED"],
   ["G/S", "CHECK ARMED"],
   ["LOC AND G/S CAPTURE", "MONITOR"],
+  # note: LOC only, RNAV (GNSS) and VOR approaches flown with F-LOC and F-G/S guidance.
   ["F-LOC/LOC", "CHECK ARMED"],
   ["F-G/S", "CHECK ARMED"],
+  # note: The FPA path instead: press LOC for a localizer only approach, or use NAV mode for RNAV and VOR.
   ["LATERAL GUIDANCE", "AS REQUIRED"],
   ["AFS MODE", "TRK FPA"],
   ["FPA FOR FINAL APPROACH", "PRESET"],
   ["AT 0.3 NM FROM THE FINAL DESCENT POINT, FPA KNOB", "PULL"],
+  # note: RNP AR approaches. Select on both NDs unless the weather radar is required.
   ["TERR ON ND", "DISPLAY"],
   ["NAV AND APP-DES", "CHECK ENGAGED"],
+  # note: Once established on G/S, F-G/S or APP-DES.
   ["GO AROUND ALTITUDE", "SET"],
   ["AT MINIMUM", "CONTINUE OR GO AROUND"],
 ]
@@ -361,12 +447,15 @@ name = "Landing"
 phase = "landing"
 items = [
   ["AROUND 40 FT RA", "FLARE"],
-  ["THRUST LEVERS", "IDLE"],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: Reverse thrust is fitted to the inboard engines 2 and 3 only.
   ["AFTER TOUCHDOWN", "REV IDLE OR REV MAX"],
   ["GROUND SPOILERS", "CHECK EXTENDED"],
+  # note: Apply manual braking if the autobrake deceleration is unsatisfactory.
   ["DECELERATION", "MONITOR"],
   ["AT 70 KT", "REV IDLE"],
   ["AT TAXI SPEED", "STOW REVERSE"],
+  # note: Disarm with the A/THR disconnect or by applying manual braking.
   ["AUTO BRAKE", "DISARM"],
 ]
 
@@ -376,15 +465,19 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["GND SPLRS", "DISARM"],
-  ["FLAPS", "RETRACT"],
-  ["APU MASTER", "ON"],
-  ["APU START", "ON"],
+  # note: With an OAT above 30 degC keep flaps 1 to avoid WING LEAK alerts.
+  ["FLAPS", "RETRACT", ["flaps_index", "eq", 0]],
+  ["APU MASTER", "ON", ["apu_on", "eq", true]],
+  # note: CAUTION: Wait at least 5 seconds after selecting APU MASTER on before pressing APU START.
+  ["APU START", "ON", ["apu_on", "eq", true]],
   ["ANTI-ICE", "AS REQUIRED"],
   ["STROBE", "AUTO"],
   ["RWY TURN OFF AND CAMERA", "ON"],
   ["LAND LIGHTS", "OFF"],
   ["NOSE LIGHTS", "TAXI"],
+  # note: Select ZOOM to display OANS.
   ["ND RANGE SELECTOR", "AS REQUIRED"],
+  # note: The weather radar turns itself off 60 seconds after landing.
   ["EFIS WX", "CHECK OFF"],
 ]
 
@@ -395,23 +488,26 @@ phase = "parking"
 items = [
   ["RWY TURN OFF AND CAMERA", "OFF"],
   ["NOSE LIGHTS", "OFF"],
-  ["ANTI-ICE", "OFF"],
-  ["APU BLEED", "ON"],
+  ["ANTI-ICE", "OFF", ["engine_anti_ice_on", "eq", false]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  # note: Ensure the body accumulator pressure indication is in the green band.
   ["PARK BRK", "ON"],
   ["ENG MASTERS 1, 2, 3, 4", "OFF"],
-  ["SEAT BELTS", "OFF"],
-  ["BEACON", "OFF"],
-  ["ALL FUEL PUMPS", "OFF"],
+  ["SEAT BELTS", "OFF", ["seatbelt_sign", "eq", false]],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
+  ["ALL FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["XPDR", "STBY"],
+  # note: ENTER Fuel, ZFW, CG.
   ["IRS PERFORMANCE", "CHECK"],
+  # note: ON if available.
   ["EXTERNAL POWER", "AS REQUIRED"],
-  ["OXYGEN CREW SUPPLY", "OFF"],
+  ["OXYGEN CREW SUPPLY", "OFF", ["oxygen_on", "eq", false]],
   ["ALL IR MODE SELECTORS", "OFF"],
-  ["EXTERIOR LIGHTS", "OFF"],
-  ["APU BLEED", "OFF"],
-  ["APU MASTER", "OFF"],
+  ["EXTERIOR LIGHTS", "OFF", ["nav_light", "eq", false]],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU MASTER", "OFF", ["apu_on", "eq", false]],
   ["EMER EXIT LT", "OFF"],
   ["NO MOBILE", "OFF"],
   ["LAPTOPS", "OFF"],
-  ["BAT 1, ESS BAT, BAT 2, APU BAT", "OFF"],
+  ["BAT 1, ESS BAT, BAT 2, APU BAT", "OFF", ["battery_master", "eq", false]],
 ]

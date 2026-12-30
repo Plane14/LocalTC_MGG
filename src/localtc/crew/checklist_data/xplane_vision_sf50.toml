@@ -9,23 +9,41 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check current conditions and forecast at departure, destination and alternate. Laminar Operating-Speeds table: maximum demonstrated crosswind 16 knots. TCDS: compliance has been shown for flight into known and forecast icing conditions.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: The Laminar manual recommends generating the flight plan before using the FMS or GPS. A plan saved in X-Plane .fms format can be loaded into the X1000. Laminar service ceiling 28,000 ft.
   ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  # note: Laminar Load Sheet Tables (cruise 300 KTAS at 25,000 ft): 300 lb for takeoff and climb (25 min), 260 lb per 30 minutes of cruise, 110 lb for the descent (35 min). Add 50 lb for normal taxi or 100 lb for extended taxi. Capacity 2,000 lb Jet A-1. TCDS approved fuels: Jet A, Jet A-1 or JP-8.
   ["FUEL PLANNING", "CALCULATED"],
+  # note: CAUTION: Laminar: max takeoff weight 6,000 lb, max landing weight 5,550 lb, empty operating weight 3,636 lb, useful payload 2,300 lb, max 5 passengers at 165 lb each. TCDS: max ramp weight 6,040 lb, max zero fuel weight 4,900 lb, baggage 300 lb combined. Set fuel and payload in X-Plane under Customize, then Weight, Balance & Fuel; the Total Fuel Weight slider keeps the default CG.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: Laminar representative values: Vr 90 KIAS, minimum takeoff distance 2,036 ft, minimum landing distance 1,721 ft, landing speed (full flap) 87 KIAS, final approach 95 KTAS with full flap and gear down.
   ["TAKEOFF & LANDING DATA", "REVIEWED"],
+  # note: AFM emergency panel placard (TAFM 22-03): seat belts must be worn at all times; the Cirrus Airframe Parachute System is for emergencies only.
   ["PASSENGER BRIEFING", "COMPLETED"],
+  # note: Hold the roll axis at full deflection and visually check the corresponding movement of the ailerons and speed-brakes.
   ["AILERONS AND SPEED-BRAKES", "CHECK MOVEMENT"],
+  # note: Hold the pitch axis at full deflection and visually check the corresponding movement of the elevators.
   ["ELEVATORS", "CHECK MOVEMENT"],
+  # note: Hold the yaw axis at full deflection and visually check the corresponding movement of the rudder.
   ["RUDDER", "CHECK MOVEMENT"],
+  # note: FPL key opens the Flight Plan Page. Click the centre of the FMS rotary for the cursor; the inner rotary starts a waypoint entry and changes each character, the outer rotary moves between characters and waypoints. ENT confirms.
   ["FLIGHT PLAN", "LOAD OR ENTER"],
+  # note: The PROC key selects approaches, departures and arrivals associated with a waypoint in the flight plan.
   ["DEPARTURE PROCEDURE", "SELECT (PROC)"],
+  # note: Select COM1 or COM2 to hear that radio and MIC (1) or MIC (2) to transmit on it.
   ["AUDIO PANEL", "COM1 / MIC 1 SELECTED"],
+  # note: Click the centre of the COM rotary to choose COM1 or COM2, set the standby frequency with the outer (integer) and inner (decimal) rotaries, then press the COM frequency toggle to make it active.
   ["COM FREQUENCIES", "SET"],
+  # note: Same technique with the NAV rotary and the NAV frequency toggle. On the NAV display the active frequency is on the right.
   ["NAV FREQUENCIES", "AS REQUIRED"],
+  # note: HDG rotary. Click the centre to synchronise the bug with the current heading.
   ["HEADING BUG", "SET"],
+  # note: ALT rotary: outer in 1,000 ft steps, inner in 100 ft steps. Shown above the altimeter.
   ["AUTOPILOT SELECTED ALTITUDE", "SET"],
+  # note: FD button toggles the inverted-V flight director on the PFD. With the autopilot engaged the command bars are always displayed.
   ["FLIGHT DIRECTOR", "AS REQUIRED"],
+  # note: CAUTION: When the plot is outside the white boundary, the aircraft is not safe to operate.
   ["WEIGHT AND BALANCE DISPLAY", "CHECK INSIDE BOUNDARY"],
 ]
 
@@ -34,17 +52,22 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["CABIN DOOR", "CLOSED"],
-  ["BATTERY 1", "ON"],
-  ["BATTERY 2", "ON"],
-  ["NAV LIGHTS", "ON"],
+  # note: The Systems Display shows and operates the cabin main door, the parking brakes and the landing gear.
+  ["CABIN DOOR", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["BATTERY 1", "ON", ["battery_master", "eq", true]],
+  # note: AFM (TAFM 22-03): battery power (1 and/or 2) must be ON for CAPS to activate.
+  ["BATTERY 2", "ON", ["battery_master", "eq", true]],
+  ["NAV LIGHTS", "ON", ["nav_light", "eq", true]],
+  # note: AUTO feeds from both wing tanks at once so they drain equally. LEFT or RIGHT feeds from one tank only, for use when a fuel supply anomaly is suspected in the other.
   ["FUEL CONTROL", "AUTO"],
+  # note: Monitor the EIS; all indications in the green.
   ["ENGINE START / STOP", "RUN"],
+  # note: On the MFD. Monitor the EIS to ensure all indicators remain in the green zones.
   ["ENGINE INDICATION SYSTEM (EIS)", "MONITOR, ALL IN THE GREEN"],
-  ["GENERATOR 1", "ON"],
-  ["GENERATOR 2", "ON"],
+  ["GENERATOR 1", "ON", ["generator_on", "eq", true]],
+  ["GENERATOR 2", "ON", ["generator_on", "eq", true]],
   ["PROBE HEAT AND ICE PROTECTION SYSTEMS", "AS REQUIRED"],
-  ["BATTERY ONE AND TWO", "ON"],
+  ["BATTERY ONE AND TWO", "ON", ["battery_master", "eq", true]],
 ]
 
 [[list]]
@@ -52,13 +75,18 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: Check the trim indication on the MFD engine strip.
   ["ELEVATOR TRIM", "TAKEOFF"],
+  # note: The Laminar checklist reads 'Flaps - Set (10 Degrees)', but its Flap Lever section describes only fixed positions of 0, 50% and 100%. TCDS: max flap extended speed 190 KIAS at 50%.
   ["FLAPS", "SET FOR TAKEOFF"],
+  # note: The SF50 has side sticks: map the roll and pitch axes, the yaw axis and the left and right toe brakes.
   ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
-  ["TAXI LIGHTS", "ON"],
-  ["TRANSPONDER", "ON"],
-  ["PARKING BRAKE", "OFF"],
-  ["GENERATOR ONE AND TWO", "ON"],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  # note: PFD XPDR softkey, then STBY / ON / ALT.
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  # note: Brakes button on the Systems Display.
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
+  ["GENERATOR ONE AND TWO", "ON", ["generator_on", "eq", true]],
   ["PROBE HEAT AND ICE PROTECTION", "AS REQUIRED"],
 ]
 
@@ -67,8 +95,10 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["ALTIMETER", "SET"],
-  ["TRANSPONDER", "ALT"],
+  # note: Outer ring of the CRS/BARO rotary.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: UNVERIFIED: TRANSPONDER STATE values are program-defined and unmeasured on a live sim.
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
 ]
 
 [[list]]
@@ -76,10 +106,14 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: A single thrust lever controls the Williams FJ33. There is no reverse thrust. CAUTION: TCDS takeoff limits: ITT 877 degC for 10 seconds, 862 degC for 5 minutes; N1 104.74%, N2 100.39%.
   ["THRUST LEVER", "ADVANCE FOR TAKEOFF"],
+  # note: Laminar Operating-Speeds table, representative value depending on conditions.
   ["ROTATE", "90 KIAS"],
-  ["LANDING GEAR", "UP"],
-  ["FLAPS", "RETRACTED"],
+  # note: CAUTION: TCDS max landing gear retract speed 150 KIAS. The Laminar Operating-Speeds table lists Vlo 170 KIAS.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  # note: Laminar Operating-Speeds table: Vx 91 KIAS, Vy 160 KIAS. Laminar specifications: climb to FL280 in about 20 minutes at 96 gal/h.
   ["THRUST", "SET AS REQUIRED"],
 ]
 
@@ -88,10 +122,14 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: YD button. Prevents the aircraft from slipping during flight.
   ["YAW DAMPER", "AS REQUIRED"],
+  # note: NAV follows the lateral part of the active flight plan; HDG steers to the heading bug.
   ["AUTOPILOT LATERAL MODE", "NAV OR HDG"],
+  # note: FLC holds the current IAS while changing altitude and levels off at the ALT SEL altitude. VS climbs at the rate set with the Vertical Speed rotary.
   ["AUTOPILOT VERTICAL MODE", "FLC OR VS"],
-  ["AUTOPILOT", "ENGAGE (AP)"],
+  # note: AP button toggles the autopilot. LVL levels the aircraft in roll and pitch; the pilot still manages airspeed.
+  ["AUTOPILOT", "ENGAGE (AP)", ["autopilot", "eq", true]],
 ]
 
 [[list]]
@@ -99,8 +137,9 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["LANDING LIGHTS", "OFF"],
-  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  # note: CAUTION: TCDS: VMO 250 KIAS, MMO 0.53. The Laminar Operating-Speeds table lists Vno 300 and Vne 320 KIAS. Laminar cruise 300 KTAS, high cruise burn 575 lb/h at FL280.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
 ]
 
 [[list]]
@@ -109,7 +148,9 @@ name = "Descent"
 phase = "descent"
 items = [
   ["ARRIVAL AND APPROACH", "SELECT (PROC)"],
+  # note: ALT SEL rotary, used with the VS or FLC modes.
   ["AUTOPILOT SELECTED ALTITUDE", "SET"],
+  # note: VNV follows the vertical part of the active flight plan.
   ["AUTOPILOT VERTICAL MODE", "VNV, FLC OR VS"],
 ]
 
@@ -118,8 +159,8 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["ALTIMETER", "SET"],
-  ["LANDING LIGHTS", "ON"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
 ]
 
 [[list]]
@@ -127,9 +168,13 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
+  # note: Click the centre of the NAV rotary to choose NAV1 or NAV2, set the frequency with the outer and inner rotaries, then press the NAV frequency toggle.
   ["ILS FREQUENCY", "SET (NAV1 OR NAV2)"],
+  # note: CDI softkey once for LOC1 (ILS on NAV1), again for LOC2 (ILS on NAV2).
   ["CDI", "LOC1 OR LOC2"],
+  # note: With the autopilot engaged (AP) and APR selected, the aircraft follows the localizer and glideslope.
   ["APPROACH MODE", "APR ARMED"],
+  # note: CAUTION: During the coupled approach the pilot must maintain the appropriate airspeed manually with the thrust lever.
   ["AIRSPEED", "MAINTAIN WITH THRUST"],
 ]
 
@@ -138,9 +183,12 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: FSB: normal final flap setting is 100%, or 50% in icing or crosswind conditions per the AFM. TCDS max flap extended speed 190 KIAS at 50%, 150 KIAS at 100%. Laminar landing speed (full flap) 87 KIAS.
   ["FLAPS", "SET AS REQUIRED"],
-  ["LANDING GEAR", "DOWN"],
-  ["AUTOPILOT", "DISENGAGE AT THE THRESHOLD"],
+  # note: CAUTION: TCDS max landing gear extension and extended speed 210 KIAS.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  # note: AP button. Then flare and brake manually.
+  ["AUTOPILOT", "DISENGAGE AT THE THRESHOLD", ["autopilot", "eq", false]],
 ]
 
 [[list]]
@@ -148,9 +196,9 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["LANDING LIGHTS", "OFF"],
-  ["TRANSPONDER", "ON"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
 ]
 
 [[list]]
@@ -158,20 +206,20 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "ON"],
-  ["TAXI LIGHTS", "OFF"],
-  ["TRANSPONDER", "STBY"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
   ["ENGINE START / STOP", "STOP"],
-  ["NAV LIGHTS", "OFF"],
-  ["PROBE HEAT AND ICE PROTECTION SYSTEMS", "OFF"],
-  ["GENERATOR 1", "OFF"],
-  ["GENERATOR 2", "OFF"],
-  ["BATTERY 1", "OFF"],
-  ["BATTERY 2", "OFF"],
-  ["TRANSPONDER", "STANDBY"],
-  ["PROBE HEAT AND ICE PROTECTION", "OFF"],
-  ["GENERATOR ONE AND TWO", "OFF"],
-  ["BATTERY ONE AND TWO", "OFF"],
+  ["NAV LIGHTS", "OFF", ["nav_light", "eq", false]],
+  ["PROBE HEAT AND ICE PROTECTION SYSTEMS", "OFF", ["pitot_heat", "eq", false]],
+  ["GENERATOR 1", "OFF", ["generator_on", "eq", false]],
+  ["GENERATOR 2", "OFF", ["generator_on", "eq", false]],
+  ["BATTERY 1", "OFF", ["battery_master", "eq", false]],
+  ["BATTERY 2", "OFF", ["battery_master", "eq", false]],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["PROBE HEAT AND ICE PROTECTION", "OFF", ["pitot_heat", "eq", false]],
+  ["GENERATOR ONE AND TWO", "OFF", ["generator_on", "eq", false]],
+  ["BATTERY ONE AND TWO", "OFF", ["battery_master", "eq", false]],
 ]
 
 [[list]]
@@ -182,7 +230,7 @@ items = [
   ["ELEVATOR TRIM", "TAKEOFF"],
   ["FLAPS", "SET, TEN DEGREES"],
   ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
-  ["TAXI LIGHTS", "ON"],
-  ["TRANSPONDER", "ON"],
-  ["PARKING BRAKE", "OFF"],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]

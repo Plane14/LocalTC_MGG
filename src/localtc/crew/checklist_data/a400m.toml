@@ -11,43 +11,63 @@ phase = "cockpit_prep"
 items = [
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
   ["NOTAMS / MISSION BRIEF", "REVIEWED"],
+  # note: LOAD and verify.
   ["FLIGHT PLAN / ROUTE", "FILED"],
+  # note: Calculate block fuel plus reserves.
   ["FUEL PLANNING", "VERIFIED"],
   ["WEIGHT AND BALANCE / CARGO MANIFEST", "WITHIN LIMITS"],
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
   ["TAKEOFF DATA", "CALCULATED"],
   ["CREW BRIEFING", "COMPLETE"],
-  ["BATTERY 1, 2 AND ESS BATTERY", "ON"],
+  # note: The A400M has an essential battery in addition to batteries 1 and 2.
+  ["BATTERY 1, 2 AND ESS BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AS REQUIRED"],
-  ["APU", "START"],
-  ["APU BLEED", "ON"],
+  ["APU", "START", ["apu_on", "eq", true]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  # note: The A400M uses GADIRS, the GPS Air Data Inertial Reference System.
   ["GADIRS", "ON"],
   ["LIGHTS", "SET"],
   ["EMERGENCY EXIT LIGHTS", "ARM"],
-  ["SEATBELT SIGNS", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["SEATBELT SIGNS", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: App-authored scaffolding. The QRC states only EFIS Set and FMGES Set. App-authored scaffolding. The QRC states only EFIS Set and FMGES Set. App-authored scaffolding. The QRC states only EFIS Set and FMGES Set. App-authored scaffolding. The QRC states only EFIS Set and FMGES Set. App-authored scaffolding. The QRC states only EFIS Set and FMGES Set. App-authored scaffolding. The QRC states only EFIS Set and FMGES Set. LOAD and verify.
   ["FMGES - FLIGHT PLAN", "ENTER ROUTE"],
+  # note: ENTER fuel, weights, speeds.
   ["FMGES - PERFORMANCE", "ENTER TAKEOFF DATA"],
-  ["FCU ALTITUDE", "SET INITIAL CLIMB ALTITUDE"],
-  ["TRANSPONDER", "SET ASSIGNED CODE"],
+  # note: SET initial climb altitude.
+  ["FCU ALTITUDE", "SET INITIAL CLIMB ALTITUDE", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET - STBY.
+  ["TRANSPONDER", "SET ASSIGNED CODE", ["transponder_code", "eq", "$squawk"]],
   ["RADIOS", "SET COM1 / COM2 FREQUENCIES"],
+  # note: Check departure, enroute, destination weather.
   ["WEATHER BRIEFING", "CHECK"],
+  # note: Check for runway closures.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Calculate block fuel plus reserves.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  # note: ENTER and verify.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER fuel, weights, speeds.
   ["FMC - PERFORMANCE", "CHECK"],
-  ["FCU ALTITUDE", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["PARKING BRAKE", "SET"],
-  ["DOORS", "CLOSED"],
-  ["THRUST LEVERS", "IDLE"],
+  # note: SET initial climb altitude.
+  ["FCU ALTITUDE", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 5]],
   ["PACKS", "OFF"],
 ]
 
@@ -62,9 +82,9 @@ items = [
   ["GEAR PINS AND COVERS", "REMOVED"],
   ["FUEL QUANTITY", "CHECK"],
   ["TAKEOFF DATA", "SET"],
-  ["ALTIMETERS", "SET"],
-  ["BEACON", "ON"],
-  ["PARKING BRAKE", "ON"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
 ]
 
 [[list]]
@@ -73,9 +93,13 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["ENGINE START SELECTOR", "IGN START"],
+  # note: CAUTION: The master goes to FEATHER first, not straight to RUN. This is a turboprop start sequence.
   ["ENG MASTER 1", "SET FEATHER"],
+  # note: Only when AVAIL is displayed on the E/WD does the master move to RUN.
   ["AVAIL ON E/WD", "WAIT FOR INDICATION"],
+  # note: CAUTION: The master goes to FEATHER first, not straight to RUN. This is a turboprop start sequence.
   ["ENG MASTER 1", "SET RUN"],
+  # note: Engine 1 is started first, then 2, 3 and 4 in sequence.
   ["ENGINES 2, 3 AND 4", "START"],
 ]
 
@@ -85,14 +109,14 @@ name = "After start"
 phase = "after_start"
 items = [
   ["ENGINE START SELECTOR", "NORM"],
-  ["APU BLEED", "OFF"],
-  ["APU", "OFF"],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU", "OFF", ["apu_on", "eq", false]],
   ["ANTI ICE", "AS REQUIRED"],
   ["AUTO BRAKES", "HI/RTO"],
-  ["GROUND SPOILERS", "ARM"],
+  ["GROUND SPOILERS", "ARM", ["spoilers_armed", "eq", true]],
   ["YAW TRIM", "RESET"],
   ["FLAPS", "SET"],
-  ["T.O. AND TAXI LIGHTS", "ON"],
+  ["T.O. AND TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
   ["RUNWAY TURNOFF LIGHTS", "ON"],
 ]
 
@@ -101,8 +125,9 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: App-authored. The QRC does not carry a separate taxi checklist.
   ["TAXI CLEARANCE", "OBTAINED"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
   ["BRAKES", "CHECK DURING FIRST MOVEMENT"],
   ["NOSEWHEEL STEERING", "CHECK"],
   ["FLIGHT INSTRUMENTS", "CHECK DURING TAXI"],
@@ -114,9 +139,9 @@ name = "Before takeoff"
 phase = "line_up"
 items = [
   ["FLIGHT CONTROLS", "CHECKED"],
-  ["STROBE AND LANDING LIGHTS", "ON"],
+  ["STROBE AND LANDING LIGHTS", "ON", ["strobe_light", "eq", true]],
   ["PACK 1 AND 2", "AS REQUIRED"],
-  ["LANDING AND STROBE LIGHTS", "ON"],
+  ["LANDING AND STROBE LIGHTS", "ON", ["strobe_light", "eq", true]],
 ]
 
 [[list]]
@@ -124,14 +149,15 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: App-authored. The QRC does not detail the takeoff roll.
   ["POWER LEVERS", "SET FOR TAKEOFF"],
   ["ENGINE PARAMETERS", "MONITOR"],
   ["ROTATE", "AT VR"],
   ["POSITIVE CLIMB", "CONFIRMED"],
-  ["LANDING GEAR", "UP"],
-  ["FLAPS", "RETRACTED"],
-  ["GROUND SPOILERS", "DISARM"],
-  ["T.O. AND TAXI LIGHTS", "OFF"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["GROUND SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
+  ["T.O. AND TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
   ["RUNWAY TURNOFF LIGHTS", "OFF"],
 ]
 
@@ -140,8 +166,10 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["BARO REFERENCE", "SET STD ABOVE TRANSITION ALTITUDE"],
-  ["FCU ALTITUDE", "SET CLEARED CRUISE LEVEL"],
+  # note: App-authored. The QRC has no climb or cruise checklist.
+  ["BARO REFERENCE", "SET STD ABOVE TRANSITION ALTITUDE", ["kohlsman_hpa", "near", 1013.25, 1.0]],
+  # note: SET initial climb altitude.
+  ["FCU ALTITUDE", "SET CLEARED CRUISE LEVEL", ["ap_altitude_ft", "near", "$altitude", 100]],
   ["AUTOPILOT", "AS REQUIRED"],
   ["ENGINE PARAMETERS", "MONITOR"],
   ["FUEL QUANTITY AND BALANCE", "CHECK"],
@@ -153,6 +181,7 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: App-authored. The QRC begins again at Approach.
   ["ATIS / DESTINATION WEATHER", "OBTAINED"],
   ["FCU ALTITUDE", "SET CLEARED ALTITUDE"],
   ["APPROACH BRIEFING", "COMPLETE"],
@@ -165,7 +194,7 @@ name = "Approach"
 phase = "approach"
 items = [
   ["APPROACH DATA AND MINIMA", "SET"],
-  ["ALTIMETERS", "SET"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["ENGINE START SELECTOR", "AS REQUIRED"],
 ]
 
@@ -175,8 +204,8 @@ name = "Landing"
 phase = "landing"
 items = [
   ["FLAPS", "SET"],
-  ["LANDING GEAR", "DOWN"],
-  ["GROUND SPOILERS", "ARM"],
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  ["GROUND SPOILERS", "ARM", ["spoilers_armed", "eq", true]],
   ["AUTO BRAKE", "SET"],
 ]
 
@@ -185,10 +214,10 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["STROBE AND LANDING LIGHTS", "OFF"],
-  ["GROUND SPOILERS", "DISARM"],
-  ["FLAPS", "RETRACT"],
-  ["APU", "START"],
+  ["STROBE AND LANDING LIGHTS", "OFF", ["strobe_light", "eq", false]],
+  ["GROUND SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
+  ["FLAPS", "RETRACT", ["flaps_index", "eq", 0]],
+  ["APU", "START", ["apu_on", "eq", true]],
 ]
 
 [[list]]
@@ -196,17 +225,17 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["APU BLEED", "ON"],
-  ["ENGINES", "OFF"],
-  ["SEAT BELTS", "OFF"],
-  ["FUEL PUMPS", "OFF"],
-  ["BEACON", "OFF"],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  ["ENGINES", "OFF", ["engines_running", "eq", false]],
+  ["SEAT BELTS", "OFF", ["seatbelt_sign", "eq", false]],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
   ["EXTERNAL POWER", "AS REQUIRED"],
   ["EMERGENCY EXIT LIGHTS", "OFF"],
-  ["EXTERIOR LIGHTS", "SET"],
+  ["EXTERIOR LIGHTS", "SET", ["nav_light", "eq", true]],
   ["GADIRS", "OFF"],
-  ["APU BLEED", "OFF"],
-  ["APU", "OFF"],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU", "OFF", ["apu_on", "eq", false]],
   ["EXTERNAL POWER", "OFF"],
-  ["BATTERY 1, 2 AND ESS BATTERY", "OFF"],
+  ["BATTERY 1, 2 AND ESS BATTERY", "OFF", ["battery_master", "eq", false]],
 ]

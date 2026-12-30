@@ -11,16 +11,21 @@ phase = "cockpit_prep"
 items = [
   ["WEATHER BRIEFING", "REVIEWED"],
   ["NOTAMS", "REVIEWED"],
+  # note: Main tanks are used for takeoff and landing, cruise tanks in the cruise.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: Normal maximum gross 29,300 lbs. Restricted takeoff maximum 31,000 lbs. Recommended maximum landing weight 26,000 lbs.
   ["WEIGHT AND BALANCE / CARGO MANIFEST", "WITHIN LIMITS"],
   ["TAKEOFF AND LANDING DISTANCES", "CALCULATED"],
+  # note: Cruise is about 185 mph TAS at 10,000 ft. Service ceiling 24,100 ft.
   ["CHARTS AND ROUTE", "REVIEWED"],
+  # note: The manual asks that the selected airframe configuration matches the fuel and payload entered in the sim, since the simulation reacts to those values.
   ["PAYLOAD CONFIGURATION", "MATCHED TO SIM SETTINGS"],
+  # note: Seating capacity 28 passengers.
   ["PASSENGER BRIEFING", "COMPLETE"],
   ["WEATHER BRIEFING AND NOTAMS", "CHECK"],
   ["WEIGHT, BALANCE AND FUEL", "CHECK"],
-  ["DE-ICERS AND AUTOPILOT", "OFF"],
-  ["PARKING BRAKE", "SET"],
+  ["DE-ICERS AND AUTOPILOT", "OFF", ["autopilot", "eq", false]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
 ]
 
 [[list]]
@@ -29,27 +34,27 @@ name = "Before start"
 phase = "before_start"
 items = [
   ["HYDRAULIC PUMP SELECTOR", "LEFT ENGINE"],
-  ["GEAR LATCH", "DOWN AND LOCKED"],
-  ["FLAP HANDLE", "FLAPS UP, THEN NEUTRAL"],
+  ["GEAR LATCH", "DOWN AND LOCKED", ["gear_down", "eq", true]],
+  ["FLAP HANDLE", "FLAPS UP, THEN NEUTRAL", ["flaps_index", "eq", 0]],
   ["GEAR HANDLE", "NEUTRAL"],
-  ["BATTERY SWITCH", "OFF"],
-  ["BATTERY CART (GPU)", "ON"],
+  ["BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["BATTERY CART (GPU)", "ON", ["battery_master", "eq", true]],
   ["FUEL GAUGES", "CHECK ALL"],
-  ["COWL FLAPS", "OPEN"],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
   ["DE-ICERS", "OFF"],
   ["AUTOMATIC PILOT", "OFF"],
   ["LIGHTS", "AS REQUIRED"],
   ["FLIGHT CONTROLS", "FREE"],
   ["CROSSFEED", "OFF"],
   ["TRIM TABS", "NEUTRAL"],
-  ["PARKING BRAKE", "ON"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
   ["TAILWHEEL", "LOCKED"],
   ["CARBURETTOR AIR", "COLD"],
   ["FUEL SELECTOR VALVES", "LEFT TO LEFT MAIN, RIGHT TO RIGHT MAIN"],
   ["PROPELLERS", "FULL FORWARD, HIGH RPM"],
   ["THROTTLES", "CRACKED (5-10%)"],
-  ["MIXTURES", "FULL RICH"],
-  ["PITOT HEATERS", "OFF"],
+  ["MIXTURES", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["PITOT HEATERS", "OFF", ["pitot_heat", "eq", false]],
   ["INVERTER", "ON"],
   ["FUEL BOOSTER PUMPS", "ON"],
 ]
@@ -61,12 +66,13 @@ phase = "before_start"
 items = [
   ["PROPELLER AREA", "CLEAR"],
   ["RIGHT ENGINE PRIMER", "ON 5 SECONDS, THEN OFF"],
-  ["MASTER IGNITION SWITCH", "ON"],
-  ["RIGHT ENGINE MAGNETO", "BOTH"],
-  ["RIGHT STARTER (ENERGISER)", "ON - WAIT"],
+  ["MASTER IGNITION SWITCH", "ON", ["magneto_pos", "eq", 3]],
+  ["RIGHT ENGINE MAGNETO", "BOTH", ["eng2_magneto_pos", "eq", 3]],
+  # note: The DC-3 uses an inertia starter. The energiser spins the flywheel up first, and only then is the mesh engaged.
+  ["RIGHT STARTER (ENERGISER)", "ON - WAIT", ["eng2_ignition_on", "eq", true]],
   ["RIGHT ENGINE MESH", "ON - WAIT"],
   ["RIGHT ENGINE PRIMER", "ON AFTER 15 BLADES"],
-  ["BATTERY SWITCH", "ON"],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
   ["GROUND POWER SWITCH", "OFF"],
   ["LEFT ENGINE", "REPEAT THE SAME PROCEDURE"],
 ]
@@ -78,12 +84,14 @@ phase = "after_start"
 items = [
   ["HYDRAULIC PRESSURE", "675-925 PSI"],
   ["RADIOS", "ON AND TUNED"],
-  ["ALTIMETERS", "SET"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["CLOCK", "SET"],
   ["GYROS", "SET AND UNCAGED"],
   ["FLIGHT CONTROLS", "FREE"],
-  ["PARKING BRAKE", "OFF"],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
+  # note: The tailwheel is unlocked to steer during taxi, and locked again for the run-up and takeoff.
   ["TAILWHEEL", "UNLOCKED"],
+  # note: Maintain direction in a crosswind by adding power on the upwind engine.
   ["TAXI", "TO RUN-UP AREA"],
 ]
 
@@ -92,16 +100,17 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "ON"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
   ["TAILWHEEL", "LOCKED"],
   ["FUEL BOOSTER PUMPS", "OFF"],
-  ["MIXTURES", "AUTO RICH"],
-  ["COWL FLAPS", "OPEN"],
+  ["MIXTURES", "AUTO RICH", ["mixture_pct", "min", 95]],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
   ["FUEL SELECTORS", "MAIN TANKS"],
   ["PROPELLERS", "THROUGH FULL RANGE"],
   ["MAGNETOS", "CHECK"],
+  # note: Tighten the friction control before takeoff so the throttles cannot slip.
   ["THROTTLE FRICTION", "TIGHTENED"],
-  ["COWL FLAPS", "TRAIL"],
+  ["COWL FLAPS", "TRAIL", ["eng_cowl_pct", "near", 50, 15]],
   ["PROPELLERS", "INCREASE RPM"],
   ["GYROS", "SET AND UNCAGED"],
   ["FUEL BOOSTER PUMPS", "ON"],
@@ -113,19 +122,27 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Advance smoothly and steadily to takeoff power. The movement should take a full five seconds.
   ["THROTTLES", "ADVANCE EVENLY OVER A FULL 5 SECONDS"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
+  # note: Rudder control is available directly after reaching takeoff power. In a crosswind add power on the upwind engine.
   ["DIRECTIONAL CONTROL", "RUDDER, THEN THROTTLES IF NEEDED"],
   ["TAIL", "COMES UP BY ITSELF - ASSIST WITH SLIGHT FORWARD PRESSURE"],
+  # note: Break ground with gentle back pressure once flying speed is attained under normal conditions.
   ["LIFT OFF", "85-90 MPH"],
+  # note: Hold on the brakes until manifold pressure reaches 25 to 30 inches, then release and raise the tail as soon as possible.
   ["SHORT FIELD TECHNIQUE", "HOLD BRAKES TO 25-30 IN HG"],
+  # note: CAUTION: Hold a minimum climb until safe single engine speed is reached. The exact figure varies with gross weight.
   ["SAFE SINGLE ENGINE SPEED", "110-120 MPH IAS"],
-  ["LANDING GEAR", "UP"],
+  # note: Safety latch full up, gear lever UP, then return the lever to NEUTRAL once up and locked. The red warning light will burn.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
   ["WHEELS", "STOP ROTATION WITH BRAKES"],
+  # note: Once 120 mph is attained it is safe to make the first power reduction.
   ["POWER REDUCTIONS", "FIRST REDUCTION AT 120 MPH"],
   ["CLIMB POWER", "42 IN HG"],
   ["FUEL BOOSTER PUMPS", "OFF"],
-  ["COWL FLAPS", "TRAIL OR CLOSED"],
+  # note: Cowl flaps buffet if left open. Trail is normal, closed at higher altitude or in cold conditions.
+  ["COWL FLAPS", "TRAIL OR CLOSED", ["eng_cowl_pct", "max", 5]],
   ["MIXTURES", "AUTO LEAN"],
   ["CYLINDER HEAD TEMPERATURE", "MAY EXCEED 232 DEGC IN CLIMB"],
 ]
@@ -136,10 +153,15 @@ name = "Cruise"
 phase = "cruise"
 items = [
   ["FUEL SELECTOR VALVES", "CRUISE TANKS"],
+  # note: Grade 91 fuel, low blower: 2,000-2,250 RPM at 28-32 in Hg Auto-Lean, or 2,250-2,350 RPM at 32-36 in Hg Auto-Rich.
   ["POWER ADJUSTMENTS", "AS ADVISED"],
+  # note: High blower runs 27-30 in Hg at 2,000-2,250 RPM and is Auto-Rich at every RPM band.
   ["HIGH BLOWER SETTINGS", "PER TABLE IF SELECTED"],
+  # note: CAUTION: For all level flight conditions, regardless of altitude or power, keep CHT at or below 232 degC.
   ["CYLINDER HEAD TEMPERATURE", "AT OR BELOW 232 DEGC"],
+  # note: The Sperry Gyro Pilot is for ordinary conditions only, never for extremely turbulent air.
   ["AUTOMATIC PILOT", "AS REQUIRED"],
+  # note: CAUTION: Maximum level flight IAS is 204 mph at 26,000 lbs, 187 mph at 29,000 lbs and 170 mph at 31,000 lbs.
   ["AIRSPEED", "WITHIN LEVEL FLIGHT LIMIT"],
 ]
 
@@ -149,20 +171,24 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["AUTOMATIC PILOT", "OFF"],
-  ["ALTIMETERS", "SET"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Set mains before entering the pattern. Landing on auxiliary tanks is permissible if they are fuller.
   ["FUEL SELECTOR VALVES", "LEFT TO LEFT MAIN, RIGHT TO RIGHT MAIN"],
-  ["MIXTURES", "AUTO RICH"],
+  ["MIXTURES", "AUTO RICH", ["mixture_pct", "min", 95]],
   ["CARBURETTOR AIR", "COLD"],
   ["FUEL BOOSTER PUMPS", "ON"],
   ["IGNITION", "CHECK"],
   ["PROPELLERS", "SET - 2,250 RPM ON DOWNWIND"],
-  ["LANDING GEAR", "DOWN AND LATCHED, HANDLE NEUTRAL, GREEN LIGHT, WHEELS CHECKED"],
+  # note: CAUTION: Maximum speed for extending the landing gear is 160 mph IAS at any weight.
+  ["LANDING GEAR", "DOWN AND LATCHED, HANDLE NEUTRAL, GREEN LIGHT, WHEELS CHECKED", ["gear_down", "eq", true]],
   ["TAILWHEEL", "LOCKED"],
   ["DE-ICERS", "OFF"],
-  ["PARKING BRAKE", "OFF"],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
+  # note: CAUTION: Maximum speed for extending the wing flaps is 112 mph IAS at any weight. Use less flap in strong crosswinds, and none at all in a strong 90 degree or gusty crosswind.
   ["FLAPS", "AS DESIRED"],
   ["DESCENT RATE", "300-400 FPM WITH GEAR EXTENDED"],
   ["BASE LEG SPEED", "120 MPH"],
+  # note: Make a further power reduction on the approach leg to settle at approach speed.
   ["APPROACH SPEED", "85-95 MPH"],
 ]
 
@@ -173,9 +199,13 @@ phase = "landing"
 items = [
   ["LANDING TYPE", "TAIL-LOW (NORMAL)"],
   ["MANIFOLD PRESSURE", "REDUCE TO MINIMUM DURING ROUND-OUT"],
+  # note: Aid the tail down with slight back pressure once roll speed is slow.
   ["TOUCHDOWN", "MAIN WHEELS, TAIL LOWERS ITSELF"],
+  # note: Hold roundout to a minimum, settle on the mains from level flight and hold them down with slight forward pressure.
   ["WHEEL LANDING ALTERNATIVE", "CONTACT 10-15 MPH FASTER"],
+  # note: The combination method keeps bank and crab to a minimum. Wheel landings are preferred in a crosswind.
   ["CROSSWIND TECHNIQUE", "CRAB PLUS LOWER UPWIND WING"],
+  # note: CAUTION: You have not finished flying the aircraft until it has come to a complete stop, especially in a crosswind.
   ["DIRECTIONAL CONTROL", "RUDDER, UPWIND ENGINE POWER, BRAKES"],
 ]
 
@@ -184,10 +214,10 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "UP"],
-  ["COWL FLAPS", "OPEN"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
   ["FUEL BOOSTER PUMPS", "OFF"],
-  ["ELEVATOR TRIM", "NEUTRAL"],
+  ["ELEVATOR TRIM", "NEUTRAL", ["elevator_trim_pct", "near", 0, 3]],
   ["PROPELLERS", "FULL FORWARD, HIGH RPM"],
   ["TAILWHEEL", "UNLOCKED"],
 ]
@@ -197,16 +227,16 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "ON"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
   ["COWL FLAPS", "AS DESIRED"],
   ["TAILWHEEL", "LOCKED"],
-  ["MIXTURES", "IDLE CUT-OFF"],
-  ["FUEL SELECTORS", "OFF"],
-  ["IGNITION", "OFF"],
+  ["MIXTURES", "IDLE CUT-OFF", ["mixture_pct", "max", 5]],
+  ["FUEL SELECTORS", "OFF", ["fuel_selector", "eq", 0]],
+  ["IGNITION", "OFF", ["magneto_pos", "eq", 0]],
   ["RADIOS", "OFF"],
-  ["BATTERY SWITCH", "OFF"],
-  ["LANDING GEAR HANDLE", "DOWN"],
-  ["FLAP HANDLE", "UP"],
-  ["IGNITION / MAGNETOS", "OFF"],
-  ["RADIOS / AVIONICS", "OFF"],
+  ["BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["LANDING GEAR HANDLE", "DOWN", ["gear_down", "eq", true]],
+  ["FLAP HANDLE", "UP", ["flaps_index", "eq", 0]],
+  ["IGNITION / MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
+  ["RADIOS / AVIONICS", "OFF", ["avionics_master", "eq", false]],
 ]

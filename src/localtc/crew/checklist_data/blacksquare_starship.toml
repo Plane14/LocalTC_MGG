@@ -9,47 +9,68 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Service ceiling is 41,000 ft under 13,000 lbs, 35,800 ft at 14,900 lbs. Check winds aloft, tropopause and icing through the whole climb. Service ceiling is 41,000 ft under 13,000 lbs, 35,800 ft at 14,900 lbs. Check winds aloft, tropopause and icing through the whole climb. Service ceiling is 41,000 ft under 13,000 lbs, 35,800 ft at 14,900 lbs. Check winds aloft, tropopause and icing through the whole climb. Service ceiling is 41,000 ft under 13,000 lbs, 35,800 ft at 14,900 lbs. Check winds aloft, tropopause and icing through the whole climb. Service ceiling is 41,000 ft under 13,000 lbs, 35,800 ft at 14,900 lbs. Check winds aloft, tropopause and icing through the whole climb. Service ceiling is 41,000 ft under 13,000 lbs, 35,800 ft at 14,900 lbs. Check winds aloft, tropopause and icing through the whole climb. Service ceiling is 41,000 ft under 13,000 lbs, 35,800 ft at 14,900 lbs. Check winds aloft, tropopause and icing through the whole climb. Service ceiling is 41,000 ft under 13,000 lbs, 35,800 ft at 14,900 lbs. Check winds aloft, tropopause and icing through the whole climb. Service ceiling is 41,000 ft under 13,000 lbs, 35,800 ft at 14,900 lbs. Check winds aloft, tropopause and icing through the whole climb. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Jet A. 550.2 US gal usable of 565.0 total (189.5 per main, 85.6 per aft tank). Max cruise burns roughly 511-556 PPH per engine. Jet A. 550.2 US gal usable of 565.0 total (189.5 per main, 85.6 per aft tank). Max cruise burns roughly 511-556 PPH per engine. Jet A. 550.2 US gal usable of 565.0 total (189.5 per main, 85.6 per aft tank). Max cruise burns roughly 511-556 PPH per engine. Jet A. 550.2 US gal usable of 565.0 total (189.5 per main, 85.6 per aft tank). Max cruise burns roughly 511-556 PPH per engine. Jet A. 550.2 US gal usable of 565.0 total (189.5 per main, 85.6 per aft tank). Max cruise burns roughly 511-556 PPH per engine. Jet A. 550.2 US gal usable of 565.0 total (189.5 per main, 85.6 per aft tank). Max cruise burns roughly 511-556 PPH per engine. Jet A. 550.2 US gal usable of 565.0 total (189.5 per main, 85.6 per aft tank). Max cruise burns roughly 511-556 PPH per engine. Jet A. 550.2 US gal usable of 565.0 total (189.5 per main, 85.6 per aft tank). Max cruise burns roughly 511-556 PPH per engine. Jet A. 550.2 US gal usable of 565.0 total (189.5 per main, 85.6 per aft tank). Max cruise burns roughly 511-556 PPH per engine. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: Max ramp 15,010 lbs, max takeoff 14,900 lbs, max landing 13,680 lbs. Full fuel payload is only 1,160 lbs. CAUTION: Max ramp 15,010 lbs, max takeoff 14,900 lbs, max landing 13,680 lbs. Full fuel payload is only 1,160 lbs. CAUTION: Max ramp 15,010 lbs, max takeoff 14,900 lbs, max landing 13,680 lbs. Full fuel payload is only 1,160 lbs. CAUTION: Max ramp 15,010 lbs, max takeoff 14,900 lbs, max landing 13,680 lbs. Full fuel payload is only 1,160 lbs. CAUTION: Max ramp 15,010 lbs, max takeoff 14,900 lbs, max landing 13,680 lbs. Full fuel payload is only 1,160 lbs. CAUTION: Max ramp 15,010 lbs, max takeoff 14,900 lbs, max landing 13,680 lbs. Full fuel payload is only 1,160 lbs. CAUTION: Max ramp 15,010 lbs, max takeoff 14,900 lbs, max landing 13,680 lbs. Full fuel payload is only 1,160 lbs. CAUTION: Max ramp 15,010 lbs, max takeoff 14,900 lbs, max landing 13,680 lbs. Full fuel payload is only 1,160 lbs. CAUTION: Max ramp 15,010 lbs, max takeoff 14,900 lbs, max landing 13,680 lbs. Full fuel payload is only 1,160 lbs. Verify within limits.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
   ["TAKEOFF AND SINGLE-ENGINE PERFORMANCE", "CALCULATED"],
+  # note: CAUTION: Do not take off if the fuel quantity gauges indicate less than 270 pounds per side. Maximum allowable imbalance between wing fuel systems is 150 pounds.
   ["FUEL LOADING MINIMUMS", "CHECKED"],
+  # note: CAUTION: Maximum cabin differential is 8.4 PSI. A decompression at FL410 gives very little useful consciousness time.
   ["OXYGEN", "CHECKED"],
+  # note: Half bank mode is required above 30,000 ft with the autopilot engaged.
   ["AUTOPILOT ALTITUDE RESTRICTION", "BRIEFED"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["CONTROL LOCKS", "REMOVE"],
-  ["LANDING GEAR CONTROL", "DOWN"],
-  ["BATTERY", "ON"],
+  ["LANDING GEAR CONTROL", "DOWN", ["gear_down", "eq", true]],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
   ["PITCH/ROLL/RUDDER TRIM", "SET TO 0 (NEUTRAL)"],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
   ["OXYGEN PRESSURE", "CHECK"],
   ["AIRSTAIR DOOR ANNUNCIATOR", "CHECKED"],
-  ["BATTERY", "OFF"],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
   ["WHEEL CHOCKS", "REMOVED"],
   ["PITOT/STATIC COVERS", "REMOVED"],
   ["ENGINE COVERS", "REMOVED"],
   ["GEAR LOCKING PINS", "STOWED"],
   ["EMERGENCY EXIT", "SECURE"],
-  ["AIRSTAIR DOOR", "LOCKED"],
+  ["AIRSTAIR DOOR", "LOCKED", ["exits_open_pct", "max", 5]],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MASTER SWITCH", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -60,43 +81,45 @@ items = [
   ["CIRCUIT BREAKERS (LEFT/RIGHT/AUX)", "ALL IN"],
   ["OUTBOARD REVERSIONARY PANELS", "AS REQUIRED"],
   ["SEATBELTS AND SHOULDER HARNESSES", "FASTENED"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["AUDIO PANELS AND MIC", "AS REQUIRED"],
   ["STATIC SOURCE", "NORM"],
   ["OXYGEN SUPPLY", "SYS READY - PULL"],
   ["OXYGEN MASKS", "TEST"],
   ["ICE PROTECTION", "OFF"],
-  ["LANDING GEAR CONTROL", "DOWN"],
+  ["LANDING GEAR CONTROL", "DOWN", ["gear_down", "eq", true]],
   ["ANTI-SKID SWITCH", "ANTI-SKID"],
   ["CENTER REVERSIONARY PANEL", "AS REQUIRED"],
   ["STANDBY INSTRUMENTS", "ON"],
   ["STANDBY BATT PWR ON ANNUNCIATOR", "ILLUMINATED"],
-  ["POWER LEVERS", "IDLE"],
-  ["PROPELLER LEVERS", "FULL FORWARD"],
-  ["CONDITION LEVERS", "FUEL CUTOFF"],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  ["PROPELLER LEVERS", "FULL FORWARD", ["prop_pct", "min", 95]],
+  ["CONDITION LEVERS", "FUEL CUTOFF", ["condition_pct", "max", 10]],
   ["BLEED AIR VALVES", "OFF"],
   ["TEMP MODE", "OFF"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
   ["TRIPLE-FED BUS VOLTS", "22V MINIMUM"],
   ["CENTER BUS VOLTS", "23V MINIMUM"],
   ["EICAS", "ON"],
   ["FIREWALL FUEL VALVES", "PUSH CLOSED"],
   ["EXTINGUISHER AND F/W VALVE", "ILLUMINATED"],
+  # note: CAUTION: The left and right standby pumps must be operative for takeoff.
   ["STANDBY PUMPS", "ON"],
   ["FUEL PRESS LO ANNUNCIATORS", "ILLUMINATED"],
   ["FIREWALL FUEL VALVES", "PUSH OPEN"],
   ["EXTINGUISHER AND F/W VALVE", "EXTINGUISHED"],
   ["FUEL PRESS LO ANNUNCIATORS", "EXTINGUISHED"],
+  # note: CAUTION: The left and right standby pumps must be operative for takeoff.
   ["STANDBY PUMPS", "OFF"],
   ["TRANSFER FLOW", "LEFT AND RIGHT"],
   ["FUEL TRANSFER MESSAGE", "ILLUMINATED"],
   ["FUEL PRESS LO ANNUNCIATOR", "EXTINGUISHED"],
   ["TRANSFER FLOW", "OFF"],
   ["AVIONIC AIR FAIL MESSAGE", "ILLUMINATED"],
-  ["AVIONICS ALTERNATE BLOWER", "ON"],
+  ["AVIONICS ALTERNATE BLOWER", "ON", ["avionics_master", "eq", true]],
   ["AV ALT BLWR ON MESSAGE", "ILLUMINATED"],
   ["AVIONIC AIR FAIL MESSAGE", "EXTINGUISHED"],
-  ["AVIONICS ALTERNATE BLOWER", "OFF"],
+  ["AVIONICS ALTERNATE BLOWER", "OFF", ["avionics_master", "eq", false]],
   ["FUEL QUANTITY (TOTAL AND AFT)", "CHECK"],
   ["OXYGEN PRESSURE", "CONFIRM"],
   ["LIGHTS", "AS REQUIRED"],
@@ -107,21 +130,26 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["R IGNITION AND ENGINE START", "ON"],
+  # note: CAUTION: Starter limits: 30 seconds ON / 5 minutes OFF, 30 seconds ON / 5 minutes OFF, then 30 seconds ON / 30 minutes OFF.
+  ["R IGNITION AND ENGINE START", "ON", ["eng2_ignition_on", "eq", true]],
   ["R CONDITION LEVER (12% N1 MINIMUM)", "START"],
   ["N1 AND ITT (1000 DEGC MAXIMUM)", "MONITOR"],
+  # note: Oil pressure limits are 90 PSI min, 135 PSI max.
   ["R OIL PRESSURE", "CHECK"],
-  ["R IGNITION AND ENGINE START", "OFF"],
+  # note: CAUTION: Starter limits: 30 seconds ON / 5 minutes OFF, 30 seconds ON / 5 minutes OFF, then 30 seconds ON / 30 minutes OFF.
+  ["R IGNITION AND ENGINE START", "OFF", ["eng2_ignition_on", "eq", false]],
   ["R CONDITION LEVER (65% N1 MINIMUM)", "RUN"],
-  ["R GENERATOR", "RESET THEN ON"],
+  ["R GENERATOR", "RESET THEN ON", ["eng2_generator_on", "eq", true]],
   ["R GEN VOLTS", "27.5-29.0V"],
   ["CHARGE BATTERY UNTIL", "LOADMETER BELOW 50%"],
-  ["L IGNITION AND ENGINE START", "ON"],
+  # note: CAUTION: Starter limits: 30 seconds ON / 5 minutes OFF, 30 seconds ON / 5 minutes OFF, then 30 seconds ON / 30 minutes OFF.
+  ["L IGNITION AND ENGINE START", "ON", ["ignition_on", "eq", true]],
   ["L CONDITION LEVER (12% N1 MINIMUM)", "START"],
   ["L OIL PRESSURE", "CHECK"],
-  ["L IGNITION AND ENGINE START", "OFF"],
+  # note: CAUTION: Starter limits: 30 seconds ON / 5 minutes OFF, 30 seconds ON / 5 minutes OFF, then 30 seconds ON / 30 minutes OFF.
+  ["L IGNITION AND ENGINE START", "OFF", ["ignition_on", "eq", false]],
   ["L CONDITION LEVER (65% N1 MINIMUM)", "RUN"],
-  ["L GENERATOR", "RESET THEN ON"],
+  ["L GENERATOR", "RESET THEN ON", ["generator_on", "eq", true]],
   ["L GEN VOLTS", "27.5-29.0V"],
   ["GEN TIES", "OPEN"],
   ["L AND R GEN TIES OPEN MESSAGES", "ILLUMINATED"],
@@ -136,7 +164,8 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["PILOT AND COPILOT AVIONICS", "ON"],
+  # note: CAUTION: Ground operation of the integrated avionics with cabin temperatures above 95 degF is limited to 30 minutes.
+  ["PILOT AND COPILOT AVIONICS", "ON", ["avionics_master", "eq", true]],
   ["STANDBY INDICATORS", "ON"],
   ["BLEED AIR VALVES", "BOTH"],
   ["BLOWERS/TEMPERATURE", "SET"],
@@ -145,7 +174,7 @@ items = [
   ["CABIN LIGHTS OR FURNISHINGS", "AS REQUIRED"],
   ["NO SMOKE AND SEATBELTS", "ON"],
   ["PILOT AND COPILOT INSTRUMENTS", "OPERATING"],
-  ["FLAP/FORWARD WING", "RETRACT"],
+  ["FLAP/FORWARD WING", "RETRACT", ["flaps_index", "eq", 0]],
   ["AHRS ALIGNING MESSAGE", "EXTINGUISHED"],
   ["CDU TIME, DATE AND POSITION", "VERIFY"],
   ["RADAR", "STANDBY"],
@@ -198,12 +227,12 @@ items = [
   ["GND ICE DETECTOR TEST", "ICE MESSAGE ILLUMINATED"],
   ["ICE PROTECTION", "ALL OFF"],
   ["DEICE SEQ SWITCH", "INFLATE IN SEQUENCE"],
-  ["POWER LEVERS", "IDLE"],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["BOTH ENGINE ANTI-ICE MESSAGES", "EXTINGUISHED"],
   ["PRESSURIZATION ALTITUDE", "1000 FT ABOVE CRUISE"],
   ["RATE KNOB", "10:00 POSITION"],
   ["MANUAL CABIN ALT CONTROL", "NORM (FULL CCW)"],
-  ["AVIONICS", "CHECK AND SET"],
+  ["AVIONICS", "CHECK AND SET", ["avionics_master", "eq", true]],
   ["RADAR ALTIMETER TEST", "DH ALERT"],
   ["AUTOPILOT", "ENGAGE"],
   ["PFD AP MODES", "CONFIRM"],
@@ -211,7 +240,7 @@ items = [
   ["HEADING BUG", "SET 10 DEGREES LEFT"],
   ["YOKE MOVEMENT", "OBSERVE"],
   ["HEADING BUG", "SET 10 DEGREES RIGHT"],
-  ["AUTOPILOT", "YOKE DISCONNECT"],
+  ["AUTOPILOT", "YOKE DISCONNECT", ["autopilot", "eq", false]],
   ["PITCH TRIM SWITCH", "NORM"],
   ["PITCH TRIM", "EXERCISE YOKE SWITCH"],
   ["PITCH TRIM SWITCH", "STBY"],
@@ -224,20 +253,21 @@ items = [
   ["RUDDER TRIM TEST SWITCH", "SLIDE TO B-TEST"],
   ["RUDDER TRIM TEST SWITCH", "SLIDE TO CENTER"],
   ["PITCH/ROLL/RUDDER TRIM", "SET FOR TAKEOFF"],
+  # note: Vfe is 180 kts. Flaps extended gives Vr 101 kts at 14,900 lbs versus 108 kts retracted.
   ["FLAP/FWD WING", "AS DESIRED"],
   ["FLIGHT CONTROLS", "FREE AND CORRECT"],
-  ["POWER LEVERS", "IDLE (ABOVE BETA)"],
+  ["POWER LEVERS", "IDLE (ABOVE BETA)", ["throttle_pct", "max", 10]],
   ["PROPELLER TEST SWITCH", "HOLD TO LOW PITCH"],
   ["PROPELLER RPM", "NOTE DECREASE"],
   ["PROPELLER TEST SWITCH", "HOLD TO OVERSPEED"],
   ["POWER LEVERS", "INCREASE TO 1600 RPM"],
   ["PROPELLER TEST SWITCH", "RELEASE"],
   ["PROPELLER RPM", "NOTE INCREASE"],
-  ["ENGINE AUTO-IGNITION", "ARM"],
+  ["ENGINE AUTO-IGNITION", "ARM", ["ignition_on", "eq", true]],
   ["BOTH AUTO-IGNITION MESSAGES", "ILLUMINATED"],
   ["POWER LEVERS", "ADVANCE TO 17% TORQUE"],
   ["BOTH AUTO-IGNITION MESSAGES", "EXTINGUISHED"],
-  ["ENGINE AUTO-IGNITION", "OFF"],
+  ["ENGINE AUTO-IGNITION", "OFF", ["ignition_on", "eq", false]],
   ["PROPELLER LEVERS", "LOW RPM"],
   ["AUTOFEATHER SWITCH", "HOLD TO TEST"],
   ["POWER LEVERS", "SET APPROX 17% TORQUE"],
@@ -248,14 +278,14 @@ items = [
   ["RIGHT POWER LEVER", "RESET TO 17% TORQUE"],
   ["AUTOFEATHER", "ARM"],
   ["PROPELLER MANUAL FEATHERING", "CHECK"],
-  ["PROPELLER LEVERS", "FULL FORWARD"],
-  ["STANDBY ALTIMETER", "SET"],
+  ["PROPELLER LEVERS", "FULL FORWARD", ["prop_pct", "min", 95]],
+  ["STANDBY ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["FLIGHT AND ENGINE DISPLAYS", "CHECK"],
   ["STALL WARNING HEAT", "ON"],
-  ["PITOT/STATIC HEAT", "ON"],
+  ["PITOT/STATIC HEAT", "ON", ["pitot_heat", "eq", true]],
   ["ENGINE ICE PROTECTION", "AS REQUIRED"],
   ["VENT/CABLE HEAT", "ON"],
-  ["TRANSPONDER", "ON"],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
   ["ANNUNCIATORS AND EICAS MESSAGES", "CONSIDER"],
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
   ["COCKPIT LIGHTS", "DIM FOR TAKEOFF"],
@@ -274,9 +304,11 @@ items = [
   ["TAKEOFF POWER", "100% TRQ, 850 DEGC ITT, 1700 RPM"],
   ["AFX MESSAGES", "ILLUMINATED ON EICAS"],
   ["BRAKES", "RELEASE"],
+  # note: Vr at 14,900 lbs is 101 kts flaps extended, 108 kts flaps retracted.
   ["VR SPEED", "ROTATE TO 8 DEGREES"],
-  ["LANDING GEAR", "UP"],
-  ["FLAP/FWD WING", "RETRACT"],
+  # note: CAUTION: Vlo (retraction) is 180 kts, Vle 200 kts.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAP/FWD WING", "RETRACT", ["flaps_index", "eq", 0]],
 ]
 
 [[list]]
@@ -284,10 +316,12 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["YAW DAMPER", "ON"],
+  ["YAW DAMPER", "ON", ["yaw_damper_on", "eq", true]],
+  # note: Recommended climb airspeeds: 180 kts to 10,000 ft, 160 kts to 20,000 ft, 140 kts to 30,000 ft, 130 kts to 41,000 ft.
   ["CLIMB POWER", "90% TRQ, 840 DEGC ITT, 1600 RPM"],
   ["PROPELLER SYNC", "ON"],
   ["ENGINE DISPLAY", "MONITOR"],
+  # note: Maximum pressure differential is 8.4 PSI.
   ["CABIN PRESSURIZATION", "MONITOR"],
   ["NO SMOKE AND SEATBELTS", "AS REQUIRED"],
   ["LIGHTS", "AS REQUIRED"],
@@ -298,10 +332,12 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: CAUTION: Half bank mode is required above 30,000 ft with the autopilot engaged.
   ["CRUISE POWER", "97% TRQ, 840 DEGC ITT, 1600 RPM"],
   ["AUTOFEATHER", "OFF"],
   ["LIGHTS", "AS REQUIRED"],
   ["ENGINE DISPLAY", "MONITOR"],
+  # note: CAUTION: Maximum allowable fuel imbalance between wing fuel systems is 150 pounds. Crossfeed is permitted only on the ground and in cruise.
   ["FUEL QUANTITY", "MONITOR"],
 ]
 
@@ -312,7 +348,7 @@ phase = "descent"
 items = [
   ["PRESSURIZATION ALTITUDE", "500 FT ABOVE LANDING"],
   ["RATE KNOB", "AS DESIRED"],
-  ["STANDBY ALTIMETER", "SET"],
+  ["STANDBY ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["NO SMOKE AND SEATBELTS", "AS REQUIRED"],
   ["POWER", "AS REQUIRED"],
   ["LIGHTS", "AS REQUIRED"],
@@ -327,13 +363,15 @@ items = [
   ["PRESSURIZATION", "CHECK PROGRESS"],
   ["NO SMOKE AND SEATBELTS", "ON"],
   ["AUTOFEATHER", "ARM"],
-  ["LANDING GEAR", "DOWN"],
+  # note: CAUTION: Vle is 200 kts.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  # note: CAUTION: Vfe is 180 kts.
   ["FLAP/FWD WING", "EXTEND"],
   ["LIGHTS", "AS REQUIRED"],
-  ["AUTOPILOT", "DISCONNECT"],
+  ["AUTOPILOT", "DISCONNECT", ["autopilot", "eq", false]],
   ["PROPELLER SYNC", "OFF"],
   ["RADAR", "AS REQUIRED"],
-  ["YAW DAMPER", "OFF"],
+  ["YAW DAMPER", "OFF", ["yaw_damper_on", "eq", false]],
 ]
 
 [[list]]
@@ -341,9 +379,10 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["POWER LEVERS", "IDLE"],
-  ["PROPELLER LEVERS", "FULL FORWARD"],
-  ["POWER LEVERS", "GROUND FINE"],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  ["PROPELLER LEVERS", "FULL FORWARD", ["prop_pct", "min", 95]],
+  ["POWER LEVERS", "GROUND FINE", ["throttle_pct", "max", 10]],
+  # note: CAUTION: If reverse is used, reverse thrust operation is limited to durations of one minute and power levers go to ground fine below 40 kts.
   ["BRAKES", "AS REQUIRED"],
 ]
 
@@ -353,14 +392,14 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["STALL WARNING HEAT", "OFF"],
-  ["PITOT/STATIC HEAT", "OFF"],
+  ["PITOT/STATIC HEAT", "OFF", ["pitot_heat", "eq", false]],
   ["WINDSHIELD HEAT", "AS REQUIRED"],
   ["VENT/CABLE HEAT", "OFF"],
-  ["ENGINE AUTO-IGNITION", "OFF"],
-  ["TRANSPONDER", "STANDBY"],
+  ["ENGINE AUTO-IGNITION", "OFF", ["ignition_on", "eq", false]],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
   ["LIGHTS", "AS REQUIRED"],
   ["TRIM", "SET"],
-  ["FLAP/FWD WING", "RETRACT"],
+  ["FLAP/FWD WING", "RETRACT", ["flaps_index", "eq", 0]],
 ]
 
 [[list]]
@@ -368,25 +407,25 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["OXYGEN SUPPLY", "PUSH OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["OXYGEN SUPPLY", "PUSH OFF", ["oxygen_on", "eq", false]],
   ["ENGINE ICE PROTECTION", "OFF"],
-  ["WINDSHIELD HEAT", "OFF"],
-  ["PILOT AND COPILOT AVIONICS", "OFF"],
+  ["WINDSHIELD HEAT", "OFF", ["window_heat_on", "eq", false]],
+  ["PILOT AND COPILOT AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["STANDBY INSTRUMENTS", "OFF"],
   ["BLEED AIR VALVES", "OFF"],
   ["TEMP MODE", "OFF"],
   ["BATTERY", "CHARGED"],
   ["ITT", "STABILIZED AT MIN FOR 1 MIN"],
-  ["CONDITION LEVERS", "FUEL CUTOFF"],
+  ["CONDITION LEVERS", "FUEL CUTOFF", ["condition_pct", "max", 10]],
   ["PROPELLERS", "FEATHERED"],
   ["ITT", "MONITOR FOR FUEL CUTOFF"],
   ["OVERHEAD PANEL SWITCHES", "ALL OFF"],
   ["EICAS", "OFF"],
-  ["MASTER SWITCHES", "OFF"],
+  ["MASTER SWITCHES", "OFF", ["battery_master", "eq", false]],
   ["CONTROL LOCKS", "INSTALL"],
   ["WHEEL CHOCKS", "INSTALL"],
   ["GEAR LOCKING PINS", "INSTALL"],
-  ["PARKING BRAKE", "OFF"],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
   ["EXTERNAL COVERS", "INSTALL"],
 ]

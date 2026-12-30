@@ -9,19 +9,26 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Icing conditions exist at a TAT of 10 degC (50 degF) or below with visible moisture in any form, except when SAT is -40 degC or below.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
   ["NOTAMS", "REVIEWED"],
   ["FLIGHT PLAN / SIMBRIEF OFP", "LOADED"],
+  # note: Fuel capacity is 20,000 lb (9,098 kg) at ISA +15 degC. Published range is 4,000 nm.
   ["FUEL PLANNING", "BLOCK FUEL CALCULATED"],
+  # note: CAUTION: BEW 27,150 lb. OEW 27,680 lb. MZFW 32,000 lb. MTOW 48,200 lb. MLW 38,000 lb.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Maximum normal runway altitude 10,000 ft PA, or 14,000 ft PA at reduced weight. Maximum runway slope 2% uphill or downhill. Maximum tailwind 10 kts. Demonstrated crosswind 24 kts.
   ["RUNWAY AND AIRPORT LIMITS", "CHECKED"],
+  # note: Maximum ISA+35 degC for takeoff and landing. Minimum -40 degC for takeoff.
   ["TAKEOFF AND LANDING TEMPERATURE LIMITS", "CHECKED"],
+  # note: Category C. ILS CAT II to 80 ft RA. RNP AR 0.3 nm and LPV. Steep approach service bulletin 650-34-008 is not implemented; Flex and Maximum Take-off Thrust 650-34-012 is implemented.
   ["APPROACH CAPABILITY", "REVIEWED"],
+  # note: Solo Flow. Either pilot can perform this checklist unaccompanied, or it can be performed as Challenge and Response. Both pilots respond to this item.
   ["CIRCUIT BREAKERS / MDC SWITCHES", "CLOSED / OFF"],
   ["OVERHEAD SWITCHES", "OFF"],
   ["NOSE STEER", "OFF"],
   ["LDG GEAR LEVER", "DN"],
-  ["FLT SPOILER LEVER", "RETRACTED"],
+  ["FLT SPOILER LEVER", "RETRACTED", ["speedbrake_pct", "max", 5]],
   ["FLAPS LEVER / POSITION", "CHECK / MATCHED"],
   ["LDG GEAR MANUAL RELEASE", "STOWED"],
   ["ADG MANUAL RELEASE", "STOWED"],
@@ -29,33 +36,36 @@ items = [
   ["LOGBOOK AND A/C DOCS", "ON BOARD"],
   ["SAFETY EQUIPMENT", "CHECK"],
   ["EXTERNAL CHECK", "COMPLETE"],
-  ["BATTERY MASTER", "ON"],
+  # note: Solo Flow.
+  ["BATTERY MASTER", "ON", ["battery_master", "eq", true]],
   ["BATTERY VOLTS", "MIN 22 VDC"],
   ["FIREX MONITOR", "TEST"],
   ["FIRE DETECT WARN AND FAIL", "TEST"],
-  ["APU", "START / AVAIL"],
-  ["APU GEN", "ON"],
+  ["APU", "START / AVAIL", ["apu_on", "eq", true]],
+  ["APU GEN", "ON", ["apu_on", "eq", true]],
   ["AC AND DC ELECTRICS", "CHECK"],
-  ["NAV LIGHTS / LOGO LIGHT", "ON"],
+  ["NAV LIGHTS / LOGO LIGHT", "ON", ["nav_light", "eq", true]],
   ["COCKPIT LIGHTS", "SET"],
   ["LAMP TEST", "TEST"],
   ["DUCT MONITOR", "TEST"],
   ["FMS DATABASE STATUS", "CYCLED / CHECK"],
   ["FMS FLIGHT PLAN UPLINK / ATIS", "INITIATED"],
   ["ANTI-SKID", "ARMED / TEST"],
+  # note: Both pilots respond.
   ["NOSE DOOR", "CLEAR"],
-  ["HYDRAULIC PUMP 3A", "ON"],
+  ["HYDRAULIC PUMP 3A", "ON", ["hydraulic_pump_on", "eq", true]],
   ["BRAKE PRESS", "CHECK"],
-  ["PARKING BRAKE", "SET"],
-  ["NOSE DOOR", "CLOSED"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: Both pilots respond.
+  ["NOSE DOOR", "CLOSED", ["exits_open_pct", "max", 5]],
   ["HYDRAULIC PANEL AND PUMPS", "CHECK / AUTO / 3A ON"],
   ["ELECTRICAL POWER PANEL", "CHECK"],
   ["AC/DC UTILITY SWITCH", "ON"],
   ["START / IGN PANEL", "CHECK"],
   ["FUEL PANEL", "CHECK"],
-  ["APU LCV", "OPEN"],
+  ["APU LCV", "OPEN", ["apu_on", "eq", true]],
   ["10TH STAGE ISOL VALVE", "OPEN"],
-  ["PACKS", "ON"],
+  ["PACKS", "ON", [["pack_left_on", "eq", true], ["pack_right_on", "eq", true]]],
   ["AIR CONDITIONING PANEL", "CHECK"],
   ["PRESSURIZATION PANEL", "CHECK / SET"],
   ["BLEED AIR PANEL", "CHECK"],
@@ -66,10 +76,11 @@ items = [
   ["PASSENGER SIGNS", "ON / AUTO"],
   ["ELT", "ARMED"],
   ["GLARESHIELD PANEL", "CHECK"],
-  ["CREW AND PAX OXYGEN", "CHECK / ON"],
+  ["CREW AND PAX OXYGEN", "CHECK / ON", ["oxygen_on", "eq", true]],
   ["DCU WARN PANEL", "CHECK"],
   ["CVR", "TEST"],
   ["AUDIO PANELS", "SET"],
+  # note: Both pilots respond.
   ["SPS SYSTEM", "CHECK / ON"],
   ["INTEGRATED STBY INST", "CHECK / SET"],
   ["CLOCK", "RESET"],
@@ -84,8 +95,9 @@ items = [
   ["ENG VIB CHECK", "TEST"],
   ["AURAL WARN", "CHECK"],
   ["SMOKE DETECTOR", "TEST"],
+  # note: Both pilots respond to the test.
   ["TRIMS (3) AND MACH TRIM", "TEST / SET"],
-  ["YAW DAMPERS", "ENGAGE"],
+  ["YAW DAMPERS", "ENGAGE", ["yaw_damper_on", "eq", true]],
   ["REV / INHIBIT SWITCHES", "NORM / OUT"],
   ["IRS (3)", "ALIGNED"],
   ["CPDLC", "LOGON"],
@@ -93,7 +105,7 @@ items = [
   ["ATIS AND CLEARANCE", "COPIED"],
   ["FMS FLT PLN / WIND UPDATE / PERF", "PROGRAM"],
   ["TAKEOFF DATA", "SET"],
-  ["AVIONICS / CHARTS", "SET"],
+  ["AVIONICS / CHARTS", "SET", ["avionics_master", "eq", true]],
   ["FLIGHT INSTRUMENTS", "CHECKED / SET"],
   ["DEPARTURE BRIEFING", "COMPLETE"],
   ["EMERGENCY PROCEDURES", "REVIEW"],
@@ -106,12 +118,14 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["DOORS", "CLOSED"],
-  ["PARKING BRAKE AND PRESSURE", "CHECK / SET"],
+  # note: Challenge and Response. PM reads the item aloud, PF performs the action, verifies the outcome and announces the response.
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["PARKING BRAKE AND PRESSURE", "CHECK / SET", ["parking_brake", "eq", true]],
   ["FUEL QUANTITY AND BALANCE", "CHECK"],
-  ["BEACON", "ON"],
-  ["FUEL BOOST PUMPS", "ON"],
-  ["IGNITION", "ARM"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["FUEL BOOST PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  ["IGNITION", "ARM", ["ignition_on", "eq", true]],
+  # note: CAUTION: The right engine is started first. ITT redline is 900 degC; the CF34-3B take-off ITT limit is 884 degC and maximum continuous is 899 degC.
   ["ENGINE 2", "START"],
   ["FUEL SYSTEM", "CHECK"],
   ["ENGINE 1", "START"],
@@ -122,28 +136,31 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: Challenge and Response.
   ["GEN 1 AND GEN 2", "ON / CHECK AC AND DC"],
   ["IGNITION", "DISARM"],
-  ["PACKS", "ON"],
+  ["PACKS", "ON", [["pack_left_on", "eq", true], ["pack_right_on", "eq", true]]],
   ["14TH STAGE", "OPEN"],
   ["COWL ANTI-ICE", "ON / CHECK 45 SECS"],
   ["FLIGHT CONTROLS", "CHECK"],
-  ["GROUND SPOILERS", "CHECK / STOWED / AUTO"],
-  ["FLIGHT SPOILERS", "CHECK / STOWED"],
+  ["GROUND SPOILERS", "CHECK / STOWED / AUTO", ["speedbrake_pct", "max", 5]],
+  ["FLIGHT SPOILERS", "CHECK / STOWED", ["speedbrake_pct", "max", 5]],
   ["COWL ANTI-ICE", "CHECK GREEN CAS ADVISORY"],
-  ["SUPP GND WING ANTI-ICE", "TEST ON"],
+  ["SUPP GND WING ANTI-ICE", "TEST ON", ["wing_deice_on", "eq", true]],
   ["FUEL BALANCE", "CHECK"],
   ["TRIMS", "3 SET FOR TAKEOFF"],
   ["NOSE STEER", "ARMED"],
+  # note: Automatic Power Reserve. On the CF34-3B the APR take-off rating is 9,220 lbf against 8,729 lbf normal take-off thrust.
   ["APR", "TEST"],
   ["ADG UNIT", "TEST"],
-  ["SUPP GND WING ANTI-ICE", "TEST OK / OFF"],
+  ["SUPP GND WING ANTI-ICE", "TEST OK / OFF", ["wing_deice_on", "eq", false]],
   ["COWL ANTI-ICE", "OFF"],
   ["WING ANTI-ICE", "NORM"],
   ["14TH STAGE ISOL VALVE", "CHECK"],
-  ["WING ANTI-ICE", "CHECK / OFF"],
+  ["WING ANTI-ICE", "CHECK / OFF", ["wing_deice_on", "eq", false]],
   ["ATS", "N1-TO"],
-  ["ATC / TCAS", "TA / RA"],
+  # note: PM responds.
+  ["ATC / TCAS", "TA / RA", ["transponder_state", "eq", 4]],
 ]
 
 [[list]]
@@ -151,13 +168,17 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
-  ["TAXI LIGHTS", "ON"],
+  # note: Read and Do. PM reads the item aloud, performs the action, verifies the outcome and announces the response. PF monitors silently.
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
   ["WING AND COWL ANTI-ICE", "NORM / ON OR OFF"],
+  # note: Both pilots respond.
   ["BRAKES AND STEERING", "CHECK"],
+  # note: CAUTION: If taxiing to de-ice, pause this checklist here until the de-icing checklists are complete, then resume at FLAPS.
   ["THRUST REVERSERS", "CHECK"],
   ["FLAPS", "20 DEGREES"],
-  ["ALTIMETERS", "SET / CROSS-CHECK"],
+  ["ALTIMETERS", "SET / CROSS-CHECK", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["RADAR", "WX ON"],
+  # note: Both pilots respond.
   ["TAKEOFF BRIEFING", "REVIEW"],
 ]
 
@@ -166,14 +187,16 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: Read and Do.
   ["PASSENGER SIGNS", "ADVISE / ON"],
   ["ANTI-COLLISION LIGHTS", "ON"],
   ["PROBES", "ON"],
-  ["WINDSHIELD HEAT", "ON"],
+  ["WINDSHIELD HEAT", "ON", ["window_heat_on", "eq", true]],
   ["WING AND COWL ANTI-ICE", "NORM / ON OR OFF"],
-  ["CONTINUOUS IGNITION", "ON"],
-  ["ATC / TCAS", "TA / RA"],
+  ["CONTINUOUS IGNITION", "ON", ["ignition_on", "eq", true]],
+  ["ATC / TCAS", "TA / RA", ["transponder_state", "eq", 4]],
   ["SUPP GND WING ANTI-ICE PANEL", "CHECK"],
+  # note: Both pilots respond.
   ["CAS T-O CONFIG OK", "CHECK"],
   ["LANDING / PULSE / RECOG LIGHTS", "ON"],
 ]
@@ -183,15 +206,18 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["LANDING GEAR", "UP"],
+  # note: Read and Do.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
   ["FLAPS", "ZERO"],
   ["THRUST REVERSERS", "OFF"],
-  ["CONTINUOUS IGNITION", "OFF"],
+  ["CONTINUOUS IGNITION", "OFF", ["ignition_on", "eq", false]],
   ["PRESSURIZATION", "CHECK"],
   ["PACKS TRANSITION", "COMPLETE"],
+  # note: Requires PF approval.
   ["N1 CLB", "SET"],
-  ["APU GEN", "OFF"],
-  ["APU", "SHUTDOWN"],
+  ["APU GEN", "OFF", ["apu_on", "eq", false]],
+  ["APU", "SHUTDOWN", ["apu_on", "eq", false]],
+  # note: Requires PF approval.
   ["PASSENGER SIGNS", "ON / OFF OR AUTO"],
   ["CAS", "CLEAR"],
 ]
@@ -201,12 +227,17 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Operations Reference figures are indexed to a 38,000 lb aeroplane in ISA, calm winds, 30% MAC.
   ["CLIMB BELOW 10,000 FT", "250 KTS / 12 DEG PITCH / THRUST LIMIT"],
   ["CLIMB 10,000 TO 25,000 FT", "250 KTS / 7.5 DEG PITCH / THRUST LIMIT"],
   ["CLIMB ABOVE 25,000 FT", "250 KTS OR M0.72 / 5 DEG PITCH / THRUST LIMIT"],
+  # note: At M0.72 or M0.80 in ISA: FL410 at 28,000 lb, FL390 at 30,000 lb, FL370 at 32,000 lb, FL350 at 34,000 lb.
   ["CRUISE ALTITUDE", "SELECT FOR WEIGHT"],
+  # note: Plus or minus 1% N1 per plus or minus 4,000 lb (2,000 kg). Plus 0.8% N1 per 1,000 ft. Single engine plus 15% N1. On approach, plus 3% per 10 kt headwind.
   ["POWER SETTING CORRECTIONS", "APPLY"],
+  # note: CAUTION: CF34-3B maximum continuous ITT 899 degC. Oil temperature 155 degC continuous, 163 degC for 15 minutes maximum.
   ["ENGINE PARAMETERS", "MONITOR"],
+  # note: CAUTION: Hot Start give MMO as Mach 0.85, and 0.83 in RVSM airspace. The real CL-600-2B16 certification basis schedules MMO by altitude band rather than as a single figure, so treat 0.85 as the simulated limit, not the certificated one.
   ["CRUISE SPEED LIMIT", "OBSERVE"],
 ]
 
@@ -215,21 +246,26 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Read and Do. Both pilots respond.
   ["SHOULDER HARNESS", "SECURE"],
+  # note: Requires PF approval.
   ["PASSENGER SIGNS", "ON OR AUTO"],
   ["PRESSURIZATION", "SET"],
   ["FUEL QUANTITY AND BALANCE", "CHECK"],
   ["FMS / LANDING DATA / CHARTS", "PROGRAM / SET"],
+  # note: Both pilots respond.
   ["APPROACH BRIEFING", "REVIEW"],
   ["VNAV TRANSITION FLIGHT LEVEL", "SET"],
+  # note: Operations Reference descent figures, all altitudes.
   ["DESCENT PROFILE", "250 KTS / 0 DEG PITCH / IDLE"],
-  ["APU", "START"],
-  ["ALTIMETERS", "3 SET / CROSS-CHECK"],
-  ["AVIONICS", "SET"],
+  # note: Read and Do.
+  ["APU", "START", ["apu_on", "eq", true]],
+  ["ALTIMETERS", "3 SET / CROSS-CHECK", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["AVIONICS", "SET", ["avionics_master", "eq", true]],
   ["EXTERNAL LIGHTS", "ON"],
   ["N1 TGT", "SET"],
   ["APU / PACKS TRANSITION", "AVAIL / COMPLETE"],
-  ["APU GEN", "ON"],
+  ["APU GEN", "ON", ["apu_on", "eq", true]],
   ["CAS", "CHECK"],
 ]
 
@@ -238,19 +274,23 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["LANDING GEAR LEVER", "DOWN / INDICATING"],
+  # note: Read and Do.
+  ["LANDING GEAR LEVER", "DOWN / INDICATING", ["gear_down", "eq", true]],
   ["NOSE STEER", "ARMED / CTR / CLEAR"],
   ["ANTI-SKID", "ARMED / TEST"],
   ["PASSENGER SIGNS", "ON"],
   ["WING / COWL ANTI-ICE", "ON OR OFF"],
-  ["CONTINUOUS IGNITION", "ON"],
+  ["CONTINUOUS IGNITION", "ON", ["ignition_on", "eq", true]],
   ["THRUST REVERSERS", "ARMED"],
-  ["SPOILERS", "STOWED / AUTO"],
+  ["SPOILERS", "STOWED / AUTO", ["speedbrake_pct", "max", 5]],
+  # note: Final approach on a 3 degree slope is flown at flaps 45, gear down, VREF + 5, about -2 degrees pitch and 60% N1.
   ["FLAPS", "SET"],
   ["CAS", "CHECK"],
+  # note: CAUTION: VREF plus half the steady-state crosswind component plus all the gust component, regardless of direction. Maximum correction is + 20 kts.
   ["FINAL APPROACH SPEED", "VREF PLUS WIND CORRECTION"],
-  ["CIRCLING CONFIGURATION", "GEAR DOWN / FLAPS 30"],
-  ["AUTOPILOT", "DISCONNECT"],
+  # note: Maintain maneuvering speed per the Operations Reference general table, or VREF plus 17 kts if greater.
+  ["CIRCLING CONFIGURATION", "GEAR DOWN / FLAPS 30", ["gear_down", "eq", true]],
+  ["AUTOPILOT", "DISCONNECT", ["autopilot", "eq", false]],
 ]
 
 [[list]]
@@ -258,14 +298,15 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
+  # note: Read and Do.
   ["LANDING / PULSE / RECOG LIGHTS", "OFF"],
   ["ANTI-COLLISION LIGHTS", "OFF"],
-  ["CONTINUOUS IGNITION", "OFF"],
-  ["WINDSHIELD HEAT", "OFF"],
+  ["CONTINUOUS IGNITION", "OFF", ["ignition_on", "eq", false]],
+  ["WINDSHIELD HEAT", "OFF", ["window_heat_on", "eq", false]],
   ["PROBES", "OFF"],
-  ["WING ANTI-ICE", "OFF"],
+  ["WING ANTI-ICE", "OFF", ["wing_deice_on", "eq", false]],
   ["COWL ANTI-ICE", "ON OR OFF"],
-  ["SPOILERS", "STOWED"],
+  ["SPOILERS", "STOWED", ["speedbrake_pct", "max", 5]],
   ["FLAPS", "ZERO"],
   ["ATC / TCAS", "ALT ON"],
   ["RADAR", "STBY"],
@@ -276,37 +317,40 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["TAXI LIGHTS", "OFF"],
-  ["PARKING BRAKE", "SET"],
+  # note: Challenge and Response.
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["REVERSE THRUST", "STOWED"],
   ["GEN 1 AND GEN 2", "OFF"],
   ["ENGINE 2", "SHUTDOWN"],
-  ["FUEL BOOST PUMPS", "OFF"],
+  ["FUEL BOOST PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["FUEL SYSTEM", "CHECK"],
+  # note: CAUTION: Check ITT below 350 degrees.
   ["ENGINE 1", "SHUTDOWN"],
-  ["ANTI-ICE", "OFF"],
+  ["ANTI-ICE", "OFF", ["engine_anti_ice_on", "eq", false]],
   ["14TH STAGE", "OFF"],
-  ["BEACON", "OFF"],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
   ["NOSE STEER", "OFF"],
-  ["ATC / TCAS", "STBY / 0000"],
+  ["ATC / TCAS", "STBY / 0000", ["transponder_state", "eq", 1]],
   ["PARK BRAKE (IF CHOCKED)", "OFF"],
   ["PASSENGER SIGNS", "OFF"],
   ["CABIN DIFF PRESSURE", "0 PSI"],
+  # note: Solo Flow.
   ["EMER LTS", "OFF"],
   ["AC/DC UTILITY SWITCH", "OFF / 3 MINS"],
   ["HEADSETS", "OFF"],
   ["THRUST REVERSERS", "OFF"],
   ["CHOCKS", "INSTALL"],
-  ["PARKING BRAKE", "OFF"],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
   ["HYD PUMPS", "OFF"],
   ["NAV AND LOGO LIGHTS", "OFF"],
-  ["APU GEN", "OFF"],
+  ["APU GEN", "OFF", ["apu_on", "eq", false]],
   ["APU START / STOP", "STOP"],
-  ["PACKS", "OFF"],
+  ["PACKS", "OFF", [["pack_left_on", "eq", false], ["pack_right_on", "eq", false]]],
   ["LCV / 10TH STAGE ISOL", "CLOSE"],
-  ["APU PWR FUEL", "OFF"],
+  ["APU PWR FUEL", "OFF", ["apu_on", "eq", false]],
   ["EICAS APU GAUGE", "NOT DISPLAYED"],
-  ["BATT MASTER", "OFF"],
+  ["BATT MASTER", "OFF", ["battery_master", "eq", false]],
   ["COCKPIT REFUEL PANEL", "OFF"],
   ["SERVICE LIGHTS", "OFF"],
   ["PINS / COVERS", "INSTALL"],

@@ -9,32 +9,43 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Departure, destination and alternates.
   ["WEATHER (METAR / TAF / SIGMET)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Aerosoft lists SimBrief OFP display in the EFB, including OFPs loaded into the MCDU.
   ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED IN THE EFB"],
+  # note: Usable fuel capacity 195,010 l, 153,082 kg at 0.785 kg/l (Airbus A340-500/-600 Aircraft Characteristics, Rev 24). Usable fuel capacity 195,010 l, 153,082 kg at 0.785 kg/l (Airbus A340-500/-600 Aircraft Characteristics, Rev 24). Usable fuel capacity 195,010 l, 153,082 kg at 0.785 kg/l (Airbus A340-500/-600 Aircraft Characteristics, Rev 24). Usable fuel capacity 195,010 l, 153,082 kg at 0.785 kg/l (Airbus A340-500/-600 Aircraft Characteristics, Rev 24). Usable fuel capacity 195,010 l, 153,082 kg at 0.785 kg/l (Airbus A340-500/-600 Aircraft Characteristics, Rev 24). Usable fuel capacity 195,010 l, 153,082 kg at 0.785 kg/l (Airbus A340-500/-600 Aircraft Characteristics, Rev 24). Usable fuel capacity 195,010 l, 153,082 kg at 0.785 kg/l (Airbus A340-500/-600 Aircraft Characteristics, Rev 24). Usable fuel capacity 195,010 l, 153,082 kg at 0.785 kg/l (Airbus A340-500/-600 Aircraft Characteristics, Rev 24). Usable fuel capacity 195,010 l, 153,082 kg at 0.785 kg/l (Airbus A340-500/-600 Aircraft Characteristics, Rev 24). Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "BLOCK FUEL CALCULATED"],
+  # note: CAUTION: A340-600 MTOW 365,000, 368,000 or 380,000 kg and MLW 256,000, 259,000 or 265,000 kg by weight variant (Airbus AC).
   ["WEIGHT AND BALANCE", "ZFW, ZFWCG, TOW WITHIN LIMITS"],
+  # note: Aerosoft lists take-off and landing performance calculators in the EFB.
   ["TAKEOFF PERFORMANCE", "CALCULATED IN THE EFB"],
+  # note: EASA TCDS A.015: crosswind 35 kt takeoff, 37 kt landing (gust included); tailwind 10 kt takeoff and landing.
   ["CROSSWIND AND TAILWIND", "WITHIN LIMITS"],
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
   ["ROTATION TECHNIQUE", "BRIEFED"],
   ["BATTERIES", "AUTO"],
+  # note: ON if available.
   ["EXTERNAL POWER", "ON (IF AVAILABLE)"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START SWITCH", "PRESS A FEW SECONDS LATER - AWAIT APU RUNNING"],
-  ["APU BLEED", "ON"],
+  ["APU MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: Sequence from Aerosoft tasksheet Mission 3.
+  ["APU START SWITCH", "PRESS A FEW SECONDS LATER - AWAIT APU RUNNING", ["apu_on", "eq", true]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["ECAM", "CHECK"],
   ["COCKPIT LIGHTING", "AS REQUIRED"],
-  ["GEAR LEVER", "DOWN"],
-  ["PARKING BRAKE", "SET"],
-  ["ENGINE MASTERS 1-4", "OFF"],
+  ["GEAR LEVER", "DOWN", ["gear_down", "eq", true]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["ENGINE MASTERS 1-4", "OFF", ["mixture_pct", "max", 5]],
   ["ENG MODE SELECTOR", "NORM"],
   ["OVERHEAD PANEL", "ALL DARK - NO BLUE OR AMBER LIGHTS"],
+  # note: CAUTION: Do not move the aircraft during alignment.
   ["ADIRS 1, 2, 3", "NAV - ALIGNMENT STARTED"],
   ["HYDRAULIC PANEL", "ALL PUMPS AUTO"],
+  # note: The FCMC computes the CG and moves fuel to and from the trim tank in the stabiliser automatically (AAIB report 4/2007).
   ["FUEL PANEL", "PUMPS ON, TRANSFERS AUTO"],
   ["ELECTRICAL PANEL", "ALL GENERATORS AUTO"],
-  ["AIR CONDITIONING PACKS", "ON"],
+  ["AIR CONDITIONING PACKS", "ON", ["pack_left_on", "eq", true]],
   ["ANTI-ICE", "AS REQUIRED"],
   ["CABIN PRESSURISATION", "AUTO"],
   ["EMERGENCY EQUIPMENT AND OXYGEN", "CHECKED"],
@@ -44,33 +55,47 @@ items = [
   ["ROUTE", "COMPANY ROUTE, SIMBRIEF OFP OR MANUAL ENTRY"],
   ["IRS INIT", "POSITION CONFIRMED"],
   ["DEPARTURE", "RUNWAY AND SID SELECTED"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECKED - NO DISCONTINUITIES"],
   ["ARRIVAL", "STAR AND APPROACH SELECTED IF KNOWN"],
   ["INIT B", "ZFW, ZFWCG AND BLOCK FUEL ENTERED"],
   ["PERF TAKEOFF", "V1, VR, V2, FLEX TEMP, THR RED / ACC ENTERED"],
   ["FLAPS AND THS", "TAKEOFF CONFIG ENTERED"],
+  # note: Aerosoft tasksheet Mission 5: pilots often preprogram an ILS approach into the departure airport here.
   ["SECONDARY FLIGHT PLAN", "RETURN APPROACH TO DEPARTURE AIRPORT"],
   ["RAD NAV", "SET FOR DEPARTURE"],
   ["FCU", "ALTITUDE, HEADING, SPEED SET"],
-  ["BARO REFERENCES", "SET - CAPTAIN, FIRST OFFICER AND ISIS"],
+  ["BARO REFERENCES", "SET - CAPTAIN, FIRST OFFICER AND ISIS", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
-  ["APU START", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
   ["ADIRS", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["FCU ALTITUDE", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["BEACON LIGHT", "ON"],
+  # note: SET Initial Climb Altitude.
+  ["FCU ALTITUDE", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE MODE SELECTOR", "CHECK"],
 ]
@@ -82,10 +107,10 @@ phase = "before_start"
 items = [
   ["COCKPIT PREPARATION", "COMPLETE"],
   ["LOADSHEET", "FINAL FIGURES ENTERED"],
-  ["DOORS", "CLOSED - ECAM DOOR PAGE CHECKED"],
-  ["BEACON", "ON"],
-  ["THRUST LEVERS", "IDLE"],
-  ["PARKING BRAKE", "SET"],
+  ["DOORS", "CLOSED - ECAM DOOR PAGE CHECKED", ["exits_open_pct", "max", 5]],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["PUSHBACK AND START CLEARANCE", "OBTAINED"],
 ]
 
@@ -95,12 +120,13 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["ENG MODE SELECTOR", "IGN / START"],
-  ["APU BLEED", "ON - CHECK PRESSURE"],
-  ["ENGINE MASTER (FIRST ENGINE)", "ON"],
+  ["APU BLEED", "ON - CHECK PRESSURE", ["apu_bleed_on", "eq", true]],
+  ["ENGINE MASTER (FIRST ENGINE)", "ON", ["eng4_mixture_pct", "min", 95]],
   ["N3, FUEL FLOW AND EGT", "RISING"],
+  # note: EASA TCDS E.060 minimum oil pressure from ground idle to 70 percent HP rpm.
   ["OIL PRESSURE", "RISING - 172 KPA (25 PSI) MINIMUM AT IDLE"],
   ["ENGINE", "STABILISED AT IDLE"],
-  ["REMAINING ENGINE MASTERS", "ON - ONE AT A TIME, SAME CHECKS"],
+  ["REMAINING ENGINE MASTERS", "ON - ONE AT A TIME, SAME CHECKS", ["mixture_pct", "min", 95]],
   ["ENG MODE SELECTOR", "NORM"],
   ["ALL FOUR ENGINES", "IDLE PARAMETERS NORMAL"],
 ]
@@ -110,11 +136,12 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["APU BLEED", "OFF"],
-  ["APU MASTER SWITCH", "OFF"],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
   ["ECAM STATUS", "CHECKED"],
-  ["GROUND SPOILERS", "ARMED"],
+  ["GROUND SPOILERS", "ARMED", ["spoilers_armed", "eq", true]],
   ["RUDDER TRIM", "ZERO"],
+  # note: The Aerosoft tasksheets take off with flap lever 2 (Mission 3) and 3 (Mission 5).
   ["FLAPS", "SET FOR TAKEOFF (PER PERFORMANCE)"],
   ["PITCH TRIM (THS)", "SET FOR TAKEOFF CG"],
   ["GROUND CREW", "DISCONNECTED AND CLEAR"],
@@ -127,10 +154,11 @@ phase = "taxi"
 items = [
   ["TAXI CLEARANCE", "OBTAINED"],
   ["NOSE LIGHT", "TAXI"],
-  ["PARKING BRAKE", "RELEASED"],
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
   ["THRUST", "MINIMUM BREAKAWAY, THEN IDLE"],
   ["BRAKES", "CHECK"],
   ["FLIGHT CONTROLS", "CHECK"],
+  # note: The add-on has a taxi camera that can be shown on the captain PFD (Aerosoft tasksheet). CAUTION: 75.36 m long (Airbus AC). Airbus charts judgemental oversteering, cockpit-over-centreline and taxi camera turns.
   ["TAXI TURNS", "OVERSTEER OR COCKPIT OVER CENTRELINE"],
   ["TAKEOFF BRIEFING", "COMPLETE"],
 ]
@@ -142,7 +170,8 @@ phase = "line_up"
 items = [
   ["CABIN", "SECURE FOR TAKEOFF"],
   ["TO CONFIG", "TEST - NO WARNING"],
-  ["TRANSPONDER", "TA/RA"],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "TA/RA", ["transponder_state", "eq", 4]],
   ["PACKS", "AS REQUIRED FOR PERFORMANCE"],
   ["EXTERIOR LIGHTS", "AS REQUIRED FOR TAKEOFF"],
   ["TAKEOFF CLEARANCE", "RECEIVED"],
@@ -154,21 +183,23 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "RELEASE - HOLD PEDAL BRAKES"],
+  ["PARKING BRAKE", "RELEASE - HOLD PEDAL BRAKES", ["parking_brake", "eq", false]],
   ["THRUST LEVERS", "ADVANCE TO 1.1 EPR (CYAN DONUT)"],
   ["ENGINES", "STABILISED"],
   ["BRAKES", "RELEASE"],
-  ["THRUST LEVERS", "FLX/MCT DETENT (OR TOGA)"],
+  ["THRUST LEVERS", "FLX/MCT DETENT (OR TOGA)", ["throttle_pct", "min", 95]],
   ["FMA", "CHECK - MAN FLEX AND SRS"],
   ["RUNWAY CENTRELINE", "MAINTAIN WITH THE PEDALS"],
+  # note: Aerosoft tasksheets: an engine failure before V1 is rejected (Mission 3), after V1 the takeoff continues (Mission 5).
   ["V1", "GO DECISION"],
   ["ROTATE AT VR", "ABOUT 3 DEG/SEC TOWARDS 12.5 DEG"],
   ["AFTER LIFT-OFF", "FOLLOW THE SRS PITCH BAR"],
-  ["POSITIVE CLIMB", "GEAR UP"],
+  ["POSITIVE CLIMB", "GEAR UP", ["gear_down", "eq", false]],
+  # note: The Aerosoft engine-out tasksheet engages the autopilot at 400 ft radio altitude.
   ["AUTOPILOT", "ENGAGE AS DESIRED"],
   ["THRUST REDUCTION ALTITUDE", "THRUST LEVERS CL DETENT"],
   ["FLAPS", "1 ABOVE F SPEED, 0 ABOVE S SPEED"],
-  ["GROUND SPOILERS", "DISARM"],
+  ["GROUND SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
   ["RUNWAY TURNOFF AND NOSE LIGHTS", "OFF"],
 ]
 
@@ -178,12 +209,14 @@ name = "After takeoff"
 phase = "after_takeoff"
 items = [
   ["CLIMB SPEED", "250 KIAS BELOW 10,000 FT"],
-  ["LANDING LIGHTS", "OFF ABOVE 10,000 FT"],
+  ["LANDING LIGHTS", "OFF ABOVE 10,000 FT", ["landing_light", "eq", false]],
   ["SEAT BELTS SIGN", "AS REQUIRED"],
   ["TRANSITION ALTITUDE", "BARO TO STD - ALL THREE ALTIMETERS"],
   ["CLIMB SCHEDULE", "MANAGED CLIMB"],
+  # note: The FCMC transfers trim fuel for CG only above FL255, so an aft transfer usually starts passing FL255 (AAIB report 4/2007).
   ["TRIM TANK", "MONITOR AFT TRANSFER"],
   ["ECAM", "MONITOR ALL FOUR ENGINES"],
+  # note: Maximum flight level 41,450 ft (EASA TCDS A.015).
   ["INITIAL CRUISE LEVEL", "CONFIRM OPTIMUM AND MAX ALTITUDE"],
 ]
 
@@ -209,18 +242,20 @@ name = "Descent"
 phase = "descent"
 items = [
   ["ATIS", "OBTAINED"],
+  # note: Aerosoft tasksheet Mission 5 fills QNH, OAT, wind, DH and LDG CONF on the APPR page.
   ["PERF APPR", "QNH, TEMP, WIND, DH/MDA, LDG CONF ENTERED"],
   ["ARRIVAL AND APPROACH", "CONFIRMED IN THE MCDU"],
   ["LANDING PERFORMANCE", "CHECKED IN THE EFB"],
   ["APPROACH BRIEFING", "COMPLETE"],
   ["FUEL", "CHECK REMAINING AGAINST REQUIRED"],
+  # note: Forward transfer should take place 45 minutes from destination or below FL245 (AAIB report 4/2007).
   ["TRIM TANK", "MONITOR FORWARD TRANSFER"],
   ["DESCENT", "INITIATE AT TOD"],
   ["THRUST LEVERS", "CL DETENT - A/THR ON, MANAGED DESCENT"],
   ["SPEED BRAKES", "AS REQUIRED"],
   ["TRANSITION LEVEL", "BARO TO QNH - CAPTAIN, FIRST OFFICER AND ISIS"],
   ["PASSING 10,000 FT", "LANDING LIGHTS ON"],
-  ["SEAT BELTS SIGN", "ON (NOT AUTO)"],
+  ["SEAT BELTS SIGN", "ON (NOT AUTO)", ["seatbelt_sign", "eq", true]],
   ["SPEED", "250 KIAS BELOW 10,000 FT"],
   ["ANTI-ICE", "AS REQUIRED"],
   ["ND RANGE", "REDUCE AS REQUIRED"],
@@ -231,18 +266,22 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
+  # note: It also activates automatically at the deceleration point.
   ["APPROACH PHASE", "ACTIVATED - PERF PAGE LSK 6L (PRESS TWICE)"],
   ["APPR PUSHBUTTON (FCU)", "PRESS - CHECK FMA"],
   ["FLAPS 1", "SET - SPEED REDUCES TO S SPEED"],
   ["FLAPS 2", "SET BELOW 220 KT - SPEED REDUCES TO F SPEED"],
-  ["LANDING GEAR", "DOWN"],
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
   ["RUNWAY TURNOFF AND NOSE LIGHTS", "ON (NOSE LIGHT TAXI)"],
-  ["GROUND SPOILERS", "ARM - PULL UP THE SPEED BRAKE LEVER"],
+  ["GROUND SPOILERS", "ARM - PULL UP THE SPEED BRAKE LEVER", ["spoilers_armed", "eq", true]],
   ["FLAPS 3", "SET BELOW 206 KT"],
   ["AUTOBRAKE", "SET AS REQUIRED (LO OR 2)"],
   ["FLAPS FULL", "SET BELOW 200 KT"],
+  # note: Simulator handling of the cabin ready memo, per the Aerosoft tasksheets.
   ["CABIN READY MEMO", "CLEAR WITH A PURSER CALL BUTTON"],
+  # note: Aerosoft tasksheet Mission 4 engages the second autopilot for the ILS autoland.
   ["AUTOLAND", "AP2 ALSO ENGAGED"],
+  # note: A non-precision RNP approach cannot be flown to an autoland; disconnect once stabilised at approach speed.
   ["MANUAL LANDING", "AP OFF - SIDESTICK INSTINCTIVE DISCONNECT"],
 ]
 
@@ -252,7 +291,9 @@ name = "Landing"
 phase = "landing"
 items = [
   ["FLARE", "INITIATE AT 40 FT (MANUAL LANDING)"],
-  ["THRUST LEVERS", "IDLE ONCE THE FLARE IS ESTABLISHED"],
+  # note: On an autoland, set idle at the 20 ft callout (Aerosoft tasksheet Mission 4).
+  ["THRUST LEVERS", "IDLE ONCE THE FLARE IS ESTABLISHED", ["throttle_pct", "max", 10]],
+  # note: The aircraft calls PITCH PITCH when the pitch attitude is excessive in the flare (BEA report F-GLZU).
   ["ATTITUDE", "MAINTAIN NOSE UP FOR A SMOOTH TOUCHDOWN"],
   ["THRUST REVERSERS", "MAX REV AFTER TOUCHDOWN"],
   ["80 KT", "REVERSE IDLE"],
@@ -266,12 +307,14 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
+  # note: CAUTION: The aircraft is 75.36 m long (Airbus AC). Continue well past the hold short line before reporting clear.
   ["CLEAR OF RUNWAY", "ENTIRE AIRCRAFT PAST THE HOLD SHORT"],
-  ["GROUND SPOILERS", "DISARM"],
-  ["FLAPS", "RETRACT"],
-  ["APU", "START"],
+  ["GROUND SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
+  ["FLAPS", "RETRACT", ["flaps_index", "eq", 0]],
+  ["APU", "START", ["apu_on", "eq", true]],
   ["TRANSPONDER", "AS REQUIRED"],
-  ["STROBES AND LANDING LIGHTS", "OFF"],
+  ["STROBES AND LANDING LIGHTS", "OFF", ["strobe_light", "eq", false]],
+  # note: CAUTION: After a high energy stop the tyre thermal fuses can deflate the tyres (ECAM WHEEL TIRE LO PR), per Aerosoft tasksheet Mission 3.
   ["BRAKE TEMPERATURE", "MONITOR"],
 ]
 
@@ -280,13 +323,13 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["APU", "RUNNING - APU BLEED ON"],
-  ["ENGINE MASTERS 1-4", "OFF"],
-  ["SEAT BELTS SIGN", "OFF"],
-  ["BEACON", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["APU", "RUNNING - APU BLEED ON", ["apu_on", "eq", true]],
+  ["ENGINE MASTERS 1-4", "OFF", ["mixture_pct", "max", 5]],
+  ["SEAT BELTS SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
   ["EXTERNAL POWER", "CONNECTED AS AVAILABLE"],
-  ["FUEL PUMPS", "OFF"],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["ADIRS", "OFF"],
   ["DOORS", "AS REQUIRED FOR DISEMBARKATION"],
 ]

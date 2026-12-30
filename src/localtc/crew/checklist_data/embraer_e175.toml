@@ -9,83 +9,124 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Departure, destination and alternate. Note wind, QNH, OAT and icing - the ice protection limits start at 10 deg C OAT on the ground.
   ["WEATHER (METAR / TAF / SIGMET)", "REVIEWED"],
+  # note: Runway closures, ILS outages and approach changes at departure, destination and alternate. Runway closures, ILS outages and approach changes at departure, destination and alternate. Runway closures, ILS outages and approach changes at departure, destination and alternate. Runway closures, ILS outages and approach changes at departure, destination and alternate. Runway closures, ILS outages and approach changes at departure, destination and alternate. Runway closures, ILS outages and approach changes at departure, destination and alternate. Runway closures, ILS outages and approach changes at departure, destination and alternate. Runway closures, ILS outages and approach changes at departure, destination and alternate. Runway closures, ILS outages and approach changes at departure, destination and alternate. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Use the default E170 or E175 SimBrief profile - FSS adapted the aircraft weights to those profiles.
   ["SIMBRIEF OFP", "GENERATED"],
+  # note: Checked later on MCDU NAV IDENT. If out of date, update via EFB > Settings > Navdata.
   ["NAVDATA CYCLE", "CURRENT"],
+  # note: Max fuel 9,496 kg. Minimum fuel 1,020 kg / 45 min; emergency fuel 680 kg / 30 min. Max fuel 9,496 kg. Minimum fuel 1,020 kg / 45 min; emergency fuel 680 kg / 30 min. Max fuel 9,496 kg. Minimum fuel 1,020 kg / 45 min; emergency fuel 680 kg / 30 min. Max fuel 9,496 kg. Minimum fuel 1,020 kg / 45 min; emergency fuel 680 kg / 30 min. Max fuel 9,496 kg. Minimum fuel 1,020 kg / 45 min; emergency fuel 680 kg / 30 min. Max fuel 9,496 kg. Minimum fuel 1,020 kg / 45 min; emergency fuel 680 kg / 30 min. Max fuel 9,496 kg. Minimum fuel 1,020 kg / 45 min; emergency fuel 680 kg / 30 min. Max fuel 9,496 kg. Minimum fuel 1,020 kg / 45 min; emergency fuel 680 kg / 30 min. Max fuel 9,496 kg. Minimum fuel 1,020 kg / 45 min; emergency fuel 680 kg / 30 min. Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "VERIFIED"],
+  # note: CAUTION: E175: MTOW 38,790 kg, MLW 34,000 kg, MZFW 31,700 kg. Max FWD cargo 1,500 kg, AFT 1,150 kg. Load through the EFB, never the MSFS weight menu.
   ["WEIGHT & BALANCE (EFB)", "WITHIN LIMITS"],
+  # note: V1, VR, V2, VFS, TO CG and trim (TRM) come from the EFB manifest / loadsheet.
   ["TAKEOFF PERFORMANCE", "CALCULATED"],
+  # note: FSS recommends a separate controller profile with TOGGLE MASTER BATTERY AND ALTERNATOR and TOGGLE MASTER ALTERNATOR unbound. Throttle axes on THROTTLE 1 / 2 AXIS, calibrated in EFB > Settings > Calibration.
   ["CONTROLS PROFILE", "CHECKED"],
   ["FLIGHT DECK", "CHECKED"],
   ["EMERGENCY EQUIPMENT", "CHECKED"],
   ["MAINTENANCE STATUS", "CHECKED"],
   ["GPU", "OUT"],
   ["APU GEN", "IN"],
+  # note: Confirm the cold position before applying power.
   ["BATTERIES 1 & 2", "OFF"],
-  ["FUEL PUMPS", "AUTO"],
+  ["FUEL PUMPS", "AUTO", ["fuel_pump_on", "eq", true]],
   ["EMERGENCY LIGHT", "OFF"],
-  ["WINDSHIELD WIPERS", "OFF"],
+  ["WINDSHIELD WIPERS", "OFF", ["wiper_pos", "eq", 0]],
   ["HYDRAULIC SYS 1, 2 & 3B ELEC PUMPS", "AUTO"],
   ["HYDRAULIC SYS 3 ELEC PUMP A", "OFF"],
-  ["LANDING GEAR LEVER", "DN"],
+  ["LANDING GEAR LEVER", "DN", ["gear_down", "eq", true]],
   ["START / STOP SELECTORS 1 & 2", "STOP"],
   ["SPEED BRAKE LEVER", "CLOSE"],
-  ["THRUST LEVERS", "IDLE"],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: BATT 1 to ON, BATT 2 to AUTO. On batteries alone for more than 5 minutes on the ground a horn sounds. Confirm the cold position before applying power.
   ["BATTERIES 1 & 2", "ON / AUTO"],
   ["SLAT / FLAP LEVER", "AGREES WITH SURFACE POSITION"],
+  # note: CAUTION: Hold the fire TEST button 3 to 10 seconds. Longer than 10 seconds with the APU running shuts the APU down.
   ["FIRE EXTINGUISHER PANEL", "CHECKED"],
+  # note: GPU button goes AVAIL -> IN USE. Push it out before the GPU is disconnected.
   ["GPU", "IN (IF AVAIL)"],
-  ["APU SELECTOR", "ON, THEN START"],
-  ["NAV LIGHTS", "ON"],
+  # note: Wait 30 seconds after EICAS energization. APU electrics and bleed are available 3 seconds after 95% RPM.
+  ["APU SELECTOR", "ON, THEN START", ["apu_on", "eq", true]],
+  ["NAV LIGHTS", "ON", ["nav_light", "eq", true]],
   ["LOGO LIGHTS", "AS REQUIRED"],
   ["EMERGENCY LIGHT", "ARMED"],
   ["IDG 1 & 2 SELECTORS", "AUTO"],
   ["AC BUS TIES", "AUTO"],
   ["TRU 1, 2 & ESS / DC BUS TIES", "AUTO"],
+  # note: All AMS buttons pushed in for automatic operation.
   ["PACKS 1 & 2 / BLEEDS / XBLEED / APU BLEED", "IN (AUTO)"],
   ["RECIRC", "IN"],
+  # note: Landing field elevation comes from the FMS destination. With no destination entered LFE defaults to 0 ft.
   ["PRESSURIZATION MODE", "AUTO"],
+  # note: For taxi out and takeoff in icing conditions, anti-ice is set on the MCDU (TO DATASET REF A/I).
   ["ICE PROTECTION MODE", "AUTO"],
   ["PASSENGER OXYGEN MASK DEPLOY", "AUTO"],
   ["IGNITION SELECTORS 1 & 2", "AUTO"],
+  # note: Import SimBrief or enter weights, then Begin Loading (Real-time, Instant or GSX).
   ["EFB DEPARTURE PAGE", "FUEL & PAYLOAD LOADED"],
+  # note: First frequency (ground / delivery) active, the next one in standby.
   ["RADIO", "SET"],
+  # note: CAUTION: Complete NAV IDENT before using RTE, FPL or PERF.
   ["NAV IDENT", "AIRAC VERIFIED"],
+  # note: SimBrief username in NAV > DATALINK > ADDRESS. Match origin, destination and FLIGHT ID, then DLK FPL or SEND, then ACTIVATE. SID, STAR and runway are not imported.
   ["RTE", "IMPORTED & ACTIVATED"],
+  # note: ACT RTE > DEPARTURE> (LSK 6R), runway, SID, INSERT, then ACTIVATE on MOD ACTIVE FPL.
   ["DEPARTURE (RUNWAY / SID)", "SELECTED & ACTIVATED"],
+  # note: Can wait until the descent briefing. ACT RTE > ARRIVAL> (LSK 6R).
   ["ARRIVAL (STAR / APPROACH)", "AS REQUIRED"],
+  # note: Page through with NEXT. Insert the missing fix or DEL the dashes, then ACTIVATE.
   ["FPL", "DISCONTINUITIES CLEARED"],
+  # note: Pulls performance data from the OFP. Check the aircraft weight matches it.
   ["PERF INIT 1/3", "SEND REQST"],
+  # note: TO CG from the EFB manifest, LSK 5L.
   ["PERF INIT 2/3 - TO CG", "ENTERED"],
   ["PERF INIT 3/3 - CONFIRM INIT", "PRESSED"],
+  # note: From the EFB manifest / loadsheet.
   ["TAKEOFF PAGE (V1 / VR / V2 / VFS / FLAPS)", "ENTERED"],
   ["TRS > TO DATASET", "SET & ENTERED"],
+  # note: Default 800 ft AFE - the altitude where VNAV captures after takeoff.
   ["DEP LIM - VNAV CAP", "CHECKED"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
-  ["APU BLEED", "ON"],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["IRS / INERTIAL REFERENCE", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["MCP / ALTITUDE SELECTOR", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["BEACON LIGHT", "ON"],
-  ["DOORS", "CLOSED"],
+  # note: SET Initial Climb Altitude.
+  ["MCP / ALTITUDE SELECTOR", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE START SWITCHES", "CHECK"],
 ]
@@ -99,19 +140,23 @@ items = [
   ["FUEL QTY", "CHECKED"],
   ["MCDU", "SET"],
   ["CREW OXYGEN", "CHECKED"],
-  ["ALTIMETER", "SET AND X-CHECKED"],
+  ["ALTIMETER", "SET AND X-CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["FLIGHT INSTRUMENTS", "SET"],
   ["PASSENGER SIGNS", "ON"],
   ["TAKEOFF BRIEFING", "COMPLETE"],
   ["SEATBELT / SHOULDER HARNESS", "CHECKED"],
   ["TAKEOFF PERFORMANCE", "SET"],
   ["AUTOBRAKE", "RTO"],
-  ["TRIM", "SET, CENTERED"],
-  ["DOORS / WINDOWS", "CLOSED"],
+  # note: Pitch trim to the TRM value on the EFB manifest - confirm on EICAS. Yaw and roll trim centered.
+  ["TRIM", "SET, CENTERED", ["elevator_trim_pct", "near", 0, 3]],
+  ["DOORS / WINDOWS", "CLOSED", ["exits_open_pct", "max", 5]],
+  # note: Sets the autoflight system to takeoff mode. Must be done before takeoff at the latest; most operators do it before start.
   ["TOGA BUTTON", "PRESSED"],
-  ["BEACON", "ON"],
-  ["TRANSPONDER", "ON"],
-  ["PARKING BRAKE", "OFF"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  # note: As listed on the FSS card - released for pushback when cleared by ground. Default MSFS pushback and Toolbar Pushback work; GSX Pro needs the included profile.
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -119,15 +164,19 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["FSTN BELTS SIGN", "ON"],
-  ["BEACON", "ON"],
+  ["FSTN BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  # note: Momentary - turn to START and release to RUN. FADEC runs the start sequence.
   ["START / STOP SELECTOR (ENGINE 1)", "START"],
   ["IGNITION A / B", "AT 7% N2"],
   ["FUEL FLOW", "AT 20% N2"],
   ["OIL PRESSURE", "WITHIN 10 SECONDS"],
   ["IGNITION A / B OUT", "AT 50% N2"],
+  # note: Same sequence: ignition 7%, fuel flow 20%, oil pressure within 10 seconds, ignition out 50% N2.
   ["START / STOP SELECTOR (ENGINE 2)", "START"],
+  # note: CAUTION: Starter duty cycle on the ground: 1st and 2nd attempt 90 sec ON / 10 sec OFF, 3rd to 5th 90 sec ON / 5 min OFF.
   ["ENGINES STABILIZED", "CHECKED"],
+  # note: Operate at or near IDLE for at least 2 minutes before high thrust. Taxi time counts.
   ["TIMER", "2 MIN WARMUP"],
 ]
 
@@ -136,13 +185,15 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: CAUTION: Wait 30 seconds after N2 stabilizes before shutting down the APU or disconnecting the GPU, or follow the transfer on the ELEC synoptic, to avoid a power interruption.
   ["ELECTRICAL TRANSFER", "CHECKED"],
   ["GPU", "OUT / DISCONNECTED"],
+  # note: Takeoff flaps as on the MCDU TAKEOFF page.
   ["FLAPS", "SET"],
   ["APU", "AS REQUIRED"],
   ["HYDRAULIC SYS 3 ELEC PUMP A", "ON"],
   ["FLIGHT CONTROLS", "CHECKED"],
-  ["TAXI LIGHTS NOSE / SIDE", "ON"],
+  ["TAXI LIGHTS NOSE / SIDE", "ON", ["taxi_light", "eq", true]],
 ]
 
 [[list]]
@@ -151,8 +202,11 @@ name = "Taxi"
 phase = "taxi"
 items = [
   ["TAXI CLEARANCE", "OBTAINED"],
-  ["PARKING BRAKE", "RELEASED"],
+  # note: The E-Jets tend to roll at idle thrust once the brake is released - less so when heavy.
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
+  # note: On the initial roll some nose-down elevator may be needed to counter the thrust pitch-up and keep the nose wheel effective.
   ["NOSE WHEEL STEERING", "CHECKED"],
+  # note: CAUTION: Dry: 30 kt straight / 10 kt in turns. Wet: 10 kt straight / 5 kt in turns. No reverse thrust during taxi.
   ["TAXI SPEED", "MONITORED"],
 ]
 
@@ -164,10 +218,13 @@ items = [
   ["CABIN", "SECURED"],
   ["TAKEOFF DATA", "REVIEWED"],
   ["EICAS", "CHECKED"],
+  # note: Must be green for takeoff.
   ["BRAKE TEMP", "CHECKED"],
+  # note: Hold the button 3 seconds until the aural. Checks flaps vs MCDU, parking brake off, pitch trim in the green band, spoilers stowed.
   ["T/O CONFIG", "CHECKED"],
   ["APU", "AS REQUIRED"],
-  ["LIGHTS STROBE / LANDING / INSPECTION", "ON"],
+  ["LIGHTS STROBE / LANDING / INSPECTION", "ON", ["strobe_light", "eq", true]],
+  # note: TO mode armed on the PFD FMAs (TOGA pressed).
   ["FMA - TAKEOFF MODE", "CHECKED"],
 ]
 
@@ -176,16 +233,21 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: AT button on the guidance panel.
   ["AUTOTHROTTLE", "ARMED"],
   ["THRUST LEVERS", "40% N1, STABILIZE"],
-  ["THRUST LEVERS", "TO/GA DETENT"],
+  # note: Autothrottle takes over at 50% N1 and goes to HOLD at 60 KIAS. CAUTION: TLA NOT TOGA appears on EICAS if the levers are not in the TOGA detent by 60 kt.
+  ["THRUST LEVERS", "TO/GA DETENT", ["throttle_pct", "min", 95]],
   ["V1 / ROTATE", "AT VR"],
   ["POSITIVE RATE", "MIN V2 + 10"],
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  # note: Magenta FLCH captures above VNAV CAP (800 ft AFE). Without VNAV fly green FLCH at 250-270 kt.
   ["VNAV / FLCH", "CHECKED"],
+  # note: VNAV will not climb through ALTSEL.
   ["ALTSEL", "CLEARED ALTITUDE"],
-  ["APU", "OFF"],
-  ["SLAT / FLAPS", "UP"],
+  ["APU", "OFF", ["apu_on", "eq", false]],
+  # note: Retract on the flap bugs. Speed brakes retract automatically with flaps 2 or more or below 180 KIAS.
+  ["SLAT / FLAPS", "UP", ["flaps_index", "eq", 0]],
 ]
 
 [[list]]
@@ -193,9 +255,12 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: Minimum engagement height 400 ft.
   ["AUTOPILOT", "AS REQUIRED"],
+  # note: TRS AUTO selects CLB-1 or CLB-2 (CLB-2 when the takeoff thrust was below CLB-1).
   ["THRUST RATING", "CLB"],
   ["ALTIMETERS", "STD AT TRANSITION"],
+  # note: Turbulence penetration: 250 kt below 10,000 ft, 270 kt / M0.76 above.
   ["SPEED BELOW 10,000 FT", "250 KT MAX"],
 ]
 
@@ -204,9 +269,13 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Selected automatically after 90 seconds level at the ALTSEL altitude within 5 kt of the selected speed.
   ["THRUST RATING", "CRZ"],
+  # note: CAUTION: Max imbalance 360 kg. Use XFEED LOW 1 / LOW 2 to correct; crossfeed must be OFF for takeoff and landing.
   ["FUEL BALANCE", "MONITORED"],
+  # note: CAUTION: Moving the thrust levers above 60 kt disconnects the autothrottle.
   ["AUTOTHROTTLE", "MONITORED"],
+  # note: VMO 300 kt up to 8,000 ft, 320 kt from 10,000 ft to the Mach transition. MMO M0.82.
   ["SPEED LIMITS", "MONITORED"],
 ]
 
@@ -216,12 +285,16 @@ name = "Descent"
 phase = "descent"
 items = [
   ["ARRIVAL / APPROACH IN FMS", "CHECKED"],
+  # note: Landing flaps 5 or FULL, approach speeds on APP SPD.
   ["LANDING PAGE", "SET"],
+  # note: VTA shows one minute before TOD. Without ALTSEL wound down the aircraft stays in VALT through TOD.
   ["ALTSEL", "SET BEFORE TOD"],
+  # note: With VNAV and LNAV active, magenta PTH captures the path. Without VNAV, plan about 320 ft/nm for 3 degrees.
   ["DESCENT MODE", "PTH CAPTURED"],
-  ["LIGHTS AND SEAT BELT SIGNS", "SET"],
-  ["ALTIMETER", "SET"],
+  ["LIGHTS AND SEAT BELT SIGNS", "SET", ["seatbelt_sign", "eq", true]],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["LANDING DATA", "REVIEWED"],
+  # note: LO / MED / HI.
   ["AUTOBRAKE", "SET"],
   ["SEAT BELT / SHOULDER HARNESS", "CHECKED"],
   ["APPROACH BRIEFING", "COMPLETE"],
@@ -232,9 +305,13 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
+  # note: With an ILS selected in the MCDU, frequency, course and preview set themselves within 150 nm of destination.
   ["ILS AUTO TUNE / PREVIEW", "CHECKED"],
+  # note: ILS: press APP once the localizer needle moves (30 degree intercept in HDG). RNAV / LPV: LNAV + VNAV active, APP arms GP within 30 nm - do not use green APP/LOC.
   ["APP MODE", "ARMED"],
+  # note: After GS / GP capture.
   ["MISSED APPROACH ALTITUDE", "SET IN ALTSEL"],
+  # note: CAUTION: VFE: Flap 1 230 kt, 2 215 kt, 3 200 kt, 4 180 kt, 5 180 kt, FULL 165 kt.
   ["FLAPS", "ON SCHEDULE"],
 ]
 
@@ -244,9 +321,10 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["FLIGHT ATTENDANTS", "NOTIFIED"],
-  ["LANDING GEAR", "DOWN 3 GREEN"],
+  ["LANDING GEAR", "DOWN 3 GREEN", ["gear_down", "eq", true]],
+  # note: Go-around flaps: landing FULL -> flaps 4, landing flaps 5 -> flaps 2.
   ["FLAPS", "SET"],
-  ["LANDING LIGHT", "ON"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
 ]
 
 [[list]]
@@ -254,12 +332,15 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: FSS best practice - the 30 ft RETD mode reduces speed slowly and gives a long flare.
   ["AUTOTHROTTLE AT MDA / DA", "DISCONNECT"],
   ["50 FT", "RAISE NOSE SLIGHTLY"],
+  # note: About 6-7 degrees nose up, keeping the runway end steady in the windscreen.
   ["30 FT", "IDLE, FLARE"],
   ["NOSE GEAR ON GROUND", "REVERSE THRUST"],
   ["80 KT", "REVERSE IDLE"],
   ["60 KT", "REVERSE STOWED"],
+  # note: Press TOGA - GA and TRACK engage and the autothrottle commands go-around thrust.
   ["GO-AROUND (IF REQUIRED)", "TOGA"],
 ]
 
@@ -269,9 +350,10 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["LIGHTS", "AS REQUIRED"],
-  ["FLAPS", "UP"],
-  ["TRIM", "4 UP, CENTERED"],
-  ["APU", "START"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["TRIM", "4 UP, CENTERED", ["elevator_trim_pct", "near", 0, 3]],
+  ["APU", "START", ["apu_on", "eq", true]],
+  # note: Select ON for taxi in if icing is anticipated or encountered.
   ["ICE PROTECTION MODE", "AS REQUIRED"],
 ]
 
@@ -280,17 +362,20 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["TRANSPONDER", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["TRANSPONDER", "OFF", ["transponder_state", "eq", 0]],
   ["CHOCKS AND BRAKES", "SET"],
   ["GPU", "IN (IF AVAIL)"],
+  # note: Thrust levers must be at IDLE for the FADEC to shut down.
   ["ENGINES (START / STOP 1 & 2)", "STOP"],
-  ["HYDRAULIC PUMP 3A", "OFF"],
-  ["BEACON", "OFF"],
+  ["HYDRAULIC PUMP 3A", "OFF", ["hydraulic_pump_on", "eq", false]],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
   ["FSTN BELTS SIGN", "OFF"],
-  ["APU", "OFF"],
+  # note: Bleed is removed immediately, electrics after a 1-minute cooldown.
+  ["APU", "OFF", ["apu_on", "eq", false]],
   ["EMERGENCY LIGHT", "OFF"],
   ["NAV / LOGO LIGHTS", "OFF"],
   ["GPU", "OUT"],
+  # note: CAUTION: Wait for APU OFF and APU FUEL SOV CLSD on EICAS (about 80 seconds) before switching the batteries off.
   ["BATTERIES 1 & 2", "OFF"],
 ]

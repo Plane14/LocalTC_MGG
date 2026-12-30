@@ -9,26 +9,26 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["PARKING BRAKE", "ON"],
-  ["BATTERY MASTER", "ON"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["BATTERY MASTER", "ON", ["battery_master", "eq", true]],
   ["STANDBY POWER", "AUTO"],
   ["EXTERNAL POWER", "ON"],
-  ["APU", "START, THEN ON; WAIT FOR APU GENERATOR LIGHT"],
+  ["APU", "START, THEN ON; WAIT FOR APU GENERATOR LIGHT", ["apu_pct", "min", 80]],
   ["BUS TIES", "AUTO"],
-  ["HYDRAULIC PUMP DEMANDS", "OFF"],
-  ["HYDRAULIC ENGINE PUMPS AND UTILITY PUMPS", "ON"],
-  ["YAW DAMPERS", "ON"],
-  ["PACK SELECTORS", "NORMAL"],
-  ["PACK ISOLATION VALVES", "OPEN"],
-  ["APU BLEED", "ON"],
-  ["ENGINE BLEEDS", "ON"],
-  ["APU GENERATORS", "ON"],
+  ["HYDRAULIC PUMP DEMANDS", "OFF", ["hydraulic_pump_on", "eq", false]],
+  ["HYDRAULIC ENGINE PUMPS AND UTILITY PUMPS", "ON", ["hydraulic_pump_on", "eq", true]],
+  ["YAW DAMPERS", "ON", ["yaw_damper_on", "eq", true]],
+  ["PACK SELECTORS", "NORMAL", ["pack_left_on", "eq", true]],
+  ["PACK ISOLATION VALVES", "OPEN", ["pack_left_on", "eq", true]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  ["ENGINE BLEEDS", "ON", ["bleed_air_on", "eq", true]],
+  ["APU GENERATORS", "ON", ["apu_gen_on", "eq", true]],
   ["EXTERNAL POWER", "OFF"],
-  ["FUEL PUMPS", "ON"],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
   ["FUEL CROSSFEEDS", "ON"],
-  ["HYDRAULIC PUMP DEMANDS", "AUTO, AUTO, AUTO, AUXILIARY"],
-  ["PACK SELECTORS", "OFF"],
-  ["BEACON", "BOTH"],
+  ["HYDRAULIC PUMP DEMANDS", "AUTO, AUTO, AUTO, AUXILIARY", ["hydraulic_pump_on", "eq", true]],
+  ["PACK SELECTORS", "OFF", ["pack_left_on", "eq", false]],
+  ["BEACON", "BOTH", ["beacon_light", "eq", true]],
   ["ENGINE FOUR", "START; FUEL CONTROL ON AT FIFTEEN PERCENT N-TWO; REPEAT ENGINES ONE THROUGH THREE"],
 ]
 
@@ -37,11 +37,11 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["APU BLEED", "OFF"],
-  ["APU", "OFF"],
-  ["PACK SELECTORS", "NORMAL"],
-  ["HYDRAULIC PUMP DEMANDS", "AUTO ALL"],
-  ["GENERATOR CONTROLS", "ON"],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU", "OFF", ["apu_pct", "max", 5]],
+  ["PACK SELECTORS", "NORMAL", ["pack_left_on", "eq", true]],
+  ["HYDRAULIC PUMP DEMANDS", "AUTO ALL", ["hydraulic_pump_on", "eq", true]],
+  ["GENERATOR CONTROLS", "ON", ["generator_on", "eq", true]],
 ]
 
 [[list]]
@@ -49,13 +49,13 @@ id = "taxi"
 name = "Before taxi"
 phase = "taxi"
 items = [
-  ["SEATBELT SIGN", "ON"],
+  ["SEATBELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
   ["ELEVATOR TRIM", "TAKEOFF"],
   ["FLAPS", "SET, FIVE DEGREES"],
   ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
-  ["TAXI LIGHTS", "ON"],
-  ["TRANSPONDER", "ON"],
-  ["PARKING BRAKE", "OFF"],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -63,10 +63,11 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["ALTIMETER", "SET"],
-  ["TRANSPONDER", "TRANSPONDER"],
-  ["LANDING LIGHTS", "ON"],
-  ["TAXI LIGHTS", "OFF"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: UNVERIFIED: TRANSPONDER STATE values are program-defined and unmeasured on a live sim.
+  ["TRANSPONDER", "TRANSPONDER", ["transponder_state", "in", [3, 4]]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
 ]
 
 [[list]]
@@ -74,8 +75,8 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["LANDING GEAR", "UP"],
-  ["FLAPS", "RETRACTED"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
   ["THRUST", "SET AS REQUIRED"],
 ]
 
@@ -84,9 +85,9 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["SEATBELT SIGN", "OFF"],
-  ["LANDING LIGHTS", "OFF"],
-  ["ALTIMETER", "SET"],
+  ["SEATBELT SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
 ]
 
 [[list]]
@@ -94,12 +95,12 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["SEATBELT SIGN", "ON"],
-  ["ALTIMETER", "SET"],
-  ["LANDING LIGHTS", "ON"],
+  ["SEATBELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
   ["SPEED BRAKES", "SET AS REQUIRED"],
   ["FLAPS", "SET AS REQUIRED"],
-  ["LANDING GEAR", "DOWN"],
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
 ]
 
 [[list]]
@@ -107,11 +108,11 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["SPEED BRAKES", "RETRACTED"],
-  ["LANDING LIGHTS", "OFF"],
-  ["TAXI LIGHTS", "ON"],
-  ["TRANSPONDER", "ON"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["SPEED BRAKES", "RETRACTED", [["spoilers_armed", "eq", false], ["speedbrake_pct", "max", 5]]],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
 ]
 
 [[list]]
@@ -119,20 +120,20 @@ id = "shutdown"
 name = "Parking"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "ON"],
-  ["TAXI LIGHTS", "OFF"],
-  ["SEATBELT SIGN", "OFF"],
-  ["TRANSPONDER", "STANDBY"],
-  ["FUEL CONTROL LEVERS", "DOWN, OFF"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
+  ["SEATBELT SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["FUEL CONTROL LEVERS", "DOWN, OFF", ["engines_running", "eq", false]],
   ["EXTERNAL POWER", "ON"],
-  ["BEACON", "OFF"],
-  ["HYDRAULIC PUMP DEMANDS", "OFF, ALL"],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
+  ["HYDRAULIC PUMP DEMANDS", "OFF, ALL", ["hydraulic_pump_on", "eq", false]],
   ["FUEL CROSSFEEDS", "OFF"],
-  ["FUEL PUMPS", "OFF"],
-  ["UTILITY PUMPS", "OFF"],
-  ["HYDRAULIC PUMPS ENGINE", "OFF"],
-  ["GENERATOR CONTROLS", "OFF"],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  ["UTILITY PUMPS", "OFF", ["hydraulic_pump_on", "eq", false]],
+  ["HYDRAULIC PUMPS ENGINE", "OFF", ["hydraulic_pump_on", "eq", false]],
+  ["GENERATOR CONTROLS", "OFF", ["generator_on", "eq", false]],
   ["BUS TIES", "OFF"],
-  ["BATTERY MASTER", "OFF"],
+  ["BATTERY MASTER", "OFF", ["battery_master", "eq", false]],
   ["EXTERNAL POWER", "OFF"],
 ]

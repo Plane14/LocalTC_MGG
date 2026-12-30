@@ -9,26 +9,40 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check current conditions and forecast at departure, enroute, and destination airports.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: The X-Plane manual recommends generating the flight plan before touching the GPS units. A plan saved in X-Plane .fms format can be loaded straight into the aircraft's navigation unit.
   ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  # note: X-Plane manual Taxi Fuel Table: 24 lb/hr, so 4 lb per 10 minutes of taxi. Estimate departure and arrival taxi time together.
   ["TAXI FUEL", "CALCULATED"],
+  # note: X-Plane manual Trip Fuel Table: 48 lb/hr, so 48 lb per hour of flight time. The manual quotes an average burn of 8 US gal/hr and a capacity of 53 gal (318 lb). Add a reserve on top of trip and taxi fuel.
   ["TRIP FUEL", "CALCULATED"],
+  # note: CAUTION: X-Plane manual limits: max takeoff and landing weight 2550 lb, basic empty weight 1640 lb, max useful load 918 lb. The POH gives max ramp weight 2558 lb and a baggage allowance of 120 lb. Set the load in X-Plane under Customize, Weight, Balance & Fuel.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: POH performance specification at 2550 lb, sea level, standard day: takeoff ground roll 960 ft, 1630 ft over a 50 ft obstacle; landing ground roll 575 ft, 1335 ft over a 50 ft obstacle. Account for density altitude, runway surface, and slope.
   ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  # note: The stock X-Plane 12 Cessna 172 SP package ships conventional-instrument, G1000 and float configurations from one aircraft folder. This checklist is for the G1000 configuration.
   ["AIRCRAFT CONFIGURATION", "G1000 VARIANT SELECTED"],
-  ["PARKING BRAKE", "ON"],
-  ["MASTER SWITCH", "ON"],
-  ["BATTERY VOLTAGE", "CHECK 24+"],
-  ["LANDING LIGHTS", "ON"],
-  ["TAXI LIGHTS", "ON"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["BEACON", "ON"],
-  ["STROBES", "ON"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  # note: Alternator and Battery switches are normally operated together.
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  ["BATTERY VOLTAGE", "CHECK 24+", ["main_bus_volts", "min", 24]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
+  # note: Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended for the walk-around.
   ["FLAPS", "EXTENDED"],
+  # note: Hold the roll axis at full deflection and visually check the corresponding aileron movement.
   ["AILERONS", "CHECK MOVEMENT"],
+  # note: Hold the pitch axis at full deflection and visually check the corresponding elevator movement.
   ["ELEVATORS", "CHECK MOVEMENT"],
+  # note: Hold the yaw axis at full deflection and visually check the corresponding rudder movement.
   ["RUDDER", "CHECK MOVEMENT"],
+  # note: Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended now so the exterior inspection can confirm they moved. Extended for the walk-around.
   ["FLAPS", "CHECK EXTENDED"],
+  # note: Visually check beacon, nav lights, strobes, taxi lights and landing lights.
   ["EXTERIOR LIGHTS", "CHECK"],
 ]
 
@@ -37,15 +51,19 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: Control surfaces move with full deflection; all lights checked operating.
   ["EXTERIOR INSPECTION", "COMPLETED"],
-  ["FUEL SELECTOR", "BOTH"],
-  ["PARKING BRAKE", "ON"],
+  ["FUEL SELECTOR", "BOTH", ["fuel_selector", "in", [1]]],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
   ["LIGHTS", "OFF"],
+  # note: CAUTION: POH: flight is not recommended when both fuel quantity indicators are in the yellow band range. Fuel quantity yellow arc is 0 to 5 gallons, green 5 to 24 gallons per tank.
   ["FUEL QUANTITY", "CHECK"],
-  ["POWER", "IDLE"],
-  ["MIXTURE", "RICH (FULL FORWARD)"],
-  ["AVIONICS BUS 1 & BUS 2", "CHECK OFF"],
-  ["AVIONICS BUS ONE AND TWO", "OFF"],
+  ["POWER", "IDLE", ["throttle_pct", "max", 10]],
+  # note: Full forward.
+  ["MIXTURE", "RICH (FULL FORWARD)", ["mixture_pct", "min", 95]],
+  # note: CAUTION: POH: the AVIONICS switch (BUS 1 and BUS 2) must be OFF during engine start to prevent possible damage to avionics.
+  ["AVIONICS BUS 1 & BUS 2", "CHECK OFF", ["avionics_master", "eq", false]],
+  ["AVIONICS BUS ONE AND TWO", "OFF", ["avionics_master", "eq", false]],
   ["THROTTLE", "QUARTER INCH OPEN"],
 ]
 
@@ -54,19 +72,25 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["THROTTLE", "OPEN 1/4 TO 1/2 INCH"],
-  ["MASTER SWITCH", "ON"],
-  ["FUEL PUMP", "ON"],
+  ["THROTTLE", "OPEN 1/4 TO 1/2 INCH", ["throttle_pct", "near", 25, 10]],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: The electric fuel pump primes the engine before start and substitutes for the mechanical pump if it fails. POH: omit the priming steps if the engine is warm.
+  ["FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
+  # note: Hold RICH until a stable fuel flow indication appears (POH: approximately 3 to 5 seconds), then lean to idle cutoff.
   ["MIXTURE", "RICH THEN LEAN"],
-  ["BEACON", "ON"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
   ["PROPELLER AREA", "CLEAR"],
-  ["IGNITION SWITCH", "START"],
-  ["MIXTURE", "RICH (ADVANCE WHEN ENGINE STARTS)"],
-  ["IGNITION SWITCH", "BOTH"],
-  ["OIL PRESSURE", "CHECK"],
-  ["AVIONICS BUS 1 & BUS 2", "ON"],
+  ["IGNITION SWITCH", "START", ["magneto_pos", "in", [3, 4]]],
+  # note: POH: if the engine is primed too much (flooded), set the mixture to IDLE CUTOFF, open the throttle 1/2 to full and engage the starter. When it starts, advance the mixture to FULL RICH and retard the throttle promptly. Hold RICH until a stable fuel flow indication appears (POH: approximately 3 to 5 seconds), then lean to idle cutoff.
+  ["MIXTURE", "RICH (ADVANCE WHEN ENGINE STARTS)", ["mixture_pct", "min", 95]],
+  ["IGNITION SWITCH", "BOTH", ["magneto_pos", "eq", 3]],
+  ["OIL PRESSURE", "CHECK", ["oil_pressure_psi", "min", 10]],
+  # note: BUS 1 powers the comm panel, transponder and autopilot; BUS 2 powers the second navigation set.
+  ["AVIONICS BUS 1 & BUS 2", "ON", ["avionics_master", "eq", true]],
+  # note: X1000 PFD: click the centre of the COM or NAV rotary to select COM1/COM2 or NAV1/NAV2, use the outer and inner rotaries for the integer and decimal parts, then the frequency toggle key to swap standby into active.
   ["RADIOS", "ON AND SET"],
-  ["TRANSPONDER", "ON"],
+  # note: X1000 PFD: XPDR softkey, then STBY / ON / ALT. VFR softkey sets 1200; CODE softkey enters an ATC-assigned code.
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
 ]
 
 [[list]]
@@ -74,10 +98,11 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["FLAPS", "RETRACTED"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
   ["BRAKES", "CHECK"],
+  # note: POH Before Takeoff items 6 and 9 for this configuration: Flight Instruments (PFD) - CHECK, no red X's, and Standby Flight Instruments - CHECK.
   ["GYRO INSTRUMENTS & COMPASS", "CHECK & SET"],
-  ["AVIONICS BUS ONE AND TWO", "ON"],
+  ["AVIONICS BUS ONE AND TWO", "ON", ["avionics_master", "eq", true]],
 ]
 
 [[list]]
@@ -85,27 +110,39 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["DOORS AND WINDOWS", "CLOSED"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["DOORS AND WINDOWS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["FLIGHT CONTROLS", "FREE & CORRECT"],
+  # note: POH: verify no red X's on the PFD.
   ["FLIGHT INSTRUMENTS", "CHECK"],
-  ["ALTIMETER", "SET"],
+  # note: X1000 PFD: click the CRS/BARO outer rotary at the 3 or 9 o'clock position to set the barometric pressure, shown immediately below the altitude scale. Units are switched under PFD softkey, ALT UNIT, IN or HPA.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: POH Before Takeoff item 8. The selected altitude sits above the altimeter tape and is used by the autopilot in ALT, VS and FLC modes.
   ["ALT SEL", "SET"],
-  ["FUEL SELECTOR VALVE", "BOTH"],
-  ["MIXTURE", "RICH"],
+  ["FUEL SELECTOR VALVE", "BOTH", ["fuel_selector", "in", [1]]],
+  # note: Full forward.
+  ["MIXTURE", "RICH", ["mixture_pct", "min", 95]],
+  # note: POH Before Takeoff items 13 and 14: push the AP key on either the PFD or MFD bezel, then verify the autopilot can be overpowered in both pitch and roll before disengaging it.
   ["AUTOPILOT", "ENGAGE AND CHECK"],
+  # note: POH Before Takeoff item 16: push the FD key on either bezel.
   ["FLIGHT DIRECTOR", "OFF"],
   ["ELEVATOR/RUDDER TRIM", "TAKEOFF"],
   ["THROTTLE", "1700 RPM"],
+  # note: POH: RPM drop should not exceed 150 RPM on either magneto or 50 RPM differential between magnetos.
   ["MAGNETOS", "CHECK"],
+  # note: POH green ranges: CHT 200 to 500 degF, oil temperature 100 to 245 degF, oil pressure 50 to 90 PSI, fuel flow 0 to 12 GPH.
   ["ENGINE INSTRUMENTS", "CHECK"],
-  ["AMMETER", "CHECK"],
-  ["VACUUM PRESSURE", "CHECK"],
-  ["THROTTLE", "IDLE"],
+  # note: POH wording: Ammeters and Voltmeters - CHECK.
+  ["AMMETER", "CHECK", ["battery_amps", "min", 0]],
+  # note: POH: normal operating range 4.5 to 5.5 in.hg.
+  ["VACUUM PRESSURE", "CHECK", ["suction_inhg", "min", 3.5]],
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
+  # note: CAUTION: POH: the G1000 HSI does not provide a warning flag when a valid navigation signal is not supplied. The missing course deviation bar (D-BAR) is the warning flag. Select the navigation source with the CDI softkey before engaging the autopilot in NAV, APR or BC.
   ["RADIOS", "AS REQUIRED"],
   ["LIGHTS", "AS REQUIRED"],
-  ["TRANSPONDER", "ALT"],
-  ["PARKING BRAKE", "RELEASE"],
+  # note: ALT reports altitude to ATC. IDENT temporarily highlights the aircraft on the controller's screen. ALT reports altitude to ATC. IDENT temporarily highlights the aircraft on the controller's screen. ALT reports altitude to ATC. IDENT temporarily highlights the aircraft on the controller's screen. ALT reports altitude to ATC. IDENT temporarily highlights the aircraft on the controller's screen. ALT reports altitude to ATC. IDENT temporarily highlights the aircraft on the controller's screen. ALT reports altitude to ATC. IDENT temporarily highlights the aircraft on the controller's screen. ALT reports altitude to ATC. IDENT temporarily highlights the aircraft on the controller's screen. ALT reports altitude to ATC. IDENT temporarily highlights the aircraft on the controller's screen. ALT reports altitude to ATC. IDENT temporarily highlights the aircraft on the controller's screen. UNVERIFIED: TRANSPONDER STATE values are program-defined and unmeasured on a live sim.
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
   ["FLIGHT CONTROLS", "FREE AND CORRECT"],
   ["ELEVATOR AND RUDDER TRIM", "TAKEOFF"],
   ["THROTTLE", "SEVENTEEN HUNDRED RPM"],
@@ -116,8 +153,11 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["THROTTLE", "FULL OPEN"],
+  # note: Short-field takeoff instead uses flaps 10 deg with the brakes applied before full throttle.
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  # note: POH: the static RPM range at full throttle is 2300 to 2400 RPM. On a short field, set the mixture for maximum RPM before releasing the brakes.
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
+  # note: Short-field technique: hold a slight nose-high attitude until rotation at 55 KIAS, climb at Vx to clear obstacles then Vy, and retract the flaps after that. POH gives 56 KIAS at 50 ft for a flaps 10 deg short-field takeoff.
   ["ELEVATOR", "ROTATE AT 55 KIAS"],
 ]
 
@@ -126,8 +166,10 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: X-Plane manual enroute climb speed 75 to 85 KIAS. POH: best rate of climb 74 KIAS at sea level and 72 KIAS at 10,000 ft; best angle 62 KIAS at sea level and 67 KIAS at 10,000 ft. X-Plane manual enroute climb speed 75 to 85 KIAS. POH: best rate of climb 74 KIAS at sea level and 72 KIAS at 10,000 ft; best angle 62 KIAS at sea level and 67 KIAS at 10,000 ft. X-Plane manual enroute climb speed 75 to 85 KIAS. POH: best rate of climb 74 KIAS at sea level and 72 KIAS at 10,000 ft; best angle 62 KIAS at sea level and 67 KIAS at 10,000 ft. X-Plane manual enroute climb speed 75 to 85 KIAS. POH: best rate of climb 74 KIAS at sea level and 72 KIAS at 10,000 ft; best angle 62 KIAS at sea level and 67 KIAS at 10,000 ft. X-Plane manual enroute climb speed 75 to 85 KIAS. POH: best rate of climb 74 KIAS at sea level and 72 KIAS at 10,000 ft; best angle 62 KIAS at sea level and 67 KIAS at 10,000 ft. X-Plane manual enroute climb speed 75 to 85 KIAS. POH: best rate of climb 74 KIAS at sea level and 72 KIAS at 10,000 ft; best angle 62 KIAS at sea level and 67 KIAS at 10,000 ft. X-Plane manual enroute climb speed 75 to 85 KIAS. POH: best rate of climb 74 KIAS at sea level and 72 KIAS at 10,000 ft; best angle 62 KIAS at sea level and 67 KIAS at 10,000 ft. X-Plane manual enroute climb speed 75 to 85 KIAS. POH: best rate of climb 74 KIAS at sea level and 72 KIAS at 10,000 ft; best angle 62 KIAS at sea level and 67 KIAS at 10,000 ft. X-Plane manual enroute climb speed 75 to 85 KIAS. POH: best rate of climb 74 KIAS at sea level and 72 KIAS at 10,000 ft; best angle 62 KIAS at sea level and 67 KIAS at 10,000 ft. Rotate at 55 KIAS; Vx to clear obstacles, then Vy.
   ["AIRSPEED", "VY (74 KIAS)"],
-  ["THROTTLE", "FULL OPEN"],
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
+  # note: POH: above 3000 ft pressure altitude, lean for maximum RPM.
   ["MIXTURE", "SET FOR MAX RPM"],
 ]
 
@@ -136,8 +178,10 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: CAUTION: POH tachometer green arc: 2100 to 2500 RPM at sea level, 2100 to 2600 at 5000 ft, 2100 to 2700 at 10,000 ft. Maximum engine speed 2700 RPM.
   ["RPM", "2100 TO 2700"],
   ["ELEVATOR TRIM", "ADJUST FOR DESIRED AIRSPEED"],
+  # note: The X-Plane manual quotes an average burn of 8 US gal/hr. POH cruise at 75% power and 8500 ft gives 124 KTAS and a 518 NM range on 53 gal usable with a 45 minute reserve.
   ["MIXTURE", "LEAN AS REQUIRED"],
   ["RPM", "TWENTY-ONE HUNDRED TO TWENTY-SEVEN HUNDRED"],
 ]
@@ -147,8 +191,9 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
-  ["FUEL SELECTOR VALVE", "BOTH"],
-  ["MIXTURE", "RICHEN"],
+  ["FUEL SELECTOR VALVE", "BOTH", ["fuel_selector", "in", [1]]],
+  ["MIXTURE", "RICHEN", ["mixture_pct", "min", 95]],
+  # note: Reset the PFD barometric pressure (CRS/BARO rotary) and the ALT SEL bug for the descent.
   ["POWER", "AS REQUIRED"],
 ]
 
@@ -157,8 +202,9 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["FUEL SELECTOR VALVE", "BOTH"],
-  ["MIXTURE", "RICH"],
+  ["FUEL SELECTOR VALVE", "BOTH", ["fuel_selector", "in", [1]]],
+  ["MIXTURE", "RICH", ["mixture_pct", "min", 95]],
+  # note: CAUTION: POH flap limits: UP to 10 deg below 110 KIAS, 10 deg to FULL below 85 KIAS. Approach 65 to 75 KIAS flaps up, 60 to 70 KIAS flaps full; short field 61 KIAS until the flare. Balked landing: full throttle, flaps to 20 deg, climb at 60 KIAS.
   ["FLAPS", "EXTENDED"],
 ]
 
@@ -167,8 +213,8 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["STROBE LIGHTS", "OFF"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["STROBE LIGHTS", "OFF", ["strobe_light", "eq", false]],
   ["TRIM", "RESET"],
 ]
 
@@ -177,14 +223,16 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["THROTTLE", "800 TO 1000 RPM"],
-  ["AVIONICS", "OFF"],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["ELECTRICAL SWITCHES (EXCEPT BEACON)", "OFF"],
-  ["MIXTURE", "IDLE CUTOFF"],
-  ["IGNITION SWITCH", "OFF"],
-  ["MASTER SWITCH", "OFF"],
+  ["MIXTURE", "IDLE CUTOFF", ["mixture_pct", "max", 5]],
+  ["IGNITION SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
+  # note: POH: select LEFT or RIGHT to prevent crossfeeding between tanks.
   ["FUEL SELECTOR VALVE", "RIGHT TANK"],
+  # note: Not simulated.
   ["HOBBS AND TACH TIMES", "RECORD"],
   ["THROTTLE", "EIGHT HUNDRED TO ONE THOUSAND RPM"],
 ]
@@ -194,7 +242,7 @@ id = "taxi"
 name = "Before taxi"
 phase = "taxi"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["BRAKES", "CHECK"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["BRAKES", "CHECK", ["brake_left_pct", "min", 10]],
   ["GYRO INSTRUMENTS AND COMPASS", "CHECK AND SET"],
 ]

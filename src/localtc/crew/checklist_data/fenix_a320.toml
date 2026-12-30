@@ -9,71 +9,117 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  # note: Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Generate and review Operational Flight Plan - route, fuel, winds, alternates.
   ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED"],
+  # note: Block fuel includes taxi, trip, contingency (5%), alternate, final reserve (30 min), and extra. Block fuel includes taxi, trip, contingency (5%), alternate, final reserve (30 min), and extra. Block fuel includes taxi, trip, contingency (5%), alternate, final reserve (30 min), and extra. Block fuel includes taxi, trip, contingency (5%), alternate, final reserve (30 min), and extra. Block fuel includes taxi, trip, contingency (5%), alternate, final reserve (30 min), and extra. Block fuel includes taxi, trip, contingency (5%), alternate, final reserve (30 min), and extra. Block fuel includes taxi, trip, contingency (5%), alternate, final reserve (30 min), and extra. Block fuel includes taxi, trip, contingency (5%), alternate, final reserve (30 min), and extra. Block fuel includes taxi, trip, contingency (5%), alternate, final reserve (30 min), and extra. Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "VERIFIED"],
+  # note: CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "WITHIN LIMITS"],
+  # note: Review departure and expected arrival procedures. Check transition altitudes.
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: Review any Minimum Equipment List or Configuration Deviation List items.
   ["MEL / CDL ITEMS", "CHECKED"],
+  # note: V1, VR, V2, and flex temperature based on TOW, runway, and conditions. V1, VR, V2, and flex temperature based on TOW, runway, and conditions. V1, VR, V2, and flex temperature based on TOW, runway, and conditions. V1, VR, V2, and flex temperature based on TOW, runway, and conditions. V1, VR, V2, and flex temperature based on TOW, runway, and conditions. V1, VR, V2, and flex temperature based on TOW, runway, and conditions. V1, VR, V2, and flex temperature based on TOW, runway, and conditions. V1, VR, V2, and flex temperature based on TOW, runway, and conditions. V1, VR, V2, and flex temperature based on TOW, runway, and conditions. V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
+  # note: Maximum taxi 170,637 lb, takeoff 169,755 lb, landing 142,198 lb, zero fuel 134,481 lb.
   ["CERTIFICATED WEIGHT LIMITS (A320)", "CHECKED"],
+  # note: Maximum operating altitude 39,000 ft. Maximum takeoff and landing pressure altitude 9,200 ft, minimum -1,000 ft. Maximum altitude with flaps and/or slats extended 20,000 ft. Maximum gear extension altitude 25,000 ft. Maximum runway slope +2.0% / -2.0%.
   ["OPERATIONAL LIMITS", "REVIEWED"],
+  # note: CAUTION: Maximum wind for takeoff and landing 50 kt including gusts. Maximum crosswind 35 kt including gusts, reduced to 15 kt for landing when visibility is below 4000 RVR or 3/4 SM, and 20 kt for autoland. Maximum tailwind for takeoff 15 kt with CFM engines and 10 kt with IAE engines.
   ["WIND LIMITS", "CHECKED"],
-  ["BATTERY 1 & 2", "ON"],
+  # note: Open Fenix EFB tablet first - set panel state to Cold & Dark.
+  ["BATTERY 1 & 2", "ON", ["battery_master", "eq", true]],
+  # note: Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. ON if available.
   ["EXTERNAL POWER", "ON (IF AVAILABLE)"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
-  ["APU BLEED", "ON"],
+  ["APU MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: Wait for AVAIL light on ECAM (~1 min).
+  ["APU START", "ON", ["apu_on", "eq", true]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  # note: Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. Check ECAM ELEC page for power source. ON if available.
   ["EXTERNAL POWER", "OFF (IF APU RUNNING)"],
-  ["CREW OXYGEN", "ON"],
+  ["CREW OXYGEN", "ON", ["oxygen_on", "eq", true]],
+  # note: CAUTION: Do not move aircraft during alignment (~7 min).
   ["ADIRS 1, 2, 3", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
   ["NO SMOKING SIGN", "AUTO"],
   ["EMERGENCY EXIT LIGHTS", "ARM"],
-  ["FUEL PUMPS", "ON (WING TANKS)"],
+  # note: L TK 1 & 2, R TK 1 & 2 ON. Do NOT turn on centre pumps if centre tank is empty - Fenix will show LOW PRESSURE warnings.
+  ["FUEL PUMPS", "ON (WING TANKS)", ["fuel_pump_on", "eq", true]],
   ["PANEL LIGHTS", "SET AS NEEDED"],
-  ["THRUST LEVERS", "IDLE"],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: Verify gain is in the AUTO position and the image selector is in WX/TURB.
   ["WX RADAR", "OFF"],
   ["PWS SWITCH", "OFF"],
+  # note: Confirms the flight deck door locking system is powered.
   ["FLIGHT DECK DOOR OPEN LIGHT", "VERIFY ON"],
   ["GRAVITY GEAR EXTENSION HANDLE", "STOWED"],
+  # note: Check clarity, volume and operation of the handset.
   ["PASSENGER ADDRESS SYSTEM", "CHECK"],
+  # note: Either pilot may initialize at any time during flight deck preparation; the other pilot independently verifies all entries, without assistance or influence from the other pilot.
   ["ACARS / FMGC", "INITIALIZE AND PROGRAM"],
-  ["PARKING BRAKE", "SET, PRESSURE NORMAL"],
+  # note: The accumulator is normally charged to about 3000 PSI. Recharge if the pressure drop is greater than 300 PSI. CAUTION: The only confirmation that the parking brake is set is an indication of brake pressure on the BRAKES and ACCU PRESS indicators. Set the parking brake if the ramp is icy or if wind speed or gusts of 40 kt or higher are anticipated.
+  ["PARKING BRAKE", "SET, PRESSURE NORMAL", ["parking_brake", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["MCDU - INIT A PAGE", "ENTER FLIGHT NUMBER, COST INDEX"],
+  # note: SET Departure/Arrival airports.
   ["MCDU - FROM/TO", "SET DEPARTURE/ARRIVAL AIRPORTS"],
   ["MCDU - F-PLN", "VERIFY OR ENTER ROUTE"],
+  # note: Set fuel via Fenix EFB Payload/Fuel page. ZFW/CG from loadsheet. Set fuel via Fenix EFB Payload/Fuel page. ZFW/CG from loadsheet. Set fuel via Fenix EFB Payload/Fuel page. ZFW/CG from loadsheet. Set fuel via Fenix EFB Payload/Fuel page. ZFW/CG from loadsheet. Set fuel via Fenix EFB Payload/Fuel page. ZFW/CG from loadsheet. Set fuel via Fenix EFB Payload/Fuel page. ZFW/CG from loadsheet. Set fuel via Fenix EFB Payload/Fuel page. ZFW/CG from loadsheet. Set fuel via Fenix EFB Payload/Fuel page. ZFW/CG from loadsheet. Set fuel via Fenix EFB Payload/Fuel page. ZFW/CG from loadsheet. ENTER Flight Number, Cost Index.
   ["MCDU - INIT B PAGE", "ENTER FUEL, ZFW, CG"],
+  # note: Speeds calculated from weight data. Get from performance calculator or OFP.
   ["MCDU - PERF", "ENTER V1, VR, V2, FLEX TEMP"],
-  ["FCU ALTITUDE", "SET INITIAL CLIMB ALTITUDE"],
+  # note: SET Initial Climb Altitude.
+  ["FCU ALTITUDE", "SET INITIAL CLIMB ALTITUDE", ["ap_altitude_ft", "near", "$altitude", 100]],
   ["FCU HEADING / SPEED", "SET AS REQUIRED"],
-  ["TRANSPONDER", "SET ASSIGNED CODE - STBY"],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "SET ASSIGNED CODE - STBY", ["transponder_state", "eq", 1]],
   ["ATC/TCAS", "SET"],
+  # note: Obtain clearance and compare routing with the flight plan routing. Make any necessary FMGC corrections.
   ["ATC CLEARANCE", "OBTAIN"],
+  # note: Managed speed is indicated by dashes.
   ["FCU - SPEED WINDOW", "MANAGED"],
+  # note: Dashes are displayed for a NAV departure, with NAV armed in the lateral column of the FMA. Set a heading per the planned SID or runway heading to disarm NAV.
   ["FCU - HEADING WINDOW", "NAV OR HEADING"],
-  ["FCU - ALTITUDE WINDOW", "SET"],
+  # note: SET Initial Climb Altitude.
+  ["FCU - ALTITUDE WINDOW", "SET", ["ap_altitude_ft", "near", "$altitude", 100]],
   ["FCU - VERTICAL SPEED WINDOW", "DASHED"],
+  # note: After the FCU is set, verify climb mode armed, lateral mode as required, and FCU altitude displayed.
   ["PFD", "CHECK"],
+  # note: If weather radar is not required, both pilots select TERR ON ND. The terrain pop-up remains available when weather radar is displayed.
   ["EGPWS / RADAR DISPLAYS", "AS REQUIRED"],
   ["PILOT AND FLIGHT ATTENDANT BRIEFINGS", "COMPLETE"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["FCU ALTITUDE", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["BEACON LIGHT", "ON"],
-  ["DOORS", "CLOSED"],
+  # note: SET Initial Climb Altitude.
+  ["FCU ALTITUDE", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["ENGINE MODE SELECTOR", "CHECK"],
 ]
 
@@ -83,20 +129,26 @@ name = "Before start"
 phase = "before_start"
 items = [
   ["FUEL QUANTITY (BOTH)", "REQUIRED AND ON BOARD"],
+  # note: CAUTION: Do not move the aircraft during alignment (about 7 min).
   ["ADIRS", "NAV"],
   ["PASSENGER SIGNS", "ON AND AUTO"],
-  ["BARO REF (BOTH)", "SET"],
+  ["BARO REF (BOTH)", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["PARKING BRAKE", "ON / OFF"],
   ["DEPARTURE BRIEF", "COMPLETE"],
   ["LOGBOOK (BOTH)", "CHECKED"],
-  ["BEACON", "ON"],
+  # note: Signal to ground crew that engines will start.
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  # note: Nose wheel steering disconnected for pushback, reconnected afterwards.
   ["NWS (NOSE WHEEL STEERING)", "DISCON / CON"],
-  ["DOORS AND SLIDES (BOTH)", "CLOSED AND ARMED"],
+  ["DOORS AND SLIDES (BOTH)", "CLOSED AND ARMED", ["exits_open_pct", "max", 5]],
   ["TAKEOFF DATA (BOTH)", "SET"],
-  ["THRUST LEVERS", "IDLE"],
-  ["COCKPIT DOOR", "CLOSED AND NORM"],
-  ["PACK SWITCHES", "OFF"],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  ["COCKPIT DOOR", "CLOSED AND NORM", ["exits_open_pct", "max", 5]],
+  # note: Sim flow item, not on the operator checklist card. Reduces APU bleed load during engine start.
+  ["PACK SWITCHES", "OFF", [["pack_left_on", "eq", false], ["pack_right_on", "eq", false]]],
+  # note: Sim flow item, not on the operator checklist card.
   ["ENGINE MODE SELECTOR", "IGN / START"],
+  # note: CAUTION: Wait for pushback clearance if required.
   ["GROUND CREW", "CLEARED TO START"],
 ]
 
@@ -105,16 +157,20 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["ENGINE MASTER 2", "ON (START RIGHT ENGINE FIRST)"],
+  # note: Right engine first is standard for A320.
+  ["ENGINE MASTER 2", "ON (START RIGHT ENGINE FIRST)", ["eng2_mixture_pct", "min", 95]],
+  # note: CAUTION: Watch EGT - abort if exceeding limits.
   ["ENGINE 2 N2", "MONITOR - WAIT FOR STABLE IDLE"],
-  ["ENGINE MASTER 1", "ON"],
+  # note: Right engine first is standard for A320.
+  ["ENGINE MASTER 1", "ON", ["mixture_pct", "min", 95]],
   ["ENGINE 1 N2", "MONITOR - WAIT FOR STABLE IDLE"],
+  # note: Return to NORM after both engines stabilised.
   ["ENGINE MODE SELECTOR", "NORM"],
   ["ENGINE BLEEDS", "ON (BOTH)"],
-  ["PACK SWITCHES", "ON (BOTH)"],
-  ["APU BLEED", "OFF"],
-  ["APU MASTER", "OFF"],
-  ["GENERATOR SWITCHES", "VERIFY ON (GEN 1 & 2)"],
+  ["PACK SWITCHES", "ON (BOTH)", [["pack_left_on", "eq", true], ["pack_right_on", "eq", true]]],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU MASTER", "OFF", ["apu_on", "eq", false]],
+  ["GENERATOR SWITCHES", "VERIFY ON (GEN 1 & 2)", ["generator_on", "eq", true]],
 ]
 
 [[list]]
@@ -124,15 +180,17 @@ phase = "after_start"
 items = [
   ["ANTI ICE", "ON OR OFF"],
   ["ECAM STATUS", "CHECKED"],
+  # note: Set the takeoff trim value from the loadsheet.
   ["PITCH TRIM", "SET UP / DOWN"],
   ["RUDDER TRIM", "ZERO"],
-  ["GROUND SPOILERS", "ARM"],
+  ["GROUND SPOILERS", "ARM", ["spoilers_armed", "eq", true]],
+  # note: Check performance data for correct setting.
   ["FLAPS", "SET FOR TAKEOFF (CONF 1+F, 2, OR 3)"],
   ["AUTO BRAKE", "MAX"],
   ["CABIN CREW", "NOTIFIED"],
-  ["TAXI LIGHT", "ON"],
+  ["TAXI LIGHT", "ON", ["taxi_light", "eq", true]],
   ["NOSE LIGHT", "TAXI"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -141,6 +199,7 @@ name = "Taxi"
 phase = "taxi"
 items = [
   ["BRAKES", "CHECK DURING FIRST MOVEMENT"],
+  # note: PFD, ND, ECAM - cross-check heading and attitude.
   ["FLIGHT INSTRUMENTS", "CHECK DURING TAXI"],
 ]
 
@@ -149,26 +208,36 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: CAUTION: Move the sidestick to full deflection in pitch and roll and check the F/CTL page.
   ["FLIGHT CONTROLS (BOTH)", "CHECKED"],
+  # note: Verify the speed window displays dashes and V2 is displayed on the PFD speed scale.
   ["FCU - SPD WINDOW", "DISPLAYS DASHES"],
+  # note: If the departure is flown on heading, set the assigned or runway heading. If NAV is used, the heading window displays dashes and NAV engages automatically at 30 ft. Verify the ND runway display is closely aligned with the actual runway heading.
   ["FCU - HDG / NAV", "VERIFY"],
+  # note: Verify the correct altitude for the departure procedure is displayed in the FCU altitude window and on the PFD altitude scale.
   ["FCU - ALT", "VERIFY"],
   ["FMGC (F-PLN)", "VERIFY DEPARTURE PROGRAMMING"],
   ["PWS", "AUTO"],
   ["WEATHER RADAR", "AS REQUIRED"],
+  # note: Select weather radar or terrain as appropriate; the terrain pop-up remains available if both pilots have weather radar displayed.
   ["RADAR / TERRAIN", "AS REQUIRED"],
+  # note: The pilot monitoring responds with the final weight manifest gross weight and takeoff weight change.
   ["FINAL WEIGHTS", "CONFIRMED"],
   ["FLIGHT INSTRUMENTS", "CHECKED"],
+  # note: Review departure, SID, engine failure procedures.
   ["BRIEFING", "CONFIRMED"],
+  # note: Verify matches MCDU PERF TAKEOFF page.
   ["FLAPS", "CONFIRM T/O SETTING"],
   ["V-SPEEDS", "CONFIRM V1, VR, V2"],
+  # note: Verify: AUTO BRK MAX, SIGN ON, CABIN READY, SPLRS ARM, FLAPS T/O, T/O CONFIG NORMAL.
   ["ECAM MEMO", "CHECK - T/O NO BLUE"],
+  # note: May be set OFF for performance on short/hot runways.
   ["PACKS", "AS REQUIRED"],
-  ["LANDING LIGHTS", "ON (BOTH)"],
+  ["LANDING LIGHTS", "ON (BOTH)", ["landing_light", "eq", true]],
   ["STROBE LIGHTS", "ON OR AUTO"],
   ["NOSE LIGHT", "T.O."],
   ["RUNWAY TURNOFF LIGHTS", "ON"],
-  ["TCAS", "TA/RA"],
+  ["TCAS", "TA/RA", ["transponder_state", "eq", 4]],
 ]
 
 [[list]]
@@ -177,28 +246,38 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["BRAKES", "HOLD"],
+  # note: Stabilise engines before applying takeoff thrust.
   ["THRUST LEVERS", "ADVANCE TO 50% N1"],
   ["BRAKES", "RELEASE"],
-  ["THRUST LEVERS", "FLX/MCT OR TOGA"],
+  # note: Use FLEX if FLEX temp entered, otherwise TOGA. Stabilise engines before applying takeoff thrust.
+  ["THRUST LEVERS", "FLX/MCT OR TOGA", ["throttle_pct", "min", 95]],
+  # note: CAUTION: If FMA does not show correct modes, reject takeoff.
   ["FMA", "VERIFY - MAN FLX (OR MAN TOGA), SRS, RWY"],
+  # note: CAUTION: Below 80 kts is the low-speed reject zone.
   ["80 KNOTS", "CROSS-CHECK SPEED - CALLOUT"],
   ["V1", "CALLOUT - COMMITTED TO FLY"],
+  # note: Rotation rate ~3°/sec to target attitude.
   ["ROTATE AT VR", "SMOOTH BACKSTICK - PITCH 15° NOSE UP"],
   ["POSITIVE CLIMB", "CONFIRMED"],
-  ["LANDING GEAR", "UP"],
+  # note: Select UP once positive rate of climb confirmed.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  # note: Typically at 1,500 ft AGL - follow SID or airline policy.
   ["THRUST REDUCTION ALTITUDE", "THRUST LEVERS TO CL DETENT"],
-  ["AUTOPILOT 1", "ON"],
-  ["AT S-SPEED - FLAPS", "RETRACT TO 0"],
-  ["SPEED BRAKES", "DISARM"],
-  ["PACKS", "ON (IF TURNED OFF FOR TAKEOFF)"],
+  ["AUTOPILOT 1", "ON", ["autopilot", "eq", true]],
+  # note: Retract incrementally as speed builds: 2 → 1 → 0.
+  ["AT S-SPEED - FLAPS", "RETRACT TO 0", ["flaps_index", "eq", 0]],
+  ["SPEED BRAKES", "DISARM", ["spoilers_armed", "eq", false]],
+  ["PACKS", "ON (IF TURNED OFF FOR TAKEOFF)", [["pack_left_on", "eq", true], ["pack_right_on", "eq", true]]],
   ["RUNWAY TURNOFF LIGHTS", "OFF"],
   ["NOSE LIGHT", "OFF"],
-  ["LANDING GEAR", "CONFIRM UP"],
-  ["FLAPS", "CONFIRM RETRACTED"],
-  ["BARO REFERENCE", "SET STD ABOVE TRANSITION ALTITUDE"],
+  # note: Select UP once positive rate of climb confirmed.
+  ["LANDING GEAR", "CONFIRM UP", ["gear_down", "eq", false]],
+  ["FLAPS", "CONFIRM RETRACTED", ["flaps_index", "eq", 0]],
+  ["BARO REFERENCE", "SET STD ABOVE TRANSITION ALTITUDE", ["kohlsman_hpa", "near", 1013.25, 1.0]],
+  # note: Push ALT knob for managed climb.
   ["ALTITUDE ON FCU", "SET CLEARED CRUISE LEVEL"],
-  ["10,000 FT - LANDING LIGHTS", "OFF"],
-  ["10,000 FT - SEAT BELTS SIGN", "OFF (IF CONDITIONS PERMIT)"],
+  ["10,000 FT - LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["10,000 FT - SEAT BELTS SIGN", "OFF (IF CONDITIONS PERMIT)", ["seatbelt_sign", "eq", false]],
 ]
 
 [[list]]
@@ -207,17 +286,24 @@ name = "Cruise"
 phase = "cruise"
 items = [
   ["ALTITUDE", "VERIFY LEVEL AT CRUISE FL"],
-  ["AUTOPILOT", "ON - MANAGED SPEED"],
+  ["AUTOPILOT", "ON - MANAGED SPEED", ["autopilot", "eq", true]],
   ["ECAM - ENGINE PARAMETERS", "CHECK - ALL NORMAL"],
+  # note: Monitor fuel burn vs. flight plan. Max imbalance ~1,500 kg.
   ["FUEL QUANTITY & BALANCE", "CHECK"],
   ["FLIGHT PROGRESS", "MONITOR ON ND / MCDU PROG PAGE"],
   ["MCDU - PERF CRZ PAGE", "VERIFY WIND, TEMP, COST INDEX"],
   ["RADIOS", "SET AS REQUIRED FOR ATC SECTORS"],
+  # note: Seat belt sign ON for turbulence.
   ["SIGNS", "AS REQUIRED"],
+  # note: Consider step climb as fuel burns off for better efficiency.
   ["STEP CLIMBS", "AS REQUIRED"],
+  # note: In RVSM airspace, record the readings of both the primary and standby altimeters and verify that the primary altimeters agree within +/- 200 ft.
   ["TOP OF CLIMB - RVSM ALTIMETER CHECK", "RECORD"],
-  ["AUTOPILOT AND ALTIMETRY SYSTEMS", "CONFIRM AT LEAST HOURLY"],
+  # note: Required while operating in RVSM airspace.
+  ["AUTOPILOT AND ALTIMETRY SYSTEMS", "CONFIRM AT LEAST HOURLY", ["autopilot", "eq", true]],
+  # note: At top of climb and approximately each hour, record time and fuel remaining and compare actual fuel burn to planned fuel burn. Monitor each tank to verify proper burn off.
   ["FUEL AWARENESS CHECK", "ACCOMPLISH"],
+  # note: Required on flights that will enter Class II airspace. Flights operated solely within the contiguous 48 United States and Canada are exempt.
   ["NAVIGATION ACCURACY CHECK", "WITHIN FIRST HOUR"],
 ]
 
@@ -226,24 +312,34 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Prior to top of descent, check the allowable landing weight for the desired runway and environmental conditions.
   ["ALLOWABLE LANDING WEIGHT", "CHECK"],
+  # note: Verify the displayed approach data card agrees with the estimated landing weight.
   ["APPROACH DATA CARD", "VERIFY"],
+  # note: Obtain the current ATIS for the destination airport when it can be received. Note QNH, wind, runway in use and transition level.
   ["ARRIVAL ATIS", "OBTAIN"],
   ["NON-ESSENTIAL PAS", "COMPLETE BEFORE DESCENT"],
   ["MCDU - PERF APPR PAGE", "ENTER QNH, TEMP, WIND, TRANS LVL, MINIMUMS"],
   ["MCDU - APPR PAGE", "VERIFY OR SELECT APPROACH AND RUNWAY"],
+  # note: Review approach chart, minimums, missed approach procedure.
   ["APPROACH BRIEFING", "COMPLETED"],
   ["LANDING ELEVATION", "SET ON MCDU"],
+  # note: LO for dry runway, MED for wet or short runway.
   ["AUTO BRAKE", "SET (LO OR MED)"],
+  # note: Verify on both PFDs.
   ["ILS FREQUENCY", "SET AND IDENTIFIED"],
   ["FCU ALTITUDE", "SET FIRST CONSTRAINT ALTITUDE"],
   ["ATC DESCENT CLEARANCE", "OBTAINED"],
   ["FCU ALTITUDE", "SET CLEARED ALTITUDE"],
+  # note: Or PULL for open/selected descent.
   ["ALT KNOB", "PUSH FOR MANAGED DESCENT"],
+  # note: Both PFDs - verify altimeters match.
   ["TRANSITION LEVEL", "SET LOCAL QNH WHEN PASSING"],
-  ["10,000 FT - LANDING LIGHTS", "ON (BOTH)"],
-  ["10,000 FT - SEAT BELTS SIGN", "ON"],
+  ["10,000 FT - LANDING LIGHTS", "ON (BOTH)", ["landing_light", "eq", true]],
+  ["10,000 FT - SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  # note: Display altitude and speed constraints on ND.
   ["EFIS - CSTR", "SELECT ON BOTH NDS"],
+  # note: Displays ILS localiser and glideslope scales.
   ["LS BUTTON", "ON (BOTH PFDS)"],
 ]
 
@@ -253,22 +349,29 @@ name = "Approach"
 phase = "approach"
 items = [
   ["APPROACH BRIEF", "COMPLETE"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["BARO, MDA / DH (BOTH)", "SET"],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["BARO, MDA / DH (BOTH)", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["ECAM STATUS", "CHECKED"],
+  # note: Arms LOC and G/S modes - verify on FMA.
   ["APPR BUTTON ON FCU", "PRESS WHEN CLEARED FOR APPROACH"],
   ["SPEED", "MANAGED - GREEN DOT OR AS ASSIGNED"],
+  # note: Monitor speed tape for speed target.
   ["FLAPS 1", "SET AT S-SPEED"],
   ["FLAPS 2", "SET AT F-SPEED"],
-  ["LANDING GEAR", "DOWN"],
-  ["GROUND SPOILERS", "ARM"],
+  # note: Select DOWN when established on localiser or as required.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  ["GROUND SPOILERS", "ARM", ["spoilers_armed", "eq", true]],
   ["FLAPS 3", "SET"],
+  # note: CONF FULL for shortest landing distance. CONF 3 if required.
   ["FLAPS FULL", "SET"],
-  ["LANDING GEAR", "CONFIRM DOWN - 3 GREENS"],
+  # note: Select DOWN when established on localiser or as required.
+  ["LANDING GEAR", "CONFIRM DOWN - 3 GREENS", ["gear_down", "eq", true]],
   ["AUTO BRAKE", "CONFIRM ARMED"],
+  # note: Press CALLS ALL for cabin ready confirmation.
   ["CABIN CREW", "NOTIFIED"],
   ["RUNWAY TURNOFF LIGHTS", "ON"],
   ["NOSE LIGHT", "T.O."],
+  # note: CAUTION: All landing items must show no blue - if blue items remain, resolve before landing.
   ["ECAM MEMO", "CHECK - LDG NO BLUE"],
 ]
 
@@ -279,14 +382,20 @@ phase = "landing"
 items = [
   ["CABIN CREW", "ADVISED"],
   ["A/THR", "SPEED OR OFF"],
+  # note: CAUTION: No blue items may remain in the landing memo. Resolve any remaining item before landing.
   ["ECAM LANDING MEMO", "LDG NO BLUE"],
   ["1,000 FT - STABLE APPROACH", "VERIFY"],
-  ["500 FT - AUTOPILOT", "OFF (DISCONNECT AP1)"],
+  # note: Or leave on for autoland (CAT II/III).
+  ["500 FT - AUTOPILOT", "OFF (DISCONNECT AP1)", ["autopilot", "eq", false]],
+  # note: Monitor speed trend - correct for wind.
   ["VAPP", "MAINTAIN APPROACH SPEED"],
+  # note: Listen for 'RETARD' callout.
   ["FLARE (~30 FT)", "GENTLE BACKSTICK - REDUCE DESCENT RATE"],
-  ["THRUST LEVERS", "IDLE AT ~10-20 FT"],
+  ["THRUST LEVERS", "IDLE AT ~10-20 FT", ["throttle_pct", "max", 10]],
+  # note: Hold pitch attitude, lower nose gently.
   ["TOUCHDOWN", "MAIN GEAR FIRST"],
-  ["GROUND SPOILERS", "VERIFY DEPLOYED"],
+  ["GROUND SPOILERS", "VERIFY DEPLOYED", ["speedbrake_pct", "min", 90]],
+  # note: Use reverse as required. Max reverse on contaminated runways.
   ["REVERSE THRUST", "SELECT REV (BOTH LEVERS UP)"],
   ["AUTO BRAKE", "VERIFY ACTIVE (DECEL LIGHT)"],
   ["70 KNOTS", "REVERSE IDLE - STOW REVERSERS"],
@@ -300,17 +409,19 @@ phase = "after_landing"
 items = [
   ["WX RADAR", "OFF"],
   ["WINDSHEAR (PWS)", "OFF"],
-  ["SPOILERS", "DISARMED"],
+  ["SPOILERS", "DISARMED", ["spoilers_armed", "eq", false]],
   ["ENGINE MODE SELECTOR", "NORM"],
   ["FLAPS", "AS REQUIRED"],
   ["RUNWAY VACATED", "CONFIRMED - HOLD SHORT IF INSTRUCTED"],
-  ["STROBE LIGHTS", "OFF OR AUTO"],
+  ["STROBE LIGHTS", "OFF OR AUTO", ["strobe_light", "eq", false]],
   ["RUNWAY TURNOFF LIGHTS", "ON"],
   ["NOSE LIGHT", "TAXI"],
-  ["LANDING LIGHTS", "OFF"],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  # note: SET assigned code - STBY.
   ["TRANSPONDER", "STBY OR AS REQUIRED"],
+  # note: Start APU during taxi for bleed air at gate.
   ["APU MASTER", "ON (IF REQUIRED FOR GATE)"],
-  ["APU START", "ON"],
+  ["APU START", "ON", ["apu_on", "eq", true]],
   ["TAXI TO GATE", "FOLLOW ATC INSTRUCTIONS"],
 ]
 
@@ -319,21 +430,24 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["FUEL PUMPS", "OFF"],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
-  ["SEAT BELTS SIGN", "OFF"],
+  ["SEAT BELTS SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  # note: The remaining PARKING items on the operator checklist card were cut off in the scanned copy; the shutdown items that follow are the app's own flow.
   ["ENGINES 1 AND 2", "OFF"],
-  ["PARKING BRAKE", "SET"],
-  ["TAXI LIGHT / NOSE LIGHT", "OFF"],
-  ["APU BLEED", "ON"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["TAXI LIGHT / NOSE LIGHT", "OFF", ["taxi_light", "eq", false]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  # note: Wait for full spool-down.
   ["ENGINE N1", "VERIFY BELOW 5% (BOTH)"],
-  ["BEACON LIGHT", "OFF"],
+  ["BEACON LIGHT", "OFF", ["beacon_light", "eq", false]],
   ["ADIRS", "ALL OFF"],
-  ["OXYGEN", "OFF"],
-  ["APU BLEED", "OFF"],
+  ["OXYGEN", "OFF", ["oxygen_on", "eq", false]],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
   ["EMERGENCY EXIT LIGHTS", "OFF"],
-  ["NO SMOKING SIGN", "OFF"],
-  ["APU MASTER", "OFF"],
-  ["NAVIGATION LIGHTS", "OFF"],
-  ["BATTERY 1 & 2", "OFF"],
+  ["NO SMOKING SIGN", "OFF", ["no_smoking_sign", "eq", false]],
+  # note: Allow ~2 min cooling before shutdown.
+  ["APU MASTER", "OFF", ["apu_on", "eq", false]],
+  ["NAVIGATION LIGHTS", "OFF", ["nav_light", "eq", false]],
+  ["BATTERY 1 & 2", "OFF", ["battery_master", "eq", false]],
 ]

@@ -6,46 +6,46 @@ match = ["2707", "b2707", "devinci"]
 
 [[list]]
 id = "preflight"
-name = "{'en': 'preflight'}"
+name = "Preflight"
 phase = "cockpit_prep"
 items = [
-  ["BATTERY SWITCH", "ON"],
-  ["BATTERY VOLTAGE", "MINIMUM TWENTY-FOUR VOLTS"],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
+  ["BATTERY VOLTAGE", "MINIMUM TWENTY-FOUR VOLTS", ["main_bus_volts", "min", 20]],
   ["STANDBY POWER", "ARMED, NOT ARMED LIGHT OUT"],
   ["EXTERNAL POWER", "CONNECTED AND ON"],
   ["ANNUNCIATOR LIGHTS TEST", "HELD, ALL CAPSULES LIT"],
   ["MASTER CAUTION INHIBIT", "NORMAL, NOT INHIBITED"],
   ["CREW OXYGEN BOTTLE", "ABOVE DISPATCH MINIMUM"],
-  ["CREW OXYGEN MASKS", "STOWED, ONE HUNDRED PERCENT, FLOW CHECKED"],
+  ["CREW OXYGEN MASKS", "STOWED, ONE HUNDRED PERCENT, FLOW CHECKED", ["oxygen_on", "eq", false]],
   ["ENGINE FIRE HANDLES", "IN, STOWED"],
-  ["LANDING GEAR HANDLE", "DOWN"],
-  ["PARKING BRAKE", "SET"],
+  ["LANDING GEAR HANDLE", "DOWN", ["gear_down", "eq", true]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["FUEL QUANTITY AND DISTRIBUTION", "CHECKED"],
   ["AIR DATA HEATERS", "OFF"],
 ]
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before engine start'}"
+name = "Before engine start"
 phase = "before_start"
 items = [
-  ["FASTEN SEAT BELTS AND NO SMOKING", "ON"],
-  ["PACKS ONE THROUGH FOUR, CROSSBLEED ISOLATION ONE THROUGH THREE", "FOUR CLOSE, THREE OPEN"],
+  ["FASTEN SEAT BELTS AND NO SMOKING", "ON", ["seatbelt_sign", "eq", true]],
+  ["PACKS ONE THROUGH FOUR, CROSSBLEED ISOLATION ONE THROUGH THREE", "FOUR CLOSE, THREE OPEN", ["pack_left_on", "eq", true]],
   ["PRIMARY AND SECONDARY HEAT EXCHANGERS", "ALL EIGHT AUTO"],
   ["BOTH OUTFLOW SELECTORS", "AUTO, COMMANDS OFF"],
   ["END SERVICE, RETAIN GROUND POWER AND AIR START", "G P U AND A S U RETAINED"],
-  ["MAIN TANK BOOST PUMPS", "ON"],
-  ["ANTI-COLLISION BEACON", "ON"],
-  ["CABIN DOORS AND SLIDES", "CLOSED AND ARMED"],
-  ["THRUST LEVERS", "IDLE"],
-  ["SLIDING WINDOWS", "CLOSED, LEVER LATCHED"],
-  ["TRANSPONDER CODE AND MODE", "SET, STANDBY"],
+  ["MAIN TANK BOOST PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  ["ANTI-COLLISION BEACON", "ON", ["beacon_light", "eq", true]],
+  ["CABIN DOORS AND SLIDES", "CLOSED AND ARMED", ["exits_open_pct", "max", 5]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 5]],
+  ["SLIDING WINDOWS", "CLOSED, LEVER LATCHED", ["exits_open_pct", "max", 5]],
+  ["TRANSPONDER CODE AND MODE", "SET, STANDBY", ["transponder_state", "eq", 1]],
   ["WEATHER RADAR", "STANDBY"],
 ]
 
 [[list]]
 id = "engine_start"
-name = "{'en': 'engine start'}"
+name = "Engine start"
 phase = "before_start"
 items = [
   ["GROUND POWER ON THE BUSES", "GROUND POWER ON BUS ILLUMINATED"],
@@ -53,7 +53,8 @@ items = [
   ["STARTER AIR SUPPLY", "THREE HUNDRED OR MORE"],
   ["FUEL ON BOARD", "AT LEAST FIVE THOUSAND KILOGRAMS"],
   ["ENGINE FIRE HANDLES ONE THROUGH FOUR", "ALL STOWED"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: One start click; fuel lever rich at N2 twelve percent; confirm light-off.
   ["ENGINE FOUR START", "IDLE OR RUNNING"],
   ["ENGINE THREE START", "IDLE OR RUNNING"],
   ["ENGINE TWO START", "IDLE OR RUNNING"],
@@ -62,17 +63,17 @@ items = [
 
 [[list]]
 id = "after_start"
-name = "{'en': 'after start'}"
+name = "After start"
 phase = "after_start"
 items = [
   ["STANDBY POWER", "ARMED, NOT ARMED LIGHT OUT"],
-  ["GENERATORS ONE THROUGH FOUR LINE CONTACTORS", "CLOSED, ON BUS"],
-  ["ENGINE-DRIVEN HYDRAULICS", "ALL FOUR CIRCUITS AVAILABLE"],
+  ["GENERATORS ONE THROUGH FOUR LINE CONTACTORS", "CLOSED, ON BUS", ["eng4_generator_on", "eq", true]],
+  ["ENGINE-DRIVEN HYDRAULICS", "ALL FOUR CIRCUITS AVAILABLE", ["hydraulic_pressure", "min", 1]],
   ["TANK CROSSFEED", "CLOSED, FEATURE DISABLED"],
-  ["ENGINE BLEEDS ONE THROUGH FOUR", "OPEN"],
+  ["ENGINE BLEEDS ONE THROUGH FOUR", "OPEN", ["eng4_bleed_air_on", "eq", true]],
   ["LEFT AIR DATA HEATER", "ON"],
   ["RIGHT AIR DATA HEATER", "ON"],
-  ["AIR CONDITIONING PACKS ONE THROUGH FOUR", "OPEN"],
+  ["AIR CONDITIONING PACKS ONE THROUGH FOUR", "OPEN", ["pack_left_on", "eq", true]],
   ["AIR START CART", "DISCONNECTED"],
   ["GROUND POWER SWITCH", "OFF"],
   ["CHOCKS AND GROUND EQUIPMENT", "DISCONNECTED, REMOVED"],
@@ -80,144 +81,145 @@ items = [
 
 [[list]]
 id = "taxi"
-name = "{'en': 'before taxi'}"
+name = "Before taxi"
 phase = "taxi"
 items = [
-  ["HYDRAULIC UTILITY CIRCUITS", "ALL FOUR AVAILABLE"],
+  ["HYDRAULIC UTILITY CIRCUITS", "ALL FOUR AVAILABLE", ["hydraulic_pressure", "min", 1]],
   ["NOSE VISOR AND FLIGHT CONTROLS", "CHECKED"],
   ["WHEEL BRAKES AND NOSEWHEEL STEERING", "RESPONSIVE, NO STARVATION"],
   ["TAKEOFF TRIM", "SET FOR C G"],
   ["FLAP POSITION INDICATOR", "VALID, AGREES WITH HANDLE"],
   ["T C A S", "POWERED, NO FAIL FLAG"],
-  ["TAXI LIGHT", "ON"],
-  ["PARKING BRAKE", "RELEASED FOR TAXI"],
+  ["TAXI LIGHT", "ON", ["taxi_light", "eq", true]],
+  ["PARKING BRAKE", "RELEASED FOR TAXI", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
 id = "before_takeoff"
-name = "{'en': 'before takeoff'}"
+name = "Before takeoff"
 phase = "line_up"
 items = [
   ["ENGINES ONE THROUGH FOUR", "IDLE OR RUNNING"],
-  ["HYDRAULIC UTILITY CIRCUITS", "ALL FOUR AVAILABLE"],
-  ["LANDING GEAR", "DOWN AND LOCKED"],
+  ["HYDRAULIC UTILITY CIRCUITS", "ALL FOUR AVAILABLE", ["hydraulic_pressure", "min", 1]],
+  ["LANDING GEAR", "DOWN AND LOCKED", ["gear_down", "eq", true]],
   ["NOSE VISOR", "DOWN, TAKEOFF"],
-  ["PARKING BRAKE", "RELEASED"],
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
   ["FORWARD TO AFT TRIM TRANSFER", "OFF"],
   ["AFT TO FORWARD TRIM TRANSFER", "ON, OR OFF WITH AUTOMATIC TAIL-FIRST TRANSFER"],
   ["FLAPS", "SET FOR TAKEOFF, CHECK GAUGE"],
-  ["TRANSPONDER AND T C A S", "ALT, T A R A"],
+  ["TRANSPONDER AND T C A S", "ALT, T A R A", ["transponder_state", "eq", 4]],
   ["WEATHER RADAR", "AS REQUIRED"],
   ["CREW SEATS", "ADJUSTED, ENGINEER FORWARD"],
-  ["STROBE LIGHTS", "ON"],
-  ["LANDING LIGHTS", "EXTENDED AND ON"],
+  ["STROBE LIGHTS", "ON", ["strobe_light", "eq", true]],
+  ["LANDING LIGHTS", "EXTENDED AND ON", ["landing_light", "eq", true]],
   ["CABIN CREW", "ADVISED, SEATED"],
 ]
 
 [[list]]
 id = "after_takeoff"
-name = "{'en': 'after takeoff'}"
+name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["LANDING GEAR", "UP LOCKED, HANDLE OFF"],
-  ["FLAPS", "UP"],
-  ["SPEEDBRAKE", "DOWN, DISARMED"],
+  ["LANDING GEAR", "UP LOCKED, HANDLE OFF", ["gear_down", "eq", false]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["SPEEDBRAKE", "DOWN, DISARMED", ["spoilers_armed", "eq", false]],
   ["NOSE VISOR", "UP AND LOCKED"],
   ["REHEAT", "OFF"],
-  ["PRESSURIZATION", "AUTO"],
+  ["PRESSURIZATION", "AUTO", ["cabin_altitude_goal_ft", "min", 100]],
 ]
 
 [[list]]
 id = "climb"
-name = "{'en': 'climb'}"
+name = "Climb"
 phase = "climb"
 items = [
-  ["ALTIMETERS", "STANDARD, TWO NINER NINER TWO"],
+  ["ALTIMETERS", "STANDARD, TWO NINER NINER TWO", ["kohlsman_hpa", "near", 1013.25, 1.0]],
   ["CABIN PRESSURIZATION", "DELTA P INCREASING NORMALLY"],
   ["TRANSONIC ACCELERATION PREP, FUEL AFT TRIM TRANSFER", "ARMED, INITIATED"],
 ]
 
 [[list]]
 id = "cruise"
-name = "{'en': 'cruise'}"
+name = "Cruise"
 phase = "cruise"
 items = [
   ["CRUISE MACH NUMBER", "MACH TWO POINT SEVEN"],
-  ["CABIN ALTITUDE", "BELOW EIGHT THOUSAND FEET"],
+  ["CABIN ALTITUDE", "BELOW EIGHT THOUSAND FEET", ["cabin_altitude_ft", "max", 8000.0]],
   ["SUPERSONIC CRUISE C G", "WITHIN DISPATCH ENVELOPE"],
-  ["HYDRAULIC SYSTEM HEALTH", "SYSTEMS A THROUGH D NORMAL"],
-  ["GENERATOR LOAD, GENERATORS ONE THROUGH FOUR", "ALL ON LINE, PARALLELED, SHARING LOAD"],
+  ["HYDRAULIC SYSTEM HEALTH", "SYSTEMS A THROUGH D NORMAL", ["hydraulic_pressure", "min", 1]],
+  ["GENERATOR LOAD, GENERATORS ONE THROUGH FOUR", "ALL ON LINE, PARALLELED, SHARING LOAD", ["generator_on", "eq", true]],
   ["FLIGHT DECK TEMPERATURE", "EIGHTEEN TO TWENTY-SIX, NEAR SELECTED"],
   ["I N S ONE TWO THREE POSITION CROSS-CHECK", "WITHIN COMPARISON LIMIT"],
   ["STANDBY POWER", "ARMED, NOT ARMED LIGHT OUT"],
-  ["FUEL TANK SEQUENCE, BOOST PUMPS", "EMPTY AUXILIARY PUMPS OFF, FEED TANKS FULL"],
+  ["FUEL TANK SEQUENCE, BOOST PUMPS", "EMPTY AUXILIARY PUMPS OFF, FEED TANKS FULL", ["fuel_pump_on", "eq", false]],
 ]
 
 [[list]]
 id = "descent"
-name = "{'en': 'descent'}"
+name = "Descent"
 phase = "descent"
 items = [
-  ["PRESSURIZATION", "AUTO"],
-  ["ALTIMETERS", "SET, CROSS-CHECKED"],
+  ["PRESSURIZATION", "AUTO", ["cabin_altitude_goal_ft", "min", 100]],
+  ["ALTIMETERS", "SET, CROSS-CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["CABIN SIGNS", "ON"],
   ["AIR DATA HEATERS", "BOTH ON"],
 ]
 
 [[list]]
 id = "approach"
-name = "{'en': 'approach'}"
+name = "Approach"
 phase = "approach"
 items = [
-  ["ALTIMETERS, Q N H", "DESTINATION Q N H SET"],
+  ["ALTIMETERS, Q N H", "DESTINATION Q N H SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["ALTIMETERS", "CROSS-CHECKED"],
-  ["APPROACH MINIMUMS", "SET, CROSS-CHECKED"],
+  ["APPROACH MINIMUMS", "SET, CROSS-CHECKED", ["minimums_ft", "min", 1]],
   ["FUEL AND C G", "WITHIN ENVELOPE"],
   ["CABIN SIGNS", "ON"],
 ]
 
 [[list]]
 id = "before_landing"
-name = "{'en': 'landing'}"
+name = "Landing"
 phase = "approach"
 items = [
-  ["LANDING GEAR", "DOWN AND LOCKED"],
+  ["LANDING GEAR", "DOWN AND LOCKED", ["gear_down", "eq", true]],
   ["FLAPS", "LANDING"],
   ["NOSE VISOR", "DOWN AND LOCKED"],
-  ["LANDING LIGHTS", "ON"],
-  ["PARKING BRAKE", "RELEASED"],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
   ["REHEAT", "OFF"],
 ]
 
 [[list]]
 id = "after_landing"
-name = "{'en': 'after landing'}"
+name = "After landing"
 phase = "after_landing"
 items = [
   ["NOSE VISOR FOR TAXI", "EXTENDED, DROOPED"],
   ["AIR DATA HEATERS", "OFF"],
-  ["LANDING LIGHTS", "STANDBY"],
-  ["TAXI LIGHT", "ON"],
-  ["STROBE LIGHTS", "OFF"],
-  ["TRANSPONDER AND T C A S", "STANDBY"],
+  ["LANDING LIGHTS", "STANDBY", ["landing_light", "eq", false]],
+  ["TAXI LIGHT", "ON", ["taxi_light", "eq", true]],
+  ["STROBE LIGHTS", "OFF", ["strobe_light", "eq", false]],
+  ["TRANSPONDER AND T C A S", "STANDBY", ["transponder_state", "eq", 1]],
   ["WEATHER RADAR", "STANDBY"],
-  ["AIR CONDITIONING PACKS", "OPEN, NORMAL"],
-  ["PARKING BRAKE", "RELEASED, MONITOR COOLING"],
+  ["AIR CONDITIONING PACKS", "OPEN, NORMAL", ["pack_left_on", "eq", true]],
+  ["PARKING BRAKE", "RELEASED, MONITOR COOLING", ["parking_brake", "eq", true]],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown and secure'}"
+name = "Shutdown and secure"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: conditional: where ground power is available.
   ["EXTERNAL POWER, WHERE AVAILABLE", "ON BUS, OR NOT AVAILABLE"],
   ["ENGINE FUEL SHUTOFF VALVES ONE THROUGH FOUR", "CLOSED, VALVE CLOSED LIGHTS ON"],
   ["ENGINES ONE THROUGH FOUR SPOOL-DOWN", "ZERO, SHUT DOWN"],
-  ["GENERATOR BUS OFF ANNUNCIATORS", "OFF, ANNUNCIATED"],
-  ["FUEL BOOST PUMPS", "OFF"],
-  ["BATTERY MASTER SWITCH", "OFF"],
-  ["WINDSHIELD WIPERS", "OFF, PARKED"],
-  ["CREW OXYGEN MASKS", "STOWED, SUPPLY RESET"],
-  ["SLIDING WINDOWS", "CLOSED AND LATCHED"],
+  ["GENERATOR BUS OFF ANNUNCIATORS", "OFF, ANNUNCIATED", ["generator_on", "eq", false]],
+  ["FUEL BOOST PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  ["BATTERY MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["WINDSHIELD WIPERS", "OFF, PARKED", ["wiper_pos", "eq", 0]],
+  ["CREW OXYGEN MASKS", "STOWED, SUPPLY RESET", ["oxygen_on", "eq", false]],
+  ["SLIDING WINDOWS", "CLOSED AND LATCHED", ["exits_open_pct", "max", 5]],
 ]

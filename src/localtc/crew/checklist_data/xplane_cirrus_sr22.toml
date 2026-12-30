@@ -9,14 +9,23 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check current conditions and forecast at departure, enroute, and destination airports. POH: pitot heat ON for flight into IMC or visible moisture, or whenever the ambient temperature is 41 degF (5 degC) or less.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: The X-Plane manual recommends generating the flight plan before using the GPS units. A plan saved in X-Plane .fms format can be loaded into the X1000 and edited from the FPL key.
   ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  # note: X-Plane manual: 92 US gal capacity, representative cruise burn 18 US gal/hr. POH: 92.0 gal usable of 94.5 gal total (47.25 gal per tank); its range tables allow 1.5 gal for start, taxi and takeoff and 11 gal for a 45 minute IFR reserve at 65% power.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: X-Plane manual: max takeoff weight 3,600 lb, basic empty weight 2,354 lb, useful payload 1,260 lb, max 5 occupants. POH: max zero fuel weight 3,400 lb, baggage compartment 130 lb. The X-Plane manual's Weight & Balance chapter is left blank pending XP12 changes.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: POH at 3,600 lb, sea level, ISA, dry paved runway: takeoff (flaps 50%) ground roll 1,517 ft, 2,080 ft over a 50 ft obstacle; landing (flaps 100%) ground roll 1,178 ft, 2,535 ft over a 50 ft obstacle. POH maximum takeoff altitude 10,000 ft MSL.
   ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  # note: POH: brief passengers on seat belts, doors, emergency exits, the egress hammer, the oxygen system and CAPS.
   ["PASSENGER BRIEFING", "COMPLETED"],
+  # note: Hold the roll axis at full deflection and visually check the corresponding aileron movement.
   ["AILERONS", "CHECK MOVEMENT"],
+  # note: Hold the pitch axis at full deflection and visually check the corresponding elevator movement.
   ["ELEVATORS", "CHECK MOVEMENT"],
+  # note: Hold the yaw axis at full deflection and visually check the corresponding rudder movement.
   ["RUDDER", "CHECK MOVEMENT"],
 ]
 
@@ -25,20 +34,29 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: POH Before Starting Engine item.
   ["WEIGHT AND BALANCE", "VERIFY WITHIN LIMITS"],
+  # note: POH Before Starting Engine item.
   ["SEATS, SEAT BELTS AND HARNESSES", "ADJUST & SECURE"],
-  ["CABIN DOOR", "CLOSED"],
-  ["PARKING BRAKE", "SET"],
-  ["MIXTURE", "FULL RICH"],
-  ["THROTTLE", "IDLE"],
-  ["FUEL SELECTOR", "LEFT OR RIGHT TANK"],
-  ["BATTERY 1", "ON"],
-  ["BATTERY 2", "ON"],
+  # note: Use the click-spot on the interior door handle to open or close the cabin door.
+  ["CABIN DOOR", "CLOSED", ["exits_open_pct", "max", 5]],
+  # note: POH Starting Engine item 2: Brakes - HOLD. The parking brake handle is pulled toward the pilot to set it.
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
+  ["FUEL SELECTOR", "LEFT OR RIGHT TANK", ["fuel_selector", "in", [2, 3]]],
+  # note: Battery 1 alone powers the non-essential buses and the starter motor.
+  ["BATTERY 1", "ON", ["battery_master", "eq", true]],
+  # note: POH: Bat Master Switches - ON (Check Volts). POH essential bus green range 24.5 to 32 volts.
+  ["BATTERY 2", "ON", ["battery_master", "eq", true]],
+  # note: POH fuel quantity gauge: yellow 10 to 14 gal, green 14 to 46 gal per tank.
   ["FUEL QUANTITY", "CHECK"],
-  ["STROBES", "ON"],
+  # note: This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. The manual: no beacon on this aircraft; strobes warn of engine start.
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
   ["PROPELLER AREA", "CLEAR"],
-  ["THROTTLE", "OPEN 1/4 INCH"],
-  ["BATTERY ONE AND TWO", "ON"],
+  # note: POH Starting Engine item 9. POH: on the first start of the day in cool conditions, holding the fuel pump switch at HIGH BOOST/PRIME for 2 seconds improves starting; a warm engine needs no priming.
+  ["THROTTLE", "OPEN 1/4 INCH", ["throttle_pct", "near", 25, 10]],
+  ["BATTERY ONE AND TWO", "ON", ["battery_master", "eq", true]],
 ]
 
 [[list]]
@@ -46,7 +64,9 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["STARTER KEY", "START (RELEASE WHEN THE ENGINE STARTS)"],
+  # note: CAUTION: POH: limit cranking to 10 second intervals with a 20 second cooling period between cranks. Leave the alternators OFF during start to avoid high electrical loads.
+  ["STARTER KEY", "START (RELEASE WHEN THE ENGINE STARTS)", ["ignition_on", "eq", true]],
+  # note: POH: lean the mixture until RPM rises to a maximum and leave it there during taxi until the run-up.
   ["THROTTLE", "RETARD TO 1000 RPM"],
   ["OIL PRESSURE", "CHECK"],
   ["ENGINE", "START"],
@@ -57,22 +77,32 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["ALTERNATOR 1", "ON"],
-  ["ALTERNATOR 2", "ON"],
-  ["AVIONICS", "ON"],
+  ["ALTERNATOR 1", "ON", ["alternator_on", "eq", true]],
+  ["ALTERNATOR 2", "ON", ["alternator_on", "eq", true]],
+  ["AVIONICS", "ON", ["avionics_master", "eq", true]],
+  # note: POH Starting Engine item 16, shown on the MFD Engine Indication System.
   ["ENGINE PARAMETERS", "MONITOR"],
+  # note: POH Starting Engine item 18.
   ["AMP METER / INDICATION", "CHECK"],
+  # note: This aircraft has no trim wheel. Map a peripheral to the Trim Up and Trim Down commands and use the pitch trim indicator on the side stick to judge trim position.
   ["ELEVATOR TRIM", "TAKEOFF"],
   ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
-  ["FLAPS", "UP (0%)"],
+  # note: POH Before Taxiing item 1.
+  ["FLAPS", "UP (0%)", ["flaps_index", "eq", 0]],
+  # note: X1000: click the centre of the COM or NAV rotary to choose radio 1 or 2, set the standby frequency with the outer (integer) and inner (decimal) rotaries, then use the frequency toggle key to make it active. The G1000 control panel keypad can also enter frequencies.
   ["RADIOS / AVIONICS", "AS REQUIRED"],
-  ["NAV LIGHTS", "ON"],
-  ["LANDING LIGHTS", "ON"],
-  ["TRANSPONDER", "ON"],
-  ["PARKING BRAKE", "OFF"],
+  ["NAV LIGHTS", "ON", ["nav_light", "eq", true]],
+  # note: This aircraft has no separate taxi light, so the landing lights serve both purposes. This aircraft has no separate taxi light, so the landing lights serve both purposes. This aircraft has no separate taxi light, so the landing lights serve both purposes. This aircraft has no separate taxi light, so the landing lights serve both purposes. This aircraft has no separate taxi light, so the landing lights serve both purposes. This aircraft has no separate taxi light, so the landing lights serve both purposes. This aircraft has no separate taxi light, so the landing lights serve both purposes. No separate taxi light; landing lights serve both.
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  # note: X1000 PFD: XPDR softkey, then STBY / ON / ALT.
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  # note: Push the handle away from the pilot to release.
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
+  # note: CAUTION: POH: maximum continuous engine speed for taxiing is 1000 RPM on flat, smooth, hard surfaces. Taxi with rudder and intermittent toe brakes; the nose wheel casters.
   ["BRAKES", "CHECK"],
+  # note: POH Taxiing items 3 and 4.
   ["HSI ORIENTATION AND ATTITUDE", "CHECK"],
-  ["ALTERNATOR ONE AND TWO", "ON"],
+  ["ALTERNATOR ONE AND TWO", "ON", ["alternator_on", "eq", true]],
 ]
 
 [[list]]
@@ -80,24 +110,38 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["DOORS", "LATCHED"],
+  # note: POH Before Takeoff item 1. The POH also calls for the CAPS handle safety pin to be verified removed.
+  ["DOORS", "LATCHED", ["exits_open_pct", "max", 5]],
   ["SEAT BELTS AND SHOULDER HARNESS", "SECURE"],
   ["FUEL QUANTITY", "CONFIRM"],
+  # note: POH: fuel pump BOOST for takeoff, climb, landing and when switching tanks. Maximum allowable fuel imbalance 10 gal.
   ["FUEL SELECTOR", "FULLEST TANK"],
-  ["MIXTURE", "FULL RICH"],
+  # note: CAUTION: POH: the turbocharger holds 36.0 in.Hg for every takeoff, so the mixture stays full rich even at high elevation airports. Leaning for takeoff or a maximum performance climb may cause excessive cylinder head temperatures.
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  # note: POH approved takeoff settings are UP (0%) or 50%; takeoff with 100% is not approved. POH approved takeoff settings are UP (0%) or 50%; takeoff with 100% is not approved. POH approved takeoff settings are UP (0%) or 50%; takeoff with 100% is not approved. POH approved takeoff settings are UP (0%) or 50%; takeoff with 100% is not approved. POH approved takeoff settings are UP (0%) or 50%; takeoff with 100% is not approved. POH approved takeoff settings are UP (0%) or 50%; takeoff with 100% is not approved. POH approved takeoff settings are UP (0%) or 50%; takeoff with 100% is not approved. POH approved takeoff settings are UP (0%) or 50%; takeoff with 100% is not approved. POH approved takeoff settings are UP (0%) or 50%; takeoff with 100% is not approved. Takeoff flap per the manual: 50%.
   ["FLAPS", "SET (50%)"],
+  # note: POH Before Takeoff item 11.
   ["AUTOPILOT", "CHECK"],
   ["NAVIGATION RADIOS / GPS", "SET FOR TAKEOFF"],
+  # note: POH run-up, with the brakes held.
   ["THROTTLE", "1700 RPM"],
+  # note: POH: with pitot heat, nav lights and landing light ON, verify the ALT 1 and ALT 2 cautions are out and each alternator shows positive amps. Then check voltage.
   ["ALTERNATORS", "CHECK"],
-  ["MAGNETOS", "CHECK LEFT AND RIGHT"],
+  # note: POH: RPM drop must not exceed 150 RPM on either magneto, and the differential between magnetos must not exceed 75 RPM. Starter key R, note RPM, BOTH; then L, note RPM, BOTH.
+  ["MAGNETOS", "CHECK LEFT AND RIGHT", ["magneto_pos", "eq", 1]],
+  # note: POH: in most cold weather the engine is warm enough for takeoff once oil temperature reaches 100 degF. POH minimum oil temperature for takeoff 75 degF.
   ["ENGINE PARAMETERS", "CHECK"],
+  # note: POH run-up, with the brakes held.
   ["THROTTLE", "1000 RPM"],
-  ["ALTIMETER", "SET"],
+  # note: X1000 PFD: click the outer CRS/BARO rotary at the 3 or 9 o'clock position. The setting shows below the altitude tape.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["PITOT HEAT", "AS REQUIRED"],
   ["TRIM", "SET TAKEOFF"],
-  ["AUTOPILOT", "DISCONNECT"],
-  ["TRANSPONDER", "ALT"],
+  # note: POH Before Takeoff item 11.
+  ["AUTOPILOT", "DISCONNECT", ["autopilot", "eq", false]],
+  # note: UNVERIFIED: TRANSPONDER STATE values are program-defined and unmeasured on a live sim.
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
+  # note: Takeoff flap per the manual: 50%.
   ["FLAPS", "SET, FIFTY PERCENT"],
 ]
 
@@ -107,12 +151,19 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["BRAKES", "RELEASE (STEER WITH RUDDER ONLY)"],
-  ["THROTTLE", "FULL FORWARD"],
+  # note: POH: the engine should turn approximately 2500 RPM at a normal full-throttle manifold pressure of 36.0 in.Hg; reduce power if it exceeds 37.0 in.Hg. The X-Plane manual says its governor holds 2,700 RPM at high power.
+  ["THROTTLE", "FULL FORWARD", ["throttle_pct", "min", 95]],
+  # note: CAUTION: POH: discontinue the takeoff at any sign of rough operation or sluggish acceleration.
   ["ENGINE PARAMETERS", "CHECK"],
+  # note: POH figure. The X-Plane manual lists Vr 73 KIAS as a representative value. POH short field: rotate at 80 KIAS, 85 KIAS at the 50 ft obstacle.
   ["ELEVATOR CONTROL", "ROTATE AT 80-83 KIAS"],
-  ["FLAPS", "RETRACTED"],
+  # note: POH: flaps UP at 90 KIAS. POH: flaps UP at 90 KIAS. POH: flaps UP at 90 KIAS. POH: flaps UP at 90 KIAS. POH: flaps UP at 90 KIAS. POH: flaps UP at 90 KIAS. POH: flaps UP at 90 KIAS. Takeoff flap per the manual: 50%.
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  # note: POH full power climb: throttle full forward, fuel flow kept in the green arc with the mixture, 120 KIAS, fuel pump BOOST. Cruise climb: 30.5 in.Hg, mixture leaned to the cyan target, minimum 120 KIAS. POH: the engine should turn approximately 2500 RPM at a normal full-throttle manifold pressure of 36.0 in.Hg; reduce power if it exceeds 37.0 in.Hg. The X-Plane manual says its governor holds 2,700 RPM at high power.
   ["THROTTLE", "SET AS REQUIRED"],
+  # note: POH normal full power, full rich climb speed. POH best rate 103 KIAS at sea level, best angle 88 KIAS.
   ["AIRSPEED", "120 KIAS"],
+  # note: CAUTION: POH: if any CHT consistently exceeds 420 degF in the climb, lower the nose and increase airspeed. Maximum CHT 460 degF.
   ["CYLINDER HEAD TEMPERATURES", "MONITOR"],
 ]
 
@@ -121,12 +172,16 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["LANDING LIGHTS", "OFF"],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  # note: The oxygen panel LEDs illuminate when cabin altitude requires supplemental oxygen (12,000 ft) or when a system fault is detected.
   ["SUPPLEMENTAL OXYGEN", "AS REQUIRED"],
+  # note: POH: cruise leaning is approved only at 30.5 in.Hg or less.
   ["THROTTLE", "REDUCE TO 30.5 IN.HG OR LESS"],
+  # note: POH: recommended cruise is lean of peak, at or below the cyan target fuel flow on the fuel flow gauge. If any CHT exceeds 420 degF, lean a further 0.5 GPH and monitor.
   ["MIXTURE", "LEAN AS REQUIRED"],
+  # note: POH maximum allowable fuel imbalance 10 gal. Use the fuel selector to switch tanks.
   ["FUEL FLOW AND BALANCE", "MONITOR"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
 ]
 
 [[list]]
@@ -134,8 +189,11 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: POH Descent item 5.
   ["FUEL SYSTEM", "CHECK"],
+  # note: POH rapid descent: smoothly reduce manifold pressure to 18 to 20 in.Hg. Do not reduce manifold pressure below 15 in.Hg above 18,000 ft.
   ["THROTTLE", "AS REQUIRED"],
+  # note: CAUTION: POH: avoid prolonged idle settings and keep CHT at or above 240 degF.
   ["MIXTURE", "AS REQUIRED"],
 ]
 
@@ -144,11 +202,14 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["ALTIMETER", "SET"],
-  ["LANDING LIGHTS", "ON"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
   ["SEAT BELT AND SHOULDER HARNESS", "SECURE"],
-  ["MIXTURE", "FULL RICH"],
+  # note: POH: fuel pump BOOST before landing.
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  # note: CAUTION: POH flap limits: 50% below 150 KIAS, 100% below 110 KIAS. Do not use flaps above 17,500 ft. POH approach speeds: flaps UP 90-95 KIAS, 50% 85-90 KIAS, 100% 80-85 KIAS.
   ["FLAPS", "AS REQUIRED"],
+  # note: X-Plane manual: on an autopilot ILS (AP plus APR) the pilot manages airspeed with the throttle, and disengages the autopilot at the threshold for a manual flare.
   ["AUTOPILOT", "AS REQUIRED"],
 ]
 
@@ -157,9 +218,12 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: POH: landings should be made with full flaps.
   ["FLAPS", "SET (100%)"],
+  # note: POH short field: 79 KIAS with full flaps, reduce to idle after clearing obstacles, maximum braking after touchdown.
   ["AIRSPEED", "80-85 KIAS"],
   ["THROTTLE", "AS REQUIRED"],
+  # note: POH: touch down power-off on the main wheels first, then lower the nose wheel gently. Max demonstrated crosswind 21 knots.
   ["BRAKES", "AS REQUIRED (AFTER TOUCHDOWN)"],
 ]
 
@@ -170,9 +234,10 @@ phase = "after_landing"
 items = [
   ["THROTTLE", "1000 RPM"],
   ["MIXTURE", "LEAN FOR MAXIMUM IDLE RPM"],
-  ["FLAPS", "RETRACTED"],
-  ["TRANSPONDER", "ON"],
-  ["PITOT HEAT", "OFF"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  # note: X-Plane manual wording. The POH sets the transponder to STBY after landing.
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  ["PITOT HEAT", "OFF", ["pitot_heat", "eq", false]],
 ]
 
 [[list]]
@@ -180,23 +245,25 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["THROTTLE", "IDLE"],
-  ["PARKING BRAKE", "ON"],
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  # note: CAUTION: POH: the engine should hesitate as the switch passes OFF. If it does not, a magneto is not grounded; treat the propeller as live.
   ["IGNITION SWITCH", "CYCLE"],
-  ["MIXTURE", "CUT OFF"],
-  ["IGNITION SWITCH", "OFF"],
-  ["FUEL SELECTOR", "OFF"],
-  ["TRANSPONDER", "STBY"],
-  ["ALTERNATOR 2", "OFF"],
-  ["ALTERNATOR 1", "OFF"],
-  ["AVIONICS", "OFF"],
-  ["BATTERY 2", "OFF"],
-  ["BATTERY 1", "OFF"],
-  ["MAGNETOS", "OFF"],
-  ["TRANSPONDER", "STANDBY"],
-  ["ALTERNATOR TWO, THEN ALTERNATOR ONE", "OFF"],
-  ["STROBES", "OFF"],
-  ["BATTERY TWO, THEN BATTERY ONE", "OFF"],
+  ["MIXTURE", "CUT OFF", ["mixture_pct", "max", 5]],
+  # note: POH Shutdown item 6 (Magnetos - OFF). CAUTION: POH: the engine should hesitate as the switch passes OFF. If it does not, a magneto is not grounded; treat the propeller as live.
+  ["IGNITION SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["FUEL SELECTOR", "OFF", ["fuel_selector", "eq", 0]],
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
+  ["ALTERNATOR 2", "OFF", ["alternator_on", "eq", false]],
+  ["ALTERNATOR 1", "OFF", ["alternator_on", "eq", false]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["BATTERY 2", "OFF", ["battery_master", "eq", false]],
+  ["BATTERY 1", "OFF", ["battery_master", "eq", false]],
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["ALTERNATOR TWO, THEN ALTERNATOR ONE", "OFF", ["alternator_on", "eq", false]],
+  ["STROBES", "OFF", ["strobe_light", "eq", false]],
+  ["BATTERY TWO, THEN BATTERY ONE", "OFF", ["battery_master", "eq", false]],
 ]
 
 [[list]]
@@ -206,10 +273,11 @@ phase = "taxi"
 items = [
   ["ELEVATOR TRIM", "TAKEOFF"],
   ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
-  ["NAV LIGHTS", "ON"],
-  ["LANDING LIGHTS", "ON"],
-  ["TRANSPONDER", "ON"],
-  ["PARKING BRAKE", "OFF"],
+  ["NAV LIGHTS", "ON", ["nav_light", "eq", true]],
+  # note: No separate taxi light; landing lights serve both.
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -217,6 +285,6 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["FLAPS", "RETRACTED"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
   ["THROTTLE", "SET AS REQUIRED"],
 ]

@@ -9,32 +9,47 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check current conditions and forecast at departure, enroute, destination and alternate airports.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: The X-Plane manual recommends generating the flight plan before using the GPS. The GNS 530 loads saved plans in .fms, .flp or .fml format from its Flight Plan Catalog page.
   ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  # note: X-Plane manual Taxi Fuel Table: 53 lb/hr, so 9 lb per 10 minutes of taxi. Count departure and arrival taxi time together.
   ["TAXI FUEL", "CALCULATED"],
+  # note: X-Plane manual Trip Fuel Table: 177 lb/hr, so 30 lb per 10 minutes of flight. The manual quotes an average burn of 32 US gal/hr and a capacity of 194 gal (1,164 lb).
   ["TRIP FUEL", "CALCULATED"],
+  # note: X-Plane manual: contingency is the greater of 5% of trip fuel or 5 minutes of flight (15 lb). Alternate fuel comes from the Trip Fuel Table for the destination-to-alternate leg. Final reserve is 45 minutes of holding for piston aircraft.
   ["CONTINGENCY, ALTERNATE & RESERVE FUEL", "CALCULATED"],
+  # note: CAUTION: POH (Baron 58, TH-773 and after): do not take off with the fuel gauges in the yellow arc or with less than 13 gallons in each wing fuel system.
   ["MINIMUM TAKEOFF FUEL", "CHECK"],
+  # note: CAUTION: X-Plane manual limits: max takeoff weight 5,500 lb, max landing weight 5,400 lb, max useful load 1,494 lb. Empty weight is 3,983 lb in the manual's Weight & Balance section (4,030 lb on its specifications page). CG must stay between 110 and 134 inches (Plane Maker datum) with and without fuel. Set fuel and payload under Weight, Balance & Fuel and move the CG slider by the computed offset from the 122 inch empty CG.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: X-Plane manual specification: takeoff ground roll 1,373 ft. The manual publishes no landing distance or density altitude correction.
   ["TAKEOFF PERFORMANCE", "CALCULATED"],
-  ["LANDING GEAR LEVER", "DOWN"],
-  ["PARKING BRAKE", "ON"],
-  ["MASTER BATTERY SWITCH", "ON"],
-  ["LANDING LIGHTS", "ON"],
-  ["TAXI LIGHTS", "ON"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["BEACON", "ON"],
-  ["STROBES", "ON"],
+  ["LANDING GEAR LEVER", "DOWN", ["gear_down", "eq", true]],
+  # note: Pull the parking brake handle towards you to engage it.
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  # note: The elevator, aileron and rudder trim are electric and only work with the battery switch ON.
+  ["MASTER BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
+  # note: Extended now so the exterior inspection can confirm they moved.
   ["FLAPS", "DN (EXTENDED FULL)"],
+  # note: Select the Circle view, hold the roll axis at full deflection and visually check the corresponding aileron movement.
   ["AILERONS", "CHECK MOVEMENT"],
+  # note: Hold the pitch axis at full deflection and visually check the corresponding elevator movement.
   ["ELEVATORS", "CHECK MOVEMENT"],
+  # note: Hold the yaw axis at full deflection and visually check the corresponding rudder movement.
   ["RUDDER", "CHECK MOVEMENT"],
+  # note: Extended now so the exterior inspection can confirm they moved.
   ["FLAPS", "CHECK EXTENDED"],
   ["STROBE LIGHTS", "CHECK OPERATING"],
   ["BEACON LIGHTS", "CHECK OPERATING"],
-  ["NAVIGATION LIGHTS", "CHECK OPERATING"],
+  ["NAVIGATION LIGHTS", "CHECK OPERATING", ["nav_light", "eq", true]],
   ["TAXI LIGHT", "CHECK OPERATING"],
-  ["LANDING LIGHTS", "CHECK OPERATING"],
+  ["LANDING LIGHTS", "CHECK OPERATING", ["landing_light", "eq", true]],
 ]
 
 [[list]]
@@ -42,13 +57,14 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: Control surfaces move with deflection; strobes, beacon, nav, taxi and landing lights checked.
   ["EXTERIOR INSPECTION", "COMPLETED"],
-  ["PARKING BRAKE", "ON"],
-  ["POWER LEVERS", "SLIGHTLY FORWARD"],
-  ["PROPELLER LEVERS", "FULL FORWARD"],
-  ["MIXTURE LEVERS", "FULL FORWARD"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["POWER LEVERS", "SLIGHTLY FORWARD", ["throttle_pct", "max", 10]],
+  ["PROPELLER LEVERS", "FULL FORWARD", ["prop_pct", "min", 95]],
+  ["MIXTURE LEVERS", "FULL FORWARD", ["mixture_pct", "min", 95]],
   ["ALL SWITCHES", "OFF"],
-  ["BATTERY SWITCH", "ON"],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
   ["FUEL QUANTITY", "CHECK"],
   ["ANNUNCIATOR PANEL WARNING LIGHTS", "CHECK"],
 ]
@@ -58,16 +74,23 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["MASTER BATTERY SWITCH", "CHECK ON"],
-  ["AVIONICS MASTER SWITCH", "OFF"],
-  ["LEFT ALTERNATOR SWITCH", "ON"],
-  ["LEFT MAGNETO SWITCH", "START"],
-  ["LEFT POWER LEVER", "IDLE (FULL BACK)"],
-  ["LEFT MAGNETO SWITCH", "CHECK BOTH"],
-  ["RIGHT ALTERNATOR SWITCH", "ON"],
-  ["RIGHT MAGNETO SWITCH", "START"],
-  ["RIGHT POWER LEVER", "IDLE (FULL BACK)"],
-  ["RIGHT MAGNETO SWITCH", "CHECK BOTH"],
+  ["MASTER BATTERY SWITCH", "CHECK ON", ["battery_master", "eq", true]],
+  # note: The avionics bus is kept off to protect the avionics from voltage fluctuations during engine start.
+  ["AVIONICS MASTER SWITCH", "OFF", ["avionics_master", "eq", false]],
+  ["LEFT ALTERNATOR SWITCH", "ON", ["alternator_on", "eq", true]],
+  # note: Hold until the engine is running.
+  ["LEFT MAGNETO SWITCH", "START", [["magneto1_left", "eq", true], ["magneto1_right", "eq", true]]],
+  # note: When the engine is running.
+  ["LEFT POWER LEVER", "IDLE (FULL BACK)", ["throttle_pct", "max", 10]],
+  # note: Hold until the engine is running.
+  ["LEFT MAGNETO SWITCH", "CHECK BOTH", [["magneto1_left", "eq", true], ["magneto1_right", "eq", true]]],
+  ["RIGHT ALTERNATOR SWITCH", "ON", ["eng2_alternator_on", "eq", true]],
+  # note: Hold until the engine is running.
+  ["RIGHT MAGNETO SWITCH", "START", ["eng2_magneto_pos", "in", [3, 4]]],
+  # note: When the engine is running.
+  ["RIGHT POWER LEVER", "IDLE (FULL BACK)", ["eng2_throttle_pct", "max", 10]],
+  # note: Hold until the engine is running.
+  ["RIGHT MAGNETO SWITCH", "CHECK BOTH", ["eng2_magneto_pos", "eq", 3]],
 ]
 
 [[list]]
@@ -75,13 +98,16 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["AVIONICS MASTER SWITCH", "ON"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["AVIONICS MASTER SWITCH", "ON", ["avionics_master", "eq", true]],
   ["LIGHTS", "AS REQUIRED"],
+  # note: The GNS 530 carries COM 1 and NAV 1 in X-Plane default aircraft. NAV 1 drives the HSI, NAV 2 the second VOR/ILS receiver.
   ["RADIOS", "AS REQUIRED"],
+  # note: X-Plane 530 Manual: hold CLR, press FPL, open the Flight Plan Catalog page with the inner GPS knob, select the saved plan and press ENT.
   ["GNS 530 FLIGHT PLAN", "LOADED"],
-  ["TRANSPONDER", "ON AND SET"],
-  ["OIL PRESSURE", "CHECK"],
+  # note: Set the code in STBY on the ground; switch to XPDR mode for flight. US VFR code is 1200.
+  ["TRANSPONDER", "ON AND SET", ["transponder_state", "eq", 3]],
+  ["OIL PRESSURE", "CHECK", ["oil_pressure_psi", "min", 10]],
 ]
 
 [[list]]
@@ -89,32 +115,39 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "ON"],
-  ["MIXTURE LEVERS", "CHECK FULL FORWARD"],
-  ["PROP LEVERS", "CHECK FULL FORWARD"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["MIXTURE LEVERS", "CHECK FULL FORWARD", ["mixture_pct", "min", 95]],
+  ["PROP LEVERS", "CHECK FULL FORWARD", ["prop_pct", "min", 95]],
   ["LEFT THROTTLE LEVER", "ADVANCE (2,000 RPM)"],
-  ["LEFT MAGNETO SWITCH", "RIGHT"],
+  ["LEFT MAGNETO SWITCH", "RIGHT", ["magneto_pos", "eq", 2]],
   ["LEFT ENGINE RPM DROP", "CHECK OK"],
-  ["LEFT MAGNETO SWITCH", "LEFT"],
-  ["LEFT MAGNETO SWITCH", "SET BOTH"],
-  ["RIGHT MAGNETO SWITCH", "RIGHT"],
+  ["LEFT MAGNETO SWITCH", "LEFT", ["magneto_pos", "eq", 1]],
+  ["LEFT MAGNETO SWITCH", "SET BOTH", ["magneto_pos", "eq", 3]],
+  # note: The X-Plane checklist has no separate throttle item for the right engine; read the drop with the right engine at run-up power.
+  ["RIGHT MAGNETO SWITCH", "RIGHT", ["eng2_magneto_pos", "eq", 2]],
   ["RIGHT ENGINE RPM DROP", "CHECK OK"],
-  ["RIGHT MAGNETO SWITCH", "LEFT"],
-  ["RIGHT MAGNETO SWITCH", "SET BOTH"],
-  ["LEFT PROP LEVER", "RETARD 50%"],
+  # note: The X-Plane checklist has no separate throttle item for the right engine; read the drop with the right engine at run-up power.
+  ["RIGHT MAGNETO SWITCH", "LEFT", ["eng2_magneto_pos", "eq", 1]],
+  # note: The X-Plane checklist has no separate throttle item for the right engine; read the drop with the right engine at run-up power.
+  ["RIGHT MAGNETO SWITCH", "SET BOTH", ["eng2_magneto_pos", "eq", 3]],
+  ["LEFT PROP LEVER", "RETARD 50%", ["prop_pct", "min", 90]],
   ["LEFT ENGINE RPM", "CHECK DROPS"],
-  ["LEFT PROP LEVER", "FULL FORWARD"],
-  ["RIGHT PROP LEVER", "RETARD 50%"],
+  ["LEFT PROP LEVER", "FULL FORWARD", ["prop_pct", "min", 95]],
+  ["RIGHT PROP LEVER", "RETARD 50%", ["eng2_prop_pct", "min", 90]],
   ["RIGHT ENGINE RPM", "CHECK DROPS"],
-  ["RIGHT PROP LEVER", "FULL FORWARD"],
+  ["RIGHT PROP LEVER", "FULL FORWARD", ["eng2_prop_pct", "min", 95]],
   ["ELEVATOR TRIM", "SET TAKEOFF"],
-  ["FLAPS", "RETRACTED (APPROACH FOR SHORT FIELD)"],
+  # note: Retracted for standard operations, APPROACH for short-field operations. Retracted for standard operations, APPROACH for short-field operations. Retracted for standard operations, APPROACH for short-field operations. Retracted for standard operations, APPROACH for short-field operations. Retracted for standard operations, APPROACH for short-field operations. Retracted for standard operations, APPROACH for short-field operations. Retracted for standard operations, APPROACH for short-field operations. Retracted for standard operations, APPROACH for short-field operations. Retracted for standard operations, APPROACH for short-field operations. The manual: retracted for standard operations, approach setting for short-field.
+  ["FLAPS", "RETRACTED (APPROACH FOR SHORT FIELD)", ["flaps_index", "eq", 0]],
+  # note: POH Before Takeoff item, not in the X-Plane checklist.
   ["FLIGHT CONTROLS", "CHECK PROPER DIRECTION AND FREEDOM OF MOVEMENT"],
-  ["DOORS AND WINDOWS", "LOCKED"],
-  ["AUTOPILOT", "OFF"],
+  # note: POH Before Takeoff item, not in the X-Plane checklist.
+  ["DOORS AND WINDOWS", "LOCKED", ["exits_open_pct", "max", 5]],
+  ["AUTOPILOT", "OFF", ["autopilot", "eq", false]],
   ["LEFT THROTTLE LEVER", "ADVANCE, TWO THOUSAND RPM"],
-  ["LEFT MAGNETO SWITCH, RIGHT THEN LEFT", "RPM DROP OK EACH SIDE, THEN BOTH"],
-  ["RIGHT MAGNETO SWITCH, RIGHT THEN LEFT", "RPM DROP OK EACH SIDE, THEN BOTH"],
+  ["LEFT MAGNETO SWITCH, RIGHT THEN LEFT", "RPM DROP OK EACH SIDE, THEN BOTH", [["magneto1_left", "eq", true], ["magneto1_right", "eq", true]]],
+  ["RIGHT MAGNETO SWITCH, RIGHT THEN LEFT", "RPM DROP OK EACH SIDE, THEN BOTH", ["eng2_magneto_pos", "eq", 3]],
+  # note: The manual: retracted for standard operations, approach setting for short-field.
   ["FLAPS", "UP, OR APPROACH FOR SHORT FIELD"],
 ]
 
@@ -124,13 +157,15 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["LIGHTS", "AS REQUIRED"],
-  ["PARKING BRAKE", "OFF"],
-  ["PROPELLER LEVERS", "CHECK FULL FORWARD"],
-  ["MIXTURE LEVERS", "CHECK FULL FORWARD"],
-  ["THROTTLES", "TAKEOFF POWER"],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
+  ["PROPELLER LEVERS", "CHECK FULL FORWARD", ["prop_pct", "min", 95]],
+  ["MIXTURE LEVERS", "CHECK FULL FORWARD", ["mixture_pct", "min", 95]],
+  # note: POH: full throttle, 2,700 RPM, set before brake release. 2,700 RPM is also the IO-550-C limit in the type certificate data sheet.
+  ["THROTTLES", "TAKEOFF POWER", ["throttle_pct", "min", 95]],
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["ROTATE", "85 KNOTS"],
   ["SPEED", "92 KNOTS FOR BEST ANGLE"],
+  # note: The real-aircraft POH marks the one-engine-inoperative best rate of climb speed (blue line) at 100 KIAS.
   ["SPEED", "105 KNOTS FOR BEST RATE"],
 ]
 
@@ -139,12 +174,14 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["GEAR", "UP"],
-  ["FLAPS", "RETRACTED"],
+  # note: Below 152 KIAS (max landing gear operating speed).
+  ["GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  # note: The X-Plane manual publishes no climb power figure. Open the cowl flaps if engine temperature runs high.
   ["CLIMB POWER", "SET"],
   ["ENGINE INSTRUMENTS", "MONITOR"],
   ["LIGHTS", "AS REQUIRED"],
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
   ["AIRSPEED", "NINETY-TWO KNOTS BEST ANGLE, ONE ZERO FIVE BEST RATE"],
 ]
 
@@ -153,9 +190,11 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Lean the mixture as altitude increases; thinner air needs a leaner mixture.
   ["CRUISE POWER", "SET"],
   ["PROP LEVERS", "SET (2,200 RPM)"],
   ["ENGINE INSTRUMENTS", "CHECKED"],
+  # note: AP ON with battery and avionics on, then HDG or NAV. NAV follows the source selected with the GNS 530 CDI button: GPS for the flight plan, VLOC for NAV 1.
   ["AUTOPILOT", "AS REQUIRED"],
   ["PROP LEVERS", "SET, TWENTY-TWO HUNDRED RPM"],
 ]
@@ -165,9 +204,10 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
-  ["ALTIMETERS", "SET"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["DESCENT POWER", "SET"],
   ["ENGINE INSTRUMENTS", "CHECKED"],
+  # note: X-Plane manual: VLOC must be selected for an ILS. The autopilot APPR mode tracks the localizer only; the glideslope is flown manually from the HSI.
   ["GNS 530 CDI", "VLOC FOR ILS"],
 ]
 
@@ -176,11 +216,13 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: Type certificate limits: APPROACH (15 deg) below 152 KIAS, DOWN (30 deg) below 122 KIAS. The X-Plane manual lists only the 152 KIAS figure.
   ["FLAPS", "AS REQUIRED"],
-  ["LANDING GEAR", "DOWN"],
-  ["LANDING LIGHTS", "ON"],
+  # note: Below 152 KIAS. Confirm three green lights.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
   ["TAXI LIGHTS", "AS REQUIRED"],
-  ["PROP LEVERS", "FULL FORWARD"],
+  ["PROP LEVERS", "FULL FORWARD", ["prop_pct", "min", 95]],
   ["POWER", "AS REQUIRED"],
 ]
 
@@ -190,8 +232,8 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["LANDING & TAXI LIGHTS", "AS REQUIRED"],
-  ["FLAPS", "RETRACTED"],
-  ["TRANSPONDER", "OFF"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["TRANSPONDER", "OFF", ["transponder_state", "eq", 0]],
   ["LANDING AND TAXI LIGHTS", "AS REQUIRED"],
 ]
 
@@ -200,18 +242,19 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "ON"],
-  ["AVIONICS MASTER SWITCH", "OFF"],
-  ["MIXTURE LEVERS", "CUT OFF (FULL BACK)"],
-  ["LEFT AND RIGHT MAGNETO SWITCHES", "OFF"],
-  ["LEFT AND RIGHT ALTERNATOR SWITCHES", "OFF"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  # note: The X-Plane manual has no shutdown checklist. This phase follows its control descriptions: avionics off before engine shutdown, mixture full back to stop the engines, then all switches off.
+  ["AVIONICS MASTER SWITCH", "OFF", ["avionics_master", "eq", false]],
+  ["MIXTURE LEVERS", "CUT OFF (FULL BACK)", ["mixture_pct", "max", 5]],
+  ["LEFT AND RIGHT MAGNETO SWITCHES", "OFF", ["eng2_magneto_pos", "eq", 0]],
+  ["LEFT AND RIGHT ALTERNATOR SWITCHES", "OFF", ["eng2_alternator_on", "eq", false]],
   ["LIGHTS", "OFF"],
-  ["BATTERY SWITCH", "OFF"],
-  ["POWER LEVERS", "IDLE"],
+  ["BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["ELECTRICAL SWITCHES AND LIGHTS", "OFF"],
-  ["MIXTURE LEVERS", "IDLE CUT-OFF"],
-  ["MAGNETO SWITCHES", "OFF"],
-  ["ALTERNATOR SWITCHES", "OFF"],
+  ["MIXTURE LEVERS", "IDLE CUT-OFF", ["mixture_pct", "max", 5]],
+  ["MAGNETO SWITCHES", "OFF", [["magneto_pos", "eq", 0], ["eng2_magneto_pos", "eq", 0]]],
+  ["ALTERNATOR SWITCHES", "OFF", ["alternator_on", "eq", false]],
 ]
 
 [[list]]
@@ -219,11 +262,11 @@ id = "taxi"
 name = "Before taxi"
 phase = "taxi"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["AVIONICS MASTER SWITCH", "ON"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["AVIONICS MASTER SWITCH", "ON", ["avionics_master", "eq", true]],
   ["LIGHTS", "AS REQUIRED"],
   ["RADIOS", "AS REQUIRED"],
-  ["TRANSPONDER", "ON AND SET"],
+  ["TRANSPONDER", "ON AND SET", ["transponder_state", "eq", 3]],
 ]
 
 [[list]]
@@ -232,9 +275,9 @@ name = "Landing"
 phase = "approach"
 items = [
   ["FLAPS", "AS REQUIRED"],
-  ["LANDING GEAR", "DOWN"],
-  ["LANDING LIGHTS", "ON"],
-  ["TAXI LIGHTS", "ON"],
-  ["PROP LEVERS", "FULL FORWARD"],
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["PROP LEVERS", "FULL FORWARD", ["prop_pct", "min", 90]],
   ["POWER", "AS REQUIRED"],
 ]

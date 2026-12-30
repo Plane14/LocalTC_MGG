@@ -9,11 +9,16 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Demonstrated crosswind is 24.7 kt (not a limitation).
   ["WEATHER AND NOTAMS", "REVIEWED"],
+  # note: 931 US gal: 357 in the tip tanks, 374 in the wing tanks, 200 in the fuselage tank. The extended range model holds 1,043 US gal.
   ["FUEL PLANNING", "CALCULATED"],
+  # note: Simulated aircraft: maximum takeoff 18,300 lb, maximum landing 15,300 lb. Center of gravity 5% to 30% MAC, with the forward limit moving aft as weight increases.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: At 15,300 lb, sea level, 16 C: 3,051 ft on a dry runway, zero wind, anti-ice off.
   ["LANDING DISTANCE", "CHECKED"],
   ["CRUISE ALTITUDE", "FL450 OR BELOW"],
+  # note: This phase is the Preflight page of the add-on's tablet checklist.
   ["WINDSHIELD COVER", "REMOVED"],
   ["ENGINE COVER", "REMOVED"],
   ["PITOT COVER", "REMOVED"],
@@ -24,9 +29,9 @@ items = [
   ["EMERGENCY EXIT", "SECURED AND CLEAR"],
   ["PASSENGERS", "BRIEFED"],
   ["BELTS, HARNESSES, SEATS", "SECURED AND ADJUSTED"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["FLIGHT CONTROLS", "CHECK"],
-  ["BATTERIES 1 AND 2", "ON"],
+  ["BATTERIES 1 AND 2", "ON", ["battery_master", "eq", true]],
 ]
 
 [[list]]
@@ -41,29 +46,34 @@ items = [
   ["CIRCUIT BREAKERS", "CHECKED"],
   ["AUDIO PANEL", "CHECKED"],
   ["ALTERNATE STATIC SOURCE SWITCH", "BOTH OR CLOSED"],
-  ["AVIONICS MASTER", "OFF"],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
   ["FUEL COMPUTERS", "ON"],
-  ["EMERGENCY BATTERY", "CHECKED AND ON"],
+  # note: Set the EMER PWR switch to STBY before the main batteries. The EMER PWR light goes out once a battery switch is ON.
+  ["EMERGENCY BATTERY", "CHECKED AND ON", ["battery_master", "eq", true]],
   ["BATTERIES", "CHECKED AND ON"],
+  # note: Request it from the EFB tablet.
   ["GPU (IF DESIRED)", "CONNECTED, 28 VDC"],
   ["INVERTERS", "CHECKED AND ON"],
   ["ANTI-SKID", "ON"],
   ["EMERGENCY AIR", "CHECKED, 1,800 PSI MINIMUM"],
+  # note: Turn the hydraulic pump switch ON to build pressure for the parking brake.
   ["HYDRAULIC PRESSURE", "CHECKED, 1,000 PSI MINIMUM"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: CAUTION: Do not push the handle downward.
   ["EMERGENCY BRAKE", "PULL AND CHECK"],
-  ["HYDRAULIC PUMP SWITCH", "OFF"],
+  ["HYDRAULIC PUMP SWITCH", "OFF", ["hydraulic_pump_on", "eq", false]],
   ["WARNING LIGHTS", "TESTED"],
-  ["LANDING GEAR SWITCH AND WARNING", "DOWN AND TESTED"],
+  ["LANDING GEAR SWITCH AND WARNING", "DOWN AND TESTED", ["gear_down", "eq", true]],
   ["FIRE DETECT SYSTEM", "CHECKED"],
   ["FUEL BALANCE AND QUANTITIES", "CHECKED"],
   ["FUEL COUNTER", "ZERO"],
   ["JET PUMPS", "ON"],
   ["STANDBY PUMPS", "CHECKED"],
   ["CROSSFLOW, XFER-FILL AND FUS VAL SWITCHES", "CLOSE, OFF, CLOSE"],
+  # note: The CAE list places this here, before the items that follow. Use the Starting Engines phase.
   ["IF EXTERNAL POWER NOT USED", "START ONE ENGINE"],
   ["WARNING SYSTEM CHECKS", "COMPLETED"],
-  ["NO SMOKING AND SEAT BELT SIGN", "ON"],
+  ["NO SMOKING AND SEAT BELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
   ["CABIN AIR", "OFF"],
   ["PRESSURIZATION", "AUTO, ALTITUDE AND RATE SET"],
   ["TEMPERATURE CONTROLS", "AS DESIRED"],
@@ -73,7 +83,7 @@ items = [
   ["PITCH, ROLL AND YAW TRIM, TRIM SWITCH", "CHECKED, SET, PRIMARY"],
   ["AUTOPILOT", "CHECKED"],
   ["YAW DAMPERS", "CHECKED"],
-  ["AVIONICS AND AVIONICS MASTER", "ON"],
+  ["AVIONICS AND AVIONICS MASTER", "ON", ["avionics_master", "eq", true]],
   ["RADAR", "STANDBY"],
   ["RADIO ALTIMETER", "ON"],
 ]
@@ -86,21 +96,25 @@ items = [
   ["PASSENGERS AND BAGGAGE", "BRIEFED AND SECURED"],
   ["CABIN DOOR", "TWO HANDLES FORWARD, LIGHT OUT"],
   ["LEFT AND RIGHT FUEL COMPUTERS", "ON, LIGHTS OUT"],
+  # note: The checklist does not print the value.
   ["BATTERIES", "CHECKED FOR MINIMUM VOLTAGE"],
   ["INVERTERS", "ON"],
   ["AIR CONDITIONING", "FAN OR OFF"],
-  ["ROTATING BEACON", "ON"],
+  ["ROTATING BEACON", "ON", ["beacon_light", "eq", true]],
   ["EXTERNAL LIGHTING", "AS REQUIRED"],
-  ["THRUST LEVERS", "CUTOFF"],
-  ["PARKING BRAKE", "SET"],
-  ["HYDRAULIC PUMP SWITCH", "OFF"],
+  ["THRUST LEVERS", "CUTOFF", ["throttle_pct", "max", 10]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["HYDRAULIC PUMP SWITCH", "OFF", ["hydraulic_pump_on", "eq", false]],
+  # note: In the sim: right click the GEN switch down (Flysimware manual).
   ["FIRST ENGINE - START-GEN SWITCH", "START"],
+  # note: Flysimware manual.
   ["FIRST ENGINE - THRUST LEVER", "IDLE AT 10% N1"],
   ["SECOND ENGINE", "START, SAME PROCEDURE"],
+  # note: With the fuel computers ON the starter disengages at 45% N2.
   ["STARTER DISENGAGEMENT", "CHECKED"],
   ["ENGINE INSTRUMENTS", "CHECKED"],
   ["GPU", "DISCONNECTED"],
-  ["GENERATORS, DC VOLTS AND AMPS", "ON AND CHECKED"],
+  ["GENERATORS, DC VOLTS AND AMPS", "ON AND CHECKED", ["generator_on", "eq", true]],
   ["CURRENT LIMITERS", "CHECKED"],
 ]
 
@@ -109,15 +123,15 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["AVIONICS", "SET"],
+  ["AVIONICS", "SET", ["avionics_master", "eq", true]],
   ["RADAR", "STANDBY"],
   ["CIRCUIT BREAKERS", "IN"],
   ["WINDSHIELD HEAT", "PURGE AS REQUIRED"],
   ["LIGHTS", "ON AS REQUIRED"],
   ["ANTI-SKID", "ON, LIGHTS OUT"],
   ["PASSENGER BRIEFING AND CABIN SECURED", "COMPLETE"],
-  ["NO SMOKING AND FASTEN SEAT BELT SIGN", "ON"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["NO SMOKING AND FASTEN SEAT BELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -130,17 +144,20 @@ items = [
   ["THRUST REVERSERS (IF INSTALLED)", "CHECK AND STOWED"],
   ["FLIGHT CONTROLS", "CHECK"],
   ["FLIGHT INSTRUMENTS", "CHECK"],
+  # note: The EFB tablet calculates these.
   ["TAKEOFF DATA (N1, V1, VR, V2, DISTANCE)", "REVIEWED AND BUGS SET"],
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["VOLTMETERS AND AMMETERS", "CHECK"],
   ["NAV EQUIPMENT", "SET"],
   ["RADAR", "AS REQUIRED"],
-  ["SPOILERS", "RETRACTED, LIGHT OUT"],
+  ["SPOILERS", "RETRACTED, LIGHT OUT", ["speedbrake_pct", "max", 5]],
   ["FLAPS", "SET 20 OR 8 DEG, CHECK INDICATION"],
+  # note: Takeoff pitch trim by center of gravity: 5% MAC 7.6 deg, 12% 7.4, 20% 7.2, 24% 6.1, 28% and 30% 5.0.
   ["TRIMS (3)", "SET, PRIMARY, LIGHT OUT"],
   ["PRESSURIZATION", "SET"],
   ["CABIN AIR", "ON"],
   ["CABIN TEMPERATURE CONTROLS", "SET"],
+  # note: ON before icing conditions: outside air 10 C to -40 C with visible moisture.
   ["ANTI-ICE SYSTEMS", "CHECK AND AS REQUIRED"],
   ["CREW TAKEOFF BRIEFING", "COMPLETE"],
 ]
@@ -150,22 +167,25 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "RELEASED"],
-  ["TRANSPONDER", "ON"],
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  # note: Printed for TR-4000 reversers. The simulated panel has ARM lights.
   ["THRUST REVERSERS", "ARM"],
-  ["PITOT HEAT", "ON"],
-  ["STROBE, RECOGNITION AND LANDING LIGHTS", "ON"],
+  ["PITOT HEAT", "ON", ["pitot_heat", "eq", true]],
+  ["STROBE, RECOGNITION AND LANDING LIGHTS", "ON", ["strobe_light", "eq", true]],
   ["STALL WARNING", "ON"],
-  ["IGNITION", "ON"],
+  ["IGNITION", "ON", ["ignition_on", "eq", true]],
   ["ANNUNCIATOR PANEL", "NORMAL"],
+  # note: The only item in the CAE takeoff list.
   ["NOSEWHEEL STEERING", "RELEASED AT FIRST INDICATION OF AIRSPEED"],
-  ["LANDING GEAR", "UP WITH POSITIVE RATE"],
-  ["YAW DAMPER", "ENGAGED"],
+  ["LANDING GEAR", "UP WITH POSITIVE RATE", ["gear_down", "eq", false]],
+  ["YAW DAMPER", "ENGAGED", ["yaw_damper_on", "eq", true]],
+  # note: Printed for TR-4000 reversers. The simulated panel has ARM lights.
   ["THRUST REVERSERS", "DISARM"],
-  ["FLAPS", "UP"],
-  ["IGNITION", "OFF"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
   ["PRESSURIZATION", "CHECK"],
-  ["LANDING AND TAXI LIGHTS", "OFF"],
+  ["LANDING AND TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
   ["HYDRAULIC PRESSURE", "CHECK"],
   ["ANGLE-OF-ATTACK INDICATORS", "CROSS CHECK"],
 ]
@@ -177,7 +197,7 @@ phase = "after_takeoff"
 items = [
   ["10,000 FT - NO SMOKING AND SEAT BELT SIGN", "AS REQUIRED"],
   ["10,000 FT - PRESSURIZATION", "CHECKED"],
-  ["18,000 FT OR TRANSITION - ALTIMETERS", "SET 29.92 IN HG (1013 MB)"],
+  ["18,000 FT OR TRANSITION - ALTIMETERS", "SET 29.92 IN HG (1013 MB)", ["kohlsman_hpa", "near", 1013.25, 1.0]],
   ["18,000 FT OR TRANSITION - RECOGNITION LIGHT", "OFF"],
   ["18,000 FT OR TRANSITION - AIR CONDITIONER", "OFF IF APPLICABLE"],
   ["18,000 FT OR TRANSITION - OXYGEN PRESSURE", "CHECK"],
@@ -190,7 +210,9 @@ name = "Cruise"
 phase = "cruise"
 items = [
   ["PRESSURIZATION", "CHECK AND NORMAL"],
+  # note: When each tip tank is below 760 lb, set the FUS TANK XFER-FILL switch to XFER. Set it OFF when the EMPTY light comes on (Flysimware manual).
   ["FUEL MANAGEMENT", "AS REQUIRED"],
+  # note: Maximum cruise turbine temperature 795 C.
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["CABIN TEMPERATURE CONTROLS", "SET"],
   ["OTHER SYSTEMS", "MONITOR"],
@@ -204,10 +226,10 @@ items = [
   ["WINDSHIELD HEAT", "AS REQUIRED"],
   ["CABIN CONTROLLER", "FIELD ELEVATION"],
   ["ANTI-ICE SYSTEMS", "AS REQUIRED"],
-  ["FL180 OR TRANSITION - ALTIMETERS", "SET BARO AND CROSS CHECK"],
+  ["FL180 OR TRANSITION - ALTIMETERS", "SET BARO AND CROSS CHECK", ["kohlsman_hpa", "near", 1013.25, 1.0]],
   ["FL180 OR TRANSITION - RECOGNITION LIGHT", "ON"],
   ["FL180 OR TRANSITION - PRESSURIZATION", "CHECK"],
-  ["FL180 OR TRANSITION - NO SMOKING AND SEAT BELT SIGN", "ON"],
+  ["FL180 OR TRANSITION - NO SMOKING AND SEAT BELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
   ["FL180 OR TRANSITION - PASSENGER BRIEFING AND CABIN", "COMPLETE"],
 ]
 
@@ -218,6 +240,7 @@ phase = "approach"
 items = [
   ["CIRCUIT BREAKERS", "IN"],
   ["HYDRAULIC AND EMERGENCY AIR PRESSURE", "CHECK"],
+  # note: VREF: 10,000 lb 105 kt, 11,000 lb 110, 12,000 lb 115, 13,000 lb 119, 14,000 lb 123, 15,000 lb 127, 15,300 lb 129.
   ["LANDING DATA (N1, VREF, VAPP, DISTANCE)", "COMPUTED AND SET"],
   ["FUEL", "BALANCED"],
   ["APPROACH SETUP AND BRIEFING", "COMPLETE"],
@@ -228,17 +251,20 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["SPOILERS", "RETRACTED"],
+  ["SPOILERS", "RETRACTED", ["speedbrake_pct", "max", 5]],
+  # note: 180 kt maximum, or 200 kt with modification FCN 85-6.
   ["FLAPS", "8 OR 20 DEG"],
-  ["LANDING GEAR", "DOWN"],
+  # note: 200 kt maximum for operation.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
   ["LANDING AND TAXI LIGHTS", "AS REQUIRED"],
   ["ANTI-SKID", "ON, LIGHTS OUT"],
   ["ENGINE SYNC", "OFF"],
   ["THRUST REVERSERS", "ARM"],
+  # note: 150 kt maximum for landing flaps. 180 kt maximum, or 200 kt with modification FCN 85-6.
   ["FLAPS", "DOWN AND INDICATED"],
   ["HYDRAULIC PRESSURE", "CHECK"],
-  ["IGNITION", "ON"],
-  ["AUTOPILOT", "DISENGAGE"],
+  ["IGNITION", "ON", ["ignition_on", "eq", true]],
+  ["AUTOPILOT", "DISENGAGE", ["autopilot", "eq", false]],
 ]
 
 [[list]]
@@ -246,7 +272,7 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["SPOILERS", "EXTENDED AFTER TOUCHDOWN"],
+  ["SPOILERS", "EXTENDED AFTER TOUCHDOWN", ["speedbrake_pct", "min", 90]],
   ["BRAKES", "AS REQUIRED"],
   ["THRUST REVERSERS", "AS DESIRED"],
   ["NOSEWHEEL STEERING", "AS REQUIRED BELOW 45 KT"],
@@ -258,17 +284,17 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["STALL WARNING", "OFF"],
-  ["IGNITION", "OFF"],
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
   ["THRUST REVERSERS", "DISARM"],
   ["CABIN AIR", "OFF"],
-  ["PITOT HEAT AND ALCOHOL ANTI-ICE", "OFF"],
+  ["PITOT HEAT AND ALCOHOL ANTI-ICE", "OFF", ["pitot_heat", "eq", false]],
   ["WINDSHIELD, NACELLE, STABILIZER AND WING HEAT", "AS REQUIRED"],
   ["LIGHTS", "AS DESIRED"],
-  ["ONE THRUST LEVER (OPTIONAL)", "CUTOFF"],
-  ["SPOILERS", "RETRACT"],
-  ["FLAPS", "UP"],
+  ["ONE THRUST LEVER (OPTIONAL)", "CUTOFF", ["throttle_pct", "max", 10]],
+  ["SPOILERS", "RETRACT", ["speedbrake_pct", "max", 5]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["HYDRAULIC PRESSURE", "CHECK"],
-  ["UNNECESSARY AVIONICS", "OFF"],
+  ["UNNECESSARY AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["TRANSPONDER", "STANDBY OR OFF"],
 ]
 
@@ -277,19 +303,19 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE AND CHOCKS", "SET"],
+  ["PARKING BRAKE AND CHOCKS", "SET", ["parking_brake", "eq", true]],
   ["ANTI-ICE SYSTEMS", "OFF"],
-  ["AVIONICS", "OFF"],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["STANDBY ATTITUDE GYRO", "CAGE"],
-  ["EMERGENCY BATTERY", "OFF"],
-  ["THRUST LEVERS", "CUTOFF"],
+  ["EMERGENCY BATTERY", "OFF", ["battery_master", "eq", false]],
+  ["THRUST LEVERS", "CUTOFF", ["throttle_pct", "max", 10]],
   ["START-GEN SWITCHES", "OFF"],
   ["INVERTERS", "OFF"],
   ["FUEL TRANSFER", "OFF"],
   ["CROSSFLOW VALVE", "CLOSED"],
-  ["BEACON LIGHT", "OFF"],
-  ["BATTERIES", "OFF"],
-  ["GENERATORS", "OFF"],
-  ["BEACON AND EXTERIOR LIGHTS", "OFF"],
-  ["BATTERIES 1 AND 2", "OFF"],
+  ["BEACON LIGHT", "OFF", ["beacon_light", "eq", false]],
+  ["BATTERIES", "OFF", ["battery_master", "eq", false]],
+  ["GENERATORS", "OFF", ["generator_on", "eq", false]],
+  ["BEACON AND EXTERIOR LIGHTS", "OFF", ["beacon_light", "eq", false]],
+  ["BATTERIES 1 AND 2", "OFF", ["battery_master", "eq", false]],
 ]

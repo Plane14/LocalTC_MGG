@@ -1,8 +1,10 @@
 """Convert MeridianATC's per-aircraft checklist JSONs to LocalTC's bundled TOML checklists.
 
-Meridian keeps a richer card (accept words, sensed checks, execution hints) in its own variable vocabulary; LocalTC's
-cards are challenge/response — the copilot senses an item by what the challenge names, and the autonomous first
-officer reads the card's words for its engine-start timing. What doesn't carry over is dropped, not invented.
+Each item carries its check over as the TOML item's third element: ["var", "op", value(, tolerance)], or a list of
+those when every one must hold ("engN_<var>" is engine N). An item's "rules" ("ifr"/"vfr") goes fourth. Meridian's
+other keys don't carry over: "accept" (the crew senses the item, it doesn't pattern answers), "execution" (a check
+that resolves is verified either way), "note" (author commentary, emitted as a comment), "action" (a precondition
+check — appended to the item's conditions).
 
     python tools/checklists_convert.py <meridian checklists dir> [<meridian checklists dir>/types]
 
@@ -62,9 +64,55 @@ def matches(data: dict) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def text(value) -> str:
+    """A field's English text: it may come as a {"en", "fr", ...} dict."""
+    if isinstance(value, dict):
+        return str(value.get("en") or next((str(v) for v in value.values() if v), ""))
+    return str(value or "")
+
+
 def q(text: str) -> str:
     """A TOML basic string."""
     return json.dumps(" ".join(str(text).split()), ensure_ascii=False)
+
+
+def cond_of(item: dict):
+    """The item's conditions: ["var", "op", value(, tol)] or a list of them (every one must hold). An engine index
+    becomes the "engN_" prefix; the "action" precondition joins the item's own checks; a value of None is no check.
+    A "manual" item is the captain's word either way — its check isn't verified even when the source wrote one."""
+    if str(item.get("execution") or "").lower() == "manual":
+        return None
+    # The source loader overwrites a transponder_state check's expected state from the response's words: Transponder
+    # ON (state 3) is not ALT reporting (state 4), and "ALT OFF" is its own panel position.
+    mode = text(item.get("response")).strip().lower()
+    xpdr = None
+    if "alt off" in mode:
+        xpdr = 3
+    elif re.search(r"\balt\b|\baltitude\b|\bmode c\b|\bmode charlie\b|\bta\s*/\s*ra\b|\bta\s+ra\b", mode):
+        xpdr = 4
+    elif re.search(r"\bon\b|operating", mode):
+        xpdr = 3
+    elif re.search(r"\bstandby\b|\bstby\b", mode):
+        xpdr = 1
+    entries = []
+    for key in ("check", "action"):
+        c = item.get(key)
+        for e in (c if isinstance(c, list) else [c] if c else []):
+            var, op, value = e.get("var"), e.get("op"), e.get("value")
+            if not var or not op or value is None:
+                continue
+            if var == "transponder_state" and xpdr is not None:
+                op, value = "eq", xpdr
+            engine = e.get("engine")
+            if engine and int(engine) > 1 and not str(var).startswith("eng"):
+                var = f"eng{int(engine)}_{var}"
+            entry = [str(var), str(op), value]
+            if e.get("tolerance") is not None:
+                entry.append(e["tolerance"])
+            entries.append(entry)
+    if not entries:
+        return None
+    return entries[0] if len(entries) == 1 else entries
 
 
 def name_of(path: Path, data: dict) -> str:
@@ -90,10 +138,24 @@ def convert(path: Path) -> str | None:
         phase = PHASES.get(key)
         if phase is None:
             continue
-        title = str(cl.get("title") or key).strip()
-        items = [[q(it.get("challenge") or ""), q(it.get("response") or "")]
-                 for it in cl.get("items") or [] if str(it.get("challenge") or "").strip()]
-        items = [[a.upper(), b.upper()] for a, b in items]
+        title = text(cl.get("title") or key).strip()
+        items = []
+        for it in cl.get("items") or []:
+            challenge = text(it.get("challenge")).strip()
+            if not challenge:
+                continue
+            parts = [q(challenge).upper(), q(text(it.get("response"))).upper()]
+            cond = cond_of(it)
+            rules = str(it.get("rules") or "").strip().lower()
+            if rules and not cond:
+                parts.append("[]")
+            if cond:
+                parts.append(json.dumps(cond, ensure_ascii=False))
+            if rules:
+                parts.append(q(rules))
+            note = text(it.get("note")).strip()
+            items.append(("  [" + ", ".join(parts) + "],",
+                          f"  # note: {' '.join(note.split())}" if note else ""))
         if items:
             lists.append((key, title, phase, items))
     if not lists:
@@ -109,7 +171,12 @@ def convert(path: Path) -> str | None:
     ]
     for key, title, phase, items in lists:
         lines += ["[[list]]", f"id = {q(key)}", f"name = {q(title.capitalize())}", f"phase = {q(phase)}",
-                  "items = [", *[f"  [{a}, {b}]," for a, b in items], "]", ""]
+                  "items = ["]
+        for row, note in items:
+            if note:
+                lines.append(note)
+            lines.append(row)
+        lines += ["]", ""]
     return "\n".join(lines)
 
 

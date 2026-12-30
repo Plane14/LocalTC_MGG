@@ -9,14 +9,23 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: The F-14D's mission computer is not modelled. The Laminar manual's substitute is a pseudo flight plan built from TACAN stations: note each station's channel identifier (for example 12X) on the X-Plane map before the flight, then select the next one on the TACAN panel as the flight progresses. TACAN range is up to about 300 NM depending on altitude.
   ["MISSION BRIEF / FLIGHT PLAN", "PREPARED"],
+  # note: Check departure, mission area and recovery weather. The ANTI-ICE (pitot-static probe) and WSHILD AIR switches on the External Environmental Panel are the aircraft's only ice protection controls.
   ["WEATHER BRIEFING", "REVIEWED"],
+  # note: Choose a full or partial load with the Weapons button before flight. Each station takes only its own store type (for example, a Sparrow only on Hard Point 1 or 2). Each external drop tank adds 1,440 lb of fuel. Bombs are not supported.
   ["WEAPONS LOAD", "SELECTED"],
+  # note: Laminar specification: 16,000 lb fuel capacity, Jet A, average burn 4,000 lb per hour. Work out the BINGO figure (minimum fuel to return safely); it is set on the fuel panel after start.
   ["FUEL PLANNING (BINGO)", "CALCULATED"],
+  # note: Laminar specification: max takeoff weight 74,000 lb, max landing weight 54,000 lb, empty operating weight 43,735 lb, max payload 14,265 lb. Fuel dump covers internal tanks only; external tanks must be dropped.
   ["WEIGHT", "WITHIN LIMITS"],
+  # note: Laminar specification: takeoff distance 2,500 ft (760 m), landing distance 2,400 ft (730 m).
   ["TAKEOFF & LANDING DISTANCES", "REVIEWED"],
+  # note: To emulate the ground-loaded nav aid list, edit Aircraft / Laminar Research / Grumman F-14 Tomcat / data / ara63.txt. One line per channel (1 to 20), frequency as five digits: 10810 = 108.10 MHz.
   ["ARA-63 CHANNELS (ARA63.TXT)", "PRELOADED"],
+  # note: In X-Plane the carrier broadcasts on TACAN channel 88X and the frigate on 90X. For an ACL carrier approach the ARA-63 uses channel 1X.
   ["CARRIER / DIVERT TACAN", "NOTED"],
+  # note: Some actions have no usable cockpit control and need key binds: GPU toggle, Bleed air toggle GPU, Fuel pumps toggle, Nosewheel steer toggle and the wing sweep functions. The manual also recommends binding Drop all drop tanks, Fire armed missiles or bombs, and Weapon Select Switch 1 to 4 to a hat.
   ["KEY BINDS", "ASSIGNED"],
 ]
 
@@ -26,20 +35,30 @@ name = "Before start"
 phase = "before_start"
 items = [
   ["GROUND SERVICE", "REQUEST"],
+  # note: Use the GPU toggle key bind.
   ["GPU", "TOGGLE ON"],
+  # note: Use the Bleed air toggle GPU key bind. This supplies the external air the crank switch routes to the engines.
   ["BLEED AIR (GPU)", "TOGGLE ON"],
   ["MFD1", "POWER ON"],
+  # note: Press MENU, then VDI to show the vertical display (attitude, altitude, airspeed).
   ["MFD1", "MENU, VDI"],
   ["MFD2", "POWER ON"],
-  ["FUEL PUMPS", "TOGGLE ON"],
-  ["LEFT GENERATOR", "ON"],
-  ["RIGHT GENERATOR", "ON"],
+  # note: Use the Fuel pumps toggle key bind.
+  ["FUEL PUMPS", "TOGGLE ON", ["fuel_pump_on", "eq", true]],
+  # note: Generators Control Panel, lower right panel.
+  ["LEFT GENERATOR", "ON", ["generator_on", "eq", true]],
+  ["RIGHT GENERATOR", "ON", ["eng2_generator_on", "eq", true]],
+  # note: Anti-collision (red beacons on the tail) and position light switches are on the lighting panel next to the ARA-63 panel.
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
-  ["THROTTLES", "ADVANCE TO IDLE"],
+  # note: Move both throttles up out of the OFF position to IDLE.
+  ["THROTTLES", "ADVANCE TO IDLE", ["throttle_pct", "max", 10]],
+  # note: ENG Crank Switch, left lower panel. It routes pressurised air from the outside source to the selected engine.
   ["LEFT ENGINE", "CRANK"],
+  # note: EGT tapes read degrees C x 100.
   ["EXHAUST GAS TEMPERATURE", "MONITOR LEFT ENGINE"],
   ["CRANK SWITCH", "WAIT FOR AUTO RETURN TO NEUTRAL"],
   ["RIGHT ENGINE", "CRANK"],
+  # note: EGT tapes read degrees C x 100.
   ["EXHAUST GAS TEMPERATURE", "MONITOR RIGHT ENGINE"],
   ["BLEED AIR", "TOGGLE ON"],
 ]
@@ -49,28 +68,48 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: Laminar normal ranges: oil pressure 25 to 65 PSI; combined and flight hydraulic pressure about 3,000 PSI (0 to 4,000 PSI scale). Engine RPM, EGT and fuel flow tapes are on the Engine Indicators Panel.
   ["ENGINE INSTRUMENTS", "CHECK"],
+  # note: Guarded. NORM feeds from both the forward and aft tanks; FWD or AFT feeds from one only.
   ["FUEL FEED SWITCH", "NORM"],
+  # note: FUS EXTD or ALL EXTD extends the probe for air-to-air refueling.
   ["REFUELING PROBE", "RET"],
+  # note: Set with the rotary beside the fuel indicator panel. The BINGO annunciator lights when total fuel falls below it.
   ["BINGO FUEL", "SET"],
+  # note: NORM holds a cabin altitude of 8,000 ft.
   ["CABIN PRESS", "NORM"],
+  # note: The Laminar manual's default selection.
   ["AIR SOURCE", "BOTH ENG"],
+  # note: ANTI-ICE AUTO heats the pitot-static probe only with no weight on wheels; ON heats it regardless. WSHILD AIR ON blows bleed air over the windshield.
   ["ANTI-ICE / WSHILD AIR", "AS REQUIRED"],
+  # note: Display Control Panel.
   ["HUD POWER", "ON"],
+  # note: TLN is the takeoff, landing and navigation presentation; A/A and A/G are the combat modes.
   ["HUD / MFD MODE", "TLN"],
+  # note: Format ANLG, DGTL or BOTH for airspeed and altitude; declutter NORM, LVL1 or LVL2.
   ["HUD FORMAT / DECLUTTER", "AS DESIRED"],
-  ["ALTIMETER", "SET"],
-  ["RADAR ALTIMETER BUG", "SET"],
+  # note: Set the local barometric pressure (inches of mercury) on the standby altimeter.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Minimum altitude bug, rotary at lower right of the radar altimeter. Radar altitude reads only up to 5,000 ft AGL.
+  ["RADAR ALTIMETER BUG", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Mode rotary supports only OFF and T/R. Frequency select switches step each digit group up or down.
   ["VHF RADIO", "T/R, FREQUENCY SET"],
+  # note: Mode rotary OFF or REC. Set the left digit, right digit and X/Y rotaries to the first station of the pseudo flight plan.
   ["TACAN", "REC, CHANNEL SET"],
+  # note: Nosewheel taxi light switch on the lighting panel next to the ARA-63 panel.
   ["TAXI LIGHT", "AS REQUIRED"],
   ["WING SWEEP GUARD", "UP"],
+  # note: Full rearward position (oversweep).
   ["WING SWEEP LEVER", "OV"],
+  # note: ANTI-SKID / SPOILER switch on the left vertical panel.
   ["ANTI-SKID", "OFF"],
+  # note: Use the Nosewheel steer toggle key bind, or the nosewheel steering button on the stick.
   ["NOSEWHEEL STEERING", "TOGGLE ON"],
+  # note: Flap position is proportional to lever position with no detents; maximum flap angle is 35 degrees. Lever rearward to extend.
   ["FLAPS", "50 PERCENT"],
-  ["PARKING BRAKE", "OFF"],
-  ["LEFT AND RIGHT GENERATORS", "ON"],
+  # note: Lever full forward releases the parking brake.
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
+  ["LEFT AND RIGHT GENERATORS", "ON", ["generator_on", "eq", true]],
 ]
 
 [[list]]
@@ -78,11 +117,15 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "ON"],
+  # note: Lever full rearward for maximum parking brake.
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
   ["WING SWEEP GUARD", "UP"],
+  # note: Full forward position.
   ["WING SWEEP LEVER", "20°"],
   ["WING SWEEP GUARD", "DOWN"],
+  # note: BOTH activates anti-skid braking and arms the spoilers to deploy on touchdown.
   ["ANTI-SKID", "BOTH"],
+  # note: Stick trim hat: DOWN trims nose up. Check the setting on the spoiler, flap and pitch trim indicator.
   ["PITCH TRIM", "2° POSITIVE"],
   ["WING SWEEP LEVER", "TWENTY DEGREES, FULL FORWARD"],
   ["PITCH TRIM", "TWO DEGREES POSITIVE"],
@@ -97,12 +140,15 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["THROTTLES", "ADVANCE UNTIL RPM REACHES 95%"],
-  ["PARKING BRAKE", "OFF"],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
+  # note: Use the Nosewheel steer toggle key bind.
   ["NOSEWHEEL STEERING (AT 100 KIAS)", "TOGGLE OFF"],
   ["AT 150 KIAS", "ROTATE"],
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  # note: Use the wing sweep auto key bind. AUTO schedules the sweep between 20° (forward, low speed) and 68° (aft, high speed).
   ["WING SWEEP", "AUTO ON"],
-  ["FLAPS", "RETRACT"],
+  # note: Move the flap lever fully forward.
+  ["FLAPS", "RETRACT", ["flaps_index", "eq", 0]],
 ]
 
 [[list]]
@@ -110,12 +156,19 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Digital Flight Control System panel, left lower panel. All three axes must be ON for the autopilot to function.
   ["STABILITY AUGMENTATION (PITCH, ROLL, YAW)", "ON"],
-  ["AUTOPILOT", "ENGAGE"],
+  # note: A/P switch to ENGAGE. Attitude must be within 30° of pitch and 60° of roll.
+  ["AUTOPILOT", "ENGAGE", ["autopilot", "eq", true]],
+  # note: HDG-OFF-GT switch to HDG. Roll onto the desired heading with the stick and release it with less than 5° of bank. To change heading, roll past 5° of bank and release again.
   ["HEADING HOLD", "AS REQUIRED"],
+  # note: ALT-OFF switch to ALT and fly to the desired altitude. When A/P REF appears at the upper left of the MFD, press the nosewheel steering button (or key bind); A/P REF clears and altitude hold engages.
   ["ALTITUDE HOLD", "AS REQUIRED"],
+  # note: MFD MENU / MENU2 / VDI / TCN shows the TACAN course indicator; MENU / MENU2 / HSD shows the plan view with heading bug and course (HDG and CRS rotaries). Retune to the next station as each is reached.
   ["TACAN NAVIGATION", "MONITOR"],
+  # note: Laminar specification average burn 4,000 lb per hour. The BINGO annunciator lights below the set figure.
   ["FUEL", "MONITOR AGAINST BINGO"],
+  # note: Guarded switch beside the AOA indicator. MFD MENU / SMS shows SAFE or ARMED and the stores remaining.
   ["MASTER ARM", "SAFE UNLESS ENGAGING"],
 ]
 
@@ -124,12 +177,19 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
-  ["ALTIMETER", "SET"],
+  # note: Reset to the destination barometric pressure.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: MENU / VDI, then toggle the lower AWL / ACL / ILS button for the MFD or the upper one for the HUD. ILS for a land runway, ACL for the carrier, AWL for both.
   ["ALL WEATHER LANDING MODE", "SELECT"],
+  # note: Carrier 88X, frigate 90X in X-Plane.
   ["TACAN", "DESTINATION CHANNEL"],
+  # note: For a carrier approach select channel 1X. Localizer and glideslope deviation appear on the MFD in All Weather Landing mode.
   ["ARA-63", "ON, CHANNEL SET"],
+  # note: Down for a carrier landing. Tow hook lever on the Display Control Panel.
   ["ARRESTING HOOK", "AS REQUIRED"],
+  # note: Set to CARRIER for arrested landings. With the hook not down, the nosewheel approach lights and the AOA indicator flash as a warning.
   ["CARRIER SWITCH", "AS REQUIRED"],
+  # note: On final to the carrier: A/P ENGAGE, select ACL, then press the nosewheel steering button when A/P REF appears. Correct power as instructed.
   ["AUTOMATIC CARRIER LANDING", "OPTIONAL"],
 ]
 
@@ -139,11 +199,13 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["MFD1", "MENU, VDI"],
-  ["SPEEDBRAKES", "ARM"],
+  # note: Set on the ANTI-SKID / SPOILER switch: BOTH arms the spoilers and anti-skid, SPOILER arms the spoilers only.
+  ["SPEEDBRAKES", "ARM", ["spoilers_armed", "eq", true]],
+  # note: Use the wing sweep auto key bind.
   ["WING SWEEP", "AUTO"],
-  ["LANDING GEAR (AT 250 KIAS)", "DOWN"],
+  ["LANDING GEAR (AT 250 KIAS)", "DOWN", ["gear_down", "eq", true]],
   ["FLAPS (AT 220 KIAS)", "EXTEND FULL"],
-  ["AT TWO FIFTY KNOTS, LANDING GEAR", "DOWN"],
+  ["AT TWO FIFTY KNOTS, LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
   ["AT TWO TWENTY KNOTS, FLAPS", "EXTEND FULL"],
 ]
 
@@ -152,7 +214,9 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: Laminar specification, full flap and gear down.
   ["FINAL APPROACH SPEED", "120-130 KIAS"],
+  # note: The AOA indexer works only with the gear down: one symbol for AOA too high (push), one for too low (pull), one for on speed.
   ["ANGLE OF ATTACK", "ON SPEED (15 UNITS)"],
 ]
 
@@ -161,13 +225,16 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
+  # note: Use the Nosewheel steer toggle key bind.
   ["NOSEWHEEL STEERING (AT 100 KIAS)", "TOGGLE ON"],
   ["BRAKES", "AS REQUIRED"],
+  # note: Use the wing sweep auto key bind.
   ["WING SWEEP", "AUTO OFF"],
   ["WING SWEEP GUARD", "UP"],
+  # note: Full rearward position.
   ["WING SWEEP LEVER", "OV"],
-  ["SPEEDBRAKES", "OFF"],
-  ["FLAPS", "RETRACT"],
+  ["SPEEDBRAKES", "OFF", [["spoilers_armed", "eq", false], ["speedbrake_pct", "max", 5]]],
+  ["FLAPS", "RETRACT", ["flaps_index", "eq", 0]],
   ["AT ONE HUNDRED KNOTS, NOSEWHEEL STEERING", "TOGGLE ON"],
 ]
 
@@ -176,15 +243,17 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["FUEL PUMPS", "TOGGLE OFF"],
+  # note: Use the Fuel pumps toggle key bind.
+  ["FUEL PUMPS", "TOGGLE OFF", ["fuel_pump_on", "eq", false]],
   ["MFD1", "POWER OFF"],
   ["MFD2", "POWER OFF"],
+  # note: Lift both throttles together and move them rearward to OFF with the mouse, and hold until both RPMs drop to zero.
   ["THROTTLES", "OFF"],
-  ["LEFT GENERATOR", "OFF"],
-  ["RIGHT GENERATOR", "OFF"],
+  ["LEFT GENERATOR", "OFF", ["generator_on", "eq", false]],
+  ["RIGHT GENERATOR", "OFF", ["eng2_generator_on", "eq", false]],
   ["EXTERNAL LIGHTS", "OFF"],
   ["MFD ONE AND TWO", "POWER OFF"],
-  ["LEFT AND RIGHT GENERATORS", "OFF"],
+  ["LEFT AND RIGHT GENERATORS", "OFF", ["generator_on", "eq", false]],
 ]
 
 [[list]]
@@ -197,7 +266,7 @@ items = [
   ["ANTI-SKID", "OFF"],
   ["NOSEWHEEL STEERING", "TOGGLE ON"],
   ["FLAPS", "FIFTY PERCENT"],
-  ["PARKING BRAKE", "OFF"],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -205,7 +274,7 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
   ["WING SWEEP", "AUTO ON"],
-  ["FLAPS", "RETRACT"],
+  ["FLAPS", "RETRACT", ["flaps_index", "eq", 0]],
 ]

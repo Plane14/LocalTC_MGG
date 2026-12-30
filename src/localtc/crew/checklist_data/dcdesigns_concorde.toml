@@ -6,44 +6,44 @@ match = ["dcdesigns concorde", "dcdesigns-concorde", "dcdesigns_concorde", "dc d
 
 [[list]]
 id = "preflight"
-name = "{'en': 'preflight'}"
+name = "Preflight"
 phase = "cockpit_prep"
 items = [
-  ["BATTERY AND ELECTRICAL POWER", "ON"],
-  ["PARKING BRAKE", "SET"],
+  ["BATTERY AND ELECTRICAL POWER", "ON", ["battery_master", "eq", true]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["NOSE AND VISOR SELECTOR", "VISOR DOWN, NOSE FIVE"],
   ["FUEL PANEL", "SET"],
 ]
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before engine start'}"
+name = "Before engine start"
 phase = "before_start"
 items = [
-  ["BEACON", "ON"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
   ["ENGINE MASTER SELECTORS", "MAIN"],
   ["ENGINE RATING SELECTORS", "FLIGHT"],
-  ["FUEL PUMPS", "ON"],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
 ]
 
 [[list]]
 id = "before_takeoff"
-name = "{'en': 'before takeoff'}"
+name = "Before takeoff"
 phase = "line_up"
 items = [
   ["NOSE AND VISOR SELECTOR", "TAKEOFF"],
   ["ENGINE RATING SELECTORS", "TAKEOFF"],
   ["REHEAT LEVERS", "ON"],
   ["AUTOTHROTTLE", "ARMED"],
-  ["PARKING BRAKE", "RELEASED"],
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
 id = "after_takeoff"
-name = "{'en': 'after takeoff'}"
+name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
   ["REHEAT LEVERS", "OFF AT A SAFE HEIGHT"],
   ["NOSE AND VISOR", "UP WHEN ACCELERATING"],
   ["ENGINE RATING SELECTORS", "CLIMB OR CRUISE"],
@@ -51,20 +51,20 @@ items = [
 
 [[list]]
 id = "before_landing"
-name = "{'en': 'before landing'}"
+name = "Before landing"
 phase = "approach"
 items = [
   ["NOSE AND VISOR SELECTOR", "FULLY DOWN"],
-  ["LANDING GEAR", "DOWN, FOUR GREEN"],
+  ["LANDING GEAR", "DOWN, FOUR GREEN", ["gear_down", "eq", true]],
   ["REHEAT LEVERS", "OFF"],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["ENGINE MASTERS", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["ENGINE MASTERS", "OFF", ["mixture_pct", "max", 5]],
   ["ELECTRICAL POWER", "AS REQUIRED"],
 ]

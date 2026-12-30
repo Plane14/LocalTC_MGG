@@ -161,6 +161,12 @@ a new minor version adds features, a patch fixes them.
   were unreliable and could take LocalTC down. The EFB's Charts tab is ChartFox's again.
 
 ### Fixed
+- **Checklist cards that read but never checked:** the converted type cards carried only their challenge and
+  response, so every line was "read" and none was ever verified. The cards now carry each item's checks — the
+  switch, lever or gauge it names — and the copilot reads the aircraft back against them, per engine, with the
+  card's own tolerances, its "altitude"/"squawk"/"frequency"/"QNH" clearances and its flight-rules items kept for
+  the flights they apply to. A wrong item is said and the card held till it's right; what the sim can't publish is
+  never an objection.
 - **"Contact E Ground 121.755," and nobody there:** a radio write that never reached the sim left the autonomous
   first officer silent after two tries. It now keeps the transmit radio on the frequency ATC last sent the flight
   to — after the copilot's own tune has had its grace, and again every few seconds until the sim shows the channel.

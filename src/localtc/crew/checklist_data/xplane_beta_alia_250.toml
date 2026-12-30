@@ -6,43 +6,43 @@ match = ["alia", "a250", "alia 250", "alia-250", "beta alia", "beta-alia"]
 
 [[list]]
 id = "preflight"
-name = "{'en': 'preflight', 'fr': 'prévol'}"
+name = "Preflight"
 phase = "cockpit_prep"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["BATTERY AND HV PACKS", "ON, BALANCED"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BATTERY AND HV PACKS", "ON, BALANCED", ["battery_master", "eq", true]],
 ]
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+name = "Before start"
 phase = "before_start"
 items = [
-  ["ANTI-COLLISION BEACON", "ON"],
-  ["AVIONICS", "ON"],
+  ["ANTI-COLLISION BEACON", "ON", ["beacon_light", "eq", true]],
+  ["AVIONICS", "ON", ["avionics_master", "eq", true]],
 ]
 
 [[list]]
 id = "after_start"
-name = "{'en': 'after start', 'fr': 'après démarrage'}"
+name = "After start"
 phase = "after_start"
 items = [
   ["LIFT AND PUSHER MOTORS", "ARMED AND IDLE"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
 ]
 
 [[list]]
 id = "before_takeoff"
-name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["STROBES AND LANDING LIGHT", "ON"],
-  ["TRANSPONDER", "ALT"],
+  ["STROBES AND LANDING LIGHT", "ON", [["strobe_light", "eq", true], ["landing_light", "eq", true]]],
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
 ]
 
 [[list]]
 id = "after_takeoff"
-name = "{'en': 'after takeoff', 'fr': 'après décollage'}"
+name = "After takeoff"
 phase = "after_takeoff"
 items = [
   ["LIFT ROTORS", "STOWED IN PUSHER CRUISE"],
@@ -50,19 +50,19 @@ items = [
 
 [[list]]
 id = "before_landing"
-name = "{'en': 'before landing', 'fr': 'avant atterrissage'}"
+name = "Before landing"
 phase = "approach"
 items = [
   ["LIFT ROTORS", "TRANSITIONED, GREEN"],
-  ["LANDING LIGHT", "ON"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["AVIONICS", "OFF"],
-  ["BATTERY", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]

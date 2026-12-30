@@ -9,17 +9,23 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Maximum operating altitude is 45,000 ft. Check the tropopause and winds aloft, and include the destination and alternate.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
   ["NOTAMS", "REVIEWED"],
   ["FLIGHT PLAN / SIMBRIEF OFP", "LOADED"],
+  # note: Trip, contingency, alternate, final reserve and taxi.
   ["FUEL PLANNING", "BLOCK FUEL CALCULATED"],
+  # note: MRW 18,617 lb / 8,444 kg. MTOW 18,551 lb / 8,414 kg. MLW 17,272 lb / 7,834 kg. MZFW 14,263 lb / 6,469 kg.
   ["WEIGHT AND BALANCE", "ZFW, TOW AND CG SET"],
+  # note: Runway, flap setting, weight, temperature and any contamination.
   ["TAKEOFF PERFORMANCE", "V1, VR, V2 AND VFS CALCULATED"],
+  # note: Approach flap 1 / landing flap 3 at 17,042 lb gives VAC 121, VREF 118, VFS 134 KIAS. Approach flap 2 / landing flap FULL at the same weight gives VAC 117, VREF 117, VFS 134 KIAS.
   ["LANDING PERFORMANCE", "VREF, VAC AND VFS NOTED"],
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: Minimum crew is 1 pilot. Plan the workload for the phases you will be busiest.
   ["SINGLE-PILOT CONSIDERATIONS", "BRIEFED"],
   ["EMERGENCY DOOR LOCKING PIN", "REMOVE"],
-  ["EMERGENCY DOOR", "SECURED AND LOCKED"],
+  ["EMERGENCY DOOR", "SECURED AND LOCKED", ["exits_open_pct", "max", 5]],
   ["DOCUMENTS, MANUALS AND CHARTS", "CHECK ON BOARD"],
   ["MAINTENANCE STATUS", "CHECK"],
   ["EMERGENCY EQUIPMENT", "CHECK"],
@@ -47,20 +53,21 @@ items = [
   ["START / STOP KNOBS", "STOP"],
   ["FLAP LEVER", "ZERO"],
   ["SPEED BRAKE SWITCH", "CLOSE"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["SEATS AND BELTS", "CONDITION"],
   ["EXTERNAL LIGHTS", "CHECK"],
   ["IASP", "CONDITION, NO OBSTRUCTION"],
   ["OXYGEN DISCHARGE INDICATOR", "GREEN DISK IN PLACE"],
+  # note: If installed.
   ["ICE DETECTOR", "CHECK"],
   ["ANTENNAS", "CONDITION"],
   ["RED BEACON LIGHT", "CONDITION"],
   ["NLG DOORS, WHEEL AND TIRE", "CONDITION"],
   ["NLG TORQUE LINK", "CONNECTED AND SECURED"],
   ["NLG SAFETY PIN", "REMOVED"],
-  ["FORWARD LH BAGGAGE COMPARTMENT DOOR", "LATCHED"],
+  ["FORWARD LH BAGGAGE COMPARTMENT DOOR", "LATCHED", ["exits_open_pct", "max", 5]],
   ["RADOME", "CONDITION"],
-  ["FORWARD RH BAGGAGE COMPARTMENT DOOR", "LATCHED"],
+  ["FORWARD RH BAGGAGE COMPARTMENT DOOR", "LATCHED", ["exits_open_pct", "max", 5]],
   ["STAND-BY PITOT TUBE", "CONDITION, NO OBSTRUCTION"],
   ["REFUELING PANEL", "CLOSED"],
   ["LDG / TAXI LIGHTS", "CONDITION"],
@@ -85,7 +92,7 @@ items = [
   ["RUDDER", "CONDITION"],
   ["HORIZONTAL STABILIZER", "CONDITION"],
   ["ELEVATOR", "CONDITION"],
-  ["AFT BAGGAGE COMPARTMENT DOOR", "LATCHED"],
+  ["AFT BAGGAGE COMPARTMENT DOOR", "LATCHED", ["exits_open_pct", "max", 5]],
   ["LEFT FLAP", "CONDITION"],
   ["LEFT SPOILERS", "CONDITION"],
   ["LEFT AILERON", "CHECK FREE"],
@@ -93,15 +100,18 @@ items = [
   ["LEFT WING LEADING EDGE", "CONDITION"],
   ["FUEL CAP (LEFT)", "CLOSED AND LOCKED"],
   ["MLG (LEFT)", "CONDITION"],
-  ["BATT 1 AND 2 SWITCHES", "ON"],
+  ["BATT 1 AND 2 SWITCHES", "ON", ["battery_master", "eq", true]],
+  # note: If applicable.
   ["GPU BUTTON", "AS REQUIRED"],
+  # note: Hold TEST for 5 seconds.
   ["CVDR PANEL", "CHECK"],
+  # note: If applicable.
   ["TRANSPONDER / TCAS II", "CHECK"],
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
   ["NOTAMS", "CHECK"],
   ["WEIGHT, FUEL AND PERFORMANCE", "CHECK"],
-  ["EMERGENCY / PARKING BRAKE", "SET"],
-  ["BATTERIES 1 AND 2", "ON"],
+  ["EMERGENCY / PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BATTERIES 1 AND 2", "ON", ["battery_master", "eq", true]],
 ]
 
 [[list]]
@@ -114,12 +124,14 @@ items = [
   ["SIGNS / OUTLET SWITCH", "BELTS / ON"],
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
   ["EMER LT SWITCH", "ARM"],
+  # note: CAUTION: A FUEL IMBALANCE message means the lateral imbalance exceeds 220 lbs.
   ["FUEL QUANTITY AND BALANCE", "CHECK"],
+  # note: An OXY LO PRES message means supply pressure is below 600 PSI.
   ["OXYGEN PRESSURE", "CHECK MIN FOR DISPATCH"],
   ["ENG IGNITION SWITCHES", "AUTO"],
-  ["THRUST LEVERS", "IDLE"],
-  ["PARKING BRAKE", "SET"],
-  ["DOORS", "CLOSED"],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
 ]
 
 [[list]]
@@ -128,8 +140,10 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["ASSOCIATED START / STOP KNOB", "START, THEN RUN"],
+  # note: Check N2, ITT, N1 and oil pressure within limits.
   ["ENGINE PARAMETERS", "MONITOR"],
   ["OTHER ENGINE", "REPEAT THE SEQUENCE"],
+  # note: CAUTION: Allow a minimum of 2 minutes at or near IDLE before selecting higher thrust settings.
   ["IDLE PERIOD", "MINIMUM 2 MINUTES"],
 ]
 
@@ -138,8 +152,10 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: If applicable.
   ["GPU", "DISCONNECT"],
   ["ELEC EMER BUTTON", "PUSH IN"],
+  # note: Minimum 23.5 V each.
   ["BATTERY 1 AND 2 VOLTAGE", "CHECK"],
   ["ELEC EMER BUTTON", "PUSH OUT"],
   ["STALL PROTECTION SYSTEM (TEST PANEL)", "TEST"],
@@ -147,10 +163,12 @@ items = [
   ["ENGINE TAKEOFF DATA (OAT / ATR)", "SET"],
   ["LANDING FIELD ELEVATION", "SET"],
   ["TAKEOFF SPEEDS (V1, VR, V2, VFS)", "SET"],
+  # note: If applicable.
   ["TRANSPONDER / TCAS II", "SET"],
-  ["ALTIMETERS (PILOTS AND IESI)", "SET AND X-CHECK"],
+  ["ALTIMETERS (PILOTS AND IESI)", "SET AND X-CHECK", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["FLIGHT CONTROLS", "CHECK FREE"],
   ["TRIMS (ROLL, YAW, PITCH NORM AND BKP)", "CHECK / SET"],
+  # note: CAUTION: VFE is 180 KIAS at flap 1, 170 KIAS at flap 2, 170 KIAS at flap 3 and 160 KIAS at flap FULL.
   ["FLAP", "SET FOR TAKEOFF"],
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
   ["ICE PROTECTION", "AS REQUIRED"],
@@ -161,11 +179,14 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: Press the T/O CONFIG button. CAUTION: An aural 'TAKEOFF OK' confirms the correct configuration.
   ["TAKEOFF CONFIGURATION", "CHECK"],
   ["CAS MESSAGES", "CHECK"],
   ["SIGNS / OUTLET SWITCH", "PED-BELTS / OFF"],
-  ["YAW DAMPER", "OFF"],
+  ["YAW DAMPER", "OFF", ["yaw_damper_on", "eq", false]],
+  # note: Shortly before takeoff.
   ["PASSENGERS", "ADVISE"],
+  # note: Shortly before takeoff.
   ["LIGHTS", "AS REQUIRED"],
 ]
 
@@ -175,19 +196,27 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["THRUST LEVERS", "TO / GA"],
+  # note: CAUTION: Max takeoff ITT is 725 degC, 700 degC for 5 minutes, 680 degC continuous.
   ["ENGINE PARAMETERS", "MONITOR"],
   ["ROTATE AT VR", "FLAP 1: 10.5 DEGREES / FLAP 2: 8 DEGREES"],
-  ["LDG GEAR LEVER", "UP"],
+  # note: With a positive rate of climb. CAUTION: VLO / VLE is 250 KIAS.
+  ["LDG GEAR LEVER", "UP", ["gear_down", "eq", false]],
   ["AIRSPEED", "V2 + 10 KIAS MINIMUM"],
-  ["LDG GEAR LEVER", "CHECK UP"],
+  # note: With a positive rate of climb. CAUTION: VLO / VLE is 250 KIAS.
+  ["LDG GEAR LEVER", "CHECK UP", ["gear_down", "eq", false]],
+  # note: On schedule, at or below VFE.
   ["FLAP", "ZERO"],
   ["THRUST LEVERS", "CON / CLB"],
-  ["ALTIMETERS (PILOTS AND IESI)", "SET AND X-CHECK"],
-  ["YAW DAMPER", "ON"],
+  ["ALTIMETERS (PILOTS AND IESI)", "SET AND X-CHECK", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["YAW DAMPER", "ON", ["yaw_damper_on", "eq", true]],
   ["ICING CONDITIONS", "VERIFY"],
+  # note: Above 10,000 ft.
   ["SIGNS / OUTLET SWITCH", "AS REQUIRED"],
+  # note: Above 10,000 ft.
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
+  # note: Above 10,000 ft, if installed.
   ["WEATHER RADAR", "AS REQUIRED"],
+  # note: Above 10,000 ft. CAUTION: MMO is M0.80. VMO is per the chart. VO (operating manoeuvring) is 205 KIAS. Turbulent air penetration is 232 KIAS, or 232 KIAS / M0.65 above 32,000 ft.
   ["AIRSPEED", "AS REQUIRED"],
 ]
 
@@ -196,10 +225,11 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
-  ["WINDSHIELD HEATING", "ON"],
+  ["WINDSHIELD HEATING", "ON", ["window_heat_on", "eq", true]],
   ["PRESSURIZATION", "CHECK LFE"],
   ["LANDING SPEEDS (VREF, VAC, VFS)", "SET"],
   ["ICING CONDITIONS", "VERIFY"],
+  # note: Below 10,000 ft.
   ["SIGNS / OUTLET SWITCH", "PED-BELTS / OFF"],
 ]
 
@@ -211,7 +241,7 @@ items = [
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
   ["PASSENGERS", "ADVISE"],
   ["XFEED KNOB", "OFF"],
-  ["ALTIMETERS (PILOTS AND IESI)", "SET AND X-CHECK"],
+  ["ALTIMETERS (PILOTS AND IESI)", "SET AND X-CHECK", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["ICING CONDITIONS", "VERIFY"],
 ]
 
@@ -220,8 +250,10 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["YAW DAMPER", "OFF"],
+  ["YAW DAMPER", "OFF", ["yaw_damper_on", "eq", false]],
+  # note: CAUTION: VLO / VLE is 250 KIAS.
   ["LDG GEAR LEVER", "DN AND CHECK"],
+  # note: CAUTION: VFE is 170 KIAS at flap 3 and 160 KIAS at flap FULL. Maximum altitude with flaps extended is 18,000 ft.
   ["FLAP", "SET FOR LANDING"],
   ["AIRSPEED", "VREF"],
 ]
@@ -231,7 +263,8 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["THRUST LEVERS", "IDLE"],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: After touchdown. CAUTION: Maximum tire ground speed is 182 kt. Demonstrated crosswind for landing is 28 kt.
   ["BRAKES", "APPLY MAXIMUM"],
 ]
 
@@ -250,21 +283,24 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["THRUST LEVERS", "IDLE"],
-  ["EMERGENCY / PARKING BRAKE", "APPLY"],
+  # note: CAUTION: Maintain IDLE for at least 2 minutes prior to engine shutdown.
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  ["EMERGENCY / PARKING BRAKE", "APPLY", ["parking_brake", "eq", true]],
+  # note: WSHLD OFF, ADS AUTO.
   ["HEATING PANEL", "CHECK"],
+  # note: All OFF.
   ["ICE PROTECTION PANEL", "CHECK"],
-  ["START / STOP KNOBS", "STOP"],
+  ["START / STOP KNOBS", "STOP", ["engines_running", "eq", false]],
   ["MFD STATUS PAGES", "CHECK"],
   ["SIGNS / OUTLET SWITCH", "OFF / ON"],
   ["OXYGEN BOTTLE VALVE HANDLE", "PULL TO CUTOUT"],
   ["EMER LT SWITCH", "OFF"],
-  ["BATT 1 AND 2 SWITCHES", "OFF"],
+  ["BATT 1 AND 2 SWITCHES", "OFF", ["battery_master", "eq", false]],
   ["GUST LOCK PIN", "INSTALL"],
   ["RUDDER PEDALS", "LOCK"],
   ["LIGHTS", "OFF"],
   ["HEATING AND ICE PROTECTION", "OFF"],
-  ["START / STOP KNOBS", "OFF"],
-  ["EXTERIOR LIGHTS", "OFF"],
-  ["BATTERIES 1 AND 2", "OFF"],
+  ["START / STOP KNOBS", "OFF", ["engines_running", "eq", false]],
+  ["EXTERIOR LIGHTS", "OFF", ["beacon_light", "eq", false]],
+  ["BATTERIES 1 AND 2", "OFF", ["battery_master", "eq", false]],
 ]

@@ -9,32 +9,42 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Maximum demonstrated crosswind is 15 kt (not a limitation).
   ["WEATHER AND NOTAMS", "REVIEWED"],
+  # note: 163 gal usable in total: 50 gal in each main (tip) tank and 31.5 gal in each auxiliary tank.
   ["FUEL PLANNING", "CALCULATED"],
+  # note: Maximum ramp 5,535 lb, takeoff 5,500 lb, landing 5,400 lb, zero fuel 4,900 lb.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Wing lockers 120 lb each, nose bay 350 lb less installed optional equipment, aft cabin 200 lb (station 89 to 109) and 160 lb (station 109 to 132).
   ["BAGGAGE", "WITHIN LIMITS"],
+  # note: Section 6 of the user guide.
   ["TAKEOFF AND LANDING DISTANCES", "CHECKED"],
   ["CONTROL LOCK", "REMOVE AND STOW"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["ALL SWITCHES", "OFF"],
   ["ALL CIRCUIT BREAKERS", "IN"],
   ["FIRE EXTINGUISHER", "CHECK SECURE"],
   ["VOLTMETER SELECTOR", "BAT"],
-  ["LANDING GEAR SWITCH", "DOWN"],
-  ["LEFT FUEL SELECTOR", "LEFT MAIN"],
-  ["RIGHT FUEL SELECTOR", "RIGHT MAIN"],
+  ["LANDING GEAR SWITCH", "DOWN", ["gear_down", "eq", true]],
+  # note: Main tanks.
+  ["LEFT FUEL SELECTOR", "LEFT MAIN", ["fuel_selector", "in", [2, 3, 19, 20]]],
+  # note: Main tanks.
+  ["RIGHT FUEL SELECTOR", "RIGHT MAIN", ["eng2_fuel_selector", "in", [2, 3, 19, 20]]],
+  # note: Elevator trim: aft end of the white zone, or 0.0 on the tooltip (guide FAQ).
   ["TRIM TAB CONTROLS (3)", "SET FOR TAKEOFF"],
-  ["BATTERY SWITCH", "ON"],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
   ["NAVIGATION AND ANTI-COLLISION LIGHTS", "CHECK OPERATION"],
   ["NAVIGATION AND ANTI-COLLISION LIGHTS", "OFF"],
   ["FUEL GAUGES", "CHECK QUANTITY AND OPERATION"],
   ["WING FLAPS", "DOWN 15 DEG"],
-  ["PITOT HEAT", "ON 20 SECONDS THEN OFF"],
-  ["BATTERY SWITCH", "OFF"],
+  ["PITOT HEAT", "ON 20 SECONDS THEN OFF", ["pitot_heat", "eq", false]],
+  ["BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
   ["EXTERNAL INSPECTION", "COMPLETED"],
+  # note: With Systems Realism on, the airspeed indicator does not work with the covers on.
   ["PITOT COVERS", "REMOVE"],
-  ["FUEL SELECTORS", "SET"],
-  ["BATTERY MASTER", "ON"],
+  # note: Main tanks.
+  ["FUEL SELECTORS", "SET", [["fuel_selector", "in", [2, 3, 19, 20]], ["eng2_fuel_selector", "in", [2, 3, 19, 20]]]],
+  ["BATTERY MASTER", "ON", ["battery_master", "eq", true]],
 ]
 
 [[list]]
@@ -42,28 +52,31 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: External engine covers must be removed before start.
   ["PREFLIGHT INSPECTION", "COMPLETE"],
-  ["CABIN DOOR", "LATCHED AND SECURE"],
+  ["CABIN DOOR", "LATCHED AND SECURE", ["exits_open_pct", "max", 5]],
   ["CONTROL LOCKS", "REMOVE"],
   ["SEAT AND SEAT BELTS", "ADJUST AND SECURE"],
   ["BRAKES", "SET"],
-  ["FUEL SELECTORS", "MAIN TANKS"],
-  ["LANDING GEAR SWITCH", "DOWN"],
-  ["MIXTURES", "FULL RICH"],
+  # note: Main tanks.
+  ["FUEL SELECTORS", "MAIN TANKS", [["fuel_selector", "in", [2, 3, 19, 20]], ["eng2_fuel_selector", "in", [2, 3, 19, 20]]]],
+  ["LANDING GEAR SWITCH", "DOWN", ["gear_down", "eq", true]],
+  ["MIXTURES", "FULL RICH", ["mixture_pct", "min", 95]],
   ["PROPELLERS", "FULL FORWARD"],
   ["THROTTLES", "OPEN ONE INCH"],
   ["ALL SWITCHES", "OFF"],
   ["CIRCUIT BREAKERS", "IN"],
-  ["EMERGENCY ALTERNATOR FIELD SWITCH", "OFF"],
-  ["EMERGENCY AVIONICS POWER SWITCH", "OFF"],
-  ["AVIONICS MASTER SWITCH", "OFF"],
-  ["AUXILIARY FUEL PUMP SWITCHES", "OFF"],
-  ["BATTERY AND ALTERNATORS", "ON"],
+  ["EMERGENCY ALTERNATOR FIELD SWITCH", "OFF", ["alternator_on", "eq", false]],
+  ["EMERGENCY AVIONICS POWER SWITCH", "OFF", ["avionics_master", "eq", false]],
+  ["AVIONICS MASTER SWITCH", "OFF", ["avionics_master", "eq", false]],
+  # note: CAUTION: Do not turn the pumps on before the start. You risk flooding the fuel injectors.
+  ["AUXILIARY FUEL PUMP SWITCHES", "OFF", ["fuel_pump_on", "eq", false]],
+  ["BATTERY AND ALTERNATORS", "ON", [["alternator_on", "eq", true], ["battery_master", "eq", true]]],
   ["LIGHTING RHEOSTATS", "AS REQUIRED"],
   ["LANDING GEAR POSITION INDICATOR LIGHTS", "CHECK GREEN LIGHTS ON"],
   ["ALL WARNING LIGHTS", "PRESS TO TEST"],
-  ["ALTIMETER AND CLOCK", "SET"],
-  ["COWL FLAPS", "LOCKED FULL OPEN"],
+  ["ALTIMETER AND CLOCK", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["COWL FLAPS", "LOCKED FULL OPEN", ["eng_cowl_pct", "min", 95]],
   ["FUEL QUANTITY", "CHECK"],
   ["CABIN AIR CONTROLS", "AS REQUIRED"],
   ["ALTERNATE AIR CONTROLS", "IN"],
@@ -77,7 +90,9 @@ phase = "before_start"
 items = [
   ["PROPELLER", "CLEAR"],
   ["MAGNETO SWITCHES", "ON"],
+  # note: Press the starter immediately afterwards. The switch returns to center when the engine fires.
   ["LEFT ENGINE - PRIMER SWITCH", "LEFT"],
+  # note: Hold until it fires. Longer in freezing weather, but if it has not started in 30 seconds something else is wrong.
   ["LEFT ENGINE - STARTER BUTTON", "PRESS AND HOLD"],
   ["LEFT ENGINE - AUXILIARY FUEL PUMP", "LOW"],
   ["LEFT ENGINE - THROTTLE", "800 TO 1000 RPM"],
@@ -96,9 +111,10 @@ name = "After start"
 phase = "after_start"
 items = [
   ["PASSENGER BRIEFING", "COMPLETE"],
-  ["AVIONICS MASTER SWITCH", "ON"],
-  ["AVIONICS", "SET"],
+  ["AVIONICS MASTER SWITCH", "ON", ["avionics_master", "eq", true]],
+  ["AVIONICS", "SET", ["avionics_master", "eq", true]],
   ["LIGHTS", "AS REQUIRED"],
+  # note: Heating: cabin air knobs OPEN, defrost as required, temperature control knob OPEN, cabin heat switch HEAT, registers as required. Ventilation: cabin air knobs OPEN, cabin heat switch FAN, registers and vents as required. CAUTION: The heater can overheat and shut down if it is on with the cabin air closed.
   ["CABIN TEMPERATURE", "AS REQUIRED"],
   ["BRAKES", "RELEASE"],
 ]
@@ -108,6 +124,7 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: Lean the mixtures while taxiing to avoid fouling the spark plugs (guide Section 2).
   ["THROTTLES", "AS REQUIRED"],
   ["BRAKES", "CHECK"],
   ["FLIGHT INSTRUMENTS", "CHECK"],
@@ -118,14 +135,15 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["FUEL QUANTITY", "CHECK"],
   ["FUEL SELECTORS", "RECHECK ON MAIN TANKS"],
   ["ALTERNATE AIR CONTROLS", "IN"],
-  ["COWL FLAPS", "OPEN"],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
   ["ELEVATOR, RUDDER, AILERON TRIM", "SET FOR TAKEOFF"],
-  ["WING FLAPS", "UP"],
-  ["AVIONICS AND RADIOS", "SET"],
+  # note: DOWN 15 deg for a maximum performance takeoff.
+  ["WING FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["AVIONICS AND RADIOS", "SET", ["avionics_master", "eq", true]],
   ["FLIGHT INSTRUMENTS", "SET"],
   ["AUXILIARY FUEL PUMPS", "LOW"],
   ["FLIGHT CONTROLS", "FREE AND CORRECT"],
@@ -134,14 +152,14 @@ items = [
   ["RUN-UP - VACUUM SYSTEM", "CHECK"],
   ["RUN-UP - MAGNETOS", "CHECK"],
   ["RUN-UP - PROPELLERS", "CHECK FEATHERING TO 1200 RPM, RETURN TO FULL"],
-  ["RUN-UP - MIXTURES", "CHECK RICH"],
+  ["RUN-UP - MIXTURES", "CHECK RICH", ["mixture_pct", "min", 95]],
   ["RUN-UP - ENGINE INSTRUMENTS", "CHECK IN GREEN ARC"],
   ["RUN-UP - THROTTLES", "1000 RPM"],
   ["RUN-UP - QUADRANT FRICTION LOCK", "ADJUST"],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["ICE PROTECTION EQUIPMENT", "AS REQUIRED"],
-  ["ALL CABIN DOORS AND WINDOWS", "CLOSED AND LATCHED"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["ALL CABIN DOORS AND WINDOWS", "CLOSED AND LATCHED", ["exits_open_pct", "max", 5]],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -150,12 +168,15 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["POWER", "FULL THROTTLE AND 2700 RPM"],
+  # note: Full power fuel flow: 147 lb/hr at sea level, 134 at 2,000 ft, 124 at 4,000 ft, 116 at 6,000 ft.
   ["MIXTURES", "LEAN FOR FIELD ELEVATION"],
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["AIR MINIMUM CONTROL SPEED", "80 KIAS"],
   ["ELEVATOR CONTROL", "RAISE NOSEWHEEL AT 83 KIAS"],
   ["LIFT-OFF", "92 KIAS AT 5500 POUNDS"],
+  # note: Stops the wheels before they enter the wells. With Systems Realism on, skipping it risks gear damage.
   ["BRAKES", "APPLY MOMENTARILY"],
+  # note: Maximum gear operating speed 138 KIAS.
   ["LANDING GEAR", "RETRACT, CHECK RED LIGHT OFF"],
   ["WING FLAPS", "UP IF MAXIMUM PERFORMANCE TAKEOFF"],
   ["BEST ANGLE-OF-CLIMB SPEED", "85 KIAS AFTER 50 FT OBSTACLES"],
@@ -170,6 +191,7 @@ phase = "after_takeoff"
 items = [
   ["POWER", "2500 RPM AND 24.5 IN HG"],
   ["AIRSPEED", "115 TO 130 KIAS"],
+  # note: 107 lb/hr from sea level to 5,200 ft, 103 at 6,000 ft, 96 at 8,000 ft, 88 at 10,000 ft.
   ["MIXTURES", "ADJUST TO CLIMB FUEL FLOW"],
   ["COWL FLAPS", "OPEN OR AS REQUIRED"],
   ["AUXILIARY FUEL PUMPS", "LOW ABOVE 12,000 FEET"],
@@ -184,8 +206,9 @@ phase = "cruise"
 items = [
   ["CRUISE POWER", "2100 TO 2500 RPM AND 15.0 TO 24.5 IN HG"],
   ["AUXILIARY FUEL PUMPS - MAIN TANKS", "OFF, OR LOW IF REQUIRED"],
+  # note: CAUTION: Switch one tank at a time with the pump LOW and the mixture FULL RICH, or you risk a fuel interruption and engine stoppage.
   ["AUXILIARY FUEL PUMPS - SWITCHING TANKS", "LOW"],
-  ["AUXILIARY FUEL PUMPS - AUXILIARY TANKS", "OFF"],
+  ["AUXILIARY FUEL PUMPS - AUXILIARY TANKS", "OFF", ["fuel_pump_on", "eq", false]],
   ["AUXILIARY FUEL PUMPS - CROSSFEEDING", "LOW"],
   ["MIXTURES", "LEAN FOR DESIRED CRUISE FUEL FLOW"],
   ["COWL FLAPS", "OPEN OR AS REQUIRED"],
@@ -205,7 +228,7 @@ items = [
   ["POWER", "AS REQUIRED"],
   ["COWL FLAPS", "AS REQUIRED"],
   ["MIXTURES", "ADJUST FOR SMOOTH OPERATION"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
 ]
 
 [[list]]
@@ -216,10 +239,11 @@ items = [
   ["SEAT BELTS", "SECURE"],
   ["ALTERNATE AIR CONTROLS", "CHECK IN"],
   ["WING FLAPS", "DOWN 15 DEG BELOW 158 KIAS"],
-  ["LANDING GEAR", "DOWN BELOW 138 KIAS"],
-  ["LANDING GEAR INDICATORS", "CHECK DOWN LIGHTS ON, UNLOCKED LIGHT OFF"],
+  ["LANDING GEAR", "DOWN BELOW 138 KIAS", ["gear_down", "eq", true]],
+  ["LANDING GEAR INDICATORS", "CHECK DOWN LIGHTS ON, UNLOCKED LIGHT OFF", ["gear_down", "eq", true]],
   ["MIXTURES", "FULL RICH OR LEAN AS REQUIRED"],
   ["PROPELLERS", "FULL FORWARD"],
+  # note: The airspeed limitations table gives 139 KIAS for 35 deg.
   ["WING FLAPS", "DOWN 35 DEG BELOW 138 KIAS"],
   ["MINIMUM MULTI-ENGINE APPROACH SPEED", "93 KIAS AT 5400 POUNDS"],
 ]
@@ -230,8 +254,8 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["AUXILIARY FUEL PUMPS", "LOW DURING LANDING ROLL"],
-  ["COWL FLAPS", "OPEN"],
-  ["WING FLAPS", "UP"],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
+  ["WING FLAPS", "UP", ["flaps_index", "eq", 0]],
 ]
 
 [[list]]
@@ -239,19 +263,19 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET IF BRAKES ARE COOL"],
-  ["AVIONICS MASTER SWITCH", "OFF"],
+  ["PARKING BRAKE", "SET IF BRAKES ARE COOL", ["parking_brake", "eq", true]],
+  ["AVIONICS MASTER SWITCH", "OFF", ["avionics_master", "eq", false]],
   ["ALL SWITCHES EXCEPT BATTERY, ALTERNATOR AND MAGNETOS", "OFF"],
-  ["AUXILIARY FUEL PUMPS", "OFF"],
-  ["THROTTLES", "IDLE"],
-  ["MIXTURES", "IDLE CUT-OFF"],
-  ["BATTERY AND ALTERNATORS", "OFF"],
-  ["MAGNETO SWITCHES", "OFF AFTER ENGINES STOP"],
+  ["AUXILIARY FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  ["THROTTLES", "IDLE", ["throttle_pct", "max", 10]],
+  ["MIXTURES", "IDLE CUT-OFF", ["mixture_pct", "max", 5]],
+  ["BATTERY AND ALTERNATORS", "OFF", [["alternator_on", "eq", false], ["battery_master", "eq", false]]],
+  ["MAGNETO SWITCHES", "OFF AFTER ENGINES STOP", ["magneto_pos", "eq", 0]],
   ["CONTROL LOCKS", "INSTALL"],
-  ["FUEL SELECTORS", "OFF"],
+  ["FUEL SELECTORS", "OFF", ["fuel_selector", "eq", 0]],
   ["CABIN DOOR", "CLOSE"],
-  ["AVIONICS", "OFF"],
-  ["MAGNETOS", "OFF"],
-  ["ALTERNATORS", "OFF"],
-  ["BATTERY MASTER", "OFF"],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
+  ["ALTERNATORS", "OFF", ["alternator_on", "eq", false]],
+  ["BATTERY MASTER", "OFF", ["battery_master", "eq", false]],
 ]

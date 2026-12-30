@@ -109,13 +109,14 @@ from localtc.sim_bridge.protocol import (
 log = logging.getLogger(__name__)
 
 DEF_OWNSHIP, DEF_IDENTITY, DEF_TRAFFIC, DEF_AIRCRAFT, DEF_AIRCRAFT_EXTRA, DEF_FACILITY_AIRPORT = 1, 2, 3, 4, 5, 10
-DEF_AIRCRAFT_MORE, DEF_FACILITY_ARRIVALS = 6, 11
+DEF_AIRCRAFT_MORE, DEF_FACILITY_ARRIVALS, DEF_AIRCRAFT_CHECKS = 6, 11, 7
 DEF_FACILITY_DEPARTURES = 30
 DEF_FACILITY_APPROACHES = 31
 DEF_FACILITY_NAVAID = 32
 DEF_FACILITY_NDB = 33
 REQ_OWNSHIP, REQ_IDENTITY, REQ_TRAFFIC, REQ_AIRPORT_LIST, REQ_AIRCRAFT, REQ_AIRCRAFT_EXTRA = 1, 2, 3, 4, 5, 6
 REQ_AIRCRAFT_MORE = 7
+REQ_AIRCRAFT_CHECKS = 18
 REQ_INPUT_EVENTS = 8
 REQ_TRAFFIC_IDENT, REQ_TRAFFIC_LIVERY, REQ_MODELS, REQ_AI_REMOVE = 9, 10, 11, 12
 DEF_TRAFFIC_IDENT, DEF_TRAFFIC_LIVERY = 12, 13
@@ -250,6 +251,7 @@ class SimConnectSource:
         self._aircraft_raw: dict | None = None  # the latest of each of the three requests they're made from
         self._extra_raw: dict | None = None
         self._more_raw: dict | None = None
+        self._checks_raw: dict | None = None
         self._arrival_assemblers: dict[int, arrivals.ArrivalAssembler] = {}
         self._departure_assemblers: dict[int, departures.DepartureAssembler] = {}
         self._approach_assemblers: dict[int, approaches.ApproachAssembler] = {}
@@ -400,7 +402,7 @@ class SimConnectSource:
             dll.add_to_data_definition(handle, DEF_AI_GROUND, name, "feet", defs.F64)
         for define_id, datums in ((DEF_OWNSHIP, defs.OWNSHIP), (DEF_IDENTITY, defs.IDENTITY), (DEF_TRAFFIC, defs.TRAFFIC),
                                   (DEF_AIRCRAFT, defs.AIRCRAFT), (DEF_AIRCRAFT_EXTRA, defs.AIRCRAFT_EXTRA),
-                                  (DEF_AIRCRAFT_MORE, defs.AIRCRAFT_MORE)):
+                                  (DEF_AIRCRAFT_MORE, defs.AIRCRAFT_MORE), (DEF_AIRCRAFT_CHECKS, defs.AIRCRAFT_CHECKS)):
             for d in datums:
                 self._define(dll, handle, define_id, d)
         for event_id, name in SYSTEM_EVENTS.items():
@@ -441,6 +443,9 @@ class SimConnectSource:
         )
         dll.request_data_on_sim_object(
             handle, REQ_AIRCRAFT_MORE, DEF_AIRCRAFT_MORE, OBJECT_ID_USER, Period.SECOND, RequestFlag.CHANGED
+        )
+        dll.request_data_on_sim_object(
+            handle, REQ_AIRCRAFT_CHECKS, DEF_AIRCRAFT_CHECKS, OBJECT_ID_USER, Period.SECOND, RequestFlag.CHANGED
         )
         for line in facilities.definition_lines():
             dll.add_to_facility_definition(handle, DEF_FACILITY_AIRPORT, line)
@@ -1391,16 +1396,18 @@ class SimConnectSource:
                 self._input_events = {}
                 self._want_input_events = True
             self._emit(identity)
-        elif msg.request_id in (REQ_AIRCRAFT, REQ_AIRCRAFT_EXTRA, REQ_AIRCRAFT_MORE):
+        elif msg.request_id in (REQ_AIRCRAFT, REQ_AIRCRAFT_EXTRA, REQ_AIRCRAFT_MORE, REQ_AIRCRAFT_CHECKS):
             if msg.request_id == REQ_AIRCRAFT:
                 self._aircraft_raw = self._unpack(DEF_AIRCRAFT, defs.AIRCRAFT, msg.payload)
             elif msg.request_id == REQ_AIRCRAFT_EXTRA:
                 self._extra_raw = self._unpack(DEF_AIRCRAFT_EXTRA, defs.AIRCRAFT_EXTRA, msg.payload)
+            elif msg.request_id == REQ_AIRCRAFT_CHECKS:
+                self._checks_raw = self._unpack(DEF_AIRCRAFT_CHECKS, defs.AIRCRAFT_CHECKS, msg.payload)
             else:
                 self._more_raw = self._unpack(DEF_AIRCRAFT_MORE, defs.AIRCRAFT_MORE, msg.payload)
             if self._aircraft_raw is None:
                 return
-            systems = defs.systems_from_raw(self._aircraft_raw, t, self._extra_raw, self._more_raw)
+            systems = defs.systems_from_raw(self._aircraft_raw, t, self._extra_raw, self._more_raw, self._checks_raw)
             if self._systems is None or replace(systems, t=self._systems.t) != self._systems:  # only what's kept changing
                 self._systems = systems
                 self._emit(systems)

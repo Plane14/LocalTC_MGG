@@ -9,36 +9,53 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check current conditions and forecast at departure, enroute, and destination airports. Operator normal checklist note: when entering icing conditions (TAT 7 deg C or below with visible moisture) the icing procedures and speeds must be applied and carefully monitored.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures, nav-aid outages, and airspace restrictions along route.
   ["NOTAMS", "REVIEWED"],
+  # note: Typical burn ~1,200 kg/hr per engine. Plan for trip fuel + alternate + 45-minute reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: EASA TCDS EASA.A.084: ATR 72-212A certified masses depend on the modification and weight variant fitted. MTOW ranges 22,000 to 23,000 kg, MLW 21,850 to 22,350 kg, MZFW 20,000 to 21,000 kg. A common -600 build (Mod 5555 / WV40) is MTOW 22,800 kg, MLW 22,350 kg, MZFW 20,800 kg. Verify CG within envelope.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: Account for elevation, temperature, and wind. ATR is optimized for short regional runways.
   ["TAKEOFF & LANDING PERFORMANCE", "CALCULATED"],
+  # note: Verify route, alternates, RVSM requirements, and step climb plan in FMS.
   ["OFP / FLIGHT PLAN", "REVIEWED & LOADED"],
+  # note: Record active runway, wind, QNH, and temperature.
   ["ATIS / D-ATIS", "OBTAINED"],
-  ["BATTERY 1 / BATTERY 2", "ON"],
+  ["BATTERY 1 / BATTERY 2", "ON", ["battery_master", "eq", true]],
   ["EMERGENCY EXIT LIGHTS", "ARM"],
+  # note: Use GPU before APU start to preserve fuel.
   ["EXTERNAL POWER (GPU)", "CONNECTED / ON"],
+  # note: Verify all lights extinguished except those normally illuminated.
   ["OVERHEAD PANEL", "CHECKED"],
-  ["AVIONICS / ADIRU", "ON - ALIGNING"],
+  # note: Allow full 10-minute alignment if cold. Do not taxi during alignment.
+  ["AVIONICS / ADIRU", "ON - ALIGNING", ["avionics_master", "eq", true]],
   ["STANDBY INSTRUMENTS", "CHECKED"],
+  # note: Pre-set departure ATIS, ground, and tower frequencies.
   ["RADIOS & FREQUENCIES", "SET"],
+  # note: Enter route, SID, cruise altitude, and fuel data. Cross-check pilot and co-pilot FMS.
   ["FMS / FMC ROUTE", "PROGRAMMED & VERIFIED"],
+  # note: Enter V1, Vr, V2 based on TOW, runway, and temperature.
   ["PERFORMANCE DATA (V-SPEEDS)", "COMPUTED & SET"],
-  ["ALTIMETERS", "SET TO QNH"],
+  # note: Cross-check both altimeters with ATIS QNH.
+  ["ALTIMETERS", "SET TO QNH", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Verify total fuel matches planned load on fuel gauges.
   ["FUEL QUANTITY", "CHECKED"],
   ["FUEL CROSS-FEED VALVE", "CLOSED"],
   ["FIRE WARNING TEST", "TESTED - OK"],
+  # note: The ATPCS static test is called for in the Preliminary Cockpit Preparation section of the ATR 72-600 SOP and checks the auto take off power control system before flight. A separate ATPCS dynamic test is called for in the Daily Checks section at the end of the last sector of the day.
   ["ATPCS STATIC TEST", "PERFORMED"],
+  # note: Crew oxygen pressure minimum 1,800 psi.
   ["OXYGEN SUPPLY", "CHECKED"],
   ["WEATHER BRIEFING AND NOTAMS", "CHECK"],
   ["FLIGHT PLAN, FUEL AND LOADSHEET", "CHECK"],
-  ["BATTERY 1 AND 2", "ON"],
+  ["BATTERY 1 AND 2", "ON", ["battery_master", "eq", true]],
   ["EXTERNAL POWER (GPU)", "CONNECTED AS AVAILABLE"],
   ["FMS ROUTE AND PERFORMANCE", "SET"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["TRANSPONDER", "STANDBY"],
-  ["BEACON LIGHT", "ON"],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
 ]
 
 [[list]]
@@ -46,13 +63,13 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["DOORS", "CLOSED & LOCKED"],
-  ["SEAT BELTS / NO SMOKING SIGNS", "ON"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["DOORS", "CLOSED & LOCKED", ["exits_open_pct", "max", 5]],
+  ["SEAT BELTS / NO SMOKING SIGNS", "ON", ["seatbelt_sign", "eq", true]],
   ["PROP / GROUND CLEARANCE", "CHECKED"],
-  ["FUEL PUMPS", "AUTO / ON"],
+  ["FUEL PUMPS", "AUTO / ON", [["fuel_pump_on", "eq", true], ["eng2_fuel_pump_on", "eq", true]]],
   ["ENGINE FIRE GUARDS", "ARMED"],
-  ["TRANSPONDER", "STBY"],
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
   ["START CLEARANCE", "OBTAINED"],
 ]
 
@@ -61,16 +78,23 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: Start engine 2 first (right engine). Select ENG 2 START on overhead.
   ["ENGINE 2 - START", "INITIATED"],
+  # note: Ng should rise steadily. ITT should not exceed 870 deg C during start.
   ["NG (GAS GENERATOR) RISING", "CONFIRMED"],
-  ["POWER LEVER 2", "GROUND IDLE"],
+  # note: Move to ground idle when Ng > 60% and ITT stabilized.
+  ["POWER LEVER 2", "GROUND IDLE", ["eng2_throttle_pct", "max", 10]],
+  # note: Verify oil pressure, ITT, Ng, Np within normal green bands.
   ["ENGINE 2 PARAMETERS", "STABLE"],
+  # note: Start engine 1 using the same procedure.
   ["ENGINE 1 - START", "INITIATED"],
-  ["POWER LEVER 1", "GROUND IDLE"],
+  # note: Move to ground idle when Ng > 60% and ITT stabilized.
+  ["POWER LEVER 1", "GROUND IDLE", ["throttle_pct", "max", 10]],
   ["ENGINE 1 PARAMETERS", "STABLE"],
+  # note: Select packs ON once both engines are running.
   ["BLEED AIR / AIR CONDITIONING", "CONFIGURED"],
   ["GPU / EXTERNAL POWER", "DISCONNECTED"],
-  ["GENERATOR 1 & 2", "ON"],
+  ["GENERATOR 1 & 2", "ON", ["generator_on", "eq", true]],
 ]
 
 [[list]]
@@ -78,14 +102,23 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: Full deflection check - verify controls move freely and in correct sense.
   ["FLIGHT CONTROLS", "FREE & CORRECT"],
+  # note: Set trim to calculated takeoff position based on CG.
   ["ELEVATOR TRIM", "SET FOR TAKEOFF"],
+  # note: Typically 15 deg for normal takeoff. Verify flap indicator.
   ["FLAPS", "SET FOR TAKEOFF"],
+  # note: Ensure prop levers are at maximum RPM for takeoff.
   ["PROPELLER SPEED", "100% (1,020 RPM)"],
+  # note: ATPCS is the auto take off power control system (autofeather plus uptrim). It only arms when all four conditions are met together: PWR MGT selector in TO, ATPCS pushbutton pressed in, both engine torques above 46.2 percent, and both power lever angles above 49 degrees. The green ARM light therefore comes on during the take off roll, not on stand.
   ["ATPCS PUSHBUTTON", "PRESSED IN"],
+  # note: The power management selector must be in TO for the ATPCS to arm. Moving the selector out of TO is one of the three actions that cancels a triggered ATPCS sequence.
   ["PWR MGT SELECTOR", "TO"],
+  # note: Set destination field elevation. Verify cabin rate.
   ["PRESSURISATION", "SET"],
+  # note: Select engine and wing anti-ice ON if SAT below 5 deg C and visible moisture.
   ["ANTI-ICE", "AS REQUIRED"],
+  # note: Taxi lights ON, strobes OFF until line up.
   ["LIGHTS", "AS REQUIRED"],
   ["BRAKE PRESSURE", "NORMAL"],
   ["TAXI CLEARANCE", "OBTAINED"],
@@ -96,13 +129,18 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
+  # note: Apply brakes briefly to confirm normal braking response.
   ["BRAKES TEST", "CHECKED"],
+  # note: Prop wash and propeller arc require wider turning radius and greater separation.
   ["TAXI SPEED", "CONTROLLED - MAX 20 KTS"],
-  ["TRANSPONDER", "TA/RA"],
+  ["TRANSPONDER", "TA/RA", ["transponder_state", "eq", 4]],
+  # note: Verify positive steering response.
   ["NOSE WHEEL STEERING", "CHECKED"],
+  # note: Normally a brief confirmation of the departure briefing made at the parking bay, covering any change of runway or SID, standard calls, single engine procedure, acceleration altitude and departure clearance. For a significant failure before V1 the Captain calls STOP and takes the stop actions; above V1 the take off is continued and no action is taken except on Captain command.
   ["TAKE OFF BRIEFING (PF)", "PERFORM"],
   ["CABIN REPORT (CM1)", "OBTAIN FROM CABIN ATTENDANT"],
+  # note: Sterile cockpit applies during taxi, take off, landing and all operations below 5,000 ft except cruise.
   ["TAXI CHECKLIST", "COMPLETED"],
 ]
 
@@ -111,13 +149,18 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: Verify flap handle position and flap indicator agree.
   ["FLAPS", "15 (CONFIRMED)"],
   ["ELEVATOR TRIM", "SET (CONFIRMED)"],
   ["PROPELLERS", "100% - BLUE ARC"],
+  # note: CAUTION: The green ATPCS ARM light will not illuminate until take off power is set. It is checked and announced during the take off roll, not here.
   ["ATPCS PUSHBUTTON", "IN"],
-  ["PARKING BRAKE", "RELEASED"],
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
+  # note: Computed for the actual weight, runway, temperature and configuration. The take off briefing also confirms the ATPCS OFF (inoperative) take off weight.
   ["V-SPEEDS REVIEWED", "V1 / VR / V2 CONFIRMED"],
+  # note: CAUTION: Tailwind limitation 15 kt, based on AFM 2.03.02. Do not operate the cargo door with a crosswind component of 45 kt or more (AFM 2.05.07).
   ["TAILWIND COMPONENT", "WITHIN LIMIT"],
+  # note: Receive cabin secure confirmation.
   ["CABIN CREW", "READY"],
   ["LIGHTS", "LANDING + STROBE ON"],
   ["TAKEOFF CLEARANCE", "RECEIVED"],
@@ -130,19 +173,25 @@ phase = "line_up"
 items = [
   ["CM1 - \"TAKE OFF AT XX:XX, V1 XXX\"", "ANNOUNCE"],
   ["CM1 - BRAKES", "RELEASED"],
+  # note: The ATR has no TOGA detent. Take off power is set by placing both power levers in the notch with the PWR MGT selector in TO.
   ["CM1 - PL 1 + 2", "SET IN THE NOTCH"],
   ["CM1 - FMA", "ANNOUNCE THEN CHECK"],
   ["CM2 - \"ATPCS ARM\"", "CHECK THEN ANNOUNCE"],
+  # note: Parameters should be obtained at around 60 kt. Actual TQ - MATCH T.O BUG (adjust the power levers if needed to obtain take off torque). RTO BUG - CHECK. NP - approximately 100 percent (-0.6 / +0.8 percent). ITT - CHECK.
   ["CM2 - ENGINE PARAMETERS", "CHECK"],
   ["CM2 - TO INHIB", "CHECK"],
   ["CM2 - \"POWER SET\"", "ANNOUNCE"],
+  # note: CM1 cross checks the speed on the PFD and cross checks against the IESI. Non-essential warnings are inhibited from 70 kt until 1,500 ft or 2 minutes after lift off, whichever comes first.
   ["AT 70 KT - CM2 - \"SEVENTY KNOTS\"", "ANNOUNCE"],
+  # note: If CM1 becomes PF, CM1 announces only "I HAVE CONTROL". If CM2 becomes PF, CM1 announces "YOU HAVE CONTROL" and CM2 answers "I HAVE CONTROL".
   ["TRANSFER OF CONTROL", "ANNOUNCE"],
+  # note: CAUTION: The V1 call has precedence over any other call. Above V1 the take off must be continued, because it may not be possible to stop on the remaining runway.
   ["PM - \"V1\"", "ANNOUNCE"],
   ["AT VR - PM - \"ROTATE\"", "ANNOUNCE"],
+  # note: Rotate smoothly and follow the FD bar.
   ["PF - ROTATION", "PERFORM"],
   ["POSITIVE CLIMB", "CONFIRMED"],
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
 ]
 
 [[list]]
@@ -150,12 +199,18 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: Retract flaps from 15 to 0 as climb speed increases.
   ["AT V2 + 10 KTS", "FLAPS RETRACT"],
+  # note: Acceleration altitude is confirmed in the take off briefing. The PWR MGT selector positions used by the cited ATR procedures are TO for take off and MCT for maximum continuous. After a failure, no actions apart from memory items and no checklists are carried out before acceleration altitude is reached.
   ["CLIMB POWER / ACCELERATION ALTITUDE", "SET AT ACCELERATION ALTITUDE"],
-  ["AUTOPILOT / FLIGHT DIRECTOR", "ENGAGED"],
+  # note: Engage AP once established in positive climb above 200 ft.
+  ["AUTOPILOT / FLIGHT DIRECTOR", "ENGAGED", ["autopilot", "eq", true]],
+  # note: Optimal climb speed 170 KCAS up to cruise altitude.
   ["CLIMB SPEED", "170 KIAS (250 KIAS BELOW FL100)"],
-  ["LANDING LIGHTS", "OFF (ABOVE 10,000 FT)"],
+  ["LANDING LIGHTS", "OFF (ABOVE 10,000 FT)", ["landing_light", "eq", false]],
+  # note: At or above transition altitude, set both altimeters to 1013.25 hPa.
   ["TRANSITION ALTITUDE", "ALTIMETERS SET TO STD (1013 HPA)"],
+  # note: Monitor OAT and visible moisture. ATR approved for flight into known icing above -40 deg C.
   ["ANTI-ICE", "AS REQUIRED"],
 ]
 
@@ -164,10 +219,15 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: ATR 72-600 typical cruise FL170-FL200. Max certified altitude FL250.
   ["CRUISE LEVEL", "ESTABLISHED"],
+  # note: Adjust torque for desired cruise speed. Max cruise ~275 KTAS.
   ["CRUISE POWER", "SET - ~1,000 SHP PER ENGINE"],
+  # note: Max fuel imbalance 280 kg. Open crossfeed if required.
   ["FUEL BALANCE", "CHECKED"],
+  # note: Cabin altitude should be below 6,500 ft. Differential pressure normal.
   ["PRESSURIZATION", "CHECKED"],
+  # note: Check fuel predictions vs actuals at each waypoint.
   ["FMS PROGRESS", "MONITORED"],
   ["POSITION REPORT", "AS REQUIRED"],
 ]
@@ -177,11 +237,15 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Record active runway, wind, QNH, ceiling and visibility.
   ["DESTINATION ATIS", "OBTAINED"],
-  ["ALTIMETERS", "SET TO DESTINATION QNH (AT TRANSITION LEVEL)"],
+  ["ALTIMETERS", "SET TO DESTINATION QNH (AT TRANSITION LEVEL)", ["kohlsman_hpa", "near", 1013.25, 1.0]],
+  # note: Brief approach type, minima, missed approach, and landing runway.
   ["APPROACH BRIEFING", "COMPLETE"],
   ["FMS APPROACH", "SELECTED & REVIEWED"],
+  # note: Manage descent rate to arrive at FAF at approach speed.
   ["DESCENT SPEED", "250 KIAS (BELOW FL100)"],
+  # note: Compute Vref and landing distance for current weight, wind, and runway.
   ["LANDING PERFORMANCE", "CALCULATED"],
 ]
 
@@ -190,15 +254,18 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
-  ["SEAT BELT SIGN", "ON"],
+  ["SEAT BELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
   ["ANTI-ICE", "AS REQUIRED"],
   ["SPEED", "BELOW 250 KIAS / 200 KIAS AT FL100"],
   ["FLAPS", "15 DEG (BELOW 185 KIAS)"],
-  ["LANDING GEAR", "DOWN (BELOW 200 KIAS)"],
+  # note: Three greens confirmed.
+  ["LANDING GEAR", "DOWN (BELOW 200 KIAS)", ["gear_down", "eq", true]],
+  # note: Select full flap for normal landing. Verify indicator.
   ["FLAPS", "FULL 30 DEG"],
   ["AUTOFEATHER", "ARMED"],
+  # note: Maintain Vapp (+5/-0) on final. Stabilized by 500 ft.
   ["VAPP", "113-120 KIAS (WEIGHT DEPENDENT)"],
-  ["LANDING LIGHTS", "ON"],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
   ["APPROACH CHECKLIST", "COMPLETE"],
 ]
 
@@ -207,13 +274,18 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: Maintain the standard 3 degree final approach slope and final VAPP until the "20 ft" call on the radio altimeter. CAUTION: Decide GO AROUND if the aircraft is not stabilized in flight path, configuration and speed at 500 ft.
   ["FINAL APPROACH", "STABLE - SPEED / GLIDEPATH CONFIRMED"],
+  # note: 20 ft leaves ample time for flare control from a standard 3 degree final slope. Airspeed necessarily decreases during the flare, giving a touchdown speed 5 to 10 kt below the stabilized approach speed.
   ["AT \"20 FT\" CALL (PM) - FLARE", "REDUCE TO FI AND FLARE VISUALLY"],
+  # note: Move to ground idle after touchdown. Select reverse as required.
   ["POWER LEVERS", "GROUND IDLE THEN REVERSE"],
+  # note: ATR 72 propellers provide very effective beta range braking.
   ["PROPELLER REVERSE", "AS REQUIRED"],
   ["BRAKES", "APPLY AS REQUIRED"],
   ["SPEED", "REDUCE TO TAXI SPEED"],
-  ["POWER LEVERS", "FORWARD OF GROUND IDLE (GROUND IDLE)"],
+  # note: Return power levers from reverse to ground idle before reaching slow taxi speed. Move to ground idle after touchdown. Select reverse as required.
+  ["POWER LEVERS", "FORWARD OF GROUND IDLE (GROUND IDLE)", ["throttle_pct", "max", 10]],
 ]
 
 [[list]]
@@ -222,10 +294,10 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["LANDING LIGHTS", "OFF (AS REQUIRED)"],
-  ["STROBE LIGHTS", "OFF"],
-  ["FLAPS", "UP / RETRACTED"],
-  ["ANTI-ICE", "OFF"],
-  ["TRANSPONDER", "STBY"],
+  ["STROBE LIGHTS", "OFF", ["strobe_light", "eq", false]],
+  ["FLAPS", "UP / RETRACTED", ["flaps_index", "eq", 0]],
+  ["ANTI-ICE", "OFF", ["engine_anti_ice_on", "eq", false]],
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
   ["TAXI CLEARANCE", "OBTAINED"],
 ]
 
@@ -234,17 +306,18 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["GPU / EXTERNAL POWER", "CONNECTED (IF AVAILABLE)"],
+  # note: The ATR condition lever gates are 100% OVRD, AUTO, FTR (feather) and FUEL SO (fuel shut off). Feather first, then move to fuel shut off.
   ["ENGINE 1 - CONDITION LEVER", "FTR THEN FUEL SO"],
   ["ENGINE 2 - CONDITION LEVER", "FTR THEN FUEL SO"],
-  ["ENGINES", "OFF - NG TO ZERO"],
-  ["FUEL PUMPS", "OFF"],
-  ["SEAT BELT SIGN", "OFF"],
-  ["AVIONICS", "OFF"],
+  ["ENGINES", "OFF - NG TO ZERO", ["engines_running", "eq", false]],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  ["SEAT BELT SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["ALL ELECTRICAL", "OFF"],
-  ["BATTERIES", "OFF"],
+  ["BATTERIES", "OFF", ["battery_master", "eq", false]],
   ["GPU / EXTERNAL POWER", "CONNECTED AS AVAILABLE"],
-  ["CONDITION LEVERS 1 AND 2", "FEATHER, THEN FUEL SHUT OFF"],
-  ["BEACON", "OFF"],
+  ["CONDITION LEVERS 1 AND 2", "FEATHER, THEN FUEL SHUT OFF", ["condition_pct", "max", 10]],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
 ]

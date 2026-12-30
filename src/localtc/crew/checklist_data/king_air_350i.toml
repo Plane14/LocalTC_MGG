@@ -9,37 +9,49 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Approved commercial fuels: Jet A, Jet A-1, Jet B, Chinese No. 3. Military: JP-4, JP-5, JP-8. CAUTION: Aviation gasoline is an emergency fuel only: limited to 150 hours between engine overhauls, prohibited if either standby fuel pump is inoperative, and crossfeed is required above FL200. Approved commercial fuels: Jet A, Jet A-1, Jet B, Chinese No. 3. Military: JP-4, JP-5, JP-8. CAUTION: Aviation gasoline is an emergency fuel only: limited to 150 hours between engine overhauls, prohibited if either standby fuel pump is inoperative, and crossfeed is required above FL200. Approved commercial fuels: Jet A, Jet A-1, Jet B, Chinese No. 3. Military: JP-4, JP-5, JP-8. CAUTION: Aviation gasoline is an emergency fuel only: limited to 150 hours between engine overhauls, prohibited if either standby fuel pump is inoperative, and crossfeed is required above FL200. Approved commercial fuels: Jet A, Jet A-1, Jet B, Chinese No. 3. Military: JP-4, JP-5, JP-8. CAUTION: Aviation gasoline is an emergency fuel only: limited to 150 hours between engine overhauls, prohibited if either standby fuel pump is inoperative, and crossfeed is required above FL200. Approved commercial fuels: Jet A, Jet A-1, Jet B, Chinese No. 3. Military: JP-4, JP-5, JP-8. CAUTION: Aviation gasoline is an emergency fuel only: limited to 150 hours between engine overhauls, prohibited if either standby fuel pump is inoperative, and crossfeed is required above FL200. Approved commercial fuels: Jet A, Jet A-1, Jet B, Chinese No. 3. Military: JP-4, JP-5, JP-8. CAUTION: Aviation gasoline is an emergency fuel only: limited to 150 hours between engine overhauls, prohibited if either standby fuel pump is inoperative, and crossfeed is required above FL200. Approved commercial fuels: Jet A, Jet A-1, Jet B, Chinese No. 3. Military: JP-4, JP-5, JP-8. CAUTION: Aviation gasoline is an emergency fuel only: limited to 150 hours between engine overhauls, prohibited if either standby fuel pump is inoperative, and crossfeed is required above FL200. Approved commercial fuels: Jet A, Jet A-1, Jet B, Chinese No. 3. Military: JP-4, JP-5, JP-8. CAUTION: Aviation gasoline is an emergency fuel only: limited to 150 hours between engine overhauls, prohibited if either standby fuel pump is inoperative, and crossfeed is required above FL200. Approved commercial fuels: Jet A, Jet A-1, Jet B, Chinese No. 3. Military: JP-4, JP-5, JP-8. CAUTION: Aviation gasoline is an emergency fuel only: limited to 150 hours between engine overhauls, prohibited if either standby fuel pump is inoperative, and crossfeed is required above FL200. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: Checklist airspeeds are quoted at 15,000 lb (6804 kg).
   ["WEIGHT, CG, PERFORMANCE AND V-SPEEDS", "CHECKED"],
+  # note: V1, VR, V2 and static takeoff power are confirmed again in the Before Takeoff (Runup) checklist.
   ["TAKEOFF PERFORMANCE", "CALCULATED"],
   ["ROUTE / FLIGHT PLAN", "PREPARED AND LOADED"],
   ["ATIS", "OBTAINED"],
+  # note: Additive conforming to MIL-I-27686 or MIL-I-85470. Check with the fuel supplier whether additive has already been added. CAUTION: Improper concentration causes deterioration of the fuel cell sealant.
   ["ANTI-ICING ADDITIVE (IF USED)", "BLENDED 0.10 TO 0.15% BY VOLUME"],
   ["MONOGRAM ELECTRIC TOILET KNIFE VALVE (IF INSTALLED)", "OPEN"],
   ["BAGGAGE", "SECURE"],
+  # note: Check sign illumination, then OFF-RESET.
   ["AFT EXIT SIGN", "ON-TEST"],
+  # note: Check sign illumination, then OFF-RESET.
   ["FORWARD EXIT SIGN", "ON-TEST"],
-  ["EMERGENCY EXITS", "SECURE AND UNLOCKED"],
+  ["EMERGENCY EXITS", "SECURE AND UNLOCKED", ["exits_open_pct", "max", 5]],
   ["CONTROL LOCKS", "REMOVE"],
-  ["PARKING BRAKE", "SET"],
-  ["LANDING GEAR CONTROL", "DOWN"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["LANDING GEAR CONTROL", "DOWN", ["gear_down", "eq", true]],
   ["ELT (COCKPIT INSTALLATIONS)", "ARM"],
-  ["CONDITION LEVERS", "FUEL CUTOFF"],
+  ["CONDITION LEVERS", "FUEL CUTOFF", ["condition_pct", "max", 10]],
   ["ELEVATOR TRIM", "SET TO 2 UNITS NOSE UP"],
   ["RUDDER AND AILERON TRIM", "SET TO 0 UNITS"],
   ["BATTERY BUS", "NORM"],
+  # note: All other positions 0 volts.
   ["VOLTMETER - BAT POSITION", "23 VOLTS MINIMUM"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
   ["LANDING GEAR LIGHTS", "L, R AND NOSE ILLUMINATED"],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK MAIN AND AUXILIARY"],
+  # note: R GEN and L GEN 0 volts, CTR 23 volts minimum, EXT PWR 0 volts.
   ["VOLTMETER - TPL FED", "22 VOLTS MINIMUM"],
   ["GEN TIES", "MAN CLOSE"],
   ["VOLTMETER - R GEN AND L GEN", "23 VOLTS MINIMUM"],
+  # note: Move to and verify they stop at TAKEOFF AND APPROACH, then at DOWN.
   ["FLAPS (IF DESIRED)", "CHECK"],
   ["AIRSTAIR DOOR CIRCUITRY", "CHECK"],
-  ["BATTERY", "OFF"],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
   ["OXYGEN SYSTEM PREFLIGHT INSPECTION", "COMPLETE"],
   ["CABIN DOOR SEAL, STEP EXTENSION CABLE, LIGHT WIRE, DAMPER AND HANDRAILS", "CHECK"],
   ["LEFT SIDE WINDOWS", "CHECK"],
@@ -60,7 +72,9 @@ items = [
   ["ENGINE OIL VENT", "CLEAR"],
   ["BRAKE LINE AND BRAKE DEICE PLUMBING (IF INSTALLED)", "CHECK"],
   ["TORQUE KNEE ASSEMBLY AND SAFETY SWITCH", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "CHECK"],
+  # note: Pressure varies with temperature, for example 340 to 420 psi at 40 degF (4 degC) and 455 to 550 psi at 80 degF (27 degC).
   ["FIRE EXTINGUISHER PRESSURE", "CHECK"],
   ["CHOCKS", "REMOVE"],
   ["FUEL STRAINER AND FUEL FILTER DRAINS", "DRAIN"],
@@ -119,24 +133,37 @@ items = [
   ["STATIC PORTS (LEFT)", "CLEAR"],
   ["OXYGEN OVERPRESSURE DISCHARGE AND AFT COMPARTMENT DRAIN TUBES", "CLEAR"],
   ["RELIEF TUBE", "CLEAR"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MASTER SWITCH", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -145,43 +172,52 @@ name = "Before start"
 phase = "before_start"
 items = [
   ["WEIGHT, CG, PERFORMANCE AND V-SPEEDS", "CHECKED"],
-  ["AIRSTAIR DOOR", "LOCKED"],
-  ["CARGO DOOR (B300C)", "LOCKED"],
+  ["AIRSTAIR DOOR", "LOCKED", ["exits_open_pct", "max", 5]],
+  ["CARGO DOOR (B300C)", "LOCKED", ["exits_open_pct", "max", 5]],
   ["LOAD AND BAGGAGE", "CONFIRM SECURED"],
   ["PASSENGER BRIEFING", "COMPLETE"],
+  # note: All seat backs upright, headrests fully extended, lateral-tracking seats outboard, tables stowed.
   ["SEATS AND TABLES", "POSITIONED"],
   ["PILOT SEATS AND RUDDER PEDALS", "ADJUSTED"],
   ["SEAT BELTS AND SHOULDER HARNESSES", "FASTENED"],
-  ["PARKING BRAKE", "CONFIRM SET"],
+  ["PARKING BRAKE", "CONFIRM SET", ["parking_brake", "eq", true]],
   ["CONTROL LOCKS", "CONFIRM REMOVED"],
   ["OXYGEN SYSTEM PREFLIGHT INSPECTION", "CONFIRM COMPLETE"],
+  # note: Standby pumps OFF, crossfeed OFF, aux transfer switches AUTO, circuit breakers IN.
   ["FUEL PANEL", "CHECK"],
   ["PILOT'S GYRO", "SLAVED (OUT)"],
   ["STANDBY HORIZON (IF INSTALLED)", "TEST"],
   ["BATTERY BUS", "CONFIRM NORM"],
-  ["ENGINE ANTI-ICE", "ON AND MAIN"],
+  ["ENGINE ANTI-ICE", "ON AND MAIN", ["engine_anti_ice_on", "eq", true]],
   ["LANDING GEAR RELAY CIRCUIT BREAKER", "IN"],
-  ["LANDING GEAR CONTROL", "DOWN"],
-  ["POWER LEVERS", "IDLE"],
-  ["PROP LEVERS", "FULL FORWARD"],
-  ["CONDITION LEVERS", "FUEL CUTOFF"],
-  ["OXYGEN CONTROLS", "PASSENGER MANUAL DROP-OUT PUSHED OFF / SYSTEM READY ON"],
+  ["LANDING GEAR CONTROL", "DOWN", ["gear_down", "eq", true]],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  ["PROP LEVERS", "FULL FORWARD", ["prop_pct", "min", 95]],
+  ["CONDITION LEVERS", "FUEL CUTOFF", ["condition_pct", "max", 10]],
+  ["OXYGEN CONTROLS", "PASSENGER MANUAL DROP-OUT PUSHED OFF / SYSTEM READY ON", ["oxygen_on", "eq", false]],
   ["EFIS POWER (IF INSTALLED)", "OFF"],
   ["LANDING GEAR ALTERNATE EXTENSION HANDLE", "STOWED"],
+  # note: Window defog OFF, vent blower AUTO, cabin temp mode OFF, environmental bleed air LOW, bleed air valves ENVIR OFF, aft blower OFF, electric heat OFF.
   ["COPILOT'S SUBPANEL", "CHECK"],
   ["COPILOT'S GYRO", "SLAVED (OUT)"],
   ["RIGHT PANEL CIRCUIT BREAKERS", "IN"],
   ["PILOT'S STATIC AIR SOURCE", "NORMAL"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
   ["ANNUNCIATORS", "TEST"],
   ["FUEL QUANTITY (MAIN AND AUXILIARY)", "CHECK"],
   ["LANDING GEAR CONTROL LIGHTS", "TEST"],
+  # note: HYD FLUID LO annunciator illuminated.
   ["HYDRAULIC FLUID SENSOR", "TEST"],
-  ["BEACON", "ON"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  # note: CABIN ALT HI and CABIN ALTITUDE illuminated, note aural warning.
   ["CABIN ALTITUDE WARNING", "TEST"],
+  # note: CABIN DIFF HI illuminated.
   ["CABIN DIFFERENTIAL WARNING", "TEST"],
+  # note: Note aural warning.
   ["OVERSPEED WARNING", "TEST"],
+  # note: Note aural warning.
   ["STALL AND LANDING GEAR WARNING", "TEST"],
+  # note: Left and right ENG FIRE illuminated; left and right EXTINGUISHER PUSH and DISCHARGED illuminated.
   ["FIRE DETECTOR AND EXTINGUISHER", "TEST"],
 ]
 
@@ -192,26 +228,36 @@ phase = "before_start"
 items = [
   ["GEN TIES (FOR NIGHT OPERATION)", "MAN CLOSE"],
   ["PROPELLER AREA", "CLEAR"],
-  ["RIGHT IGNITION AND ENGINE START", "ON"],
-  ["RIGHT CONDITION LEVER (AFTER 12% N1 MINIMUM)", "LOW IDLE"],
+  # note: R IGNITION ON illuminated, R FUEL PRES LO extinguished. CAUTION: Starter use is limited to 30 seconds ON, 5 minutes OFF, 30 seconds ON, 5 minutes OFF, 30 seconds ON, then 30 minutes OFF.
+  ["RIGHT IGNITION AND ENGINE START", "ON", ["eng2_ignition_on", "eq", true]],
+  ["RIGHT CONDITION LEVER (AFTER 12% N1 MINIMUM)", "LOW IDLE", ["eng2_condition_pct", "near", 50, 15]],
   ["RIGHT ITT AND N1", "MONITOR"],
+  # note: Starting oil pressure range 0 to 200 psi; minimum oil temperature -40 degC.
   ["RIGHT OIL PRESSURE", "CHECK"],
-  ["RIGHT IGNITION AND ENGINE START (AT 50% N1 OR ABOVE)", "OFF"],
-  ["RIGHT CONDITION LEVER", "HIGH IDLE"],
-  ["RIGHT GENERATOR", "RESET, THEN ON"],
+  ["RIGHT IGNITION AND ENGINE START (AT 50% N1 OR ABOVE)", "OFF", ["eng2_ignition_on", "eq", false]],
+  # note: High idle limits power operation to a minimum of 70% N1; low idle to a minimum of 62% N1.
+  ["RIGHT CONDITION LEVER", "HIGH IDLE", ["eng2_condition_pct", "min", 90]],
+  # note: R DC GEN, L GEN TIE OPEN and R GEN TIE OPEN extinguished.
+  ["RIGHT GENERATOR", "RESET, THEN ON", ["eng2_generator_on", "eq", true]],
+  # note: Until the loadmeter reads approximately 50% or less.
   ["BATTERY", "CHARGE"],
-  ["LEFT IGNITION AND ENGINE START", "ON"],
-  ["LEFT CONDITION LEVER (AFTER 12% N1 MINIMUM)", "LOW IDLE"],
+  # note: L IGNITION ON illuminated, L FUEL PRES LO extinguished.
+  ["LEFT IGNITION AND ENGINE START", "ON", ["ignition_on", "eq", true]],
+  ["LEFT CONDITION LEVER (AFTER 12% N1 MINIMUM)", "LOW IDLE", ["condition_pct", "near", 50, 15]],
   ["LEFT ITT AND N1", "MONITOR"],
   ["LEFT OIL PRESSURE", "CHECK"],
-  ["LEFT IGNITION AND ENGINE START (AT 50% N1 OR ABOVE)", "OFF"],
-  ["RIGHT CONDITION LEVER", "REDUCE TO LOW IDLE"],
+  ["LEFT IGNITION AND ENGINE START (AT 50% N1 OR ABOVE)", "OFF", ["ignition_on", "eq", false]],
+  # note: High idle limits power operation to a minimum of 70% N1; low idle to a minimum of 62% N1.
+  ["RIGHT CONDITION LEVER", "REDUCE TO LOW IDLE", ["eng2_condition_pct", "near", 50, 15]],
+  # note: Minimum idle prop speed limit is 1050 RPM.
   ["LEFT AND RIGHT PROP RPM", "1050 MINIMUM"],
   ["L PROP PITCH AND R PROP PITCH", "ILLUMINATED"],
   ["VOLTMETER", "L GEN - 27.5 TO 29.0 VOLTS"],
-  ["LEFT GENERATOR", "RESET, THEN ON"],
+  # note: L DC GEN extinguished.
+  ["LEFT GENERATOR", "RESET, THEN ON", ["generator_on", "eq", true]],
   ["HOT START OR HUNG START", "CONDITION LEVER FUEL CUTOFF"],
   ["NO LIGHT START", "CONDITION LEVER FUEL CUTOFF"],
+  # note: Condition lever FUEL CUTOFF, ignition and engine start STARTER ONLY for a maximum of 30 seconds, then OFF. Allow 5 minutes before another start attempt.
   ["ENGINE CLEARING", "STARTER ONLY FOR MAX 30 SECONDS"],
 ]
 
@@ -222,7 +268,7 @@ phase = "after_start"
 items = [
   ["ELECTRICAL SYSTEM", "CHECK"],
   ["INVERTERS", "CHECK AND ON"],
-  ["AVIONICS MASTER", "ON"],
+  ["AVIONICS MASTER", "ON", ["avionics_master", "eq", true]],
   ["MASTER PANEL AND COCKPIT LIGHTS", "AS REQUIRED"],
   ["MIC SWITCHES", "NORMAL"],
   ["CABIN LIGHTS", "AS REQUIRED"],
@@ -233,9 +279,9 @@ items = [
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["EFIS POWER (IF INSTALLED)", "ON"],
   ["ENVIRONMENTAL SYSTEM CONTROLS", "SET"],
-  ["ALTIMETERS", "SET"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["STANDBY HORIZON (IF INSTALLED)", "UNCAGE"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["FLIGHT CONTROLS", "CHECK FOR FULL FREEDOM OF MOVEMENT AND PROPER DIRECTION OF TRAVEL"],
   ["BRAKES", "RELEASE AND CHECK"],
 ]
@@ -256,6 +302,7 @@ items = [
   ["OVERSPEED GOVERNORS AND RUDDER BOOST", "CHECK"],
   ["LOW PITCH STOPS AND PRIMARY GOVERNORS", "CHECK"],
   ["AUTOFEATHER", "CHECK"],
+  # note: AUTOFTHER OFF extinguished.
   ["AUTOFEATHER", "ARM"],
   ["MANUAL PROPELLER FEATHERING", "CHECK"],
   ["INSTRUMENT VACUUM AND DEICE PRESSURE", "CHECK"],
@@ -263,6 +310,7 @@ items = [
   ["ICE PROTECTION EQUIPMENT (IF REQUIRED)", "CHECK"],
   ["FUEL QUANTITY, FLIGHT AND ENGINE INSTRUMENTS", "CHECK"],
   ["V1, VR, V2 AND STATIC TAKEOFF POWER", "CONFIRM"],
+  # note: L IGNITION ON and R IGNITION ON illuminated if armed.
   ["ENGINE AUTO IGNITION", "ARM (IF REQUIRED)"],
   ["ENGINE ANTI-ICE", "AS REQUIRED"],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
@@ -270,17 +318,20 @@ items = [
   ["PROP DEICE", "AUTO (IF REQUIRED)"],
   ["LEFT AND RIGHT FUEL VENT HEAT", "ON"],
   ["STALL WARNING HEAT", "ON"],
-  ["LEFT AND RIGHT PITOT HEAT", "ON"],
-  ["TRANSPONDER", "ALT"],
-  ["PROP LEVERS", "CONFIRM FULL FORWARD"],
+  ["LEFT AND RIGHT PITOT HEAT", "ON", ["pitot_heat", "eq", true]],
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
+  ["PROP LEVERS", "CONFIRM FULL FORWARD", ["prop_pct", "min", 95]],
   ["TRIM", "CONFIRM SET"],
   ["FLAPS", "CONFIRM SET"],
   ["ENVIRONMENTAL BLEED AIR", "LOW ABOVE 10 DEGC / NORMAL AT OR BELOW 10 DEGC"],
   ["BLEED AIR VALVES", "AS REQUIRED"],
+  # note: ELEC HEAT ON extinguished.
   ["ELECTRIC HEAT", "OFF"],
   ["AFT BLOWER", "AS REQUIRED"],
   ["INTERIOR LIGHTS", "AS REQUIRED"],
+  # note: When OAT is greater than 10 degC: with A/C ON loadmeters must be 30% or less; with A/C OFF 50% or less. CAUTION: Ground generator load limit is 75% between 62% and 70% N1, and 100% between 70% and 100% N1.
   ["GENERATOR LOAD", "CHECK"],
+  # note: Charge current 10 amps or less if required. Applies to airplanes FL-215 thru FL-382 except FL-381, FM-10 and FM-11.
   ["BATTERY AMMETER", "CHECK"],
   ["ANNUNCIATORS", "OFF OR CONSIDERED"],
 ]
@@ -291,13 +342,15 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["BRAKES", "HOLD"],
-  ["POWER LEVERS", "SET STATIC TAKEOFF POWER"],
+  # note: CAUTION: Torque excursions up to 102% are time limited to 7 minutes; propeller excursions up to 1735 RPM are time limited to 7 minutes.
+  ["POWER LEVERS", "SET STATIC TAKEOFF POWER", ["throttle_pct", "min", 95]],
   ["AUTOFEATHER ANNUNCIATORS", "ILLUMINATED"],
   ["BRAKES", "RELEASE"],
   ["VR", "ROTATE TO APPROXIMATELY 10 DEG"],
-  ["LANDING GEAR (POSITIVE CLIMB ESTABLISHED)", "UP"],
+  ["LANDING GEAR (POSITIVE CLIMB ESTABLISHED)", "UP", ["gear_down", "eq", false]],
   ["AIRSPEED", "MAINTAIN V35 UNTIL CLEAR OF OBSTACLES"],
   ["FLAPS (AT 125 KNOTS MINIMUM)", "UP"],
+  # note: For a rolling takeoff, release brakes first and set static takeoff power within 10 seconds of brake release, observing ITT limits.
   ["ROLLING TAKEOFF VARIANT", "POWER SET WITHIN 10 SECONDS OF BRAKE RELEASE"],
 ]
 
@@ -316,6 +369,7 @@ items = [
   ["CABIN SIGN", "AS REQUIRED"],
   ["PRESSURIZATION", "CHECK"],
   ["LIGHTS", "AS REQUIRED"],
+  # note: Cruise climb: 170 kt to 10,000 ft, 160 kt to 15,000 ft, 150 kt to 20,000 ft, 140 kt to 25,000 ft, 130 kt to 30,000 ft, 120 kt to 35,000 ft.
   ["CLIMB SPEED REFERENCE", "VX 125 KIAS / VY 140 KIAS"],
 ]
 
@@ -324,18 +378,24 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Maximum cruise ITT limit 820 degC; maximum continuous 820 degC. N1 maximum 104%, prop 1700 RPM.
   ["CRUISE POWER", "SET PER CRUISE POWER TABLES OR GRAPHS"],
   ["AUTOFEATHER", "OFF"],
   ["AFT BLOWER", "AS REQUIRED"],
   ["ENGINE INSTRUMENTS", "MONITOR"],
+  # note: Ensure that fuel is being transferred from the auxiliary tanks.
   ["FUEL GAGES", "MONITOR"],
+  # note: Check for proper operation by noting the torque drop. L ENG ANTI-ICE and R ENG ANTI-ICE illuminated.
   ["ENGINE ICE PROTECTION", "ON IN VISIBLE MOISTURE AT +5 DEGC AND BELOW"],
-  ["ENGINE AUTO-IGNITION", "ARM"],
+  ["ENGINE AUTO-IGNITION", "ARM", ["ignition_on", "eq", true]],
+  # note: Relieve propeller imbalance due to ice by increasing RPM briefly and returning to the desired setting.
   ["PROP DEICE", "AUTO"],
+  # note: Pneumatic pressure gage should indicate 12.0 to 20.0 psi before boots are activated. WING DEICE illuminates within 6 seconds and TAIL DEICE within 10 seconds in SINGLE mode.
   ["SURFACE DEICE (ICE ACCUMULATION 1/2 TO 1 INCH)", "SINGLE AND RELEASE"],
+  # note: CAUTION: Maximum airspeed for effective windshield anti-icing is 226 knots. In the event of windshield icing, reduce airspeed to 226 knots or below.
   ["WINDSHIELD ANTI-ICE", "NORMAL/HI"],
   ["LEFT AND RIGHT FUEL VENT HEAT", "ON"],
-  ["LEFT AND RIGHT PITOT HEAT", "ON"],
+  ["LEFT AND RIGHT PITOT HEAT", "ON", ["pitot_heat", "eq", true]],
   ["STALL WARN HEAT", "ON"],
   ["WING ICE LIGHTS", "AS REQUIRED"],
 ]
@@ -347,12 +407,13 @@ phase = "descent"
 items = [
   ["PRESSURIZATION - CABIN ALTITUDE", "SET"],
   ["PRESSURIZATION - RATE CONTROL", "AS DESIRED"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["CABIN SIGN", "AS REQUIRED"],
   ["WINDSHIELD ANTI-ICE", "AS REQUIRED"],
   ["WINDSHIELD DEFROST", "AS REQUIRED"],
   ["WINDOW DEFOG", "AS REQUIRED"],
   ["FUEL BALANCE", "CHECK"],
+  # note: All seat backs upright, headrests fully extended, lateral-tracking seats outboard, tables stowed.
   ["SEATS AND TABLES", "POSITIONED"],
 ]
 
@@ -361,14 +422,17 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
+  # note: VREF at 15,000 lb (6804 kg) is 109 kt; 14,000 lb 105 kt; 13,000 lb 102 kt; 12,000 lb 100 kt; 11,000 and 10,000 lb 100 kt. Approach climb is VREF + 10 knots; balked landing is VREF.
   ["APPROACH SPEEDS", "CONFIRM"],
   ["AUTOFEATHER", "ARM"],
   ["ENVIRONMENTAL BLEED AIR", "LOW"],
   ["CABIN SIGN", "NO SMK/FSB OR FSB"],
+  # note: CAUTION: Maximum speed with flaps in approach position is 202 KIAS.
   ["FLAPS", "APPROACH"],
-  ["LANDING GEAR", "DOWN"],
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
   ["EXTERIOR AND INTERIOR LIGHTS", "AS REQUIRED"],
   ["RADAR", "AS REQUIRED"],
+  # note: Prior to a landing approach, cycle the deicing boots to shed any accumulated ice.
   ["SURFACE DEICE", "AS REQUIRED"],
 ]
 
@@ -377,14 +441,17 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: CAUTION: Maximum speed permissible with flaps extended beyond approach is 158 KIAS.
   ["FLAPS", "DOWN"],
   ["AIRSPEED", "VREF"],
   ["YAW DAMP", "OFF"],
-  ["POWER LEVERS", "IDLE"],
-  ["PROP LEVERS", "FULL FORWARD"],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  ["PROP LEVERS", "FULL FORWARD", ["prop_pct", "min", 95]],
   ["POWER LEVERS (AFTER TOUCHDOWN)", "LIFT AND SELECT GROUND FINE"],
   ["BRAKES", "AS REQUIRED"],
+  # note: For a maximum reverse thrust landing set condition levers HIGH IDLE before landing, then after touchdown lift the power levers through ground fine and into reverse, brakes as required, and return the condition levers to LOW IDLE. CAUTION: Max reverse limits: ITT 760 degC, prop 1650 RPM, oil temperature 0 to 99 degC.
   ["MAXIMUM REVERSE THRUST LANDING VARIANT", "CONDITION LEVERS HIGH IDLE"],
+  # note: Balked landing: power maximum allowable, maintain VREF, flaps APPROACH at VREF + 10 knots, landing gear UP with positive climb, flaps UP at 125 knots minimum.
   ["BALKED LANDING", "MAXIMUM ALLOWABLE POWER / MAINTAIN VREF"],
 ]
 
@@ -393,14 +460,14 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["ENGINE AUTO-IGNITION", "OFF"],
-  ["ENGINE ANTI-ICE", "ON"],
+  ["ENGINE AUTO-IGNITION", "OFF", ["ignition_on", "eq", false]],
+  ["ENGINE ANTI-ICE", "ON", ["engine_anti_ice_on", "eq", true]],
   ["LIGHTS", "AS REQUIRED"],
   ["ICE PROTECTION", "OFF"],
-  ["TRANSPONDER", "STANDBY"],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
   ["RADAR", "STANDBY OR OFF"],
   ["TRIM", "SET"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["PRESSURIZATION DIFFERENTIAL", "VERIFY 0"],
   ["BLEED AIR VALVES", "ENVIR OFF"],
 ]
@@ -410,37 +477,38 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["ELECTRIC HEAT", "OFF"],
   ["EFIS POWER (IF INSTALLED)", "OFF"],
   ["STANDBY HORIZON (IF INSTALLED)", "CAGED AND OFF"],
-  ["AVIONICS MASTER", "OFF"],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
   ["INVERTERS", "OFF"],
   ["AUTOFEATHER", "OFF"],
-  ["EXTERIOR LIGHTS", "OFF"],
+  ["EXTERIOR LIGHTS", "OFF", ["nav_light", "eq", false]],
   ["VENT BLOWER", "AUTO"],
   ["CABIN TEMP MODE", "OFF"],
   ["AFT BLOWER", "OFF"],
   ["AFT HEAT", "AS DESIRED"],
-  ["OXYGEN CONTROLS", "PUSH OFF"],
+  ["OXYGEN CONTROLS", "PUSH OFF", ["oxygen_on", "eq", false]],
   ["BATTERY", "CHARGED"],
+  # note: CAUTION: The brake deice system is not to be continuously operated above 15 degC ambient temperature.
   ["BRAKE DEICE (IF INSTALLED, LAST FLIGHT OF THE DAY)", "ON, THEN OFF"],
   ["ITT", "STABILIZED AT MINIMUM OBTAINABLE TEMPERATURE FOR ONE MINUTE"],
   ["INSTRUMENT EMERGENCY LIGHTS", "ON IF DESIRED FOR A NIGHT SHUTDOWN"],
-  ["CONDITION LEVERS", "FUEL CUTOFF"],
-  ["PROP LEVERS", "FEATHER"],
+  ["CONDITION LEVERS", "FUEL CUTOFF", ["condition_pct", "max", 10]],
+  ["PROP LEVERS", "FEATHER", ["prop_pct", "max", 5]],
   ["OVERHEAD PANEL SWITCHES", "OFF"],
-  ["BATTERY AND GENERATOR SWITCHES (BELOW 15% N1)", "OFF"],
+  ["BATTERY AND GENERATOR SWITCHES (BELOW 15% N1)", "OFF", [["generator_on", "eq", false], ["battery_master", "eq", false]]],
   ["CONTROL LOCKS", "INSTALL"],
   ["INSTRUMENT EMERGENCY LIGHTS", "OFF"],
   ["TIE-DOWNS AND CHOCKS", "INSTALL"],
   ["EXTERNAL COVERS", "INSTALL"],
-  ["PARKING BRAKE", "OFF"],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
   ["BAGGAGE COMPARTMENT LIGHTS", "OFF"],
   ["CABIN ENTRY LIGHTS", "OFF"],
-  ["ENGINES", "OFF"],
-  ["PROPELLER LEVERS", "FEATHER"],
-  ["BEACON AND EXTERIOR LIGHTS", "OFF"],
-  ["GENERATORS 1 AND 2", "OFF BELOW 15 PERCENT N1"],
-  ["BATTERY SWITCH", "OFF"],
+  ["ENGINES", "OFF", ["engines_running", "eq", false]],
+  ["PROPELLER LEVERS", "FEATHER", ["prop_pct", "max", 10]],
+  ["BEACON AND EXTERIOR LIGHTS", "OFF", ["beacon_light", "eq", false]],
+  ["GENERATORS 1 AND 2", "OFF BELOW 15 PERCENT N1", ["generator_on", "eq", false]],
+  ["BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
 ]

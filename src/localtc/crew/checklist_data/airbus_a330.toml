@@ -9,43 +9,56 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: The MSFS aircraft selection lists A330-300 (RR) and (GE) passenger and P2F freighter versions plus the A330-200. The manual's walk-through flight uses the A330-300 passenger variant with Rolls-Royce engines (pp. 6 and 110).
   ["AIRCRAFT VARIANT", "A330-300 SELECTED"],
+  # note: The manual's FMGS pre-initialization inserts FROM/TO or requests it from SimBrief (p. 115).
   ["FLIGHT PLAN (SIMBRIEF)", "GENERATED"],
+  # note: A330-300 limits (p. 12): max tailwind 10 kt for takeoff and landing, max certified crosswind 32 kt for takeoff (dry), computed demonstrated landing crosswind 40 kt, runway slope +/-2%, max runway altitude 12,500 ft AMSL non-autoland.
   ["WEATHER, WINDS AND RUNWAY", "WITHIN LIMITS"],
+  # note: A330-300 maximum fuel quantity 76,551 kg (168,765 lb), fuel capacity 95,340 L (pp. 10 and 17).
   ["FUEL PLANNING", "WITHIN LIMITS"],
+  # note: A330-300 (p. 10): MTOW 233,000 kg, MLW 187,000 kg, MZFW 175,000 kg, OEW 121,000 kg, max passenger weight 37,400 kg, max cargo hold weight 18,397 kg. CAUTION: An immediate landing above MLW is permitted only under exceptional conditions with the overweight landing procedure; autoland above MLW has not been demonstrated (p. 10).
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
-  ["ENGINE MASTER 1 & 2", "OFF"],
+  # note: Preliminary Cockpit Preparation (iniBuilds manual p. 114)
+  ["ENGINE MASTER 1 & 2", "OFF", ["mixture_pct", "max", 5]],
   ["ENGINE START SELECTOR", "NORM"],
+  # note: Weather Radar (iniBuilds manual p. 114)
   ["RADAR (SYS)", "OFF"],
   ["PREDICTIVE WINDSHEAR (PWS)", "OFF"],
   ["GAIN KNOB", "AS REQD"],
   ["MODE SELECTOR", "AS REQD"],
-  ["LANDING GEAR LEVER", "DOWN"],
-  ["WIPER SELECTORS", "BOTH OFF"],
+  ["LANDING GEAR LEVER", "DOWN", ["gear_down", "eq", true]],
+  ["WIPER SELECTORS", "BOTH OFF", ["wiper_pos", "eq", 0]],
   ["BATTERY 1, 2 & APU", "CHECK VOLTAGE"],
   ["EXTERNAL POWER A & B", "ON & AUTO"],
   ["APU FIRE", "CHECK"],
-  ["APU AGENT LIGHT", "OFF"],
+  ["APU AGENT LIGHT", "OFF", ["apu_on", "eq", false]],
   ["APU FIRE TEST", "PRESS AND HOLD"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "PRESS"],
+  # note: APU Start (iniBuilds manual p. 114)
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "PRESS", ["apu_pct", "min", 80]],
   ["MONITOR APU START", "WAIT"],
   ["EXTERNAL POWER A & B", "AS REQD"],
-  ["APU BLEED", "ON"],
+  # note: Air Conditioning Panel (iniBuilds manual p. 114-115)
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["ALL WHITE LIGHTS", "OFF"],
   ["X-BLEED", "AUTO"],
   ["COCKPIT AND CABIN TEMPERATURES", "AS REQD"],
+  # note: Cargo Air Conditioning Panel (iniBuilds manual p. 115)
   ["CARGO TEMPERATURE", "AS REQD"],
   ["ALL CARGO WHITE LIGHTS", "OFF"],
   ["COCKPIT LIGHTS", "AS REQD"],
   ["EFB", "ON"],
+  # note: FMGS Pre-Initialization (iniBuilds manual p. 115)
   ["ENGINE AND AIRCRAFT TYPE", "CHECK"],
   ["DATABASE VALIDITY", "CHECK"],
   ["FLIGHT NUMBER", "INSERT"],
   ["FROM/TO", "INSERT OR REQUEST (SIMBRIEF)"],
+  # note: Preliminary Performance (iniBuilds manual p. 115)
   ["AIRFIELD DATA", "OBTAIN"],
   ["WEIGHT AND BALANCE DATA", "INSERT"],
   ["PRELIMINARY TAKEOFF PERFORMANCE", "COMPUTE ON EFB"],
+  # note: ECAM Pages (iniBuilds manual p. 115)
   ["DOOR SD PAGE", "CHECK"],
   ["HYD SD PAGE", "CHECK"],
   ["ENG SD PAGE", "CHECK"],
@@ -54,6 +67,7 @@ items = [
   ["ACCU PRESSURE INDICATOR", "CHECK"],
   ["PARK BRAKE HANDLE", "CHECK"],
   ["BRAKES PRESSURE INDICATOR", "CHECK"],
+  # note: Alternate Braking System (iniBuilds manual p. 116)
   ["CHOCKS", "CHECK"],
   ["PARK BRAKE HANDLE", "OFF"],
   ["BRAKE PEDALS", "PRESS"],
@@ -62,36 +76,41 @@ items = [
   ["PARK BRAKE HANDLE", "ON"],
   ["EMERGENCY EQUIPMENT", "CHECK"],
   ["LANDING GEAR PINS AND COVERS", "CHECK"],
+  # note: Cockpit Preparation (iniBuilds manual p. 116)
   ["ALL WHITE LIGHTS OFF", "CHECK"],
   ["RCDR GND CTL", "ON"],
   ["EVAC CPT AND PURS/CPT SWITCH", "AS REQD"],
   ["ADIRS ALL IR MODE", "NAV"],
+  # note: Exterior Lights (iniBuilds manual p. 116)
   ["STROBE", "AUTO"],
-  ["BEACON", "OFF"],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
   ["WING", "OFF"],
   ["NAV & LOGO", "LT 1"],
   ["RWY TURN OFF", "OFF"],
-  ["LANDING LIGHT", "OFF"],
+  ["LANDING LIGHT", "OFF", ["landing_light", "eq", false]],
   ["NOSE", "OFF"],
-  ["SEAT BELTS", "ON"],
+  ["SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
   ["NO SMOKING", "AUTO"],
   ["EMER EXIT LIGHT", "ARM"],
   ["PROBE/WINDOW HEAT", "AUTO"],
   ["LANDING ELEVATION", "AUTO"],
   ["MANUAL VALVE SET", "BOTH"],
   ["PACK FLOW", "AS REQD"],
+  # note: Battery Charge Cycle (iniBuilds manual p. 117)
   ["ELEC SD PAGE", "PRESS"],
-  ["BATTERY 1, 2 & APU BATTERY", "OFF THEN ON"],
+  ["BATTERY 1, 2 & APU BATTERY", "OFF THEN ON", ["battery_master", "eq", false]],
+  # note: Battery Charge Cycle (iniBuilds manual p. 117)
   ["ELEC SD PAGE", "CHECK"],
   ["TRIM TANK MODE", "AUTO"],
   ["TRIM TANK FEED", "AUTO"],
-  ["FUEL PUMPS", "ON"],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
   ["ENGINE 1 & 2 FIRE", "CHECK"],
   ["AGENT 1 & 2 LIGHTS", "OFF"],
   ["ENG FIRE TEST", "PRESS AND HOLD"],
   ["MAINTENANCE PANEL", "CHECK"],
   ["VENT PANEL", "CHECK"],
   ["COM 3", "RECEPT"],
+  # note: ISIS Check (iniBuilds manual p. 117)
   ["ISIS BRIGHTNESS", "ADJUST"],
   ["ISIS IAS, ALT READINGS", "CHECK"],
   ["ISIS ATTITUDE", "CHECK"],
@@ -101,14 +120,16 @@ items = [
   ["CLOCK", "SET"],
   ["LDG GEAR GRAVITY EXTN SELECTOR", "OFF"],
   ["A/SKID & N/W STEERING SWITCH", "ON"],
+  # note: CPT & FO Radio Management Panel (RMP) (iniBuilds manual p. 118)
   ["CPT RMP", "ON"],
-  ["CPT GREEN NAV LIGHT", "OFF"],
+  ["CPT GREEN NAV LIGHT", "OFF", ["nav_light", "eq", false]],
   ["CPT SEL LIGHT", "OFF"],
   ["CPT COMM FREQUENCIES", "TUNE"],
   ["FO RMP", "ON"],
-  ["FO GREEN NAV LIGHT", "OFF"],
+  ["FO GREEN NAV LIGHT", "OFF", ["nav_light", "eq", false]],
   ["FO SEL LIGHT", "OFF"],
   ["FO COMM FREQUENCIES", "TUNE"],
+  # note: CPT & FO Audio Control Panel (ACP) (iniBuilds manual p. 118)
   ["CPT INT KNOB", "CHECK"],
   ["CPT VHF KNOB", "CHECK"],
   ["FO INT KNOB", "CHECK"],
@@ -117,13 +138,14 @@ items = [
   ["BRAKE PRESS INDICATOR", "CHECK"],
   ["COCKPIT DOOR", "CHECK"],
   ["SWITCHING PANEL", "NORM"],
-  ["THRUST LEVER", "IDLE"],
+  ["THRUST LEVER", "IDLE", ["throttle_pct", "max", 10]],
   ["THRUST REVERSER LEVER", "STOWED"],
-  ["ENGINE MASTER SWITCH", "OFF"],
+  ["ENGINE MASTER SWITCH", "OFF", ["mixture_pct", "max", 5]],
   ["ATC MODE SELECTOR", "STBY"],
   ["ALT RPTG", "ON"],
   ["XPDR SELECTOR", "SYS 1"],
   ["NAV CHARTS", "PREPARE"],
+  # note: FMGS Preparation (iniBuilds manual p. 119)
   ["INIT KEY", "PRESS"],
   ["FROM/TO", "CHECK OR REQUEST"],
   ["ALTN", "CHECK OR MODIFY"],
@@ -131,6 +153,7 @@ items = [
   ["COST INDEX", "ENTER"],
   ["CRZ FL", "ENTER"],
   ["CRZ FL TEMP", "CHECK"],
+  # note: Flight Plan (Page A) (iniBuilds manual p. 119)
   ["DEPARTURE AIRFIELD", "PRESS"],
   ["DEPARTURE INFORMATION", "SELECT"],
   ["INSERT (DEPARTURE)", "PRESS"],
@@ -143,8 +166,10 @@ items = [
   ["SECONDARY FLIGHT PLAN", "AS REQD"],
   ["RADIO NAV", "CHECK / SET"],
   ["CALCULATE WEIGHT / PERF", "ON EFB"],
+  # note: Gross Weight Insertion (Page INIT B) (iniBuilds manual p. 120)
   ["ZFW/ZFWCG", "INSERT"],
   ["BLOCK FUEL", "INSERT"],
+  # note: Takeoff Data Insertion (Page PERF) (iniBuilds manual p. 120)
   ["T.O. SHIFT", "AS REQD"],
   ["V1, VR, V2", "INSERT"],
   ["FLEX TO TEMP", "INSERT"],
@@ -154,7 +179,7 @@ items = [
   ["NEXT PHASE", "PRESS"],
   ["PRESET SPEEDS (PERF PAGES)", "AS REQD"],
   ["LOUDSPEAKER", "SET"],
-  ["BAROMETRIC PRESSURE", "SET ALL"],
+  ["BAROMETRIC PRESSURE", "SET ALL", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["FD 1/2", "ON"],
   ["LS 1/2", "AS REQD"],
   ["ND MODE RANGE", "AS REQD"],
@@ -162,20 +187,23 @@ items = [
   ["SPD MACH WINDOW", "CHECK"],
   ["HDG-VS / TRK-FPA PUSH BUTTON", "CHECK"],
   ["ALT WINDOW", "SET"],
+  # note: REGUL LO PR Indication (check not displayed) (iniBuilds manual p. 121)
   ["DOOR/OXY SD PAGE", "CHECK"],
   ["EFIS DMC SELECTOR", "NORM"],
   ["PFD/ND BRIGHTNESS", "CHECK"],
   ["PFD", "CHECK"],
   ["ND", "CHECK"],
+  # note: SD Page Push Button (press) (iniBuilds manual p. 121)
   ["SD PAGES", "CHECK"],
+  # note: STS Page Push Button (press) (iniBuilds manual p. 121)
   ["INOP SYS DISPLAY", "CHECK"],
   ["IRS ALIGN", "CHECK"],
   ["TAKEOFF BRIEFING", "PERFORM"],
-  ["PARKING BRAKE", "SET"],
-  ["BATTERIES 1 AND 2", "ON / AUTO"],
-  ["APU MASTER", "ON"],
-  ["APU START", "ON"],
-  ["BEACON LIGHT", "ON"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BATTERIES 1 AND 2", "ON / AUTO", ["battery_master", "eq", true]],
+  ["APU MASTER", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
 ]
 
 [[list]]
@@ -183,6 +211,7 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: Before Pushback or Start (iniBuilds manual p. 122)
   ["FINAL LOADSHEET", "CHECK"],
   ["ZFW/ZFWCG", "CHECK/REVISE"],
   ["LOADSHEET CG AND ECAM CG", "CHECK"],
@@ -194,6 +223,7 @@ items = [
   ["FMS F-PLN PAGE", "SELECT FO SIDE"],
   ["EXT PWR", "CHECK"],
   ["EXT PWR DISCONNECTION", "REQUEST"],
+  # note: Before Engine Start (To The Line) - checklist (iniBuilds manual p. 122)
   ["COCKPIT PREP", "COMPLETED"],
   ["ACARS INIT", "COMPLETED"],
   ["GEAR PINS AND COVERS", "REMOVED"],
@@ -201,22 +231,24 @@ items = [
   ["ADIRS", "NAV"],
   ["FUEL QUANTITY", "CHECK"],
   ["TO DATA", "SET"],
-  ["BARO REF", "SET"],
+  ["BARO REF", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Before Engine Start (iniBuilds manual p. 123)
   ["PUSHBACK/START-UP CLEARANCE", "OBTAIN"],
   ["ATC", "SET"],
-  ["CPT WINDOW", "CLOSED"],
-  ["FO WINDOW", "CLOSED"],
-  ["DOORS", "CLOSED"],
-  ["FLIGHT DECK DOOR", "CLOSED"],
+  # note: Windows and Doors (iniBuilds manual p. 123)
+  ["CPT WINDOW", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["FO WINDOW", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["FLIGHT DECK DOOR", "CLOSED", ["exits_open_pct", "max", 5]],
   ["SLIDES", "ARMED"],
-  ["BEACON SWITCH", "ON"],
-  ["THRUST LEVERS", "IDLE"],
+  ["BEACON SWITCH", "ON", ["beacon_light", "eq", true]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["ACCU PRESS INDICATOR", "CHECK"],
   ["PARK BRAKE HANDLE", "ON"],
   ["NW STRG DISC MEMO", "DISPLAYED"],
-  ["WINDOWS/DOORS", "CLOSED"],
-  ["BEACON", "ON"],
-  ["PARKING BRAKE", "AS REQD"],
+  ["WINDOWS/DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["PARKING BRAKE", "AS REQD", ["parking_brake", "eq", true]],
   ["TRANSPONDER", "AS REQD"],
 ]
 
@@ -225,12 +257,13 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: Engine Start (iniBuilds manual p. 124)
   ["ENGINE START SELECTOR", "IGN START"],
   ["ENGINE 1 START", "ANNOUNCE"],
-  ["ENGINE 1 MASTER", "ON"],
+  ["ENGINE 1 MASTER", "ON", ["mixture_pct", "min", 95]],
   ["ENGINE IDLE PARAMETERS", "CHECK"],
   ["ENGINE 2 START", "ANNOUNCE"],
-  ["ENGINE 2 MASTER", "ON"],
+  ["ENGINE 2 MASTER", "ON", ["eng2_mixture_pct", "min", 95]],
 ]
 
 [[list]]
@@ -238,20 +271,24 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: After Engines Start (iniBuilds manual p. 124)
   ["ENGINE START SELECTOR", "NORM"],
-  ["APU BLEED", "OFF"],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
   ["ENG ANTI-ICE", "AS REQD"],
   ["WING ANTI-ICE", "AS REQD"],
-  ["APU MASTER SWITCH", "OFF"],
+  ["APU MASTER SWITCH", "OFF", ["apu_on", "eq", false]],
   ["NWS TOWING FAULT LIGHT", "OFF"],
-  ["GROUND SPOILERS", "ARM"],
+  ["GROUND SPOILERS", "ARM", ["spoilers_armed", "eq", true]],
+  # note: Rudder Trim Position (check) (iniBuilds manual p. 124)
   ["RUDDER TRIM RESET PUSH BUTTON", "PRESS"],
   ["FLAPS LEVER", "SET"],
   ["FLAPS", "CHECK"],
   ["PITCH TRIM", "CHECK"],
+  # note: ECAM (check) (iniBuilds manual p. 124)
   ["STS PUSH BUTTON", "PRESS AND REVIEW"],
   ["NOSE WHEEL STEERING DISC MEMO", "CHECK"],
   ["GROUND CREW CLEARED TO DISCONNECT", "ANNOUNCE"],
+  # note: After Start - checklist (iniBuilds manual p. 125)
   ["ANTI-ICE", "AS REQD"],
   ["ECAM STATUS", "CHECKED"],
   ["PITCH TRIM", "CHECKED"],
@@ -264,10 +301,11 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: Taxi-Out (iniBuilds manual p. 125)
   ["TAXI CLEARANCE", "OBTAIN"],
   ["NOSE LIGHT", "TAXI"],
   ["RWY TURN OFF", "AS REQD"],
-  ["PARKING BRAKE", "OFF"],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
   ["BRAKES PRESSURE", "ZERO"],
   ["THRUST LEVERS", "AS REQD"],
   ["BRAKE PEDALS", "PRESS"],
@@ -275,6 +313,7 @@ items = [
   ["TILLER OR RUDDER PEDALS", "AS REQD"],
   ["FLIGHT CONTROLS", "CHECK"],
   ["ATC CLEARANCE", "CONFIRM"],
+  # note: FMS Data (confirm) (iniBuilds manual p. 125-126)
   ["F-PLN (SID, TRANS)", "REVISE OR CHECK"],
   ["INITIAL CLIMB SPEED AND SPEED LIMIT", "REVISE OR CHECK"],
   ["CLEARED ALTITUDE ON FCU", "SET"],
@@ -284,18 +323,20 @@ items = [
   ["TAKEOFF BRIEFING", "CONFIRM"],
   ["RADAR", "ON"],
   ["PREDICTIVE WINDSHEAR SYSTEM (PWS)", "AUTO"],
-  ["ATC (TRANSPONDER) CODE/MODE", "CONFIRM SET"],
+  ["ATC (TRANSPONDER) CODE/MODE", "CONFIRM SET", ["transponder_code", "eq", "$squawk"]],
   ["TERR ON ND", "AS REQD"],
   ["AUTO BRAKE MAX", "ON"],
   ["T.O. CONFIG", "TEST"],
   ["T.O. MEMO", "CHECK"],
   ["CABIN REPORT", "RECEIVED"],
+  # note: Before Takeoff (To The Line) - checklist (iniBuilds manual p. 126)
   ["FLIGHT CONTROLS", "CHECKED"],
   ["FLIGHT INSTRUMENTS", "CHECKED"],
   ["BRIEFING", "CONFIRMED"],
   ["FLAPS SETTING", "CONFIRM"],
   ["V1, VR, V2/FLEX TEMP", "ANNOUNCE"],
   ["ATC (TRANSPONDER)", "SET"],
+  # note: ECAM Memo (T.O. no blue) (iniBuilds manual p. 126-127)
   ["SIGNS", "ON"],
   ["SPLRS", "ARMED"],
   ["FLAPS", "T.O."],
@@ -308,61 +349,72 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Runway Line-Up - Brake Fans (check) (iniBuilds manual p. 127)
   ["BRAKE TEMPERATURE", "CHECK"],
   ["LINE-UP OR TAKEOFF CLEARANCE", "OBTAIN"],
-  ["STROBE", "ON"],
-  ["TCAS", "TA/RA"],
+  ["STROBE", "ON", ["strobe_light", "eq", true]],
+  ["TCAS", "TA/RA", ["transponder_state", "eq", 4]],
   ["APPROACH PATH", "CLEAR"],
   ["CABIN CREW", "ADVISE"],
   ["ENGINE START SELECTOR", "AS REQD"],
   ["SLIDING TABLES", "STOW"],
   ["TAKEOFF RUNWAY", "CONFIRM"],
   ["PACK 1 AND PACK 2", "AS REQD"],
+  # note: Before Takeoff (Below The Line) - checklist (iniBuilds manual p. 128)
   ["TAKEOFF RUNWAY", "CONFIRMED"],
   ["CABIN CREW", "ADVISED"],
-  ["TCAS", "SET"],
+  ["TCAS", "SET", ["transponder_state", "eq", 4]],
   ["PACKS", "AS REQD"],
+  # note: Takeoff (iniBuilds manual p. 128)
   ["TAKEOFF CLEARANCE", "OBTAIN"],
   ["NOSE LIGHT", "T.O."],
   ["RWY TURN OFF LIGHTS", "ON"],
-  ["LANDING LIGHTS", "ON"],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
   ["\"TAKE OFF\"", "ANNOUNCE"],
   ["THRUST LEVERS", "SET"],
+  # note: Sidestick (check) (iniBuilds manual p. 128). Apply half forward sidestick until 80 kt, move to neutral by 100 kt.
   ["SIDESTICK - CROSSWIND BELOW 20 KT AND NO TAILWIND", "HALF FORWARD"],
+  # note: Apply full forward sidestick until 80 kt, move to neutral by 100 kt.
   ["SIDESTICK - CROSSWIND ABOVE 20 KT OR TAILWIND", "FULL FORWARD"],
   ["BRAKES", "RELEASE"],
-  ["THRUST LEVERS", "FLX OR TOGA"],
+  # note: The thrust levers have detents: FLEX is two detents forward, TOGA fully forward (three detents). FLEX needs a FLEX TO TEMP on the MCDU PERF page (p. 86).
+  ["THRUST LEVERS", "FLX OR TOGA", ["throttle_pct", "min", 95]],
   ["DIRECTIONAL CONTROL", "AS REQD"],
   ["CHRONO", "START"],
   ["PFD/ND", "MONITOR"],
   ["FMA", "ANNOUNCE"],
+  # note: EPR is the primary thrust parameter on the Rolls-Royce Trent 700, N1 on the GE CF6 (p. 112).
   ["TAKEOFF EPR/N1", "CHECK"],
   ["\"THRUST SET\"", "ANNOUNCE"],
   ["PFD AND ENG INDICATIONS", "MONITOR"],
   ["\"ONE HUNDRED KNOTS\"", "ANNOUNCE"],
   ["V1", "MONITOR OR ANNOUNCE"],
   ["AT VR ROTATION", "ORDER"],
+  # note: The walk-through aims for an initial climb attitude of 15 degrees within about 5 seconds, following the flight directors (p. 87).
   ["ROTATION", "PERFORM"],
   ["\"POSITIVE CLIMB\"", "ANNOUNCE"],
   ["\"LANDING GEAR UP\"", "ORDER"],
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
   ["AUTOPILOT", "AS REQD"],
+  # note: Thrust Reduction (iniBuilds manual p. 129)
   ["THRUST LEVERS", "CL (CLIMB)"],
-  ["PACK 1 AND PACK 2 (IF APPLICABLE)", "ON"],
+  ["PACK 1 AND PACK 2 (IF APPLICABLE)", "ON", ["pack_left_on", "eq", true]],
+  # note: At Acceleration Altitude (check) (iniBuilds manual p. 129)
   ["AT F SPEED FLAPS 1", "ORDER"],
   ["FLAPS 1", "SELECT"],
   ["AT S SPEED FLAPS 0", "ORDER"],
   ["FLAPS 0", "SELECT"],
-  ["GROUND SPOILERS", "DISARM"],
+  ["GROUND SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
   ["NOSE LIGHT", "OFF"],
   ["RWY TURN OFF LIGHTS", "OFF"],
   ["OTHER EXTERIOR LIGHTS", "AS REQD"],
-  ["APU BLEED", "OFF"],
-  ["APU MASTER", "OFF"],
+  # note: After Takeoff (iniBuilds manual p. 130)
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU MASTER", "OFF", ["apu_on", "eq", false]],
   ["ENGINE ANTI-ICE", "AS REQD"],
   ["WING ANTI-ICE", "AS REQD"],
-  ["FLAPS", "RETRACTED"],
-  ["PACKS", "ON"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["PACKS", "ON", [["pack_left_on", "eq", true], ["pack_right_on", "eq", true]]],
 ]
 
 [[list]]
@@ -370,12 +422,14 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: Climb (iniBuilds manual p. 130)
   ["PF MCDU", "PERF CLB"],
   ["PM MCDU", "F-PLN"],
-  ["BAROMETRIC REFERENCE", "SET"],
+  ["BAROMETRIC REFERENCE", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["CRZ FL", "AS REQD"],
   ["ENG ANTI-ICE", "AS REQD"],
-  ["BARO REF", "SET"],
+  # note: Climb (Below The Line) - checklist (iniBuilds manual p. 130)
+  ["BARO REF", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
 ]
 
 [[list]]
@@ -383,13 +437,15 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["LANDING LIGHTS", "OFF"],
+  # note: Above FL100/10,000 FT (iniBuilds manual p. 131)
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
   ["SEAT BELTS", "AS REQD"],
   ["EFIS OPTION", "AS REQD"],
   ["ECAM MEMO", "REVIEW"],
   ["NAVAIDS", "CLEAR"],
   ["SEC F-PLN", "AS REQD"],
   ["OPT/MAX ALT", "CHECK"],
+  # note: ECAM SD Pages (review) (iniBuilds manual p. 132)
   ["ENG SD PAGE", "REVIEW"],
   ["BLEED SD PAGE", "REVIEW"],
   ["ELEC SD PAGE", "REVIEW"],
@@ -409,23 +465,29 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Descent Preparation (iniBuilds manual p. 133)
   ["WEATHER AND LANDING INFORMATION", "OBTAIN"],
   ["NAV CHARTS", "PREPARE"],
+  # note: Arrival Page (check) (iniBuilds manual p. 133)
   ["LATERAL REVISION (LSK BY THE ARRIVAL AIRPORT)", "SELECT"],
   ["APPR, STAR, TRANS AND APPR VIA", "ENTER"],
   ["F-PLN A PAGE", "CHECK"],
   ["DES WIND PAGE", "CHECK / ENTER"],
   ["PERF CRUISE PAGE", "CHECK"],
   ["PERF DES PAGE", "CHECK"],
+  # note: PERF APPR Page (check) (iniBuilds manual p. 133)
   ["QNH, TEMPERATURE AND WIND AT DESTINATION", "ENTER"],
   ["MINIMUM", "INSERT"],
   ["LANDING CONFIG (FLAPS)", "AS REQD"],
   ["TRANSITION ALTITUDE", "AS REQD"],
+  # note: PERF GO-AROUND Page (check) (iniBuilds manual p. 133)
   ["THR RED ALT AND ACC ALT", "AS REQD"],
+  # note: RADIO NAV Page (check) (iniBuilds manual p. 133)
   ["NAVAIDS", "SET AS REQD"],
   ["SEC F-PLN PAGE", "AS REQD"],
   ["FMS PREPARATION", "CHECK"],
   ["LDG ELEV", "CHECK"],
+  # note: Auto BRK (check) (iniBuilds manual p. 134)
   ["AUTOBRAKE - SHORT OR CONTAMINATED RUNWAY", "MED"],
   ["AUTOBRAKE - LONG RUNWAY", "LOW"],
   ["APPROACH BRIEFING", "CONFIRM"],
@@ -435,22 +497,26 @@ items = [
   ["WING ANTI-ICE", "AS REQD"],
   ["DESCENT CLEARANCE", "OBTAIN"],
   ["CLEARED ALTITUDE ON FCU", "SET"],
+  # note: Descent (initiate) (iniBuilds manual p. 134). Push for MANAGED DESCENT, or pull for OPEN DESCENT.
   ["ALT KNOB ON FCU - PUSH FOR MANAGED DESCENT", "PUSH"],
   ["PF MCDU", "PROG/PERF PAGE"],
   ["PM MCDU", "F-PLN"],
   ["DESCENT", "MONITOR"],
-  ["BAROMETRIC REFERENCE", "SET"],
+  ["BAROMETRIC REFERENCE", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["ECAM STATUS", "CHECK"],
+  # note: Below FL100/10,000 FT (iniBuilds manual p. 135)
   ["LAND LIGHTS", "ON"],
-  ["SEAT BELTS", "ON"],
+  ["SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
   ["EFIS OPTION", "CSTR"],
   ["LS", "AS REQD"],
+  # note: RADIO NAV Page (check) (iniBuilds manual p. 133)
   ["RAD NAVAIDS", "SELECT"],
   ["ENGINE START SELECTOR", "AS REQD"],
   ["NAV ACCURACY", "CHECK"],
+  # note: Approach - checklist (iniBuilds manual p. 135)
   ["BRIEFING", "CONFIRMED"],
   ["ECAM STATUS", "CHECKED"],
-  ["BARO REF", "SET"],
+  ["BARO REF", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["MINIMUM", "SET"],
 ]
 
@@ -459,16 +525,20 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
+  # note: Initial Approach (iniBuilds manual p. 135)
   ["F-PLN SEQUENCING", "ADJUST"],
+  # note: Approach Phase (check) (iniBuilds manual p. 135)
   ["APPROACH PHASE - IF AIRCRAFT FLIES OVER DECEL PSEUDO WAYPOINT", "CHECK"],
+  # note: Managed Speed (check) (iniBuilds manual p. 135)
   ["SELECTED SPEED - IF ATC REQUIRES A SPECIFIC SPEED", "CHECK"],
   ["FLIGHT PATH", "MONITOR"],
   ["SPEED BRAKES", "AS REQD"],
   ["RADAR", "ADJUST"],
   ["NAV ACCURACY", "MONITOR"],
+  # note: ILS Approach (LOC/GS) (iniBuilds manual p. 137)
   ["APPROACH MINIMUM", "DETERMINE"],
   ["APPR PUSH BUTTON ON FCU", "PRESS"],
-  ["BOTH AUTOPILOTS", "ENGAGE"],
+  ["BOTH AUTOPILOTS", "ENGAGE", ["autopilot", "eq", true]],
   ["LOC (BLUE)", "ARMED"],
   ["G/S (BLUE)", "ARMED"],
   ["LOC CAPTURE", "MONITOR"],
@@ -477,21 +547,28 @@ items = [
   ["LAND MODE", "ENGAGED/ANNOUNCE"],
   ["ONE HUNDRED ABOVE", "MONITOR OR ANNOUNCE"],
   ["MINIMUM", "MONITOR OR ANNOUNCE"],
+  # note: If visual references are sufficient (iniBuilds manual p. 137)
   ["CONTINUE", "ANNOUNCE"],
   ["AUTOPILOT", "AS REQD"],
+  # note: If visual references are not sufficient (iniBuilds manual p. 137)
   ["GO-AROUND", "PERFORM"],
+  # note: RNAV Approach (iniBuilds manual p. 138)
   ["FOR RNAV (GNSS) APPROACHES", "CHECK"],
+  # note: PROG Page (check) (iniBuilds manual p. 138)
   ["REFERENCE RWY IN BRG/DIST FIELD", "INSERT"],
   ["APPR PUSH BUTTON ON FCU", "AS REQD"],
   ["APP NAV (BLUE OR GREEN)", "ARMED/ENGAGED"],
+  # note: FINAL (blue) (iniBuilds manual p. 138)
   ["PFD", "CHECK"],
   ["BLUE ARROW ON ND", "CHECK"],
   ["FINAL APP", "ENGAGED"],
-  ["AUTOPILOT", "OFF"],
+  ["AUTOPILOT", "OFF", ["autopilot", "eq", false]],
   ["FLIGHT DIRECTOR", "OFF"],
   ["TRK FPA", "SELECT"],
   ["RUNWAY TRACK", "SET"],
+  # note: If visual references are not sufficient (iniBuilds manual p. 138) If visual references are not sufficient (iniBuilds manual p. 137)
   ["GO-AROUND", "PERFORM AS REQD"],
+  # note: Non-Precision Approach (TRK/FPA) - Lateral Guidance Mode (check) (iniBuilds manual p. 139)
   ["USE NAV", "AS REQD"],
   ["USE LOC", "AS REQD"],
   ["LOC PUSH BUTTON", "AS REQD"],
@@ -508,7 +585,8 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["TCAS MODE SELECTOR", "TA/RA"],
+  # note: Intermediate / Final Approach (iniBuilds manual p. 136-137)
+  ["TCAS MODE SELECTOR", "TA/RA", ["transponder_state", "eq", 4]],
   ["FLAPS 1", "ORDER"],
   ["FLAPS 1", "SELECT"],
   ["FLAPS 2", "ORDER"],
@@ -516,7 +594,7 @@ items = [
   ["LANDING GEAR DOWN", "ORDER"],
   ["LANDING GEAR LEVER", "SELECT"],
   ["AUTO BRAKE", "CONFIRM"],
-  ["GROUND SPOILERS", "ARM"],
+  ["GROUND SPOILERS", "ARM", ["spoilers_armed", "eq", true]],
   ["NOSE LIGHT", "T.O."],
   ["RWY TURN OFF LIGHTS", "ON"],
   ["FLAPS 3", "ORDER"],
@@ -525,7 +603,7 @@ items = [
   ["FLAPS FULL", "ORDER"],
   ["FLAPS FULL", "SELECT"],
   ["A/THR", "CHECK"],
-  ["WING ANTI-ICE", "OFF"],
+  ["WING ANTI-ICE", "OFF", ["wing_deice_on", "eq", false]],
   ["SLIDING TABLE", "STOW"],
   ["CABIN CREW", "ADVISE"],
   ["CABIN REPORT", "RECEIVE"],
@@ -537,6 +615,7 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: Landing - checklist (iniBuilds manual p. 140)
   ["CABIN CREW", "ADVISED"],
   ["AUTO THRUST", "AS REQUIRED"],
   ["AUTOBRAKE", "AS REQUIRED"],
@@ -549,23 +628,25 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["GROUND SPOILERS", "DISARM"],
-  ["LANDING LIGHTS SWITCH", "OFF"],
+  # note: After Landing (iniBuilds manual p. 141)
+  ["GROUND SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
+  ["LANDING LIGHTS SWITCH", "OFF", ["landing_light", "eq", false]],
   ["STROBE LIGHTS", "AUTO"],
   ["NOSE LIGHT", "TAXI"],
   ["OTHER EXTERIOR LIGHTS", "AS REQD"],
   ["RADAR", "OFF"],
   ["PREDICTIVE WINDSHEAR SYSTEM (PWS)", "OFF"],
   ["ENG START SELECTOR", "NORM"],
-  ["FLAPS", "RETRACT"],
-  ["TCAS", "STBY"],
+  ["FLAPS", "RETRACT", ["flaps_index", "eq", 0]],
+  ["TCAS", "STBY", ["transponder_state", "eq", 1]],
   ["ATC", "AS REQD"],
-  ["APU", "START"],
+  ["APU", "START", ["apu_on", "eq", true]],
   ["ANTI-ICE", "AS REQD"],
   ["BRAKE TEMPERATURE", "CHECK"],
   ["BRAKE FANS", "AS REQD"],
-  ["FLAPS", "RETRACTED"],
-  ["SPOILERS", "DISARMED"],
+  # note: After Landing - checklist (iniBuilds manual p. 142)
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["SPOILERS", "DISARMED", ["spoilers_armed", "eq", false]],
   ["PREDICTIVE WINDSHEAR SYSTEM", "OFF"],
 ]
 
@@ -574,40 +655,45 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
+  # note: Parking (iniBuilds manual p. 142)
   ["ACCU PRESS INDICATOR", "CHECK"],
   ["PARK BRAKE HANDLE", "ON"],
   ["BRAKES PRESS INDICATOR", "CHECK"],
-  ["ANTI-ICE", "OFF"],
-  ["APU BLEED PUSH BUTTON", "ON"],
-  ["ALL ENGINE MASTERS", "OFF"],
+  ["ANTI-ICE", "OFF", ["engine_anti_ice_on", "eq", false]],
+  ["APU BLEED PUSH BUTTON", "ON", ["apu_bleed_on", "eq", true]],
+  ["ALL ENGINE MASTERS", "OFF", ["mixture_pct", "max", 5]],
   ["SLIDE DISARMED", "CHECK"],
-  ["SEAT BELT SWITCH", "OFF"],
-  ["BEACON LIGHTS", "OFF"],
+  ["SEAT BELT SWITCH", "OFF", ["seatbelt_sign", "eq", false]],
+  ["BEACON LIGHTS", "OFF", ["beacon_light", "eq", false]],
   ["OTHER EXTERIOR LIGHTS", "AS REQD"],
-  ["FUEL PUMPS", "OFF"],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["ATC", "STBY"],
-  ["APU BLEED", "ON"],
-  ["ENGINES", "OFF"],
-  ["SEAT BELTS", "OFF"],
+  # note: Parking - checklist (iniBuilds manual p. 143)
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  ["ENGINES", "OFF", ["engines_running", "eq", false]],
+  ["SEAT BELTS", "OFF", ["seatbelt_sign", "eq", false]],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["PARK BRAKE AND CHOCKS", "AS REQUIRED"],
   ["TRANSPONDER", "AS REQUIRED"],
-  ["PARK BRAKE", "ON"],
-  ["OXYGEN CREW SUPPLY PUSH BUTTON", "OFF"],
+  # note: Securing Aircraft (iniBuilds manual p. 143)
+  ["PARK BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["OXYGEN CREW SUPPLY PUSH BUTTON", "OFF", ["oxygen_on", "eq", false]],
   ["ALL IR MODE SELECTORS", "OFF"],
-  ["EXTERIOR LIGHTS", "OFF"],
-  ["APU BLEED PUSH BUTTON", "OFF"],
+  ["EXTERIOR LIGHTS", "OFF", ["nav_light", "eq", false]],
+  ["APU BLEED PUSH BUTTON", "OFF", ["apu_bleed_on", "eq", false]],
   ["EXT PWR PUSH BUTTON", "OFF"],
-  ["APU MASTER SWITCH", "OFF"],
+  ["APU MASTER SWITCH", "OFF", ["apu_on", "eq", false]],
   ["EMERGENCY EXIT LIGHT SWITCH", "OFF"],
   ["SIGNS SWITCHES", "OFF"],
-  ["BATT 1, 2 & APU", "OFF"],
+  ["BATT 1, 2 & APU", "OFF", ["battery_master", "eq", false]],
+  # note: Securing Aircraft - checklist (iniBuilds manual p. 143-144)
   ["ADIRS", "OFF"],
-  ["OXYGEN", "OFF"],
-  ["APU BLEED", "OFF"],
+  ["OXYGEN", "OFF", ["oxygen_on", "eq", false]],
+  # note: Parking - checklist (iniBuilds manual p. 143)
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
   ["EMERGENCY EXIT LIGHTS", "OFF"],
   ["SIGNS", "OFF"],
-  ["APU AND BATTERIES", "OFF"],
-  ["ENGINE MASTERS 1 AND 2", "OFF"],
-  ["BEACON LIGHT", "OFF"],
+  ["APU AND BATTERIES", "OFF", ["apu_on", "eq", false]],
+  ["ENGINE MASTERS 1 AND 2", "OFF", ["engines_running", "eq", false]],
+  ["BEACON LIGHT", "OFF", ["beacon_light", "eq", false]],
 ]

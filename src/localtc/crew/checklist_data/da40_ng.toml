@@ -9,39 +9,53 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: The AE300 is a Jet A-1 diesel. Fuel temperature below -25 degC is a red-range limit, so a cold-soaked night stop matters more here than it would in an avgas single. The AE300 is a Jet A-1 diesel. Fuel temperature below -25 degC is a red-range limit, so a cold-soaked night stop matters more here than it would in an avgas single. The AE300 is a Jet A-1 diesel. Fuel temperature below -25 degC is a red-range limit, so a cold-soaked night stop matters more here than it would in an avgas single. The AE300 is a Jet A-1 diesel. Fuel temperature below -25 degC is a red-range limit, so a cold-soaked night stop matters more here than it would in an avgas single. The AE300 is a Jet A-1 diesel. Fuel temperature below -25 degC is a red-range limit, so a cold-soaked night stop matters more here than it would in an avgas single. The AE300 is a Jet A-1 diesel. Fuel temperature below -25 degC is a red-range limit, so a cold-soaked night stop matters more here than it would in an avgas single. The AE300 is a Jet A-1 diesel. Fuel temperature below -25 degC is a red-range limit, so a cold-soaked night stop matters more here than it would in an avgas single. The AE300 is a Jet A-1 diesel. Fuel temperature below -25 degC is a red-range limit, so a cold-soaked night stop matters more here than it would in an avgas single. The AE300 is a Jet A-1 diesel. Fuel temperature below -25 degC is a red-range limit, so a cold-soaked night stop matters more here than it would in an avgas single. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: CAUTION: AFM 2.14: JET A, JET A-1, TS-1, RT, No. 3 Jet Fuel or JP-8 only. The AE300 does not run on avgas.
   ["FUEL GRADE", "JET A-1 CONFIRMED"],
+  # note: Standard tanks 2 x 14.0 US gal usable. Long range tanks 2 x 19.5 US gal usable, indicating a maximum of 14 US gal per tank. Fuel flow is 5.6 US gal/h at 65% and 6.6 US gal/h at 75%. Standard tanks 2 x 14.0 US gal usable. Long range tanks 2 x 19.5 US gal usable, indicating a maximum of 14 US gal per tank. Fuel flow is 5.6 US gal/h at 65% and 6.6 US gal/h at 75%. Standard tanks 2 x 14.0 US gal usable. Long range tanks 2 x 19.5 US gal usable, indicating a maximum of 14 US gal per tank. Fuel flow is 5.6 US gal/h at 65% and 6.6 US gal/h at 75%. Standard tanks 2 x 14.0 US gal usable. Long range tanks 2 x 19.5 US gal usable, indicating a maximum of 14 US gal per tank. Fuel flow is 5.6 US gal/h at 65% and 6.6 US gal/h at 75%. Standard tanks 2 x 14.0 US gal usable. Long range tanks 2 x 19.5 US gal usable, indicating a maximum of 14 US gal per tank. Fuel flow is 5.6 US gal/h at 65% and 6.6 US gal/h at 75%. Standard tanks 2 x 14.0 US gal usable. Long range tanks 2 x 19.5 US gal usable, indicating a maximum of 14 US gal per tank. Fuel flow is 5.6 US gal/h at 65% and 6.6 US gal/h at 75%. Standard tanks 2 x 14.0 US gal usable. Long range tanks 2 x 19.5 US gal usable, indicating a maximum of 14 US gal per tank. Fuel flow is 5.6 US gal/h at 65% and 6.6 US gal/h at 75%. Standard tanks 2 x 14.0 US gal usable. Long range tanks 2 x 19.5 US gal usable, indicating a maximum of 14 US gal per tank. Fuel flow is 5.6 US gal/h at 65% and 6.6 US gal/h at 75%. Standard tanks 2 x 14.0 US gal usable. Long range tanks 2 x 19.5 US gal usable, indicating a maximum of 14 US gal per tank. Fuel flow is 5.6 US gal/h at 65% and 6.6 US gal/h at 75%. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: AFM 2.7: max take-off mass 1,280 kg (1,310 kg with MAEM 40-662), max landing mass 1,216 kg (1,280 kg with MAEM 40-574), max zero fuel mass 1,200 kg, minimum flight mass 940 kg. CAUTION: AFM 2.7: max take-off mass 1,280 kg (1,310 kg with MAEM 40-662), max landing mass 1,216 kg (1,280 kg with MAEM 40-574), max zero fuel mass 1,200 kg, minimum flight mass 940 kg. CAUTION: AFM 2.7: max take-off mass 1,280 kg (1,310 kg with MAEM 40-662), max landing mass 1,216 kg (1,280 kg with MAEM 40-574), max zero fuel mass 1,200 kg, minimum flight mass 940 kg. CAUTION: AFM 2.7: max take-off mass 1,280 kg (1,310 kg with MAEM 40-662), max landing mass 1,216 kg (1,280 kg with MAEM 40-574), max zero fuel mass 1,200 kg, minimum flight mass 940 kg. CAUTION: AFM 2.7: max take-off mass 1,280 kg (1,310 kg with MAEM 40-662), max landing mass 1,216 kg (1,280 kg with MAEM 40-574), max zero fuel mass 1,200 kg, minimum flight mass 940 kg. CAUTION: AFM 2.7: max take-off mass 1,280 kg (1,310 kg with MAEM 40-662), max landing mass 1,216 kg (1,280 kg with MAEM 40-574), max zero fuel mass 1,200 kg, minimum flight mass 940 kg. CAUTION: AFM 2.7: max take-off mass 1,280 kg (1,310 kg with MAEM 40-662), max landing mass 1,216 kg (1,280 kg with MAEM 40-574), max zero fuel mass 1,200 kg, minimum flight mass 940 kg. CAUTION: AFM 2.7: max take-off mass 1,280 kg (1,310 kg with MAEM 40-662), max landing mass 1,216 kg (1,280 kg with MAEM 40-574), max zero fuel mass 1,200 kg, minimum flight mass 940 kg. CAUTION: AFM 2.7: max take-off mass 1,280 kg (1,310 kg with MAEM 40-662), max landing mass 1,216 kg (1,280 kg with MAEM 40-574), max zero fuel mass 1,200 kg, minimum flight mass 940 kg. Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Standard compartment 30 kg. With the extended compartment: 45 kg behind the rear seats, 18 kg in the extension, 45 kg total across both.
   ["BAGGAGE LOADING", "WITHIN LIMITS"],
+  # note: AFM 5.3.7 / 5.3.12 at sea level ISA: take-off ground roll 391 m (1,283 ft), landing ground roll 318 m (1,043 ft) flaps LDG. Max demonstrated crosswind 25 kt.
   ["TAKE-OFF AND LANDING PERFORMANCE", "CALCULATED"],
   ["FLIGHT PLAN / G1000 NXI ROUTE", "PREPARED"],
   ["ATIS", "OBTAINED"],
   ["AIRCRAFT PAPERS", "CHECKED"],
+  # note: Remove - check for pitot blockage.
   ["PITOT COVER", "REMOVED"],
   ["INTERIOR", "CHECKED FOR FOREIGN OR LOOSE OBJECTS"],
   ["FLIGHT CONTROLS", "CHECKED FREE"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECKED"],
-  ["FUEL VALVE", "NORMAL"],
-  ["ENGINE MASTER", "OFF"],
-  ["VOTER SWITCH", "AUTO"],
-  ["FUEL PUMPS", "OFF"],
+  ["FUEL VALVE", "NORMAL", ["fuel_selector", "ne", 0]],
+  ["ENGINE MASTER", "OFF", ["mixture_pct", "max", 5]],
+  ["VOTER SWITCH", "AUTO", ["battery_master", "eq", true]],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["ESSENTIAL BUS", "OFF"],
   ["AVIONIC MASTER + ELECTRICS", "OFF"],
-  ["ELECTRIC MASTER", "ON - VOLTAGE CHECKED"],
+  # note: Normal range is 25 to 30 V. Below 24.1 V is a red-range limit.
+  ["ELECTRIC MASTER", "ON - VOLTAGE CHECKED", ["battery_master", "eq", true]],
   ["FUEL QUANTITY + TEMPERATURE", "CHECKED"],
   ["EXTERNAL LIGHTS", "ON"],
-  ["PITOT HEAT", "ON"],
-  ["PARKING BRAKE", "SET"],
+  ["PITOT HEAT", "ON", ["pitot_heat", "eq", true]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["STALL WARNING", "CHECKED"],
+  # note: CAUTION: The pitot probe heats quickly. Check it by feel with care. CAUTION: The pitot probe heats quickly. Check it by feel with care. CAUTION: The pitot probe heats quickly. Check it by feel with care. CAUTION: The pitot probe heats quickly. Check it by feel with care. CAUTION: The pitot probe heats quickly. Check it by feel with care. CAUTION: The pitot probe heats quickly. Check it by feel with care. CAUTION: The pitot probe heats quickly. Check it by feel with care. CAUTION: The pitot probe heats quickly. Check it by feel with care. CAUTION: The pitot probe heats quickly. Check it by feel with care. Remove - check for pitot blockage.
   ["PITOT TUBE", "CHECKED"],
   ["EXTERNAL LIGHTS", "CHECKED"],
-  ["PITOT HEAT / EXTERNAL LIGHTS", "OFF"],
-  ["ELECTRIC MASTER", "OFF - KEY REMOVED"],
+  ["PITOT HEAT / EXTERNAL LIGHTS", "OFF", ["pitot_heat", "eq", false]],
+  # note: Normal range is 25 to 30 V. Below 24.1 V is a red-range limit.
+  ["ELECTRIC MASTER", "OFF - KEY REMOVED", ["battery_master", "eq", false]],
+  # note: Also check the brake and hydraulic line.
   ["LEFT MAIN GEAR", "WHEEL FAIRING, TIRE, SLIP MARK CHECKED"],
   ["LEFT WING SURFACES", "LEADING EDGE, TOP AND BOTTOM CHECKED"],
   ["LEFT FUEL TANK", "DRAINED AND SAMPLE CHECKED"],
+  # note: Confirm the winter baffle is fitted or removed to suit the outside air temperature.
   ["LEFT AIR INTAKE", "CHECKED"],
   ["LEFT FUEL VENT AND FILLER CAP", "CHECKED"],
   ["PITOT PROBE", "CHECKED - COVER REMOVED"],
@@ -58,18 +72,24 @@ items = [
   ["RIGHT WING TIP, POSITION LIGHT, STATIC DISCHARGERS", "CHECKED"],
   ["RIGHT WING SURFACES", "LEADING EDGE, TOP AND BOTTOM CHECKED"],
   ["RIGHT FUEL FILLER CAP AND VENT", "CHECKED"],
+  # note: Check the winter baffle here as well.
   ["FUEL COOLER AIR INLET AND OUTLET", "CHECKED"],
   ["RIGHT FUEL TANK", "DRAINED"],
+  # note: Also check the brake and hydraulic line.
   ["RIGHT MAIN GEAR", "WHEEL FAIRING, TIRE, SLIP MARK CHECKED"],
   ["NOSE SECTION", "OAT SENSOR, PROPELLER, SPINNER, COWLING CHECKED"],
   ["NOSE GEAR", "WHEEL FAIRING, TIRE, SLIP MARK CHECKED"],
+  # note: CAUTION: AFM 2.4: minimum 5.0 l, maximum 7.0 l, maximum consumption 0.1 l/h.
   ["ENGINE OIL LEVEL", "5.0 - 7.0 LITRES"],
   ["GEARBOX OIL LEVEL", "CHECKED"],
   ["GASCOLATOR", "DRAINED AND SAMPLE CHECKED"],
   ["CHOCKS AND TOWBAR", "REMOVED"],
+  # note: AUX page 4, MAP setup.
   ["INITIALIZE PROFILE", "SET"],
   ["FLIGHT PLAN", "SET"],
+  # note: COM, NAV, ADF, DME, CDI, BRG 1/2, AUX page 3, RAIM.
   ["RADIOS", "SET"],
+  # note: Speed bugs and flight ID if applicable.
   ["PERFORMANCE", "SET"],
   ["FMS SETUP", "COMPLETED"],
   ["DISCONN", "PRESS - ELECTRIC TRIM NOT WORKING"],
@@ -77,24 +97,36 @@ items = [
   ["DISCONN", "PRESS - AP OFF CHECKED"],
   ["GA BUTTON", "PRESS - FD COMMANDS CLIMB, FD OFF"],
   ["AUTOPILOT TEST", "COMPLETED"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MAGNETOS SWITCH", "OFF"],
-  ["MASTER SWITCH", "ON"],
+  ["MAGNETOS SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -104,39 +136,42 @@ phase = "before_start"
 items = [
   ["PREFLIGHT CHECK", "COMPLETED"],
   ["BAGGAGE AND TOW BAR", "SECURED"],
-  ["FUEL VALVE", "NORMAL / SECURED"],
-  ["POWER LEVER", "IDLE"],
-  ["PARKING BRAKE", "SET"],
+  ["FUEL VALVE", "NORMAL / SECURED", ["fuel_selector", "ne", 0]],
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["ALTERNATE AIR", "CLOSED"],
-  ["ELECTRIC MASTER", "OFF"],
-  ["AVIONIC MASTER", "OFF"],
+  ["ELECTRIC MASTER", "OFF", ["battery_master", "eq", false]],
+  ["AVIONIC MASTER", "OFF", ["avionics_master", "eq", false]],
   ["ESSENTIAL BUS", "OFF"],
   ["ALTERNATE STATIC", "CLOSED"],
-  ["ENGINE MASTER", "OFF"],
+  ["ENGINE MASTER", "OFF", ["mixture_pct", "max", 5]],
   ["VOTER SWITCH", "AUTO"],
-  ["FUEL PUMPS", "OFF"],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["ALL LIGHT SWITCHES", "OFF"],
   ["EMERGENCY SWITCH", "OFF / GUARDED"],
   ["ELT", "ARMED"],
   ["CIRCUIT BREAKERS", "CHECKED IN"],
-  ["FLAP SELECTOR", "UP"],
-  ["PITOT HEAT", "OFF"],
+  ["FLAP SELECTOR", "UP", ["flaps_index", "eq", 0]],
+  ["PITOT HEAT", "OFF", ["pitot_heat", "eq", false]],
   ["FUEL TRANSFER", "OFF"],
+  # note: Only when starting on external power. Check the propeller clear before connecting.
   ["EXTERNAL POWER", "CONNECT IF USED"],
-  ["ELECTRIC MASTER", "ON - AVIONIC FAN NOISE CHECKED"],
+  ["ELECTRIC MASTER", "ON - AVIONIC FAN NOISE CHECKED", ["battery_master", "eq", true]],
   ["RUDDER PEDALS", "ADJUSTED"],
   ["PASSENGERS", "INSTRUCTED"],
   ["SEAT BELTS", "FASTENED"],
-  ["REAR DOOR", "CLOSED AND LATCHED"],
+  ["REAR DOOR", "CLOSED AND LATCHED", ["exits_open_pct", "max", 5]],
   ["FRONT CANOPY", "POS 1 OR 2"],
   ["G1000 NXI", "POWERED, ACKNOWLEDGED"],
   ["MFD - EIS", "ENGINE"],
+  # note: CAUTION: With long range tanks an indication of 14 US gal means 19.5 US gal must be confirmed by other means. The indicator saturates at 14 US gal per tank. CAUTION: With long range tanks an indication of 14 US gal means 19.5 US gal must be confirmed by other means. The indicator saturates at 14 US gal per tank. CAUTION: With long range tanks an indication of 14 US gal means 19.5 US gal must be confirmed by other means. The indicator saturates at 14 US gal per tank. CAUTION: With long range tanks an indication of 14 US gal means 19.5 US gal must be confirmed by other means. The indicator saturates at 14 US gal per tank. CAUTION: With long range tanks an indication of 14 US gal means 19.5 US gal must be confirmed by other means. The indicator saturates at 14 US gal per tank. CAUTION: With long range tanks an indication of 14 US gal means 19.5 US gal must be confirmed by other means. The indicator saturates at 14 US gal per tank. CAUTION: With long range tanks an indication of 14 US gal means 19.5 US gal must be confirmed by other means. The indicator saturates at 14 US gal per tank. CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECKED, RESET / SET IF REQUIRED"],
+  # note: Green range is -20 to 55 degC. Below -25 degC or above 60 degC is a red-range limit.
   ["FUEL TEMPERATURE", "CHECKED"],
   ["TOTAL TIME IN SERVICE", "NOTED"],
-  ["ACL (STROBE)", "ON"],
-  ["FUEL VALVE", "ON"],
-  ["BEACON / STROBE", "ON"],
+  ["ACL (STROBE)", "ON", ["strobe_light", "eq", true]],
+  ["FUEL VALVE", "ON", ["fuel_selector", "ne", 0]],
+  ["BEACON / STROBE", "ON", ["beacon_light", "eq", true]],
 ]
 
 [[list]]
@@ -145,20 +180,22 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["PROPELLER AREA", "CLEAR"],
-  ["ENGINE MASTER", "ON"],
+  ["ENGINE MASTER", "ON", ["mixture_pct", "min", 95]],
   ["ANNUNCIATIONS / ENGINE INSTRUMENTS", "CHECKED"],
+  # note: The AE300 pre-heats before it will start. Wait for the glow annunciation to extinguish before turning the start key.
   ["GLOW INDICATION", "OFF"],
   ["START KEY", "START"],
   ["OIL PRESSURE", "OUTSIDE RED WITHIN 3 SEC"],
   ["VOLTAGE, ELECTRICAL LOAD", "CHECK INDICATION"],
   ["ANNUNCIATIONS / ENGINE INSTRUMENTS", "CHECK"],
   ["EXTERNAL POWER", "DISCONNECT IF USED"],
+  # note: Normal range 2.5 to 6.0 bar. Yellow 0.9 to 2.5 bar at low temperature during warm-up.
   ["OIL PRESSURE", "CHECKED"],
   ["RPM 710 +/- 30", "CHECKED"],
   ["CIRCUIT BREAKERS", "CHECKED IN"],
-  ["PITOT HEAT", "ON - ANNUNCIATION + AMPS CHECKED"],
-  ["PITOT HEAT", "OFF"],
-  ["AVIONICS MASTER", "ON"],
+  ["PITOT HEAT", "ON - ANNUNCIATION + AMPS CHECKED", ["pitot_heat", "eq", true]],
+  ["PITOT HEAT", "OFF", ["pitot_heat", "eq", false]],
+  ["AVIONICS MASTER", "ON", ["avionics_master", "eq", true]],
 ]
 
 [[list]]
@@ -169,11 +206,12 @@ items = [
   ["FLOOD LIGHT", "CHECKED, ON AS REQUIRED"],
   ["POSITION LIGHTS", "ON AS REQUIRED"],
   ["FLAPS", "FULL TRAVEL CHECKED, THEN T/O"],
-  ["ALTIMETERS (2)", "SET"],
+  ["ALTIMETERS (2)", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["STANDBY HORIZON", "CHECKED"],
-  ["TRANSPONDER", "CODE / MODE CHECKED"],
+  ["TRANSPONDER", "CODE / MODE CHECKED", ["transponder_code", "eq", "$squawk"]],
   ["ENGINE TEMPERATURES", "CHECKED"],
-  ["PARKING BRAKE", "RELEASED"],
+  # note: CAUTION: Max power 50% until engine temperatures are in the green range.
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -190,18 +228,19 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["SEAT BELTS", "FASTENED"],
   ["ADJUSTABLE BACKRESTS", "UPRIGHT"],
-  ["REAR DOOR", "CLOSED + LATCHED"],
-  ["FRONT CANOPY", "CLOSED + LATCHED"],
+  ["REAR DOOR", "CLOSED + LATCHED", ["exits_open_pct", "max", 5]],
+  ["FRONT CANOPY", "CLOSED + LATCHED", ["exits_open_pct", "max", 5]],
   ["DOOR WARNING LIGHT", "OFF"],
   ["CIRCUIT BREAKERS", "CHECKED"],
   ["ELECTRIC ELEVATOR TRIM", "CHECKED, T/O SET"],
   ["FLAPS", "CHECKED T/O"],
   ["FLIGHT CONTROLS", "CHECKED"],
-  ["POWER LEVER", "IDLE"],
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
   ["MFD - EIS", "ENGINE"],
+  # note: CAUTION: Engine temperatures must be in the green range before the ECU test. A gearbox temperature of at least 38 degC is recommended. Warm up at max 50% power.
   ["ENGINE INSTRUMENTS", "CHECKED"],
   ["VOTER SWITCH", "A, AUTO, B, AUTO"],
   ["ECU TEST BUTTON", "PRESS AND HOLD"],
@@ -211,10 +250,10 @@ items = [
   ["ECU TEST BUTTON", "RELEASE"],
   ["ECU TEST", "PERFORMED"],
   ["PITOT HEAT", "AS REQUIRED"],
-  ["TRANSPONDER", "CODE / MODE CHECKED"],
-  ["FUEL PUMPS", "ON"],
+  ["TRANSPONDER", "CODE / MODE CHECKED", ["transponder_code", "eq", "$squawk"]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
   ["MFD - EIS", "DEFAULT"],
-  ["PARKING BRAKE", "RELEASED"],
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -222,17 +261,21 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["LANDING LIGHT", "ON"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
   ["APPROACH SECTOR", "CLEAR"],
   ["RUNWAY", "IDENTIFIED"],
+  # note: 10 seconds at MAX power: RPM 2200 to 2300, minimum 2100 below -10 degC, and load at or above the table figure.
   ["AVAILABLE POWER CHECK", "PERFORMED"],
   ["POWER LEVER", "MAX"],
   ["ENGINE INSTRUMENTS", "CHECKED IN GREEN"],
+  # note: At 1,280 kg. Vr is 56 KIAS at 940 kg, 58 at 1,000 kg, 61 at 1,100 kg and 65 at 1,200 kg.
   ["ROTATION (VR)", "67 KIAS"],
+  # note: Speed to 50 ft at 1,280 kg. 62 KIAS at 940 kg.
   ["INITIAL CLIMB (V50)", "72 KIAS"],
+  # note: Vy up to a safe altitude.
   ["CLIMB (FLAPS T/O)", "72 KIAS"],
   ["SAFE ALTITUDE", "PASSED"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["CLIMB POWER", "SET"],
 ]
 
@@ -241,11 +284,11 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["FLAPS", "CHECKED UP"],
-  ["FUEL PUMPS", "OFF"],
+  ["FLAPS", "CHECKED UP", ["flaps_index", "eq", 0]],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["CLIMB POWER", "SET"],
   ["CRUISE CLIMB SPEED (FLAPS UP)", "88 KIAS"],
-  ["LANDING LIGHT", "OFF"],
+  ["LANDING LIGHT", "OFF", ["landing_light", "eq", false]],
 ]
 
 [[list]]
@@ -253,9 +296,12 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Max continuous 92% / 2100 RPM, 8.3 US gal/h. 75% gives 6.6 US gal/h, 60% gives 5.1 US gal/h.
   ["CRUISE POWER", "SET"],
+  # note: Coolant 60 to 95 degC green, oil 50 to 135 degC green, gearbox 35 to 115 degC green, load up to 92% green.
   ["ENGINE INSTRUMENTS", "MONITORED"],
   ["FUEL TRANSFER", "REPEAT AS REQUIRED"],
+  # note: CAUTION: Long range tanks: the maximum permissible difference between the left and right tank is 9 US gal (approx. 34 litres).
   ["MAXIMUM FUEL UNBALANCE", "9 US GAL"],
 ]
 
@@ -265,14 +311,14 @@ name = "Descent"
 phase = "descent"
 items = [
   ["LANDING DATA", "RECEIVED"],
-  ["ALTIMETERS (2)", "SET"],
+  ["ALTIMETERS (2)", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["COM / NAV / FMS", "SET"],
   ["SEAT BELTS", "FASTENED"],
   ["ADJUSTABLE BACKRESTS", "UPRIGHT"],
   ["FUEL TRANSFER", "AS REQUIRED"],
-  ["PARKING BRAKE", "CHECKED RELEASED"],
-  ["FUEL PUMPS", "ON"],
-  ["LANDING LIGHT", "ON"],
+  ["PARKING BRAKE", "CHECKED RELEASED", ["parking_brake", "eq", false]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
 ]
 
 [[list]]
@@ -280,8 +326,11 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
+  # note: CAUTION: Vfe with flaps T/O is 110 KIAS.
   ["FLAPS (DOWNWIND, LATEST BASE LEG)", "T/O"],
+  # note: CAUTION: Vfe with flaps LDG is 98 KIAS.
   ["FLAPS (ON FINAL)", "LDG"],
+  # note: At 1,216 kg. 66 KIAS at 940 kg, 68 at 1,000 kg, 72 at 1,100 kg, 77 at 1,280 kg and above.
   ["APPROACH SPEED (VREF, FLAPS LDG)", "76 KIAS"],
 ]
 
@@ -290,9 +339,9 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "UP"],
-  ["PITOT HEAT", "OFF"],
-  ["FUEL PUMPS", "OFF"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["PITOT HEAT", "OFF", ["pitot_heat", "eq", false]],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["ALTERNATE AIR", "CLOSED"],
   ["LANDING / TAXI LIGHT", "AS REQUIRED"],
 ]
@@ -302,20 +351,20 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["POWER LEVER", "MAX 10% FOR 1 MIN"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["POWER LEVER", "MAX 10% FOR 1 MIN", ["throttle_pct", "max", 10]],
   ["ELT", "CHECK NOT ACTIVATED"],
   ["MFD - EIS", "ENGINE PAGE - CHECKED"],
   ["MFD - EIS", "TTL TIME IN SVC NOTED"],
-  ["AVIONIC MASTER", "OFF"],
+  ["AVIONIC MASTER", "OFF", ["avionics_master", "eq", false]],
   ["ELECTRICAL CONSUMERS EXCEPT ACL (STROBE)", "OFF"],
-  ["ENGINE MASTER", "OFF"],
-  ["ACL (STROBE)", "OFF"],
+  ["ENGINE MASTER", "OFF", ["mixture_pct", "max", 5]],
+  ["ACL (STROBE)", "OFF", ["strobe_light", "eq", false]],
   ["ENGINE INDICATIONS", "WAIT FOR X-OUT"],
-  ["ELECTRIC MASTER", "OFF"],
+  ["ELECTRIC MASTER", "OFF", ["battery_master", "eq", false]],
   ["START KEY", "REMOVED"],
-  ["PARKING BRAKE", "RELEASED - CHOCKS IN PLACE"],
+  ["PARKING BRAKE", "RELEASED - CHOCKS IN PLACE", ["parking_brake", "eq", false]],
   ["PITOT PROBE", "COVERED"],
   ["TIE DOWN ROPES", "ATTACHED TO MOORING POINTS"],
-  ["ELECTRICAL CONSUMERS AND LIGHTS", "OFF"],
+  ["ELECTRICAL CONSUMERS AND LIGHTS", "OFF", ["beacon_light", "eq", false]],
 ]

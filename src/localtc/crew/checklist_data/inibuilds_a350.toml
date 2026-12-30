@@ -9,88 +9,137 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, enroute, destination, and alternate weather. Note wind, QNH, and any significant weather.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  # note: Check for runway closures, navaid outages, and airspace restrictions. Check for runway closures, navaid outages, and airspace restrictions. Check for runway closures, navaid outages, and airspace restrictions. Check for runway closures, navaid outages, and airspace restrictions. Check for runway closures, navaid outages, and airspace restrictions. Check for runway closures, navaid outages, and airspace restrictions. Check for runway closures, navaid outages, and airspace restrictions. Check for runway closures, navaid outages, and airspace restrictions. Check for runway closures, navaid outages, and airspace restrictions. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: The manual's walk-through uses the built-in SimBrief functionality; the OFP is later imported through the OIS FLT OPS STS page.
   ["OFP / SIMBRIEF FLIGHT PLAN", "GENERATED"],
+  # note: Manual fuel limit for the A350-900 is a maximum quantity of 112,800 kg (248,680 lb), equivalent to 140,500 L. Block fuel is entered on the OIS LOADSHEET page. Manual fuel limit for the A350-900 is a maximum quantity of 112,800 kg (248,680 lb), equivalent to 140,500 L. Block fuel is entered on the OIS LOADSHEET page. Manual fuel limit for the A350-900 is a maximum quantity of 112,800 kg (248,680 lb), equivalent to 140,500 L. Block fuel is entered on the OIS LOADSHEET page. Manual fuel limit for the A350-900 is a maximum quantity of 112,800 kg (248,680 lb), equivalent to 140,500 L. Block fuel is entered on the OIS LOADSHEET page. Manual fuel limit for the A350-900 is a maximum quantity of 112,800 kg (248,680 lb), equivalent to 140,500 L. Block fuel is entered on the OIS LOADSHEET page. Manual fuel limit for the A350-900 is a maximum quantity of 112,800 kg (248,680 lb), equivalent to 140,500 L. Block fuel is entered on the OIS LOADSHEET page. Manual fuel limit for the A350-900 is a maximum quantity of 112,800 kg (248,680 lb), equivalent to 140,500 L. Block fuel is entered on the OIS LOADSHEET page. Manual fuel limit for the A350-900 is a maximum quantity of 112,800 kg (248,680 lb), equivalent to 140,500 L. Block fuel is entered on the OIS LOADSHEET page. Manual fuel limit for the A350-900 is a maximum quantity of 112,800 kg (248,680 lb), equivalent to 140,500 L. Block fuel is entered on the OIS LOADSHEET page. Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "VERIFIED"],
+  # note: CAUTION: A350-900 limits from the manual: MTOW 283,000 kg (623,900 lb), Maximum Landing Weight 207,000 kg (456,350 lb), MZFW 195,700 kg (431,440 lb), OEW 140,000 kg (308,640 lb). CAUTION: A350-900 limits from the manual: MTOW 283,000 kg (623,900 lb), Maximum Landing Weight 207,000 kg (456,350 lb), MZFW 195,700 kg (431,440 lb), OEW 140,000 kg (308,640 lb). CAUTION: A350-900 limits from the manual: MTOW 283,000 kg (623,900 lb), Maximum Landing Weight 207,000 kg (456,350 lb), MZFW 195,700 kg (431,440 lb), OEW 140,000 kg (308,640 lb). CAUTION: A350-900 limits from the manual: MTOW 283,000 kg (623,900 lb), Maximum Landing Weight 207,000 kg (456,350 lb), MZFW 195,700 kg (431,440 lb), OEW 140,000 kg (308,640 lb). CAUTION: A350-900 limits from the manual: MTOW 283,000 kg (623,900 lb), Maximum Landing Weight 207,000 kg (456,350 lb), MZFW 195,700 kg (431,440 lb), OEW 140,000 kg (308,640 lb). CAUTION: A350-900 limits from the manual: MTOW 283,000 kg (623,900 lb), Maximum Landing Weight 207,000 kg (456,350 lb), MZFW 195,700 kg (431,440 lb), OEW 140,000 kg (308,640 lb). CAUTION: A350-900 limits from the manual: MTOW 283,000 kg (623,900 lb), Maximum Landing Weight 207,000 kg (456,350 lb), MZFW 195,700 kg (431,440 lb), OEW 140,000 kg (308,640 lb). CAUTION: A350-900 limits from the manual: MTOW 283,000 kg (623,900 lb), Maximum Landing Weight 207,000 kg (456,350 lb), MZFW 195,700 kg (431,440 lb), OEW 140,000 kg (308,640 lb). CAUTION: A350-900 limits from the manual: MTOW 283,000 kg (623,900 lb), Maximum Landing Weight 207,000 kg (456,350 lb), MZFW 195,700 kg (431,440 lb), OEW 140,000 kg (308,640 lb). Verify ZFW, TOW, and LW within limits.
   ["WEIGHT AND BALANCE / LOADSHEET", "WITHIN LIMITS"],
+  # note: Review departure procedure, expected arrival, and alternate approach. Check transition altitudes.
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: CAUTION: Manual limits: maximum tailwind 15 kt for takeoff and 10 kt for landing; maximum certified crosswind 35 kt for takeoff on a dry runway; demonstrated crosswind 40 kt for landing; mean runway slope +/- 2 percent; maximum runway altitude 12,500 ft AMSL for non-autoland.
   ["AIRPORT AND WIND LIMITS", "CHECKED"],
+  # note: CAUTION: Manual autoland limits for the A350-900: maximum headwind 40 kt, crosswind 30 kt, tailwind 10 kt, maximum altitude 9,200 ft, glide slope -2.5 to -3.5 degrees.
   ["AUTOLAND SUITABILITY (IF PLANNED)", "CHECKED"],
+  # note: Manual: on the overhead panel turn on all four batteries.
   ["ALL FOUR BATTERIES", "ON"],
   ["EXTERNAL POWER 1 AND EXTERNAL POWER 2", "ON"],
+  # note: CAUTION: Do not move the aircraft during alignment.
   ["ADIRS 1, 2 AND 3", "NAV"],
+  # note: Input your SimBrief User ID and Hoppie login. Use the QR code or link to connect a Navigraph account. The EFB supports CTRL+V paste.
   ["OIS - OPTIONS / 3RD PARTY", "SET"],
+  # note: Import the route, or insert the details manually.
   ["OIS - FLT OPS MENU / FLT OPS STS", "SIMBRIEF IMPORT"],
+  # note: Insert or import ZFW and FUEL, then press SET ZFW and SET FUEL.
   ["OIS - LOADSHEET", "SET ZFW / SET FUEL"],
+  # note: Departure and arrival airports are auto-selected. Pin the charts you need.
   ["OIS - TERML CHART", "BOOKMARKED"],
+  # note: Confirm the Navigation Database date is correct, otherwise select SWAP* to use the second database.
   ["MFD - DATA / STATUS PAGE", "NAV DATABASE CONFIRMED"],
   ["KCCU - INIT", "PRESS"],
+  # note: Insert manually, or request and import the flight plan from SimBrief.
   ["ACTIVE / INIT - FLIGHT PLAN", "INSERTED"],
+  # note: The manual's flow starts on the overhead panel using a bottom-to-top, left-to-right scan. Any white light set to OFF should be turned ON during this flow.
   ["OVERHEAD SCAN", "BOTTOM-TO-TOP, LEFT-TO-RIGHT"],
-  ["CREW OXYGEN SUPPLY", "ON"],
+  # note: Light out.
+  ["CREW OXYGEN SUPPLY", "ON", ["oxygen_on", "eq", true]],
   ["RCDR GND CTL", "ON"],
+  # note: Confirm during the overhead flow.
   ["ADIRS SELECTORS 1, 2 AND 3", "NAV"],
   ["EXTERIOR LIGHTING - STROBE", "AUTO"],
-  ["EXTERIOR LIGHTING - BEACON", "OFF"],
+  ["EXTERIOR LIGHTING - BEACON", "OFF", ["beacon_light", "eq", false]],
   ["EXTERIOR LIGHTING - NAV", "1"],
   ["EXTERIOR LIGHTING - LOGO", "AUTO"],
   ["EXTERIOR LIGHTING - WING, LAND, NOSE", "OFF"],
-  ["APU MASTER SW", "ON"],
-  ["APU START", "PRESS"],
-  ["PASSENGER SIGNS - SEAT BELTS", "ON / AUTO"],
+  ["APU MASTER SW", "ON", ["apu_on", "eq", true]],
+  # note: Start the APU by first pressing the MASTER SW ON and then pressing START.
+  ["APU START", "PRESS", ["apu_pct", "min", 80]],
+  # note: Once refuelling has been completed.
+  ["PASSENGER SIGNS - SEAT BELTS", "ON / AUTO", ["seatbelt_sign", "eq", true]],
   ["PASSENGER SIGNS - NO SMOKING / PED", "AUTO"],
   ["PASSENGER SIGNS - NO MOBILE", "AUTO"],
   ["PASSENGER SIGNS - EMER EXIT LT", "ARM"],
-  ["APU BLEED", "ON"],
-  ["FUEL PUMPS", "ON"],
+  # note: When the APU is running.
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
   ["CENTRE INSTRUMENT PANEL - AIR DATA AND FMS", "AUTO"],
   ["ISIS", "ON AND ALIGNED, QNH SET"],
-  ["LANDING GEAR LEVER", "DOWN"],
+  ["LANDING GEAR LEVER", "DOWN", ["gear_down", "eq", true]],
   ["A/SKID AND N/W STRG", "ON"],
   ["CENTRE PEDESTAL - RMP", "SET"],
   ["SPOILERS", "RET"],
-  ["PARKING BRAKE", "ON"],
-  ["ENGINE MASTERS", "OFF"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["ENGINE MASTERS", "OFF", ["mixture_pct", "max", 5]],
   ["ENG START SELECTOR", "NORM"],
+  # note: CAUTION: The flap lever must match the flap position indicated in the PFD.
   ["FLAP LEVER", "MATCH PFD INDICATION"],
   ["ACTIVE / INIT", "COMPLETE"],
+  # note: Confirm all three IRS are in NAV, then select RETURN.
   ["IRS PAGE", "ALL 3 IRS IN NAV"],
   ["ACTIVE / INIT - DEPARTURE", "SELECT"],
   ["TAKEOFF RUNWAY", "SELECT"],
+  # note: Select the SID and, if applicable, the transition. Use the KCCU arrows to scroll the menu if the SID is not in view.
   ["SID AND TRANSITION", "SELECT"],
+  # note: Press TMPY F-PLN to insert or delete the changes.
   ["TMPY F-PLN", "INSERT"],
+  # note: Set the EFIS mode to PLAN and increase the range. Select CSTR to confirm speed and altitude constraints against the chart.
   ["ROUTE REVIEW ON ND", "CHECKED"],
+  # note: The required figures are shown on the OIS LOADSHEET page. Clicking a field and pressing ENT in the KCCU auto-inserts the value.
   ["ACTIVE / INIT - FUEL AND LOAD", "ZFW, ZFWCG, BLOCK, PAX NBR INSERTED"],
+  # note: SYNC FMGS inserts departure airport and runway, SYNC inserts live METAR conditions and takeoff weight, then COMPUTE. Runway condition must be selected manually - it is not imported from the METAR.
   ["OIS - T.O PERF", "COMPUTE"],
+  # note: Sends the takeoff speeds, configuration and thrust setting to the FMS.
   ["OIS - SEND TO FMGS", "PRESS"],
   ["ACTIVE / INIT - T.O PERF", "COMPLETE"],
-  ["FCU - QNH", "SET"],
+  # note: Set the correct QNH for the departure airport.
+  ["FCU - QNH", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Both should show dashes. If not, push the relevant selector knob to set Managed.
   ["FCU - SPD AND LATERAL NAVIGATION", "MANAGED"],
+  # note: The FDs should have turned on during power up; if not, press the FD button.
   ["FLIGHT DIRECTORS", "ON"],
-  ["FCU - STOP ALTITUDE", "SET"],
+  # note: Normally shown on the SID chart or given by ATC. Normally shown on the SID chart or given by ATC. Normally shown on the SID chart or given by ATC. Normally shown on the SID chart or given by ATC. Normally shown on the SID chart or given by ATC. Normally shown on the SID chart or given by ATC. Normally shown on the SID chart or given by ATC. Normally shown on the SID chart or given by ATC. Normally shown on the SID chart or given by ATC. SET Initial Climb Altitude.
+  ["FCU - STOP ALTITUDE", "SET", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: Confirm V1 and V2 displayed, climb and navigation modes armed, both FDs ON, initial stop altitude, indicated altitude against airport elevation, QNH set, SID name, and initial waypoint.
   ["PFD AND ND CROSSCHECK", "CHECKED"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["FCU ALTITUDE", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["PARKING BRAKE", "SET"],
-  ["BEACON LIGHT", "ON"],
+  # note: SET Initial Climb Altitude.
+  ["FCU ALTITUDE", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE MODE SELECTOR", "CHECK"],
 ]
@@ -104,17 +153,20 @@ items = [
   ["GEAR PINS AND COVERS", "REMOVED"],
   ["FUEL QUANTITY", "CHECKED (KG)"],
   ["T.O DATA", "SET"],
-  ["BARO REFERENCE", "SET (BOTH)"],
-  ["SEAT BELTS", "ON"],
+  ["BARO REFERENCE", "SET (BOTH)", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
   ["ADIRS", "NAV"],
+  # note: Also remove the GPU and chocks if not already done. Door status can be confirmed on the SD.
   ["OIS - GROUND PAGE", "CLOSE ALL"],
-  ["DOORS", "CLOSED / ARMED (BOTH)"],
-  ["THRUST LEVERS", "IDLE"],
+  ["DOORS", "CLOSED / ARMED (BOTH)", ["exits_open_pct", "max", 5]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["PARKING BRAKE", "AS REQUIRED"],
+  # note: Call ATC once all exits and cargo compartments are closed.
   ["PUSHBACK AND START-UP CLEARANCE", "OBTAINED"],
-  ["APU", "AVAIL"],
-  ["APU BLEED", "ON"],
-  ["BEACON", "ON"],
+  ["APU", "AVAIL", ["apu_on", "eq", true]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  # note: KCCU: SURV, then select DEFAULT SETTINGS and CONFIRM. The transponder and TCAS are now active.
   ["SURV", "DEFAULT (BOTH)"],
 ]
 
@@ -124,7 +176,9 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["ENGINE START SELECTOR", "IGN / START"],
+  # note: Engines can be started in any sequence on the A350. Engines may be started while the pushback is underway.
   ["ENG MASTER (FIRST ENGINE)", "ON"],
+  # note: The FADEC completes the start. AVAIL is shown temporarily on the Engine Display when the start is successful.
   ["START SEQUENCE", "MONITOR"],
   ["ENG MASTER (SECOND ENGINE)", "ON"],
   ["CHRONO", "START"],
@@ -137,12 +191,14 @@ name = "After start"
 phase = "after_start"
 items = [
   ["ENGINE START SELECTOR", "NORM"],
-  ["APU BLEED", "OFF"],
-  ["APU MASTER", "OFF"],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU MASTER", "OFF", ["apu_on", "eq", false]],
+  # note: The manual's reduced-engine-taxi-out procedure calls for XBLEED OPEN while one engine is shut down, and XBLEED AUTO once both engines are running.
   ["XBLEED", "AUTO"],
-  ["GROUND SPOILERS", "ARM"],
+  ["GROUND SPOILERS", "ARM", ["spoilers_armed", "eq", true]],
   ["RUDDER TRIM", "RESET / ZERO"],
   ["FLAPS", "SET"],
+  # note: The trim is automatically set for take-off.
   ["PITCH TRIM", "CHECK"],
   ["ANTI-ICE", "AS REQUIRED"],
   ["ECAM STATUS", "CHECK"],
@@ -154,15 +210,23 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: Smoothly apply and hold full deflection and identify the corresponding inputs on the SD. The F/CTL page displays automatically on joystick input.
   ["FLIGHT CONTROLS", "CHECK"],
+  # note: Press the A/BRK button when the control check is complete to arm automatic braking in case of a rejected take-off.
   ["A/BRK", "PRESS TO ARM"],
+  # note: Select WX on the EFIS Control Panel.
   ["WEATHER RADAR", "ON"],
+  # note: CAUTION: Confirm there are no blue outstanding items in the Take-off Memo on the Warning Display.
   ["T.O CONFIG", "PRESS AND HOLD"],
   ["NOSE LIGHT", "TAXI"],
+  # note: Select NAV or ARC mode on the EFIS Control Panel and reduce the range into the ZOOM range. The ANF is then displayed on the ND.
   ["AIRPORT NAVIGATION FUNCTION (ANF)", "DISPLAYED"],
-  ["PARKING BRAKE", "RELEASE"],
+  # note: Releasing the parking brake with engines at idle is usually enough to get rolling; at heavier weights a slight increase in thrust may be required.
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
+  # note: CAUTION: Manual technique: allow speed to build to 30 kts then apply one smooth brake application down to about 10 kts, rather than constant brake pressure. Keep a maximum of 10 kts in 90-degree turns.
   ["TAXI SPEED", "BELOW 30 KTS"],
-  ["PARKING BRAKE", "APPLY AT HOLDING POINT"],
+  # note: Releasing the parking brake with engines at idle is usually enough to get rolling; at heavier weights a slight increase in thrust may be required.
+  ["PARKING BRAKE", "APPLY AT HOLDING POINT", ["parking_brake", "eq", true]],
 ]
 
 [[list]]
@@ -173,10 +237,11 @@ items = [
   ["F/CTL CHECK", "COMPLETED (BOTH)"],
   ["FLIGHT INSTRUMENTS", "CHECKED (BOTH)"],
   ["BRIEFING", "CONFIRMED"],
+  # note: Confirm against the T.O PERF configuration. The manual lists CONF 1+F, CONF 2 and CONF 3 as take-off configurations.
   ["FLAPS SETTING", "CONF SET (BOTH)"],
   ["V1 / VR / V2 / THR RATING", "CHECKED (BOTH)"],
   ["SQUAWK", "SET"],
-  ["SEAT BELTS", "ON"],
+  ["SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
   ["CABIN", "READY"],
   ["GND SPLRS", "ARM"],
   ["FLAPS", "T.O"],
@@ -184,8 +249,9 @@ items = [
   ["T.O CONFIG", "NORMAL"],
   ["T.O RUNWAY", "CONFIRMED (BOTH)"],
   ["CABIN CREW", "ADVISED"],
-  ["PACKS", "OFF"],
-  ["STROBE LIGHT", "ON"],
+  # note: The manual's Before Take-off checklist calls PACKS OFF; the walk-through adds that the packs are configured depending on aircraft performance.
+  ["PACKS", "OFF", [["pack_left_on", "eq", false], ["pack_right_on", "eq", false]]],
+  ["STROBE LIGHT", "ON", ["strobe_light", "eq", true]],
   ["LDG LIGHT", "ON"],
   ["NOSE LIGHT", "T.O"],
 ]
@@ -195,26 +261,40 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Exit the ANF on the ND by selecting a range out of ZOOM after lining up.
   ["ND RANGE", "OUT OF ZOOM"],
+  # note: TOGA gives maximum available thrust; FLEX reduces thrust to increase engine life. A FLEX temperature must be set on the MFD Take-off Performance page to perform a FLEX take-off. TOGA is always available, even with a FLEX temperature inserted.
   ["THRUST SETTING MODE", "TOGA OR FLEX"],
+  # note: The throttles have detents and audible clicks. FLEX is two detents forward; TOGA is fully forward, three detents.
   ["THRUST LEVERS", "SET TAKEOFF THRUST"],
+  # note: Keeps the nosewheel in contact with the ground so nose wheel steering is maintained during acceleration.
   ["SIDESTICK", "APPROX HALF TRAVEL FORWARD"],
+  # note: The fly-by-wire system gradually blends nosewheel steering to the rudder only.
   ["DIRECTIONAL CONTROL", "RUDDER PEDALS"],
+  # note: Gradually release the forward stick pressure to neutral by 100 kts.
   ["100 KTS - FORWARD STICK", "RELEASED TO NEUTRAL"],
   ["V1", "DECISION SPEED"],
+  # note: Rotate by pulling back gently, aiming for an initial climb attitude of 12.5 degrees at a rate of 3 degrees per second. VR is a cyan circle and V2 a magenta bug on the speed tape.
   ["VR - ROTATE", "12.5 DEG NOSE UP"],
-  ["LANDING GEAR", "UP"],
-  ["AUTOPILOT 1", "ENGAGE"],
+  # note: Once airborne with the aircraft positively climbing.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  # note: When airborne, follow the Flight Directors and engage AP1.
+  ["AUTOPILOT 1", "ENGAGE", ["autopilot", "eq", true]],
+  # note: The FMA flashes LVR CLB. The acceleration segment normally happens between 1,000 and 1,500 ft AGL. CLB and NAV then engage in green.
   ["LVR CLB - THRUST LEVERS", "CL DETENT"],
+  # note: CAUTION: If the take-off was performed with Flaps 3 you still select Flaps 1 when accelerating past the F speed, not Flaps 2.
   ["ABOVE F SPEED - FLAPS", "FLAPS 1"],
-  ["ABOVE S SPEED - FLAPS", "FLAPS 0"],
-  ["SPEED BRAKES", "DISARM"],
+  ["ABOVE S SPEED - FLAPS", "FLAPS 0", ["flaps_index", "eq", 0]],
+  # note: CAUTION: Disarm by pushing the lever in. Be careful not to deploy the speed brakes - the aircraft will warn if you do.
+  ["SPEED BRAKES", "DISARM", ["spoilers_armed", "eq", false]],
   ["NOSE LIGHTS", "OFF"],
-  ["PACKS", "ON"],
-  ["LANDING GEAR", "CONFIRM UP"],
-  ["ABOVE 10,000 FT - LANDING LIGHTS", "OFF"],
+  ["PACKS", "ON", [["pack_left_on", "eq", true], ["pack_right_on", "eq", true]]],
+  # note: Once airborne with the aircraft positively climbing.
+  ["LANDING GEAR", "CONFIRM UP", ["gear_down", "eq", false]],
+  ["ABOVE 10,000 FT - LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
   ["ABOVE 10,000 FT - SEAT BELT SIGN", "AUTO"],
-  ["BARO REFERENCE", "STD SET (BOTH)"],
+  # note: Set Standard by pushing the baro selector knob when above the transition altitude.
+  ["BARO REFERENCE", "STD SET (BOTH)", ["kohlsman_hpa", "near", 1013.25, 1.0]],
 ]
 
 [[list]]
@@ -222,9 +302,13 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: The manual gives an A350-900 cruise speed of 488 KTAS and a maximum altitude of 43,100 ft.
   ["CRUISE LEVEL", "VERIFY CAPTURED"],
+  # note: Few pilot actions are needed in cruise other than monitoring the systems and tactically managing the guidance system.
   ["AIRCRAFT SYSTEMS", "MONITOR"],
+  # note: A350-900 maximum fuel quantity is 112,800 kg (248,680 lb).
   ["FUEL QUANTITY", "MONITOR"],
+  # note: Four options are offered: DIRECT, DIRECT WITH ABEAM, CRS IN and CRS OUT. Course in and course out are not normally used in cruise. Direct-To is also accessible by clicking the waypoint on the ND.
   ["DIRECT-TO (IF REQUIRED)", "AS REQUIRED"],
   ["FLIGHT PROGRESS", "MONITOR"],
   ["SIGNS", "AS REQUIRED"],
@@ -235,26 +319,39 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
+  # note: Press F-PLN on the KCCU and click the arrival airport at the bottom left of the page.
   ["F-PLN - ARRIVAL PAGE", "OPEN"],
+  # note: Then click TMPY F-PLN and INSERT TMPY.
   ["RUNWAY, APPROACH, STAR, TRANSITION AND VIA", "SELECT"],
+  # note: Press the PERF key on the KCCU, then click the APPR tab.
   ["PERF - APPR TAB", "WIND, TEMP, QNH, MINIMA INSERTED"],
   ["TRANSITION LEVEL, LANDING CONFIGURATION AND VAPP", "CHECK / MODIFY"],
+  # note: The ILS is auto-tuned within 300 nm of destination. Press RAD NAV on the KCCU and confirm the correct frequency is tuned.
   ["RAD NAV - ILS FREQUENCY", "CONFIRM"],
+  # note: Select your runway exit on the ANF and arm BTV.
   ["RUNWAY EXIT AND BTV", "SELECT AND ARM"],
+  # note: Indicated by a white arrow along the flight plan lateral path.
   ["TOP OF DESCENT", "IDENTIFIED"],
   ["BRIEFING", "CONFIRMED"],
-  ["SEAT BELTS", "ON"],
+  ["SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
   ["MINIMUM", "SET (BOTH)"],
-  ["BARO REFERENCE", "SET (BOTH)"],
+  ["BARO REFERENCE", "SET (BOTH)", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: The approach phase also activates automatically when passing the Deceleration pseudo waypoint, shown as a D on the ND. When active the tab shows APPR in green.
   ["PERF - ACTIVATE APPR*", "PRESS"],
+  # note: Arm the approach when on an intercept heading, then select the remaining autopilot (AP2). The FMA displays G/S and LOC in blue when armed.
   ["APPR BUTTON ON FCU", "PRESS"],
+  # note: CAUTION: The amber equals symbol on the speed tape indicates VFE next, the maximum speed for your next configuration. Always select the next flap setting when below VFE next.
   ["VFE NEXT", "MONITOR"],
+  # note: A350-900 maximum speeds from the manual: CONF 1 255 kts, CONF 1+F 220 kts, CONF 2 212 kts, CONF 3 195 kts, CONF FULL 186 kts. Maximum flight level for slats and flaps is FL200.
   ["FLAPS 1", "SET"],
   ["FLAPS 2", "SET"],
-  ["LANDING GEAR", "DOWN"],
+  # note: After Flaps 2, select the gear down. This also contributes to deceleration while descending along the glide path. Manual VLO/VLE is 250 kt.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  # note: Arm the spoilers by pulling on the speed brake lever.
   ["GND SPLRS", "ARM"],
   ["FLAPS 3", "SET"],
   ["FLAPS FULL", "SET"],
+  # note: CAUTION: The landing memo is displayed below 2,000 ft. Confirm there are no outstanding blue line items.
   ["LANDING MEMO", "NO BLUE LINE"],
 ]
 
@@ -263,12 +360,17 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
-  ["FCU ALTITUDE", "SET"],
+  # note: Normally set as a series of step downs from ATC. In the manual's example the final approach fix altitude of 3,000 ft is set. Normally set as a series of step downs from ATC. In the manual's example the final approach fix altitude of 3,000 ft is set. Normally set as a series of step downs from ATC. In the manual's example the final approach fix altitude of 3,000 ft is set. Normally set as a series of step downs from ATC. In the manual's example the final approach fix altitude of 3,000 ft is set. Normally set as a series of step downs from ATC. In the manual's example the final approach fix altitude of 3,000 ft is set. Normally set as a series of step downs from ATC. In the manual's example the final approach fix altitude of 3,000 ft is set. Normally set as a series of step downs from ATC. In the manual's example the final approach fix altitude of 3,000 ft is set. SET Initial Climb Altitude.
+  ["FCU ALTITUDE", "SET", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: Initiate the descent when the aircraft is within a few miles of the descent arrow.
   ["ALTITUDE KNOB", "PUSH FOR MANAGED DESCENT"],
-  ["ARRIVAL QNH", "PRESET"],
+  # note: Rotate the knob without pushing or pulling. The preselected value disappears after a few seconds but is stored in memory.
+  ["ARRIVAL QNH", "PRESET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Pull the knob below the transition level to set the QNH to the preset value.
   ["BARO REFERENCE", "PULL BELOW TRANSITION LEVEL"],
-  ["THROUGH 10,000 FT - LANDING LIGHTS", "ON"],
-  ["THROUGH 10,000 FT - SEAT BELT SIGNS", "ON"],
+  ["THROUGH 10,000 FT - LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["THROUGH 10,000 FT - SEAT BELT SIGNS", "ON", ["seatbelt_sign", "eq", true]],
+  # note: Shows the approach guidance on the PFD.
   ["LS PUSHBUTTONS", "ON"],
 ]
 
@@ -282,12 +384,16 @@ items = [
   ["AUTO BRAKE", "AS REQUIRED"],
   ["RUNWAY CONDITION", "SET"],
   ["CABIN", "READY"],
-  ["LANDING GEAR", "DOWN"],
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
   ["FLAPS", "LDG"],
-  ["THRUST LEVERS", "IDLE AT RETARD PROMPT"],
+  # note: You are prompted at approximately 20 ft to retard the throttles. Move the thrust levers to idle or press F1.
+  ["THRUST LEVERS", "IDLE AT RETARD PROMPT", ["throttle_pct", "max", 10]],
+  # note: Press F2, or use the reverse thrust range on your throttles if calibrated via the OIS.
   ["REVERSE THRUST", "SELECT AFTER TOUCHDOWN"],
+  # note: Press F1 again or return the throttles to idle. Press F2, or use the reverse thrust range on your throttles if calibrated via the OIS.
   ["REVERSE THRUST", "CANCEL AT 60-70 KTS"],
-  ["AUTOPILOT", "DISCONNECT"],
+  # note: CAUTION: Press the red button on the side stick. You must also press the brakes, or press the Auto-Thrust disconnect button, to take manual control of braking again.
+  ["AUTOPILOT", "DISCONNECT", ["autopilot", "eq", false]],
 ]
 
 [[list]]
@@ -296,11 +402,12 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["GND SPLRS", "DISARM"],
-  ["FLAPS", "0"],
-  ["APU", "START"],
+  ["FLAPS", "0", ["flaps_index", "eq", 0]],
+  ["APU", "START", ["apu_on", "eq", true]],
   ["REDUCED ENGINE TAXI IN - GUIDANCE AND CONSIDERATIONS", "REVIEWED"],
   ["ECAM STATUS", "CHECK"],
-  ["APU", "AVAIL"],
+  ["APU", "AVAIL", ["apu_on", "eq", true]],
+  # note: Reduced engine taxi in: shut one engine down for the taxi to stand.
   ["ENG 1 (2)", "SHUTDOWN"],
 ]
 
@@ -312,13 +419,13 @@ items = [
   ["EXT LT", "AS REQUIRED"],
   ["PARK BRAKE / CHOCKS", "AS REQUIRED"],
   ["XPDR", "STBY"],
-  ["APU BLEED", "ON"],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["ALL ENGINES", "OFF"],
-  ["FUEL PUMPS", "OFF"],
-  ["SEAT BELTS", "OFF"],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  ["SEAT BELTS", "OFF", ["seatbelt_sign", "eq", false]],
   ["ADIRS", "OFF"],
-  ["OXYGEN CREW SUPPLY", "OFF"],
-  ["APU BLEED", "OFF"],
+  ["OXYGEN CREW SUPPLY", "OFF", ["oxygen_on", "eq", false]],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
   ["EMER EXIT LT", "OFF"],
   ["SIGNS", "OFF"],
   ["ALL LAPTOPS", "OFF"],

@@ -6,7 +6,7 @@ match = ["stinson l 5", "stinson-l 5", "stinson l-5", "stinson-l-5", "stinson l5
 
 [[list]]
 id = "preflight"
-name = "{'en': 'preflight', 'fr': 'prévol'}"
+name = "Preflight"
 phase = "cockpit_prep"
 items = [
   ["TAILWHEEL AND RUDDER SPRINGS", "SECURE"],
@@ -15,39 +15,39 @@ items = [
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+name = "Before start"
 phase = "before_start"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["MIXTURE", "FULL RICH"],
-  ["BATTERY AND BEACON", "ON"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["BATTERY AND BEACON", "ON", [["battery_master", "eq", true], ["beacon_light", "eq", true]]],
 ]
 
 [[list]]
 id = "after_start"
-name = "{'en': 'after start', 'fr': 'après démarrage'}"
+name = "After start"
 phase = "after_start"
 items = [
-  ["ENGINE RUNNING, OIL PRESSURE", "GREEN"],
-  ["AVIONICS", "ON"],
+  ["ENGINE RUNNING, OIL PRESSURE", "GREEN", ["engines_running", "eq", true]],
+  ["AVIONICS", "ON", ["avionics_master", "eq", true]],
 ]
 
 [[list]]
 id = "before_takeoff"
-name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["MAGNETOS", "BOTH"],
-  ["FLAPS", "UP OR TAKEOFF NOTCH"],
+  ["MAGNETOS", "BOTH", ["magneto_pos", "eq", 3]],
+  ["FLAPS", "UP OR TAKEOFF NOTCH", ["flaps_index", "eq", 0]],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["MIXTURE", "IDLE CUTOFF"],
-  ["MAGNETOS", "OFF"],
-  ["BATTERY", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["MIXTURE", "IDLE CUTOFF", ["mixture_pct", "max", 5]],
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]

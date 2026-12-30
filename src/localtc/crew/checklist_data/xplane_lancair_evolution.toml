@@ -9,14 +9,23 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check conditions at departure, enroute and destination, including icing and winds aloft for a flight level cruise. POH maximum demonstrated crosswind component 25 knots.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: The X-Plane manual recommends generating the flight plan before using the GPS. A plan saved in X-Plane .fms format can be loaded into the X1000. The X-Plane manual suggests cruising at 28,000 ft, the service ceiling.
   ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  # note: X-Plane manual: 168 US gal (640 L) of Jet-A, representative cruise burn 39 US gal/hr, range 1,027 NM. Add your own reserve to the trip fuel.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: X-Plane manual: max takeoff weight 4,300 lb, max landing weight 4,200 lb, empty operating weight 2,650 lb, useful payload 1,900 lb, max 4 passengers. The X-Plane manual's Weight & Balance chapter is left blank pending XP12 changes.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: The X-Plane manual's introduction gives a takeoff and landing distance of about 2,000 ft. Neither manual source carries a performance table.
   ["TAKEOFF & LANDING DISTANCES", "REVIEWED"],
+  # note: POH Before Engine Start item.
   ["PASSENGER BRIEFING", "COMPLETE"],
+  # note: Hold the roll axis at full deflection and visually check the corresponding aileron movement.
   ["AILERONS", "CHECK MOVEMENT"],
+  # note: Hold the pitch axis at full deflection and visually check the corresponding elevator movement.
   ["ELEVATORS", "CHECK MOVEMENT"],
+  # note: Hold the yaw axis at full deflection and visually check the corresponding rudder movement.
   ["RUDDER", "CHECK MOVEMENT"],
 ]
 
@@ -25,19 +34,28 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["CABIN DOOR", "CLOSED"],
+  # note: Use the click-spot on the interior door handle to open or close the cabin door. POH: Cabin Door - CLOSED & LATCHED.
+  ["CABIN DOOR", "CLOSED", ["exits_open_pct", "max", 5]],
+  # note: POH Before Engine Start item.
   ["SEAT BELTS / SHOULDER HARNESS", "ADJUSTED & LOCKED"],
-  ["LANDING GEAR LEVER", "DOWN"],
-  ["PARKING BRAKE", "SET"],
-  ["CONDITION LEVER", "CUTOFF"],
-  ["PROPELLER LEVER", "FEATHER"],
-  ["POWER LEVER", "IDLE"],
-  ["BATTERY 1", "ON"],
+  # note: POH Cockpit Check: Gear Handle - DOWN.
+  ["LANDING GEAR LEVER", "DOWN", ["gear_down", "eq", true]],
+  # note: Pull to set, push to release. POH Engine Start: Check Brakes - ENGAGED. The X-Plane manual notes the parking brake will not hold the aircraft above idle power.
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["CONDITION LEVER", "CUTOFF", ["condition_pct", "max", 10]],
+  ["PROPELLER LEVER", "FEATHER", ["prop_pct", "max", 5]],
+  # note: CAUTION: POH: Power Control Lever - IDLE (OUT OF BETA). Do not move the power lever into the reverse (Beta) range before engine start, as damage to the linkage will result.
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
+  # note: POH: Battery Switch - ON, 24 V minimum.
+  ["BATTERY 1", "ON", ["battery_master", "eq", true]],
+  # note: POH Cockpit Check: Fuel Gauge - CHECK QUANTITY, BALANCE & RESET.
   ["FUEL QUANTITY", "CHECK"],
-  ["STROBES", "ON"],
+  # note: This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. This aircraft has no beacon. The FAA allows strobe lights in place of a beacon to warn people nearby that engine start is imminent. The manual: no beacon on this aircraft; strobes warn of engine start.
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
+  # note: POH Engine Start item.
   ["START AREA", "CLEAR"],
-  ["IGNITION", "ON"],
-  ["FUEL PUMP", "ON"],
+  ["IGNITION", "ON", ["ignition_on", "eq", true]],
+  ["FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
 ]
 
 [[list]]
@@ -45,13 +63,16 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: CAUTION: PT6A-42 TCDS starting ITT limit 1000 degC. If the engine fails to light or hangs, abort with the POH False Start / Hung Start procedure.
   ["ENGINE START", "PRESS AND HOLD"],
-  ["OIL PRESSURE", "CHECK MOVES OFF ZERO"],
+  ["OIL PRESSURE", "CHECK MOVES OFF ZERO", ["oil_pressure_psi", "min", 10]],
   ["NG", "WAIT FOR 13% OR GREATER"],
-  ["CONDITION LEVER", "LOW IDLE"],
+  ["CONDITION LEVER", "LOW IDLE", ["condition_pct", "near", 50, 15]],
+  # note: CAUTION: PT6A-42 TCDS starting ITT limit 1000 degC. If the engine fails to light or hangs, abort with the POH False Start / Hung Start procedure.
   ["ENGINE START", "RELEASE"],
-  ["IGNITION", "OFF"],
-  ["FUEL PUMP", "OFF"],
+  # note: When the engine is running.
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
 ]
 
 [[list]]
@@ -61,18 +82,23 @@ phase = "after_start"
 items = [
   ["STROBE LIGHTS", "AS REQUIRED"],
   ["CABIN DUMP", "CHECK OFF"],
+  # note: Inflates the door seals needed for cabin pressurization. POH: Cabin/Baggage Door Seal Switches - ON (listen for pumps and for pump shutoff).
   ["DOOR SEALS", "ON"],
-  ["BLEED AIR", "ON"],
-  ["CONDITION LEVER", "FULL FORWARD (HIGH IDLE)"],
-  ["GENERATOR", "ON"],
+  # note: Opens the bleed-air valve to pressurize the cabin. Cabin pressure is then maintained automatically.
+  ["BLEED AIR", "ON", ["bleed_air_on", "eq", true]],
+  ["CONDITION LEVER", "FULL FORWARD (HIGH IDLE)", ["condition_pct", "min", 90]],
+  # note: The alternator (ALT) is the backup for a generator failure; generator and alternator are not normally used together.
+  ["GENERATOR", "ON", ["generator_on", "eq", true]],
   ["DC POWER", "ON"],
-  ["PROPELLER LEVER", "FULL FORWARD (HIGH RPM)"],
+  ["PROPELLER LEVER", "FULL FORWARD (HIGH RPM)", ["prop_pct", "min", 95]],
+  # note: There is no trim wheel. Map a peripheral to the Trim Up and Trim Down commands and read the trim position on the MFD.
   ["ELEVATOR TRIM", "TAKEOFF"],
   ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
-  ["NAV LIGHTS", "ON"],
-  ["LANDING LIGHTS", "ON"],
-  ["TRANSPONDER", "ON"],
-  ["PARKING BRAKE", "OFF"],
+  ["NAV LIGHTS", "ON", ["nav_light", "eq", true]],
+  # note: There are no separate taxi lights; the landing lights serve both purposes. There are no separate taxi lights; the landing lights serve both purposes. There are no separate taxi lights; the landing lights serve both purposes. There are no separate taxi lights; the landing lights serve both purposes. There are no separate taxi lights; the landing lights serve both purposes. There are no separate taxi lights; the landing lights serve both purposes. There are no separate taxi lights; the landing lights serve both purposes. No separate taxi light; landing lights serve both.
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -80,7 +106,9 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: POH Ground Control: the castering nose gear is steered with differential braking. Avoid riding the brakes.
   ["STEERING", "DIFFERENTIAL BRAKING"],
+  # note: POH Ground Control: use only enough power for a brisk walking pace and use Beta to control taxi speed.
   ["TAXI SPEED", "BRISK WALKING PACE"],
 ]
 
@@ -89,9 +117,11 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: POH: the middle switch position is the 24 degree takeoff / approach setting.
   ["FLAPS", "SET (25 DEGREES)"],
-  ["ALTIMETER", "SET"],
-  ["TRANSPONDER", "ALT"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: UNVERIFIED: TRANSPONDER STATE values are program-defined and unmeasured on a live sim.
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
   ["FLAPS", "SET, TWENTY-FIVE DEGREES"],
 ]
 
@@ -101,11 +131,16 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["POWER LEVER", "1,200 FT-LB TORQUE"],
+  # note: POH Ground Control: brakes are normally not needed for the takeoff roll once power is applied; rudder becomes effective above 25-30 knots.
   ["DIRECTIONAL CONTROL", "RUDDER"],
+  # note: X-Plane manual Vr, a representative value. POH Vr 65-80 KIAS with flaps 24 degrees.
   ["ROTATE", "77 KIAS"],
-  ["LANDING GEAR", "UP"],
-  ["FLAPS", "RETRACTED"],
+  # note: POH landing gear operating speed (Vlo) 150 KIAS.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  # note: X-Plane manual: climb at 150 KIAS and increase power only as speed builds above 150 knots. POH cruise climb 140-160 KIAS. PT6A-42 TCDS ITT limit 800 degC.
   ["THRUST", "SET AS REQUIRED"],
+  # note: PT6A-42 TCDS maximum propeller speed 2,000 RPM. The training manual uses 1,900 RPM for climb and cruise.
   ["PROPELLER RPM", "SET AS REQUIRED"],
 ]
 
@@ -114,8 +149,9 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["LANDING LIGHTS", "OFF"],
-  ["ALTIMETER", "SET"],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: X-Plane manual: the door seals are designed for a maximum differential of 6.5 PSI. CBN DUMP depressurizes the cabin for an emergency descent, smoke or excessive differential.
   ["CABIN PRESSURIZATION DISPLAY", "MONITOR"],
 ]
 
@@ -124,9 +160,13 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Training manual descent checklist item.
   ["ATIS", "CHECK"],
+  # note: Training manual descent checklist item.
   ["APPROACH", "BRIEF"],
+  # note: Training manual descent checklist item. Prop heat and inlet heat are on the same Ice and Particle Defence panel.
   ["PITOT HEAT", "AS REQUIRED"],
+  # note: Training manual: descend at up to Vne 256 KCAS in smooth air, reduce below 10,000 ft MSL to comply with speed rules, and slow to Vno 220 KCAS or below in turbulence. Allow 4 NM per 1,000 ft and hold enough power to keep the cabin pressurized.
   ["DESCENT SPEED", "AT OR BELOW 256 KIAS"],
 ]
 
@@ -135,9 +175,9 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["ALTIMETER", "SET"],
-  ["LANDING LIGHTS", "ON"],
-  ["PROPELLER LEVER", "FULL FORWARD (HIGH RPM)"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["PROPELLER LEVER", "FULL FORWARD (HIGH RPM)", ["prop_pct", "min", 95]],
   ["FLAPS", "SET, FIFTY DEGREES"],
 ]
 
@@ -146,10 +186,14 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: POH: the switch fully down is the 48 degree landing position. POH full flaps 140 KIAS maximum.
   ["FLAPS", "SET (50 DEGREES)"],
-  ["LANDING GEAR", "DOWN"],
+  # note: Three green LEDs confirm nose and main gear extended; yellow LEDs show the gear in transit. POH Vlo 150 KIAS.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  # note: X-Plane manual: fly your approaches at 90 knots. Training manual: cross the threshold at about 85 KCAS and touch down at 75 KCAS. POH Vso 61 KIAS.
   ["APPROACH SPEED", "90 KIAS"],
-  ["AUTOPILOT", "DISENGAGE"],
+  # note: X-Plane manual: on a coupled ILS, hold speed with the throttle and disengage the autopilot (AP button) at the runway threshold for a manual flare.
+  ["AUTOPILOT", "DISENGAGE", ["autopilot", "eq", false]],
 ]
 
 [[list]]
@@ -157,9 +201,9 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["TRANSPONDER", "ON"],
-  ["CONDITION LEVER", "LOW IDLE"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["TRANSPONDER", "ON", ["transponder_state", "eq", 3]],
+  ["CONDITION LEVER", "LOW IDLE", ["condition_pct", "near", 50, 15]],
 ]
 
 [[list]]
@@ -167,18 +211,18 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "ON"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
   ["DC POWER", "OFF"],
-  ["GENERATOR", "OFF"],
-  ["BLEED AIR", "OFF"],
-  ["CONDITION LEVER", "CUT OFF"],
-  ["LANDING LIGHTS", "OFF"],
-  ["STROBES", "OFF"],
-  ["NAV LIGHTS", "OFF"],
-  ["TRANSPONDER", "STBY"],
+  ["GENERATOR", "OFF", ["generator_on", "eq", false]],
+  ["BLEED AIR", "OFF", ["bleed_air_on", "eq", false]],
+  ["CONDITION LEVER", "CUT OFF", ["condition_pct", "max", 10]],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["STROBES", "OFF", ["strobe_light", "eq", false]],
+  ["NAV LIGHTS", "OFF", ["nav_light", "eq", false]],
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
   ["DOOR SEALS", "OFF"],
-  ["BATTERY 1", "OFF"],
-  ["TRANSPONDER", "STANDBY"],
+  ["BATTERY 1", "OFF", ["battery_master", "eq", false]],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
 ]
 
 [[list]]
@@ -186,8 +230,8 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["LANDING GEAR", "UP"],
-  ["FLAPS", "RETRACTED"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
   ["THRUST", "SET AS REQUIRED"],
   ["PROPELLER RPM", "SET AS REQUIRED"],
 ]

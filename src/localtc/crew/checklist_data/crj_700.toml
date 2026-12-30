@@ -9,25 +9,35 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, destination and alternate. Note icing levels: anti-ice is required with visible moisture and TAT of 10 degC or less, unless SAT is -40 degC or below. Check departure, destination and alternate. Note icing levels: anti-ice is required with visible moisture and TAT of 10 degC or less, unless SAT is -40 degC or below. Check departure, destination and alternate. Note icing levels: anti-ice is required with visible moisture and TAT of 10 degC or less, unless SAT is -40 degC or below. Check departure, destination and alternate. Note icing levels: anti-ice is required with visible moisture and TAT of 10 degC or less, unless SAT is -40 degC or below. Check departure, destination and alternate. Note icing levels: anti-ice is required with visible moisture and TAT of 10 degC or less, unless SAT is -40 degC or below. Check departure, destination and alternate. Note icing levels: anti-ice is required with visible moisture and TAT of 10 degC or less, unless SAT is -40 degC or below. Check departure, destination and alternate. Note icing levels: anti-ice is required with visible moisture and TAT of 10 degC or less, unless SAT is -40 degC or below. Check departure, destination and alternate. Note icing levels: anti-ice is required with visible moisture and TAT of 10 degC or less, unless SAT is -40 degC or below. Check departure, destination and alternate. Note icing levels: anti-ice is required with visible moisture and TAT of 10 degC or less, unless SAT is -40 degC or below. Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF / SIGMETS)", "REVIEWED"],
+  # note: Contaminated runways require continuous engine ignition and both cowl and wing anti-ice. Contaminated runways require continuous engine ignition and both cowl and wing anti-ice. Contaminated runways require continuous engine ignition and both cowl and wing anti-ice. Contaminated runways require continuous engine ignition and both cowl and wing anti-ice. Contaminated runways require continuous engine ignition and both cowl and wing anti-ice. Contaminated runways require continuous engine ignition and both cowl and wing anti-ice. Contaminated runways require continuous engine ignition and both cowl and wing anti-ice. Contaminated runways require continuous engine ignition and both cowl and wing anti-ice. Contaminated runways require continuous engine ignition and both cowl and wing anti-ice. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Verify routing, cruise level and fuel against dispatch paperwork. Maximum operating altitude 41,000 ft.
   ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED & REVIEWED"],
+  # note: CRJ700ER maximum usable fuel: left main 3,398 kg, right main 3,398 kg, centre 2,091 kg, total 8,887 kg by pressure refuelling (6,612 kg by gravity refuelling).
   ["FUEL BLOCK", "CALCULATED"],
+  # note: CAUTION: CRJ700ER: MTOW 34,019 kg (75,000 lb), MZFW 28,259 kg (62,300 lb), MLW 30,391 kg (67,000 lb), max ramp 34,133 kg. Use the QRG loadsheet.
   ["WEIGHT & BALANCE / ZFW / TOW", "WITHIN LIMITS"],
+  # note: CAUTION: Take-off with more than 227 kg (500 lb) in the centre tank requires each main wing tank above 1,996 kg, or above 907 kg with the allowable ZFW reduced and the CG verified.
   ["CENTRE TANK FUEL CHECK", "VERIFIED AGAINST LIMITS"],
   ["SID / STAR / APPROACH REVIEW", "REVIEWED"],
+  # note: Read V1, VR, V2, the stabilizer trim setting and the target N1 from the QRG performance tables for Flaps 8 or Flaps 20. Target N1 must stay within plus or minus 1.0 percent of the chart value.
   ["TAKEOFF PERFORMANCE / V-SPEEDS AND STAB TRIM", "CALCULATED"],
+  # note: CAUTION: Max tailwind for take-off and landing 10 kts. Max airport pressure altitude 8,000 ft. Max runway slope plus or minus 2 percent. Max ambient temp ISA+35 degC, min -40 degC.
   ["ATIS / D-ATIS AND FIELD LIMITS", "OBTAINED"],
   ["CIRCUIT BREAKERS", "CLOSED"],
   ["N/W STEERING SWITCH", "OFF"],
-  ["HYDRAULIC PUMPS", "OFF"],
-  ["LANDING GEAR LEVER", "DOWN"],
+  ["HYDRAULIC PUMPS", "OFF", ["hydraulic_pump_on", "eq", false]],
+  ["LANDING GEAR LEVER", "DOWN", ["gear_down", "eq", true]],
   ["FLIGHT SPOILER LEVER", "0"],
+  # note: Set to the actual flap position.
   ["SLATS / FLAPS LEVER", "SET"],
   ["RADAR", "OFF"],
   ["ADG MANUAL RELEASE", "STOWED"],
   ["EMERGENCY FLAP SWITCH", "NORMAL"],
-  ["BATTERY MASTER SWITCH", "ON"],
+  ["BATTERY MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CAUTION: Do not start the APU before the firex monitor test is completed. To prevent BLEED MISCONFIG cautions during APU start, wing and cowl anti-ice switches must be OFF prior to APU START.
   ["APU / AC ELECTRICS", "AS REQUIRED / ESTABLISHED"],
   ["IRS", "NAV"],
   ["EMERGENCY EQUIPMENT", "CHECKED"],
@@ -39,9 +49,11 @@ items = [
   ["WALKAROUND INSPECTION", "ACCOMPLISH"],
   ["INTERNAL AND EXTERNAL PREFLIGHT CHECKS", "COMPLETE"],
   ["PEDALS, SEAT AND HARNESS", "ADJUSTED"],
+  # note: Only first flight of the day.
   ["CREW OXYGEN AND MASKS", "CHECKED / QUANTITY"],
   ["AUDIO WARNING PANEL", "CHECKED"],
   ["ELECTRICAL POWER PANEL", "CHECKED"],
+  # note: Only first flight of the day. Must be completed before APU start.
   ["FIRE DETECTION / FIREX MONITOR TEST", "COMPLETE"],
   ["EXTERNAL LIGHTS PANEL", "CHECKED"],
   ["FUEL PANEL", "CHECKED"],
@@ -52,50 +64,68 @@ items = [
   ["ELT SWITCH", "ARM / RESET"],
   ["CABIN PRESS PANEL", "CHECKED"],
   ["AIR CONDITIONING PANEL", "CHECKED"],
+  # note: Only first flight of the day.
   ["ICE DETECTOR TESTS", "COMPLETE"],
   ["WSHLD SWITCHES", "LOW"],
   ["EMER LTS SWITCH", "ARM"],
   ["STANDBY COMPASS", "CHECKED"],
+  # note: Only first flight of the day. Both stall protection switches must remain on for all phases of flight.
   ["STALL TEST", "COMPLETE"],
   ["N/W STRG SWITCH", "OFF"],
   ["CLOCKS", "SET"],
   ["EFIS CONTROL PANELS", "CHECKED"],
   ["INSTRUMENT PANELS", "CHECKED"],
   ["EICAS AND STANDBY INSTRUMENT", "CHECKED"],
+  # note: Only first flight of the day.
   ["ANTI-SKID TEST", "COMPLETE"],
+  # note: Only first flight of the day.
   ["MLG BAY OVHT TEST", "COMPLETE"],
   ["UPPER PEDESTAL", "CHECKED"],
   ["THRUST LEVER QUADRANT", "CHECKED"],
   ["AVIONICS", "CHECKED"],
   ["TRIMS", "CHECKED"],
-  ["YAW DAMPER", "ENGAGE"],
+  ["YAW DAMPER", "ENGAGE", ["yaw_damper_on", "eq", true]],
   ["SOURCE SELECT PANEL", "NORM"],
   ["LOWER PEDESTAL", "CHECKED"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
-  ["APU BLEED", "ON"],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["IRS / INERTIAL REFERENCE", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["MCP / ALTITUDE SELECTOR", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["PARKING BRAKE", "SET"],
-  ["BEACON LIGHT", "ON"],
-  ["THRUST LEVERS", "IDLE"],
+  # note: SET Initial Climb Altitude.
+  ["MCP / ALTITUDE SELECTOR", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 5]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE START SWITCHES", "CHECK"],
 ]
@@ -107,8 +137,9 @@ phase = "before_start"
 items = [
   ["PASS SIGNS", "ON"],
   ["LDG ELEV", "SET"],
-  ["BOOST PUMPS", "ON / CHECKED"],
-  ["ALTIMETERS", "SET"],
+  # note: CAUTION: Monitor centre tank quantity for not less than 10 minutes. Centre tank quantity must not increase by more than 68 kg (150 lb) after both boost pumps are selected on.
+  ["BOOST PUMPS", "ON / CHECKED", ["fuel_pump_on", "eq", true]],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["FMS / IRS", "SET"],
   ["RADIOS AND NAV AIDS", "SET FOR DEPARTURE"],
   ["TAKE-OFF BRIEFING", "COMPLETE"],
@@ -119,23 +150,32 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["APU / AC ELECTRICS", "ON / CHECKED"],
+  ["APU / AC ELECTRICS", "ON / CHECKED", ["apu_on", "eq", true]],
   ["PAPERS", "ON BOARD"],
   ["TAKE-OFF DATA", "SET"],
-  ["DOORS", "CLOSED / LOCKED"],
-  ["BEACON", "ON"],
-  ["FUEL PUMPS AND QUANTITY", "ON (QTY CHECKED)"],
-  ["HYDRAULIC PUMPS", "AUTO / ON"],
+  ["DOORS", "CLOSED / LOCKED", ["exits_open_pct", "max", 5]],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["FUEL PUMPS AND QUANTITY", "ON (QTY CHECKED)", ["fuel_pump_on", "eq", true]],
+  ["HYDRAULIC PUMPS", "AUTO / ON", ["hydraulic_pump_on", "eq", true]],
+  # note: Release the parking brake and turn off nose wheel steering if pushback is required. Audio and visual communication with the ground crew must be maintained at all times during pushback.
   ["PARKING BRAKE", "AS REQUIRED"],
   ["ENGINES", "START"],
+  # note: First flight of the day.
   ["FUEL FEED CHECK VALVE TEST", "COMPLETE"],
+  # note: CAUTION: ITT must be below 120 degC before attempting a ground start (below 90 degC for an air start).
   ["THRUST LEVERS", "SHUT OFF"],
+  # note: The start is a semi-automatic sequence supervised by the FADEC. Typically start the right engine first, then the left.
   ["ENG START BUTTON (RIGHT ENGINE FIRST)", "PRESS"],
+  # note: CAUTION: The starter may not be used if indicated N2 exceeds 45 percent. Ground start limits: starts 1 and 2 max 90 seconds on, then 10 seconds cool down; starts 3 through 5 max 90 seconds, then 5 minutes cool down.
   ["N2 ROTATION", "ABOVE 20 PERCENT"],
-  ["THRUST LEVER", "IDLE"],
+  # note: Moving the lever to IDLE introduces and ignites fuel. N2 continues to rise and N1 follows.
+  ["THRUST LEVER", "IDLE", ["throttle_pct", "max", 10]],
   ["ITT", "MONITOR"],
+  # note: N1 stable at 20 to 22 percent, fuel flow 250 to 300 kg/h, ITT around 620 degC. Idle N2 55 to 65 percent, idle oil pressure 25 to 60 psi.
   ["ENGINE IDLE PARAMETERS", "STABLE"],
+  # note: The generators connect automatically and deliver current. Confirm on the ELEC page, then start the second engine the same way.
   ["GENERATORS AND ELEC PAGE", "CHECKED"],
+  # note: CAUTION: Run at idle until oil pressure reaches the normal operating range. For the two minutes after start N1 may not exceed 75 percent unless all indications are already normal.
   ["ENGINE WARM-UP", "OBSERVED"],
 ]
 
@@ -144,8 +184,10 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: CAUTION: Do not accelerate the engine until oil pressure is in the normal operating range.
   ["GEN 1 AND GEN 2", "AUTO"],
-  ["BLEED VALVES AND PACKS", "AUTO / ON"],
+  # note: With the APU running prior to and during taxi, set BLEED SOURCE to BOTH ENG and BLEED VALVES to MANUAL to prevent engine instability, then return BLEED VALVES to AUTO before advancing the thrust levers for take-off.
+  ["BLEED VALVES AND PACKS", "AUTO / ON", ["pack_left_on", "eq", true]],
   ["ANTI-ICE", "AS REQUIRED"],
   ["PROBES", "ON"],
   ["ELECTRICS", "CHECKED"],
@@ -158,13 +200,18 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: Confirm the flap indication matches the selected take-off setting (Flaps 8 or Flaps 20).
   ["FLAPS", "INDICATING SET VALUE"],
+  # note: Move all three control axes to their end points and check the deflections on the EICAS.
   ["FLIGHT CONTROLS", "CHECKED"],
+  # note: Stabilizer trim set to the take-off value from the QRG trim tables for the actual CG.
   ["TRIMS", "GREEN AND SET UNITS"],
+  # note: CAUTION: At airports where runway repair or debris is known to exist, use thrust reversers with extreme caution to preclude foreign object damage.
   ["THRUST REVERSERS", "ARMED"],
   ["FLIGHT INSTRUMENTS", "CHECKED"],
   ["FMS", "AUTOTUNE"],
   ["BRAKE TEMP", "CHECKED"],
+  # note: Typically 7 to 10 kts on apron areas and 20 to 30 kts on a free taxiway. Taxi lights must be switched OFF if the aircraft is stationary for 10 minutes or longer.
   ["TAXI SPEED AND LIGHTS", "CONTROLLED"],
 ]
 
@@ -174,7 +221,9 @@ name = "Before takeoff"
 phase = "line_up"
 items = [
   ["LIGHTS AND STROBES", "AS REQUIRED"],
+  # note: CAUTION: Powered crossflow and gravity crossflow must both be off for take-off.
   ["FUEL, XFLOW", "MAN AND OFF"],
+  # note: Continuous ignition is required for take-off or landing on contaminated runways, in moderate or heavier rain or turbulence, and near thunderstorms. Cowl anti-ice at OAT 10 degC or below with visible moisture; wing anti-ice at OAT 5 degC or below with visible moisture.
   ["IGNITION / ANTI-ICE", "AS REQUIRED"],
   ["FLIGHT ATTENDANT", "ADVISED"],
   ["TRANSPONDER / TCAS", "ON / AS REQUIRED"],
@@ -187,16 +236,23 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Advance to roughly 70 percent N1 and confirm both engines are matched before going further.
   ["THRUST LEVERS - INITIAL SET", "ABOUT 70 PERCENT N1"],
-  ["THRUST LEVERS - TAKE-OFF THRUST", "BEYOND CLB INTO TOGA DETENT"],
+  # note: CAUTION: Wind limits: with wind more than 30 degrees off the nose at 5 to 30 kts apply a maximum of 75 percent N1 before brake release; above 30 kts apply only idle or taxi thrust before brake release, then TOGA.
+  ["THRUST LEVERS - TAKE-OFF THRUST", "BEYOND CLB INTO TOGA DETENT", ["throttle_pct", "min", 95]],
   ["ENGINE PARAMETERS", "TARGET N1 MATCHED, ITT WITHIN LIMIT"],
   ["V1", "CALLED"],
   ["ROTATE AT VR", "MAX 3 DEG PER SECOND"],
-  ["POSITIVE RATE", "GEAR UP"],
+  # note: Maintain V2+10 as a minimum. Maximum speed at which the gear needs to be retracted is 200 KIAS.
+  ["POSITIVE RATE", "GEAR UP", ["gear_down", "eq", false]],
   ["400 FT", "HDG OR NAV ACTIVATED"],
+  # note: Minimum approved autopilot use height after take-off is 600 ft AGL. Engage with HDG or NAV active and IAS HOLD.
   ["600 FT", "AUTOPILOT ENGAGED"],
+  # note: Keep a minimum of V2+10.
   ["1,500 FT", "THRUST LEVERS TO CLB DETENT"],
+  # note: 210 KIAS is the tutorial acceleration target with Flaps 8 selected.
   ["3,000 FT - ACCELERATION", "TARGET SPEED 210 KIAS"],
+  # note: In the manual tutorial: Flaps 1 above 161 kts, Flaps 0 above 180 kts, then target 250 KIAS. Retraction speeds vary with weight - use the speed bugs for the actual take-off weight.
   ["FLAPS", "RETRACT ON SCHEDULE"],
 ]
 
@@ -206,10 +262,12 @@ name = "After takeoff"
 phase = "after_takeoff"
 items = [
   ["FUEL, XFLOW", "AUTO"],
-  ["BLEEDS AND APU", "SET"],
+  ["BLEEDS AND APU", "SET", ["apu_on", "eq", true]],
+  # note: Landing lights off passing FL100.
   ["LIGHTS AND PASS SIGNS", "AS REQUIRED"],
   ["THRUST REVERSERS", "OFF"],
   ["CAS", "CHECKED AND CLEARED"],
+  # note: 250 KIAS below FL100, 290 KIAS above, changing to Mach control around FL270 where 290 KIAS meets M0.74. Faster profiles of 250/300/M0.77 or 250/320/M0.80 are less economical.
   ["CLIMB SPEED PROFILE", "250 / 290 / M0.74"],
   ["ALTIMETERS", "STANDARD AT TRANSITION ALTITUDE"],
 ]
@@ -219,10 +277,15 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: CAUTION: Maximum operating altitude 41,000 ft. Maximum altitude for single pack operation on the CRJ550/700ER is 31,000 ft.
   ["CRUISE ALTITUDE", "LEVEL OFF"],
+  # note: In the manual tutorial the CRJ holds M0.74 at about 81 to 82 percent N1. Adjust N1 to hold the target Mach.
   ["CRUISE THRUST", "SET MANUALLY FOR TARGET MACH"],
+  # note: The maximum cruise Mach number when operating in RVSM airspace is 0.83.
   ["CRUISE MACH", "MAX M0.83 IN RVSM AIRSPACE"],
+  # note: CAUTION: Maximum permissible imbalance between the main left and main right tanks is 363 kg (800 lb) in flight and 136 kg (300 lb) for take-off.
   ["FUEL BALANCE", "MONITORED"],
+  # note: Maximum airspeed for turbulence penetration is 280 KIAS or Mach 0.75, whichever is higher. Continuous ignition is required in moderate or heavier turbulence.
   ["TURBULENCE PENETRATION", "280 KIAS OR M0.75"],
   ["ENGINE AND CLIMATE PARAMETERS", "MONITORED"],
 ]
@@ -233,13 +296,16 @@ name = "Descent"
 phase = "descent"
 items = [
   ["LDG ELEV", "SET"],
+  # note: CAUTION: Minimum fuel for a go-around is 272 kg (600 lb) per wing with the aeroplane level, assuming a maximum climb attitude of 10 degrees nose up.
   ["FUEL", "CHECKED"],
   ["TCAS", "AS REQUIRED"],
   ["RADAR", "AS REQUIRED"],
   ["TERRAIN DISPLAY", "AS REQUIRED"],
   ["CAS", "CHECKED AND CLEARED"],
+  # note: Read VREF from the QRG landing data tables for the landing weight and flap setting.
   ["LANDING DATA", "SET"],
   ["APPROACH BRIEFING", "COMPLETE"],
+  # note: Manual tutorial timeline: passenger signs on 15 minutes before landing, cabin crew advised 7 minutes before landing.
   ["SPEED AND LIGHTS BELOW 10,000 FT", "250 KIAS, LANDING LIGHTS ON"],
 ]
 
@@ -248,9 +314,11 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
-  ["ALTIMETERS", "QNH SET"],
-  ["APU AND BLEEDS", "SET"],
+  # note: Set local QNH in all altimeters below the transition level.
+  ["ALTIMETERS", "QNH SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["APU AND BLEEDS", "SET", ["apu_on", "eq", true]],
   ["LIGHTS AND PASS SIGNS", "AS REQUIRED"],
+  # note: Minimum approved autopilot use height: 400 ft AGL non-precision, 80 ft AGL precision with a glidepath of 3.5 degrees or less, 120 ft AGL for glidepaths above 3.5 up to 4.0 degrees.
   ["AUTOPILOT MINIMUM USE HEIGHT", "BRIEFED"],
 ]
 
@@ -262,9 +330,13 @@ items = [
   ["FLIGHT ATTENDANT", "ADVISED"],
   ["PASS SIGNS", "ON"],
   ["THRUST REVERSERS", "ARMED"],
-  ["LANDING GEAR", "DOWN"],
+  # note: CAUTION: Maximum speed to extend the landing gear is 220 KIAS. Maximum speed with the gear extended and locked is 220 KIAS.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  # note: CAUTION: Flap extension limits: Flaps 1, 8 and 20 at 230 KIAS, Flaps 30 at 185 KIAS, Flaps 45 at 170 KIAS. Flight with slats or flaps extended above 15,000 ft is prohibited.
   ["FLAPS", "INDICATING LANDING SETTING"],
+  # note: In the manual tutorial the aircraft is in the landing configuration at 1,000 ft above field elevation at VREF+5, typically about 58 percent N1. Increase VREF by half the headwind component in strong headwinds.
   ["LANDING CONFIGURATION", "COMPLETE BY 1,000 FT"],
+  # note: CAUTION: Do not extend the flight spoilers below 300 ft AGL, and not below the recommended approach speed plus 10 KIAS.
   ["FLIGHT SPOILERS", "NOT USED BELOW 300 FT AGL"],
 ]
 
@@ -274,10 +346,14 @@ name = "Landing"
 phase = "landing"
 items = [
   ["APPROACH DEVIATION", "WITHIN 1 DOT"],
+  # note: Reduce the vertical speed with a soft pull on the yoke.
   ["50 FT RADIO ALTITUDE", "THRUST LEVERS IDLE"],
-  ["GROUND SPOILERS", "AUTO DEPLOY ON TOUCHDOWN"],
+  ["GROUND SPOILERS", "AUTO DEPLOY ON TOUCHDOWN", ["speedbrake_pct", "min", 90]],
+  # note: CAUTION: CRJ550/700ER: maximum reverse thrust may be used until passing 75 kts; below 75 kts only idle reverse is allowed. The AOM tutorial cuts the reversers at 70 kts - the QRG limitation of 75 kts is the controlling figure.
   ["THRUST REVERSERS", "DEPLOY"],
+  # note: Only use wheel brakes for further speed reduction after the nose wheel is on the ground.
   ["NOSE WHEEL", "LOWER SOFTLY"],
+  # note: CAUTION: Reversers must be stowed prior to engine shutdown. Backing up with reverse thrust is prohibited.
   ["RUNWAY TURNOFF", "VACATE"],
 ]
 
@@ -287,8 +363,9 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["APU", "AS REQUIRED"],
-  ["TRANSPONDER / RADAR", "STBY / OFF"],
-  ["FLAPS", "UP"],
+  ["TRANSPONDER / RADAR", "STBY / OFF", ["transponder_state", "eq", 1]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  # note: Landing lights and strobes off, taxi light remains on; switch the taxi lights off when turning into the parking position.
   ["LIGHTS AND STROBES", "AS REQUIRED"],
   ["PROBES", "OFF"],
 ]
@@ -298,28 +375,33 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
+  # note: CAUTION: Inform the ground crew of a hot brakes condition as soon as possible.
   ["CHOCKS AND BRAKES", "AS REQUIRED"],
   ["ELECTRICS", "SET"],
   ["FUEL AND CHECK VALVE TEST", "COMPLETE"],
+  # note: CAUTION: Thrust reversers must be stowed prior to engine shutdown.
   ["THRUST LEVERS", "SHUT OFF"],
-  ["SEAT BELTS", "OFF"],
-  ["ANTI-ICE", "OFF"],
-  ["FUEL PUMPS", "OFF"],
+  ["SEAT BELTS", "OFF", ["seatbelt_sign", "eq", false]],
+  ["ANTI-ICE", "OFF", ["engine_anti_ice_on", "eq", false]],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["HYDRAULIC 3A PUMP", "AS REQUIRED"],
-  ["BEACON", "OFF"],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
   ["N/W STRG SWITCH", "OFF"],
+  # note: CAUTION: Inform the ground crew of a hot brakes condition as soon as possible.
   ["CHOCKS AND BRAKES", "IN / OFF"],
   ["IRS", "OFF"],
+  # note: CAUTION: Thrust reversers must be stowed prior to engine shutdown.
   ["THRUST LEVERS", "OFF"],
   ["EMER LTS SWITCH", "OFF"],
   ["WSHLD SWITCH", "OFF"],
   ["AFT CARGO SWITCH", "OFF"],
-  ["HYDRAULIC PUMPS", "OFF"],
+  ["HYDRAULIC PUMPS", "OFF", ["hydraulic_pump_on", "eq", false]],
   ["EXTERNAL LTS SWITCHES", "OFF"],
-  ["APU START / STOP", "OFF"],
-  ["APU PWR FUEL", "OFF"],
+  ["APU START / STOP", "OFF", ["apu_on", "eq", false]],
+  ["APU PWR FUEL", "OFF", ["apu_on", "eq", false]],
   ["DC SERVICE SWITCH", "OFF"],
-  ["BATTERY MASTER SWITCH", "OFF"],
+  # note: CAUTION: Maximum time for ground operations on DC power only is 5 minutes, to protect the CRT displays.
+  ["BATTERY MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
   ["DOME LIGHT SWITCH", "OFF"],
   ["BOARDING LIGHTS", "OFF"],
 ]

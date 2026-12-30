@@ -9,73 +9,100 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: The Do 228 is unpressurised. Maximum operating altitude is 15,000 ft, or 25,000 ft only if the maximum allowable airspeed indicator (SCN D08) is fitted, so weather is flown through rather than over. The Do 228 is unpressurised. Maximum operating altitude is 15,000 ft, or 25,000 ft only if the maximum allowable airspeed indicator (SCN D08) is fitted, so weather is flown through rather than over. The Do 228 is unpressurised. Maximum operating altitude is 15,000 ft, or 25,000 ft only if the maximum allowable airspeed indicator (SCN D08) is fitted, so weather is flown through rather than over. The Do 228 is unpressurised. Maximum operating altitude is 15,000 ft, or 25,000 ft only if the maximum allowable airspeed indicator (SCN D08) is fitted, so weather is flown through rather than over. The Do 228 is unpressurised. Maximum operating altitude is 15,000 ft, or 25,000 ft only if the maximum allowable airspeed indicator (SCN D08) is fitted, so weather is flown through rather than over. The Do 228 is unpressurised. Maximum operating altitude is 15,000 ft, or 25,000 ft only if the maximum allowable airspeed indicator (SCN D08) is fitted, so weather is flown through rather than over. The Do 228 is unpressurised. Maximum operating altitude is 15,000 ft, or 25,000 ft only if the maximum allowable airspeed indicator (SCN D08) is fitted, so weather is flown through rather than over. The Do 228 is unpressurised. Maximum operating altitude is 15,000 ft, or 25,000 ft only if the maximum allowable airspeed indicator (SCN D08) is fitted, so weather is flown through rather than over. The Do 228 is unpressurised. Maximum operating altitude is 15,000 ft, or 25,000 ft only if the maximum allowable airspeed indicator (SCN D08) is fitted, so weather is flown through rather than over. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: 2,386 litres (4,156 lb) consumable of 2,441 litres (4,251 lb) total. 2,386 litres (4,156 lb) consumable of 2,441 litres (4,251 lb) total. 2,386 litres (4,156 lb) consumable of 2,441 litres (4,251 lb) total. 2,386 litres (4,156 lb) consumable of 2,441 litres (4,251 lb) total. 2,386 litres (4,156 lb) consumable of 2,441 litres (4,251 lb) total. 2,386 litres (4,156 lb) consumable of 2,441 litres (4,251 lb) total. 2,386 litres (4,156 lb) consumable of 2,441 litres (4,251 lb) total. 2,386 litres (4,156 lb) consumable of 2,441 litres (4,251 lb) total. 2,386 litres (4,156 lb) consumable of 2,441 litres (4,251 lb) total. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: MTOW and max landing weight are both 5,700 kg (12,566 lb). Max ramp weight 5,730 kg, max zero fuel weight 5,540 kg (12,214 lb). Forward baggage limit 90 kg, rear baggage limit 150 kg. CAUTION: MTOW and max landing weight are both 5,700 kg (12,566 lb). Max ramp weight 5,730 kg, max zero fuel weight 5,540 kg (12,214 lb). Forward baggage limit 90 kg, rear baggage limit 150 kg. CAUTION: MTOW and max landing weight are both 5,700 kg (12,566 lb). Max ramp weight 5,730 kg, max zero fuel weight 5,540 kg (12,214 lb). Forward baggage limit 90 kg, rear baggage limit 150 kg. CAUTION: MTOW and max landing weight are both 5,700 kg (12,566 lb). Max ramp weight 5,730 kg, max zero fuel weight 5,540 kg (12,214 lb). Forward baggage limit 90 kg, rear baggage limit 150 kg. CAUTION: MTOW and max landing weight are both 5,700 kg (12,566 lb). Max ramp weight 5,730 kg, max zero fuel weight 5,540 kg (12,214 lb). Forward baggage limit 90 kg, rear baggage limit 150 kg. CAUTION: MTOW and max landing weight are both 5,700 kg (12,566 lb). Max ramp weight 5,730 kg, max zero fuel weight 5,540 kg (12,214 lb). Forward baggage limit 90 kg, rear baggage limit 150 kg. CAUTION: MTOW and max landing weight are both 5,700 kg (12,566 lb). Max ramp weight 5,730 kg, max zero fuel weight 5,540 kg (12,214 lb). Forward baggage limit 90 kg, rear baggage limit 150 kg. CAUTION: MTOW and max landing weight are both 5,700 kg (12,566 lb). Max ramp weight 5,730 kg, max zero fuel weight 5,540 kg (12,214 lb). Forward baggage limit 90 kg, rear baggage limit 150 kg. CAUTION: MTOW and max landing weight are both 5,700 kg (12,566 lb). Max ramp weight 5,730 kg, max zero fuel weight 5,540 kg (12,214 lb). Forward baggage limit 90 kg, rear baggage limit 150 kg. Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: The weight-altitude-temperature limit sets the maximum takeoff weight for the conditions, and is what guarantees climb performance after an engine failure at or above V1.
   ["TAKEOFF AND LANDING DISTANCES", "CALCULATED"],
+  # note: The Do 228 is a STOL commuter. Confirm runway length, surface and obstacles.
   ["CHARTS AND FLIGHT PLAN", "PREPARED"],
   ["PASSENGER BRIEFING", "COMPLETE"],
   ["FLIGHT PLAN", "FILED"],
   ["AIRPLANE RECORDS AND DOCUMENTS", "CHECKED"],
-  ["MASTER AND BATT SWITCHES", "OFF"],
+  ["MASTER AND BATT SWITCHES", "OFF", ["battery_master", "eq", false]],
   ["FLIGHT CONTROLS", "UNLOCKED, LOCKS SECURED"],
   ["PARKBRAKE HANDLE", "SET"],
   ["FIRE EXTINGUISHERS", "CHECK"],
+  # note: If installed.
   ["ELT 10 CONNECTIONS", "CHECK"],
   ["ELT ON-OFF-ARM SWITCH", "ARM"],
+  # note: The walkaround follows a fixed path around the aircraft. Four things are checked everywhere: damage, leaks, security of doors and caps, and removal of ground safety guards and covers.
   ["ALL SURFACES", "NO CRACKS, DISTORTION OR LOOSE FASTENERS"],
   ["FUEL, OIL AND HYDRAULIC FLUIDS", "NO LEAKS"],
   ["ACCESS DOORS, PANELS AND FILLER CAPS", "SECURE"],
   ["GROUND SAFETY GUARDS AND COVERS", "REMOVED"],
+  # note: If installed. Left landing gear area.
   ["HYDRAULIC CHECK LIGHT BUTTON", "PRESS"],
+  # note: Between the upper and lower markings.
   ["HYDRAULIC RESERVOIR", "CHECK QUANTITY"],
   ["MAIN LANDING GEAR DOOR", "SECURE"],
   ["STRUT EXTENSION", "CHECK"],
   ["UPLOCK", "CHECK OPEN"],
+  # note: TEST and SET.
   ["BRAKES", "CHECK FOR LEAKAGE"],
+  # note: CHECK inflation and condition.
   ["TIRE", "CHECK WEAR AND FLAT SPOTS"],
   ["LANDING / TAXI LIGHTS", "CONDITION"],
+  # note: Left wing area.
   ["FLAPS AND AILERON", "CONDITION, GUST LOCK REMOVED"],
   ["STATIC DISCHARGERS", "CONDITION"],
   ["WING AND POSITION LIGHT", "CONDITION"],
+  # note: Drives the stall warning. Damage here is not obvious from the cockpit.
   ["LIFT TRANSDUCER", "CONDITION"],
   ["LOWER WING AREA", "NO FUEL LEAKS"],
   ["FUEL DRAIN VALVES", "DRAIN, THEN CLOSED"],
   ["FUEL VENT LINE", "OPEN"],
   ["LEADING EDGE AND DE-ICING BOOTS", "CONDITION"],
   ["FUEL TANK FILLER CAP", "CLOSED"],
+  # note: If installed.
   ["FIRE EXTINGUISHER PRESSURE AND BLOW OUT PLUG", "CHECK"],
+  # note: If installed. Left engine area.
   ["SURFACE INSPECTION LIGHT", "CONDITION"],
   ["EXHAUST PIPE", "COVER REMOVED"],
+  # note: Total oil tank capacity is 5.9 litres (6.25 US qt). FULL on the dipstick is 5.8 litres; the ADD OIL mark is at 4.7 litres (5 US qt). Do not add oil until the sump has been purged by rotating the propeller. Total oil tank capacity is 5.9 litres (6.25 US qt). FULL on the dipstick is 5.8 litres; the ADD OIL mark is at 4.7 litres (5 US qt). Do not add oil until the sump has been purged by rotating the propeller. Total oil tank capacity is 5.9 litres (6.25 US qt). FULL on the dipstick is 5.8 litres; the ADD OIL mark is at 4.7 litres (5 US qt). Do not add oil until the sump has been purged by rotating the propeller. Total oil tank capacity is 5.9 litres (6.25 US qt). FULL on the dipstick is 5.8 litres; the ADD OIL mark is at 4.7 litres (5 US qt). Do not add oil until the sump has been purged by rotating the propeller. Total oil tank capacity is 5.9 litres (6.25 US qt). FULL on the dipstick is 5.8 litres; the ADD OIL mark is at 4.7 litres (5 US qt). Do not add oil until the sump has been purged by rotating the propeller. Total oil tank capacity is 5.9 litres (6.25 US qt). FULL on the dipstick is 5.8 litres; the ADD OIL mark is at 4.7 litres (5 US qt). Do not add oil until the sump has been purged by rotating the propeller. Total oil tank capacity is 5.9 litres (6.25 US qt). FULL on the dipstick is 5.8 litres; the ADD OIL mark is at 4.7 litres (5 US qt). Do not add oil until the sump has been purged by rotating the propeller. Total oil tank capacity is 5.9 litres (6.25 US qt). FULL on the dipstick is 5.8 litres; the ADD OIL mark is at 4.7 litres (5 US qt). Do not add oil until the sump has been purged by rotating the propeller. Total oil tank capacity is 5.9 litres (6.25 US qt). FULL on the dipstick is 5.8 litres; the ADD OIL mark is at 4.7 litres (5 US qt). Do not add oil until the sump has been purged by rotating the propeller. CHECK VISUALLY.
   ["OIL QUANTITY", "CHECK"],
   ["COWLING", "LOCKED"],
   ["AIR INTAKES", "COVERS REMOVED"],
   ["COMPRESSOR BLADES", "CHECK"],
+  # note: CAUTION: Rotate the propeller in the normal direction only, clockwise as viewed standing in front of it. Turning it backwards shortens starter-generator brush life and can damage engine bearing seals and accessories that are sensitive to reverse rotation.
   ["PROPELLER", "FREE ROTATION, BLADE CONDITION"],
+  # note: If installed.
   ["PROPELLER BLADE HEATER MATS", "CONDITION"],
   ["ANTENNAS", "CONDITION"],
   ["STATIC PORTS (LH)", "CONDITION"],
   ["WINDSHIELDS", "CONDITION"],
-  ["WIPERS", "CONDITION"],
+  ["WIPERS", "CONDITION", ["wiper_pos", "min", 1]],
   ["NOSE BAGGAGE COMPARTMENT", "BAGGAGE SECURED, DOOR CLOSED AND LOCKED"],
+  # note: Check with a flashlight through the nose baggage compartment. Basic Hydraulic System only.
   ["HYDRAULIC RESERVOIR FLUID LEVEL", "VISIBLE"],
+  # note: Remove - check for pitot blockage.
   ["PITOT COVERS", "REMOVED"],
   ["EXTERNAL POWER RECEPTACLE", "AS REQUIRED"],
   ["ANTICOLLISION LIGHT (LOWER)", "CONDITION"],
   ["NOSE WHEEL TIRES", "CONDITION, SLIP MARKS, INFLATION"],
+  # note: CAUTION: Failure to install the pin renders the nose wheel steering inoperative with no warning in the cockpit.
   ["NWS", "ENGAGED, PIN INSTALLED"],
+  # note: CAUTION: If the electrical coupling is not connected, the landing gear cannot be retracted.
   ["ELECTRICAL CONNECTIONS", "CONNECTED"],
   ["NOSE GEAR UPLOCK", "CHECK OPEN"],
   ["NOSE GEAR STRUT EXTENSION", "CHECK"],
   ["PITOT DRAIN VALVE (LH)", "DRAIN AND CLOSE"],
+  # note: If the autopilot is installed.
   ["STATIC DRAIN VALVE (LH)", "DRAIN AND CLOSE"],
   ["PITOT DRAIN VALVE (RH)", "DRAIN AND CLOSE"],
+  # note: Hydraulic System MOD1 only.
   ["EMERGENCY LANDING GEAR EXTENSION PRESSURE GAGE", "INDICATING IN THE GREEN"],
   ["STATIC PORTS (RH)", "CONDITION"],
   ["RIGHT ENGINE AREA", "CHECK AS LEFT"],
   ["RIGHT WING AREA", "CHECK AS LEFT"],
+  # note: Gear door, strut extension, uplock, brakes, tire and lights. The hydraulic reservoir and check light are on the left side only.
   ["RIGHT LANDING GEAR AREA", "CHECK AS LEFT"],
+  # note: CAUTION: The chocks may only be removed if accumulator pressure is above 80 bar, since the parking brake is what holds the aircraft after that.
   ["PARKBRAKE ACCUMULATOR GAGE", "CHECK PRESSURE (80 TO 250 BAR)"],
   ["STABILIZER (RH) AND DE-ICING BOOTS", "CONDITION"],
   ["ELEVATOR", "GUST LOCK REMOVED, FREE MOVEMENT"],
@@ -83,11 +110,14 @@ items = [
   ["RUDDER SEGMENT", "CONDITION"],
   ["POSITION LIGHT", "CONDITION"],
   ["STABILIZER (LH) AND DE-ICING BOOTS", "CONDITION"],
+  # note: If the stabilizer trim is not at 0, crosscheck it against the trim indication in the cockpit.
   ["STABILIZER TRIM", "0"],
   ["ANTICOLLISION LIGHT (UPPER)", "CONDITION"],
   ["REAR BAGGAGE COMPARTMENT", "BAGGAGE SECURED, DOOR CLOSED AND LOCKED"],
   ["BAGGAGE DOOR INDICATOR", "GREEN"],
+  # note: Depending on the door configuration fitted.
   ["PAX / CARGO DOOR HINGE LEVER", "FULLY IN PASSENGER OR CARGO POSITION"],
+  # note: Only if no ground crew is available, and only with parkbrake accumulator pressure above 80 bar.
   ["CHOCKS", "REMOVE"],
   ["PAX DOOR INDICATORS", "CHECK"],
   ["PAX / CARGO / BAGGAGE DOORS", "SECURED"],
@@ -101,32 +131,47 @@ items = [
   ["FUEL COUNTER", "ZERO"],
   ["SLAVING UNIT", "SLAVE IN"],
   ["PNEUMATIC PANEL", "AS DESIRED"],
-  ["PARKBRAKE", "SET"],
+  ["PARKBRAKE", "SET", ["parking_brake", "eq", true]],
   ["AVIONICS", "AS REQUIRED"],
   ["HYDRAULIC", "OFF"],
+  # note: CAUTION: Failure to install the pin renders the nose wheel steering inoperative with no warning in the cockpit.
   ["NWS", "ON"],
   ["SYNCHROPHASER", "OFF"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  # note: POWER levers to the GROUNDSTART green line, ENG SPEED levers to LOW. LOW sets roughly 68 to 72 percent RPM and is the position used for start and ground taxi.
   ["POWER / ENG SPEED LEVERS", "FREE MOVEMENT, GROUNDSTART (GREEN LINE) / LOW"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MASTER SWITCH", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -134,14 +179,17 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["BATT", "ON / EXT"],
-  ["MASTER", "ON, CHECK 24 V MIN / 28 V"],
+  ["BATT", "ON / EXT", ["battery_master", "eq", true]],
+  # note: 24 V minimum on the battery, 28 V on external power.
+  ["MASTER", "ON, CHECK 24 V MIN / 28 V", ["battery_master", "eq", true]],
   ["LDG GEAR LIGHTS / TEST", "CHECKED"],
   ["STALL WARNING", "CHECKED"],
   ["FIRE WARNING", "CHECKED"],
   ["ENGINE INSTRUMENTS", "CHECKED"],
+  # note: CAUTION: Maximum permitted difference between tanks is 700 lbs. CAUTION: Maximum permitted difference between tanks is 700 lbs. CAUTION: Maximum permitted difference between tanks is 700 lbs. CAUTION: Maximum permitted difference between tanks is 700 lbs. CAUTION: Maximum permitted difference between tanks is 700 lbs. CAUTION: Maximum permitted difference between tanks is 700 lbs. CAUTION: Maximum permitted difference between tanks is 700 lbs. CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECKED"],
   ["LAMP TEST BUTTON", "CHECKED"],
+  # note: The start locks hold the blades at a low, negative angle (about minus 8 degrees) so the starter is not fighting propeller drag.
   ["PROPELLERS", "IN START LOCKS"],
   ["ANTICOLL", "ON"],
   ["CABIN SIGNS", "AS REQUIRED"],
@@ -154,20 +202,24 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["BOOST PUMP NO. 1", "ON, FUEL PRESS LIGHT OUT"],
+  ["BOOST PUMP NO. 1", "ON, FUEL PRESS LIGHT OUT", ["fuel_pump_on", "eq", true]],
   ["START SELECTOR", "GROUND"],
-  ["STARTER", "START, HOLD MOMENT"],
+  ["STARTER", "START, HOLD MOMENT", ["ignition_on", "eq", true]],
   ["ENRICH", "AS REQUIRED"],
   ["POWER LEVER", "GI"],
   ["OIL PRESSURE", "IN THE GREEN"],
+  # note: Only if the first engine was started on the battery, and only once the load is below 200 A.
   ["GEN (BEFORE SECOND ENGINE START)", "ON"],
+  # note: Applies only when starting the second engine on battery power. Turn it back on after the start.
   ["GEN (RUNNING ENGINE)", "OFF"],
   ["SECOND ENGINE", "PERFORM NORMAL ENGINE START"],
+  # note: Applies only when starting the second engine on battery power. Turn it back on after the start.
   ["GEN (RUNNING ENGINE)", "ON AT 25 PERCENT RPM OR ABOVE"],
-  ["BATT, GEN, INV", "ON"],
+  ["BATT, GEN, INV", "ON", ["battery_master", "eq", true]],
   ["GPU", "DISCONNECT"],
   ["VOLTAGE AND AMMETER", "CHECK"],
   ["HYDRAULIC", "NORM, PRESS 210 BAR"],
+  # note: Momentarily advancing the power levers releases the locks and lets the blades govern normally.
   ["PROPELLER START LOCKS", "RELEASE"],
   ["FEEDER TANKS", "CHECK"],
   ["PNEUMATIC PANEL", "AS REQUIRED"],
@@ -193,12 +245,13 @@ items = [
   ["ALL LIGHT SWITCHES", "AS REQUIRED"],
   ["ICE AND RAIN PROTECTION", "AS REQUIRED"],
   ["BOOST PUMPS", "RECHECK"],
+  # note: CAUTION: Moving the selector to AIR arms the in-flight relight capability. It is easy to miss and is not caught by any other check.
   ["START SELECTOR", "AIR"],
   ["ENG LIMIT / BLEED AIR", "RECHECK ON"],
   ["FLAPS", "RECHECK FOR T/O"],
   ["TRIMS", "RECHECK FOR T/O"],
   ["FLIGHT CONTROLS", "CHECK FREE MOVEMENT"],
-  ["DOORS AND WINDOWS", "CLOSED"],
+  ["DOORS AND WINDOWS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["TAKEOFF BRIEFING", "PERFORM"],
 ]
 
@@ -219,6 +272,7 @@ name = "After takeoff"
 phase = "after_takeoff"
 items = [
   ["LDG GEAR", "CHECK RETRACTED"],
+  # note: Both conditions have to be met, not either one.
   ["FLAPS", "UP ABOVE 100 KIAS, ABOVE 400 FT AGL"],
   ["POWER / ENG SPEED LEVERS", "AS REQUIRED"],
   ["SYNCHROPHASER", "AS REQUIRED"],
@@ -232,6 +286,7 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: The ENG SPEED levers are normally pulled aft to around 96 to 97 percent RPM in the cruise. There is no cruise gate, so it is set by the gauge.
   ["POWER / ENG SPEED LEVERS", "AS REQUIRED"],
   ["SYNCHROPHASER", "AS REQUIRED"],
   ["ICE AND RAIN PROTECTION", "AS REQUIRED"],
@@ -259,10 +314,13 @@ items = [
   ["PARKBRAKE HANDLE", "RECHECK IN"],
   ["ENG SPEED LEVERS", "HIGH"],
   ["SYNCHROPHASER", "OFF"],
+  # note: Flap 1 (5 deg) is limited to 150 KIAS. Flap 2 (20 deg) and flap DN (30 deg) are both limited to 130 KIAS.
   ["FLAPS LEVER", "AS REQUIRED"],
+  # note: Maximum landing gear operating and extended speed is 160 KIAS, or 135 KIAS on early airframes where SB-228-012 has not been carried out.
   ["LDG GEAR LEVER", "DN, CHECK 3 GREEN"],
   ["AIRCOND MASTER", "RAM AIR"],
   ["BRAKES", "CHECKED"],
+  # note: Crosscheck against the reference speed display.
   ["AIRSPEED", "VREF"],
 ]
 
@@ -272,6 +330,7 @@ name = "Landing"
 phase = "landing"
 items = [
   ["POWER LEVERS", "TOWARDS GI, BETA LIGHTS ON, THEN TOWARDS REVERSE"],
+  # note: TEST and SET.
   ["BRAKES", "APPLY AS NECESSARY"],
   ["ENG SPEED LEVERS", "LOW, AT TAXI SPEED"],
 ]
@@ -285,7 +344,7 @@ items = [
   ["ICE AND RAIN PROTECTION", "OFF"],
   ["START SELECTOR", "GROUND"],
   ["PNEUMATIC", "AS REQUIRED"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["TRIMS", "SET 0 DEG"],
 ]
 
@@ -295,15 +354,16 @@ name = "Shutdown"
 phase = "parking"
 items = [
   ["PARKBRAKE", "SET"],
-  ["AVIONICS", "OFF"],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["HYDRAULIC", "OFF"],
-  ["BOOST PUMPS", "OFF"],
+  ["BOOST PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["INV, GEN", "OFF"],
   ["STARTER SWITCH", "STOP, HOLD FOR 5 SECONDS"],
   ["POWER LEVERS", "REVERSE"],
+  # note: Moving the levers back to the green line below 10 percent RPM re-engages the propeller start locks for the next start.
   ["POWER LEVERS", "GROUNDSTART (GREEN LINE) BELOW 10 PERCENT RPM"],
   ["CABIN SIGNS", "OFF"],
   ["FLIGHT CONTROLS", "LOCKED"],
   ["LIGHTS", "AS REQUIRED"],
-  ["MASTER, BATT", "OFF"],
+  ["MASTER, BATT", "OFF", ["battery_master", "eq", false]],
 ]

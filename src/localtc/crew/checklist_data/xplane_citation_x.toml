@@ -9,29 +9,53 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check current conditions and forecast at departure, destination and alternate. Laminar Operating-Speeds table: maximum demonstrated crosswind 10 knots.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: The FMS loads saved plans in .fms (airways and procedures) or .flp (airways) format from the Output/FMS Plans folder via FPL LIST.
   ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  # note: Laminar Load Sheet Tables: 1000 lb for takeoff and climb plus 1250 lb per 20 minutes of cruise. Add 250 lb for every 10 minutes of taxi. The specifications page quotes a representative cruise burn of 2900 lb/hr. Usable fuel 13,000 lb: 3,500 lb in each wing tank and 6,000 lb in the center tank (TCDS). The load sheets fill the wing tanks first and put the remainder in the center tank.
   ["FUEL PLANNING", "CALCULATED"],
+  # note: The Laminar load sheets set the X-Plane CG to CENTER. CAUTION: Laminar: max takeoff weight 36,000 lb, basic empty weight 22,000 lb, useful payload 14,000 lb, max 14 persons, 165 lb per passenger. TCDS for AE 3007C aircraft: max ramp 36,000 lb, max takeoff 35,700 lb, max landing 31,800 lb, max zero fuel 24,400 lb, tail baggage 700 lb.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: Laminar checklist: flaps 5, stabilizer trim -6.0 degrees. Operating-Speeds table: Vr 145 KIAS (representative value depending on conditions).
   ["TAKEOFF DATA", "REVIEWED"],
+  # note: Laminar Operating-Speeds table: Vref 132 KIAS, Vso 115 KIAS, max flaps extended 180 KIAS, max gear extended 210 KIAS. Landing is flown with flaps FULL (35 degrees).
   ["LANDING DATA", "REVIEWED"],
+  # note: On the Hydraulics Control Panel.
   ["HYDRAULIC A AUX PUMP", "ON"],
+  # note: Hold the roll axis at full deflection and visually check the corresponding movement of the ailerons.
   ["AILERONS", "CHECK MOVEMENT"],
+  # note: Hold the pitch axis at full deflection and visually check the corresponding movement of the elevators.
   ["ELEVATORS", "CHECK MOVEMENT"],
+  # note: Hold the yaw axis at full deflection and visually check the corresponding movement of the rudder.
   ["RUDDER", "CHECK MOVEMENT"],
+  # note: On the Hydraulics Control Panel.
   ["HYDRAULIC A AUX PUMP", "OFF"],
+  # note: To load a saved plan instead of building one: FPL LIST, select the file, then ACTIVATE, and continue at Flight Plan Review.
   ["FPL PAGE", "SELECT"],
+  # note: Type the code into the scratch pad and press the line-select key next to ORIGIN.
   ["ORIGIN AIRPORT", "ENTER"],
+  # note: Scratch pad, then the line-select key next to DEST.
   ["DESTINATION AIRPORT", "ENTER"],
+  # note: Line-select key next to DEPARTURE, then the departure runway.
   ["DEPARTURE RUNWAY", "SELECT"],
+  # note: Choose the transition toward the en-route part of the plan, when the SID has one.
   ["SID AND TRANSITION", "SELECT"],
+  # note: REVIEW lists the procedure waypoints without committing; ACTIVATE commits it, CLEAR backs out.
   ["DEPARTURE PROCEDURE", "ACTIVATE"],
+  # note: Type a waypoint, or an airway in the format Airway.Waypoint, and press the line-select key next to VIA.TO.
   ["EN-ROUTE WAYPOINTS AND AIRWAYS", "ENTER"],
+  # note: CAUTION: Save before closing the plan: the Honeywell FMZ cannot save a plan once it has been closed. Scroll to SAVE ACTIVE FLT, type a file name and press PLAN TO.
   ["FLIGHT PLAN", "SAVE (OPTIONAL)"],
+  # note: Press the line-select key next to DEST to copy the destination to the scratch pad, then VIA.TO to insert it as the final waypoint. Required before the arrival can be programmed. CAUTION: Save before closing the plan: the Honeywell FMZ cannot save a plan once it has been closed. Scroll to SAVE ACTIVE FLT, type a file name and press PLAN TO.
   ["FLIGHT PLAN", "CLOSE"],
+  # note: PERF, then PERF INIT. Page 2/5 sets climb, cruise and descent speed and Mach; page 3/5 sets the step climb increment. Entries only take effect once the plan is closed.
   ["PERF INIT", "SET"],
+  # note: NAV, then ARRIVAL: runway, approach, transition and STAR, then ACTIVATE. Can also be done later in the flight.
   ["ARRIVAL", "SELECT AND ACTIVATE"],
+  # note: Press DEL, then the line-select key next to the waypoint immediately above the DISCONTINUITY message.
   ["DISCONTINUITIES", "CLEAR"],
+  # note: Step through the ACTIVE FLT PLAN with NEXT, noting speed and altitude constraints and the missed approach waypoints, then check the route shape on the MFD.
   ["FLIGHT PLAN REVIEW", "CHECK CDU AND MFD"],
 ]
 
@@ -40,20 +64,26 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["CABIN DOOR", "CLOSED"],
-  ["PARKING BRAKE", "CHECK ON"],
+  ["CABIN DOOR", "CLOSED", ["exits_open_pct", "max", 5]],
+  # note: PARK BRAKE lever on the Aileron and Rudder Trim Panel: pull up to set, push down to release.
+  ["PARKING BRAKE", "CHECK ON", ["parking_brake", "eq", true]],
+  # note: Electrical and Engine Start panel. Energizes the left and right battery buses.
   ["BATT1 & BATT2", "ON"],
-  ["APU MASTER", "ON"],
-  ["APU START", "LIFT, WAIT, RELEASE"],
-  ["APU RPM", "WAIT FOR 100 %"],
-  ["APU GENERATOR", "ON"],
-  ["APU BLEED", "ON (CENTER POSITION)"],
-  ["AVIONICS", "ON"],
+  ["APU MASTER", "ON", ["apu_on", "eq", true]],
+  # note: Move the switch to UP and hold briefly to start the APU turbine.
+  ["APU START", "LIFT, WAIT, RELEASE", ["apu_on", "eq", false]],
+  ["APU RPM", "WAIT FOR 100 %", ["apu_pct", "min", 80]],
+  ["APU GENERATOR", "ON", ["apu_gen_on", "eq", true]],
+  # note: Opens the load control valve to supply bleed air for engine start and air conditioning.
+  ["APU BLEED", "ON (CENTER POSITION)", ["apu_bleed_on", "eq", true]],
+  # note: Powers the PFD, MFD, FMS and radios.
+  ["AVIONICS", "ON", ["avionics_master", "eq", true]],
   ["EICAS", "ON"],
+  # note: The ELEC button adds battery temperature and voltage to the EICAS electrical page.
   ["EICAS MODE", "ELEC"],
-  ["THROTTLES", "IDLE"],
-  ["BATTERY ONE AND TWO", "ON"],
-  ["APU RPMS", "WAIT FOR ONE HUNDRED PERCENT"],
+  ["THROTTLES", "IDLE", ["throttle_pct", "max", 10]],
+  ["BATTERY ONE AND TWO", "ON", ["battery_master", "eq", true]],
+  ["APU RPMS", "WAIT FOR ONE HUNDRED PERCENT", ["apu_pct", "min", 80]],
 ]
 
 [[list]]
@@ -61,8 +91,11 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: ENGINE START RH button. The start needs APU bleed air pressure. ENGINE START RH button. The start needs APU bleed air pressure. ENGINE START RH button. The start needs APU bleed air pressure. Disengage the starter if required.
   ["RIGHT ENGINE", "START"],
+  # note: CAUTION: Disengage the starter if required with the ENGINE START DISENGAGE button. TCDS starter-assisted start ITT limit 800 degC.
   ["ITT TEMPERATURE", "MONITOR"],
+  # note: ENGINE START LH button.
   ["LEFT ENGINE", "START"],
 ]
 
@@ -71,23 +104,26 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["LH GENERATOR", "ON"],
-  ["RH GENERATOR", "ON"],
-  ["APU BLEED", "OFF"],
-  ["APU GENERATOR", "OFF"],
-  ["APU STOP", "DEPRESS, WAIT, RELEASE"],
-  ["APU MASTER", "OFF"],
+  ["LH GENERATOR", "ON", ["generator_on", "eq", true]],
+  ["RH GENERATOR", "ON", ["generator_on", "eq", true]],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU GENERATOR", "OFF", ["apu_gen_on", "eq", false]],
+  ["APU STOP", "DEPRESS, WAIT, RELEASE", ["apu_on", "eq", false]],
+  ["APU MASTER", "OFF", ["apu_on", "eq", false]],
   ["LH CENTER WING XFER", "NORM"],
+  # note: In NORM, fuel transfers automatically from the center tank to the wing tanks that feed the engines.
   ["RH CENTER WING XFER", "NORM"],
-  ["SEATBELT SIGN", "ON"],
+  ["SEATBELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  # note: The X-Plane 'Pitch trim takeoff' command sets takeoff trim.
   ["STABILIZER TRIM", "SET FOR TAKEOFF (-6.0 DEG)"],
   ["FLAPS", "SET (5 DEG)"],
   ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
-  ["TAXI LIGHTS", "ON"],
-  ["TRANSPONDER", "STANDBY"],
-  ["PARKING BRAKE", "OFF"],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  # note: Mode select button on the Radio Management Unit toggles Standby and ALT.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
   ["LEFT-HAND GENERATOR", "ON"],
-  ["RIGHT-HAND GENERATOR", "ON"],
+  ["RIGHT-HAND GENERATOR", "ON", ["eng2_generator_on", "eq", true]],
   ["LEFT-HAND CENTER WING TRANSFER", "NORMAL"],
   ["RIGHT-HAND CENTER WING TRANSFER", "NORMAL"],
 ]
@@ -98,10 +134,12 @@ name = "Before takeoff"
 phase = "line_up"
 items = [
   ["FLAPS", "CHECK (5 DEG)"],
-  ["ALTIMETER", "SET"],
-  ["LANDING LIGHTS", "ON"],
-  ["TAXI LIGHTS", "OFF"],
-  ["TRANSPONDER", "ATC ON"],
+  # note: BARO SET rotary on the PFD.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
+  # note: Laminar Operating-Speeds table: rotate at 145 KIAS (representative value depending on conditions). Laminar Operating-Speeds table: rotate at 145 KIAS (representative value depending on conditions). Laminar Operating-Speeds table: rotate at 145 KIAS (representative value depending on conditions). Laminar Operating-Speeds table: rotate at 145 KIAS (representative value depending on conditions). Laminar Operating-Speeds table: rotate at 145 KIAS (representative value depending on conditions). Laminar Operating-Speeds table: rotate at 145 KIAS (representative value depending on conditions). Laminar Operating-Speeds table: rotate at 145 KIAS (representative value depending on conditions). Laminar Operating-Speeds table: rotate at 145 KIAS (representative value depending on conditions). Laminar Operating-Speeds table: rotate at 145 KIAS (representative value depending on conditions). UNVERIFIED: TRANSPONDER STATE values are program-defined and unmeasured on a live sim.
+  ["TRANSPONDER", "ATC ON", ["transponder_state", "eq", 3]],
   ["FLAPS", "CHECK, FIVE DEGREES"],
 ]
 
@@ -110,8 +148,9 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["LANDING GEAR", "UP"],
-  ["FLAPS", "RETRACTED"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  # note: No autothrottle. Laminar FMS manual: advance to CLB for the climb, retard to CRZ for level flight, and further for any speed restriction.
   ["THROTTLES", "SET AS REQUIRED"],
 ]
 
@@ -120,9 +159,10 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["SEATBELT SIGN", "OFF"],
-  ["LANDING LIGHTS", "OFF"],
-  ["ALTIMETER", "SET"],
+  ["SEATBELT SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  # note: The STD button on the PFD toggles between standard pressure and the current setting.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
 ]
 
 [[list]]
@@ -130,11 +170,13 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["SEATBELT SIGN", "ON"],
-  ["ALTIMETER", "SET"],
-  ["LANDING LIGHTS", "ON"],
+  ["SEATBELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  # note: Lever positions: SLAT (leading edge only), 5, 15 and FULL (35 degrees). Max flaps extended speed 180 KIAS.
   ["FLAPS", "AS REQUIRED"],
-  ["LANDING GEAR", "DOWN, 3 GREEN"],
+  # note: Not an item in the Laminar checklist; added from the manual's Landing Gear Lever and Indicators description. CAUTION: The orange unlocked light must go out once the gear is fully extended. Max gear operating speed 210 KIAS.
+  ["LANDING GEAR", "DOWN, 3 GREEN", ["gear_down", "eq", true]],
   ["FLAPS FOR LANDING", "FULL"],
 ]
 
@@ -144,6 +186,7 @@ name = "Landing"
 phase = "landing"
 items = [
   ["SPEEDBRAKES", "AS REQUIRED"],
+  # note: Laminar Operating-Speeds table: Vref 132 KIAS.
   ["FLAPS", "FULL"],
 ]
 
@@ -152,11 +195,11 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["SPEEDBRAKES", "RETRACTED"],
-  ["TAXI LIGHTS", "ON"],
-  ["LANDING LIGHTS", "OFF"],
-  ["TRANSPONDER", "STANDBY"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["SPEEDBRAKES", "RETRACTED", ["speedbrake_pct", "max", 5]],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
 ]
 
 [[list]]
@@ -164,20 +207,20 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "ON"],
-  ["THROTTLES", "CUT-OFF"],
-  ["SEATBELT SIGN", "OFF"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["THROTTLES", "CUT-OFF", ["throttle_pct", "max", 5]],
+  ["SEATBELT SIGN", "OFF", ["seatbelt_sign", "eq", false]],
   ["LH CENTER WING XFER", "OFF"],
   ["RH CENTER WING XFER", "OFF"],
-  ["LH GENERATOR", "OFF"],
-  ["RH GENERATOR", "OFF"],
-  ["AVIONICS", "OFF"],
+  ["LH GENERATOR", "OFF", ["generator_on", "eq", false]],
+  ["RH GENERATOR", "OFF", ["generator_on", "eq", false]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["EICAS", "OFF"],
   ["BATT1 & BATT2", "OFF"],
-  ["CABIN DOOR", "OPEN"],
+  ["CABIN DOOR", "OPEN", ["exits_open_pct", "min", 50]],
   ["LEFT AND RIGHT CENTER WING TRANSFER", "OFF"],
-  ["LEFT AND RIGHT GENERATORS", "OFF"],
-  ["BATTERY ONE AND TWO", "OFF"],
+  ["LEFT AND RIGHT GENERATORS", "OFF", ["generator_on", "eq", false]],
+  ["BATTERY ONE AND TWO", "OFF", ["battery_master", "eq", false]],
 ]
 
 [[list]]
@@ -185,13 +228,13 @@ id = "taxi"
 name = "Before taxi"
 phase = "taxi"
 items = [
-  ["SEATBELT SIGN", "ON"],
+  ["SEATBELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
   ["STABILIZER TRIM", "SET FOR TAKEOFF, MINUS SIX DEGREES"],
   ["FLAPS", "SET, FIVE DEGREES"],
   ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
-  ["TAXI LIGHTS", "ON"],
-  ["TRANSPONDER", "STANDBY"],
-  ["PARKING BRAKE", "OFF"],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -199,7 +242,7 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["LANDING GEAR", "UP"],
-  ["FLAPS", "RETRACTED"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
   ["THROTTLES", "SET AS REQUIRED"],
 ]

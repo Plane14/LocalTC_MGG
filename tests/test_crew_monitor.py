@@ -660,6 +660,48 @@ def test_visible_authored_action_completes_when_the_aircraft_shows_it():
     assert any("complete" in w.lower() for w in said(out))
 
 
+def test_auto_checklist_verifies_the_converted_cards_engine_conditions():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")
+    card = Checklist(id="test", name="Test", phase="before_start",
+                     lines=(Line("RIGHT CONDITION LEVER", "LOW IDLE", condition=("eng2_condition_pct", "near", 50, 15)),
+                            Line("RIGHT GENERATOR", "ON", condition=("eng2_generator_on", "eq", True)),
+                            Line("EXTERIOR LIGHTS", "ON",
+                                 condition=(("light_nav", "eq", True), ("light_beacon", "eq", True))),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    # Engine two's condition lever at 55% (low idle) with its generator still off: the card reads on to the
+    # generator line and holds it as wrong until the aircraft shows it.
+    out = fly(pm, [systems(1.0, engine_condition_ratio=(0.0, 0.55), engine_generator=(0, 0)), own(2.0)])
+    out += pm.observe(IntercomHeard(t=3, text="before start checklist"))
+    out += fly(pm, [systems(4.0, engine_condition_ratio=(0.0, 0.55), engine_generator=(0, 0)), own(5.0)])
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    assert any("generator" in w.lower() for w in said(out))
+    out = fly(pm, [systems(6.0, engine_condition_ratio=(0.0, 0.55), engine_generator=(0, 1)), own(7.0)])
+    assert pm.monitor.progress is None
+    assert any("complete" in w.lower() for w in said(out))
+
+
+def test_auto_checklist_skips_the_other_rules_items_and_resolves_the_expected_frequency():
+    from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
+
+    pm = crew(checklist_mode="auto")  # the flight is IFR
+    pm.engine.state.comms.expected = SimpleNamespace(station="Approach", mhz=119.1, controller="app")
+    card = Checklist(id="test", name="Test", phase="descent",
+                     lines=(Line("VFR ONLY ITEM", "SET", rules="vfr"),
+                            Line("IFR ONLY ITEM", "SET", rules="ifr"),
+                            Line("NEXT FREQUENCY", "SET", condition=("com1_standby", "eq", "$frequency")),))
+    pm.monitor.set_checklists(ChecklistSet(name="Test aircraft", source="test", origin="aircraft", checklists=(card,)))
+    pm.observe(systems(1.0, com1_standby_mhz=0.0))
+    out = pm.observe(IntercomHeard(t=2, text="descent checklist"))
+    # The VFR item was never read; the $frequency check found COM1 standby not preset and held; the IFR item read.
+    assert not any("vfr only" in w.lower() for w in said(out))
+    assert any("ifr only" in w.lower() for w in said(out))
+    assert pm.monitor.progress is not None and pm.monitor.progress.held
+    out = fly(pm, [systems(4.0, com1_standby_mhz=119.1), own(5.0), own(7.0)])
+    assert pm.monitor.progress is None
+
+
 def test_auto_checklist_waits_for_the_written_engine_start_threshold():
     from localtc.crew.checklist_db import Checklist, ChecklistSet, Line
 

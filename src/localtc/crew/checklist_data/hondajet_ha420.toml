@@ -9,16 +9,22 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: The manual flies its climb profile to a service ceiling of 43,000 ft. Check winds aloft, icing and destination alternates.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
   ["NOTAMS", "REVIEWED"],
+  # note: The manual builds the route either from the MSFS world map or from SimBrief, then enters it in the G3000.
   ["FLIGHT PLAN", "PREPARED"],
   ["FUEL PLANNING", "BLOCK FUEL CALCULATED"],
+  # note: Entered on the Load Manager and Initialization pages once power is on. Load Manager values overwrite the sim weight and balance.
   ["WEIGHT AND BALANCE", "PLANNED"],
+  # note: V1 is the speed beyond which takeoff should no longer be aborted. V2 is the speed at which the aircraft may safely climb with one engine inoperative. Vfto is the final takeoff speed.
   ["TAKEOFF PERFORMANCE", "V1, VR, V2 AND VFTO PLANNED"],
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: The manual notes single-pilot IFR can be task saturating and recommends leaning on the G3000 checklist system.
   ["SINGLE-PILOT CONSIDERATIONS", "BRIEFED"],
   ["AIRCRAFT DOCUMENTS", "ON BOARD"],
   ["CHOCKS AND GROUND LOCKS", "CHECK - REMOVE BEFORE TAXI"],
+  # note: Engine covers, pitot covers and static covers are toggled from Sim Options in the GTC.
   ["STATIC ELEMENTS AND COVERS", "REMOVED"],
   ["NATURAL LAMINAR FLOW NOSE", "CHECK CLEAN AND UNDAMAGED"],
   ["NOSE GEAR AND TYRES", "CHECK STRUT, TYRE, DOORS"],
@@ -30,25 +36,40 @@ items = [
   ["FUEL CAPS AND VENTS", "SECURE"],
   ["STATIC PORTS AND PROBES", "CLEAR - COVERS REMOVED"],
   ["TAIL AND CONTROL SURFACES", "CHECK CONDITION"],
+  # note: Main door, forward cargo door and aft cargo door are all operated from Sim Options in the GTC.
   ["CABIN AND CARGO DOORS", "CHECK CONDITION"],
-  ["BATTERY", "PRESS TO CONNECT POWER"],
+  ["BATTERY", "PRESS TO CONNECT POWER", ["battery_master", "eq", true]],
   ["G3000 BOOT SEQUENCE", "ALLOW TO COMPLETE"],
+  # note: Press the 12th button of the MFD.
   ["MFD SPLASH SCREEN", "DISMISS"],
+  # note: GPU is automatically available when it is connected in the Sim Options menu and the engine generators are offline.
   ["GPU", "ENABLE IN SIM OPTIONS"],
+  # note: CAUTION: The large displays consume a lot of energy and will quickly drain the batteries if they are the only power source.
   ["EXTERNAL POWER BUTTON", "PRESS WHEN AVAIL - CHECK ON"],
+  # note: Doors, static elements, cabin shades, GPU, 3D passengers and E2 Mode. All settings persist to the next flight.
   ["SIM OPTIONS", "SET"],
+  # note: HOME > Aircraft Systems. Press a passenger icon to toggle it, press a cargo compartment to adjust its weight, and use the +/- 100 and +/- 500 buttons for fuel.
   ["LOAD MANAGER", "PASSENGERS AND CARGO SET"],
+  # note: CAUTION: Load Manager values overwrite the sim weight and balance, but the sim's own weights menu will not update to reflect them.
   ["FUEL LOAD", "SET"],
+  # note: HOME > Utilities > Initialization.
   ["INITIALIZATION PAGE", "OPEN"],
+  # note: Fire detection, stall protection and switch illumination. The Preflight button sequences all three.
   ["SYSTEM TESTS", "PREFLIGHT"],
+  # note: Operating weight, payload, fuel and estimated taxi fuel. SYNC ALL FROM SIM populates every tab from the Load Manager.
   ["WEIGHT AND FUEL", "ENTERED"],
+  # note: Get From Sim populates them from internal look-up tables. Turn each on individually or press All On to display them on the PFD.
   ["V-SPEEDS (V1, VR, V2, VFTO)", "ENTERED AND ALL ON"],
   ["INITIALIZATION", "ACCEPT"],
+  # note: The manual builds the route either from the MSFS world map or from SimBrief, then enters it in the G3000.
   ["FLIGHT PLAN", "ORIGIN AND DESTINATION ENTERED"],
+  # note: PROC > Departure. Preview it on the MFD before loading.
   ["DEPARTURE PROCEDURE", "SELECTED AND LOADED"],
+  # note: Add Enroute Waypoint, or select the entry waypoint and press Load Airway to pick the airway and exit point.
   ["ENROUTE WAYPOINTS AND AIRWAYS", "ENTERED"],
   ["HEADING BUG", "SET WITH THE HDG SEL KNOB"],
   ["ALTITUDE PRESELECTOR", "SET WITH THE ALT SEL KNOB"],
+  # note: Set the SPD mode to FMS and confirm the speed bug is magenta.
   ["SPEED BUG", "SET"],
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
   ["NOTAMS", "CHECK"],
@@ -60,8 +81,11 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["DOORS", "CLOSED"],
+  # note: Controlled from HOME > Aircraft Systems > Sim Options.
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  # note: Only engine-related warnings should remain on the PFD. If an ECS TEMP CONTROL MANUAL message is shown, set both Cockpit and Cabin thermostats to Auto under Aircraft Systems > System Controls > Thermostat.
   ["CAS MESSAGES", "REVIEW"],
+  # note: HOME > Aircraft Systems > Electrical, then read the synoptic on the PFD or MFD pane.
   ["ELECTRICAL VOLTS", "CHECK ABOVE 23.5 VOLTS"],
 ]
 
@@ -70,11 +94,16 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: Start with the right engine (number 2).
   ["RIGHT ENGINE START BUTTON", "PRESS - CHECK GREEN"],
-  ["RIGHT THROTTLE LEVER", "CUT OFF TO IDLE DETENT"],
+  # note: CAUTION: Click below the throttle lever to move it out of CUT OFF. While the throttle is in CUT OFF, external hardware, keyboard and joystick cannot move the throttles.
+  ["RIGHT THROTTLE LEVER", "CUT OFF TO IDLE DETENT", ["eng2_throttle_pct", "max", 10]],
+  # note: The FADEC does the work and will keep the start parameters within limits. Expect STARTER then IGN, with throttle mode START in cyan.
   ["EIS", "MONITOR DURING START"],
+  # note: An engine takes about 20 seconds to start, then idles at around 23 percent N1 and 52 percent N2.
   ["RIGHT ENGINE", "STABILISED"],
   ["LEFT ENGINE", "REPEAT THE SEQUENCE"],
+  # note: Once the engines are running the generators come on automatically, which disconnects the simulated GPU.
   ["GENERATORS", "CONFIRM ONLINE"],
   ["FLIGHT CONTROLS", "CHECK VISUALLY"],
 ]
@@ -84,15 +113,19 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["TRANSPONDER CODE", "ENTER AND CONFIRM AUTO MODE"],
+  ["TRANSPONDER CODE", "ENTER AND CONFIRM AUTO MODE", ["transponder_code", "eq", "$squawk"]],
+  # note: Shown above the altitude tape.
   ["FLIGHT ID", "CHECK ON THE PFD"],
+  # note: Set with the softkey below the display.
   ["NAVIGATION SOURCE", "FMS"],
-  ["ALTIMETERS", "SET"],
+  # note: Set the standby and both PFDs. Both PFD altimeters are linked, including on the separate-PFD liveries.
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["FLAPS", "SET FOR TAKEOFF - VERIFY ON THE EIS"],
   ["SPEEDBRAKE", "EXT - VERIFY ON THE EIS"],
   ["SPEEDBRAKE", "RET - VERIFY ON THE EIS"],
+  # note: HOME > Aircraft Systems > System Controls > Interior Lights.
   ["CABIN SIGNS", "AS REQUIRED"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -100,9 +133,12 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: Brake-out is around 30 to 35 percent N1 on the real jet depending on weight. The simulated version needs about 40 percent.
   ["THROTTLES", "ADVANCE, THEN APPLY BRAKES"],
   ["NOSE WHEEL STEERING", "CHECK ON AND WORKING"],
+  # note: Confirm the HSI heading moves and the slip indicator responds in turns.
   ["FLIGHT INSTRUMENTS", "CHECK"],
+  # note: Any light left in NORM is managed automatically by the HJet and shows magenta on the synoptic status page. Lights set to ON or OFF are manual and show cyan.
   ["EXTERIOR LIGHTS", "NORM"],
 ]
 
@@ -116,10 +152,14 @@ items = [
   ["SPEEDBRAKE", "RET"],
   ["CAS MESSAGES", "REVIEW"],
   ["NAVIGATION", "FMS SET"],
+  # note: Press TO/GA to fix the flight director at 11 degrees pitch up and straight ahead. Green TO shows on both the vertical and horizontal annunciators.
   ["FLIGHT GUIDANCE", "TO / GA"],
+  # note: Verify the altitude preselector, heading bug and speed bug against the clearance.
   ["TOLD DATA", "CONFIRMED"],
   ["TAKEOFF BRIEFING", "COMPLETE"],
+  # note: CAUTION: Engine anti-ice is one of the few HJet systems with no NORM mode. Turn it on manually in icing conditions. The CAS system will prompt if ice is detected.
   ["ICE PROTECTION", "AS REQUIRED"],
+  # note: HOME > Weather > Weather Selection > WX RADAR > WX RADAR Settings > Radar On.
   ["WEATHER RADAR", "AS REQUIRED"],
 ]
 
@@ -129,24 +169,40 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["TOE BRAKES", "PUSH IN"],
+  # note: The FADEC calculates and applies maximum takeoff thrust.
   ["THROTTLES", "T/O DETENT"],
   ["BRAKES", "RELEASE"],
+  # note: Remove your hand from the throttles once past V1.
   ["ENGINE PARAMETERS", "WATCH DURING THE ACCELERATION RUN"],
+  # note: Rotate slowly to meet the flight director at 11 degrees pitch over 3 to 4 seconds. Tutorial-flight value from the manual's KGSO to KILM demonstration, not a published limit. Compute your own from the Speed Bugs page. The tutorial rotates at 113 kts and this holds around 150 kts.
   ["ROTATE", "AT VR"],
-  ["LANDING GEAR", "UP"],
-  ["YAW DAMPER", "VERIFY ENGAGED"],
+  # note: Tap the brakes, then retract after a positive rate of climb.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  # note: Press YD on the GFC.
+  ["YAW DAMPER", "VERIFY ENGAGED", ["yaw_damper_on", "eq", true]],
+  # note: The tutorial retracts at no less than 130 KIAS. Confirm gear and flaps retracted on the EIS.
   ["FLAPS", "UP WHEN CLEAR OF OBSTACLES"],
+  # note: Retard past 2,500 ft MSL (1,500 ft AGL), then lower the pitch to accelerate toward the climb speed.
   ["THRUST LEVERS", "MCT DETENT"],
+  # note: E2 Mode only. Arming the AT on the GFC after setting takeoff thrust activates it and the magenta FMS speeds are then respected, including the MCT reduction.
   ["AUTOTHROTTLE", "AS DESIRED"],
-  ["LANDING GEAR", "CONFIRMED UP"],
-  ["YAW DAMPER", "ENGAGED"],
+  # note: Tap the brakes, then retract after a positive rate of climb.
+  ["LANDING GEAR", "CONFIRMED UP", ["gear_down", "eq", false]],
+  # note: Press YD on the GFC.
+  ["YAW DAMPER", "ENGAGED", ["yaw_damper_on", "eq", true]],
+  # note: With E2 Mode, verify the A/T mode annunciates in cyan. Retard past 2,500 ft MSL (1,500 ft AGL), then lower the pitch to accelerate toward the climb speed.
   ["THRUST LEVERS", "MCT"],
+  # note: Engage FLC with the speed bug at the climb speed, then engage the autopilot and select NAV to track the flight plan.
   ["FLIGHT GUIDANCE", "FMS / FLC MODES, AP GREEN"],
   ["ICE PROTECTION", "OFF"],
   ["CABIN SIGNS", "AS REQUIRED"],
+  # note: Watch for any CAS warnings.
   ["PRESSURIZATION AND CABIN ALTITUDE", "MONITOR"],
+  # note: Passing 18,000 ft press the pilot BARO knob to set STD BARO and manually set the standby to 29.92 inHg.
   ["ALTIMETERS", "STD BARO AT THE TRANSITION ALTITUDE"],
+  # note: Monitor TAS at the bottom of the speed tape. The display flips to Mach automatically as Mach increases. The HJet can hold this profile to its 43,000 ft service ceiling.
   ["CLIMB SPEED", "210 KIAS UNTIL M0.57"],
+  # note: The changeover should be automatic. Manually, push the SPD knob once so the bug changes to Mach. The IAS/Mach transition usually happens around 31,000 ft.
   ["MACH MODE", "VERIFY AT M0.57"],
 ]
 
@@ -156,10 +212,14 @@ name = "Cruise"
 phase = "cruise"
 items = [
   ["CRUISE ALTITUDE", "LEVEL OFF"],
+  # note: With E2 Mode and the SPD mode in FMS, the speed sets automatically to 270 kts / M0.720 and holds it until the next phase of flight.
   ["CRUISE SPEED", "PER THE FMS SCHEDULE"],
+  # note: At 31,000 ft, MCT achieves 420 kts TAS, which is where the HA420 gets its name. Ground speed depends on winds aloft.
   ["TRUE AIRSPEED", "MONITOR"],
   ["ENGINE INSTRUMENTS AND CAS", "MONITOR"],
+  # note: HOME > Flight Plan > Proc > Approach. Select the approach and transition and enter the minimums, then load.
   ["APPROACH", "LOAD IN THE FMS BEFORE TOD"],
+  # note: GTC > HOME > MAP > MAP Settings > Inset Window > VERT Situation Display. The TOD donut also shows on the map.
   ["VERTICAL SITUATION DISPLAY", "ENABLE AS DESIRED"],
 ]
 
@@ -168,13 +228,19 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Set to the next constraint or the platform altitude.
   ["ALTITUDE PRESELECTOR", "SET ON THE GFC"],
   ["VNAV", "PRESS ON THE GFC"],
+  # note: VALT in green at the cruise altitude and PATH in white on the PFD.
   ["VNAV MODE", "VERIFY ARMED"],
+  # note: GTC > HOME > Speed Bugs, press Get From Sim to sync the weights, select All On and verify on the PFD.
   ["LANDING SPEEDS", "LOAD AND DISPLAY"],
+  # note: Set automatically when the approach is loaded. Verify the LFE on the EIS display.
   ["LANDING FIELD ELEVATION", "VERIFY"],
+  # note: The CAS messages will notify the pilot if ice is detected.
   ["ENGINE ANTI-ICE", "AS REQUIRED"],
-  ["ALTIMETERS", "SET AT THE TRANSITION ALTITUDE"],
+  # note: Set the PFD and standby to the local setting passing 18,000 ft.
+  ["ALTIMETERS", "SET AT THE TRANSITION ALTITUDE", ["kohlsman_hpa", "near", 1013.25, 1.0]],
 ]
 
 [[list]]
@@ -185,12 +251,16 @@ items = [
   ["SEATS AND SIGNS", "ADJUST SEATS AND BELTS"],
   ["PASSENGER BRIEFING", "COMPLETE"],
   ["CABIN SIGNS", "AS REQUIRED"],
-  ["AVIONICS", "SET"],
+  # note: With the approach loaded, the altitude preselector set to the FAF and the approach clearance received, arm APR mode on the GFC.
+  ["AVIONICS", "SET", ["avionics_master", "eq", true]],
+  # note: Check the V-speeds on the PFD.
   ["LANDING DATA", "SET AND CONFIRMED"],
   ["CAS MESSAGES", "CHECK"],
   ["APPROACH BRIEFING", "COMPLETE"],
+  # note: With E2 Mode the HJet slows automatically to 250 kts before 10,000 ft, then to 200 kts below 300 AGL within 10 nm.
   ["FLAPS", "SET TO / APPR"],
   ["APPROACH MODE", "ARMED - LOC AND GS IN WHITE"],
+  # note: The G3000 auto-switches the frequency and the NAV source at the intermediate fix.
   ["NAVAID", "TUNED AND IDENTIFIED IN NAV 1"],
 ]
 
@@ -199,9 +269,11 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["LANDING GEAR", "DOWN"],
-  ["SPEEDBRAKE", "VERIFY RETRACTED"],
+  # note: The manual lowers the gear when the glideslope is one dot above.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  ["SPEEDBRAKE", "VERIFY RETRACTED", ["speedbrake_pct", "max", 5]],
   ["FLAPS", "SET FOR LANDING"],
+  # note: With E2 Mode the HJet reduces the FMS speed to Vap once the gear and final flaps are deployed.
   ["TARGET SPEED", "VREF"],
   ["AUTOPILOT / YAW DAMPER / AUTOTHROTTLE", "DISENGAGE"],
 ]
@@ -211,11 +283,14 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["AUTOPILOT AND YAW DAMPER", "DISCONNECTED AT MINIMUMS"],
+  # note: Press the red button on the left-hand side of the yoke.
+  ["AUTOPILOT AND YAW DAMPER", "DISCONNECTED AT MINIMUMS", ["autopilot", "eq", false]],
+  # note: Smoothly reduce thrust and touch down with minimal flare.
   ["THRUST", "IDLE AT 50 FT AGL"],
   ["NOSE WHEEL", "LOWER GENTLY TO THE RUNWAY"],
   ["BRAKES", "SMOOTHLY APPLY MAXIMUM"],
-  ["SPEEDBRAKE", "DEPLOY"],
+  # note: Maintain braking until 40 kts. With E2 Mode the spoilers deploy automatically when the brakes are applied and stow automatically at 30 kts.
+  ["SPEEDBRAKE", "DEPLOY", ["speedbrake_pct", "min", 90]],
 ]
 
 [[list]]
@@ -226,7 +301,8 @@ items = [
   ["CABIN SIGNS", "AS REQUIRED"],
   ["ENGINE ANTI-ICE", "AS REQUIRED"],
   ["SPEEDBRAKE", "VERIFY RET"],
-  ["FLAPS", "UP"],
+  # note: Leave at TO/APPR if iced.
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["TRIMS", "SET - TRIANGLES IN THE GREEN"],
 ]
 
@@ -235,14 +311,16 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["ENGINE ANTI-ICE", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["ENGINE ANTI-ICE", "OFF", ["engine_anti_ice_on", "eq", false]],
   ["EXTERNAL POWER", "AS DESIRED"],
-  ["THRUST LEVERS", "CUT OFF"],
+  ["THRUST LEVERS", "CUT OFF", ["throttle_pct", "max", 10]],
   ["CABIN SIGNS", "AS REQUIRED"],
-  ["OXYGEN SUPPLY", "PULL OFF"],
+  ["OXYGEN SUPPLY", "PULL OFF", ["oxygen_on", "eq", false]],
+  # note: Open the doors before the battery goes off. How you leave the aircraft, including passengers, cargo and every switch, persists to your next flight.
   ["DOORS", "OPEN"],
-  ["PARKING BRAKE", "RELEASE"],
-  ["BATTERY", "OFF"],
+  # note: CAUTION: Releasing the parking brake makes ground power unavailable and disconnects the GPU. On a turnaround, leave the parking brake set so ground power stays available.
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
   ["CABIN SIGNS AND OXYGEN SUPPLY", "OFF"],
 ]

@@ -9,18 +9,29 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
   ["ALTERNATE AIRPORTS", "SELECTED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["OFP / FLIGHT PLAN", "FILED"],
   ["BLOCK FUEL", "CALCULATED"],
+  # note: Passenger MD-11 certificated maxima: takeoff 610,000 lb (618,000, 625,500 or 630,500 lb with the applicable service bulletins), taxi and ramp 613,000 to 633,000 lb, landing 458,000 lb, zero fuel 430,000 lb. The MD-11F freighter is certificated to a higher landing weight (471,500 to 491,500 lb) and zero fuel weight (451,300 to 461,300 lb). All weight above the zero fuel weight must be fuel. Passenger MD-11 certificated maxima: takeoff 610,000 lb (618,000, 625,500 or 630,500 lb with the applicable service bulletins), taxi and ramp 613,000 to 633,000 lb, landing 458,000 lb, zero fuel 430,000 lb. The MD-11F freighter is certificated to a higher landing weight (471,500 to 491,500 lb) and zero fuel weight (451,300 to 461,300 lb). All weight above the zero fuel weight must be fuel. Passenger MD-11 certificated maxima: takeoff 610,000 lb (618,000, 625,500 or 630,500 lb with the applicable service bulletins), taxi and ramp 613,000 to 633,000 lb, landing 458,000 lb, zero fuel 430,000 lb. The MD-11F freighter is certificated to a higher landing weight (471,500 to 491,500 lb) and zero fuel weight (451,300 to 461,300 lb). All weight above the zero fuel weight must be fuel. Passenger MD-11 certificated maxima: takeoff 610,000 lb (618,000, 625,500 or 630,500 lb with the applicable service bulletins), taxi and ramp 613,000 to 633,000 lb, landing 458,000 lb, zero fuel 430,000 lb. The MD-11F freighter is certificated to a higher landing weight (471,500 to 491,500 lb) and zero fuel weight (451,300 to 461,300 lb). All weight above the zero fuel weight must be fuel. Passenger MD-11 certificated maxima: takeoff 610,000 lb (618,000, 625,500 or 630,500 lb with the applicable service bulletins), taxi and ramp 613,000 to 633,000 lb, landing 458,000 lb, zero fuel 430,000 lb. The MD-11F freighter is certificated to a higher landing weight (471,500 to 491,500 lb) and zero fuel weight (451,300 to 461,300 lb). All weight above the zero fuel weight must be fuel. Passenger MD-11 certificated maxima: takeoff 610,000 lb (618,000, 625,500 or 630,500 lb with the applicable service bulletins), taxi and ramp 613,000 to 633,000 lb, landing 458,000 lb, zero fuel 430,000 lb. The MD-11F freighter is certificated to a higher landing weight (471,500 to 491,500 lb) and zero fuel weight (451,300 to 461,300 lb). All weight above the zero fuel weight must be fuel. Passenger MD-11 certificated maxima: takeoff 610,000 lb (618,000, 625,500 or 630,500 lb with the applicable service bulletins), taxi and ramp 613,000 to 633,000 lb, landing 458,000 lb, zero fuel 430,000 lb. The MD-11F freighter is certificated to a higher landing weight (471,500 to 491,500 lb) and zero fuel weight (451,300 to 461,300 lb). All weight above the zero fuel weight must be fuel. Passenger MD-11 certificated maxima: takeoff 610,000 lb (618,000, 625,500 or 630,500 lb with the applicable service bulletins), taxi and ramp 613,000 to 633,000 lb, landing 458,000 lb, zero fuel 430,000 lb. The MD-11F freighter is certificated to a higher landing weight (471,500 to 491,500 lb) and zero fuel weight (451,300 to 461,300 lb). All weight above the zero fuel weight must be fuel. Passenger MD-11 certificated maxima: takeoff 610,000 lb (618,000, 625,500 or 630,500 lb with the applicable service bulletins), taxi and ramp 613,000 to 633,000 lb, landing 458,000 lb, zero fuel 430,000 lb. The MD-11F freighter is certificated to a higher landing weight (471,500 to 491,500 lb) and zero fuel weight (451,300 to 461,300 lb). All weight above the zero fuel weight must be fuel. Verify ZFW, TOW, and LW within limits.
   ["WEIGHT AND BALANCE / LOADSHEET", "WITHIN LIMITS"],
+  # note: The MD-11 uses a fuel-carrying horizontal stabilizer for cruise CG control, so planned CG drives both the takeoff trim setting and the fuel schedule.
   ["CENTER OF GRAVITY (PERCENT MAC)", "VERIFIED"],
+  # note: Maximum rolling takeoff or landing crosswind 31 knots. Maximum takeoff or landing tailwind 10 knots. Maximum crosswind with poor runway braking action 10 knots. Autoland crosswind 15 knots, autoland headwind 25 knots. CAT II/III crosswind 10 knots.
   ["TAKEOFF / LANDING WIND LIMITS", "CHECKED"],
+  # note: The MD-11 is aircraft approach category D.
   ["SID / STAR / APPROACH", "BRIEFED"],
+  # note: Dispatch is not permitted with the anti-skid system inoperative. Standard (reduced) takeoff thrust is not authorized with anti-skid inoperative, a wet, cluttered or icy runway, windshear, any wheelbrake inoperative, engine anti-ice on at airport pressure altitudes above 6,000 feet, or where noise abatement requires maximum takeoff thrust.
   ["MEL / CDL CHECK", "REVIEWED"],
+  # note: Entered later at the FMS/TAKEOFF DATA item on the Before Start checklist, once paperwork is received.
   ["TAKEOFF PERFORMANCE / V-SPEEDS", "CALCULATED"],
+  # note: Maximum operating altitude 43,200 feet. VMO is 350 KCAS at sea level and 365 KCAS from 10,000 to 25,670 feet; above 25,670 feet MMO is Mach 0.87.
   ["CRUISE ALTITUDE", "WITHIN LIMITS"],
+  # note: The Cockpit Preparation checklist is accomplished silently by the pilot not flying.
   ["EMERGENCY EQUIPMENT", "CHECKED"],
   ["CLOCK", "SET"],
   ["IRS", "NAV"],
@@ -40,45 +51,59 @@ items = [
   ["EVAC SIGNAL SWITCH", "ARM"],
   ["AFS CONTROL PANEL", "AUTO"],
   ["PRESSURIZATION", "AUTO"],
-  ["WING / TAIL / ENGINE ANTI-ICE", "OFF"],
+  ["WING / TAIL / ENGINE ANTI-ICE", "OFF", ["engine_anti_ice_on", "eq", false]],
   ["WINDSHIELD DEFOG", "ON"],
   ["FUEL USED RESET", "RESET"],
   ["EMERGENCY LIGHTS", "CHECKED / ARMED"],
-  ["LANDING GEAR", "DOWN / 4 GREEN"],
+  ["LANDING GEAR", "DOWN / 4 GREEN", ["gear_down", "eq", true]],
   ["ANTI-SKID", "ON"],
-  ["SPOILERS", "RETRACT"],
-  ["THROTTLES", "CHECKED / IDLE"],
-  ["FLAPS / SLATS", "UP / RETRACT"],
+  ["SPOILERS", "RETRACT", ["speedbrake_pct", "max", 5]],
+  ["THROTTLES", "CHECKED / IDLE", ["throttle_pct", "max", 10]],
+  ["FLAPS / SLATS", "UP / RETRACT", ["flaps_index", "eq", 0]],
   ["FUEL SWITCHES", "OFF"],
   ["OIL QUANTITY", "CHECKED"],
   ["ACARS INFO", "INITIALIZED"],
   ["ADG RELEASE HANDLE", "SAFETIED"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
-  ["APU BLEED", "ON"],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["IRS / INERTIAL REFERENCE", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["MCP / ALTITUDE SELECTOR", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["PARKING BRAKE", "SET"],
-  ["BEACON LIGHT", "ON"],
-  ["DOORS", "CLOSED"],
-  ["THRUST LEVERS", "IDLE"],
+  # note: SET Initial Climb Altitude.
+  ["MCP / ALTITUDE SELECTOR", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 5]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE START SWITCHES", "CHECK"],
 ]
@@ -92,7 +117,7 @@ items = [
   ["LOG BOOK", "CHECKED"],
   ["CIRCUIT BREAKERS", "CHECKED"],
   ["IRS / FMS", "NAV / INITIALIZED / CHECKED"],
-  ["NO SMOKING / SEAT BELTS", "ON"],
+  ["NO SMOKING / SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["GLARESHIELD CONTROL PANEL", "SET"],
   ["OXYGEN MASK / REGULATOR / INTERPHONE", "CHECKED"],
@@ -104,11 +129,12 @@ items = [
   ["SYSTEM DISPLAY", "CHECKED"],
   ["RADIOS", "CHECKED"],
   ["RADAR", "CHECKED / TEST"],
-  ["TRANSPONDER / TCAS", "TEST / TA / RA"],
+  ["TRANSPONDER / TCAS", "TEST / TA / RA", ["transponder_state", "eq", 4]],
   ["RUDDER / AILERON TRIM", "ZERO"],
-  ["COCKPIT WINDOWS", "OVER CENTER AND LOCKED"],
+  ["COCKPIT WINDOWS", "OVER CENTER AND LOCKED", ["exits_open_pct", "max", 5]],
   ["FLIGHT ATTENDANT BRIEFING", "COMPLETE"],
   ["DEPARTURE BRIEFING", "COMPLETE"],
+  # note: This item begins the After Paperwork Received section of the Before Start checklist.
   ["FUEL REQUIRED", "ON BOARD"],
   ["PASSENGER LOAD", "ENTERED"],
   ["ACARS INFO", "ENTERED"],
@@ -126,14 +152,16 @@ items = [
   ["DOOR ALERTS", "CHECKED"],
   ["PARKING BRAKE", "AS REQUIRED"],
   ["AUX HYD PUMP 1", "ON"],
-  ["BEACON", "ON"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
   ["IGNITION", "A OR B"],
+  # note: The Delayed Start checklist is used only when an engine start is deferred. This item and the next are accomplished before the delayed start.
   ["HYD SYS", "AUTO"],
   ["ECON", "OFF"],
+  # note: This item and the three that follow are accomplished after the delayed start.
   ["ENGINE ANTI-ICE", "AS REQUIRED"],
   ["ECON", "ON"],
-  ["APU AIR SWITCH", "OFF"],
-  ["APU", "VERIFY OFF"],
+  ["APU AIR SWITCH", "OFF", ["apu_on", "eq", false]],
+  ["APU", "VERIFY OFF", ["apu_on", "eq", false]],
 ]
 
 [[list]]
@@ -141,12 +169,15 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: Wing, tail and engine anti-ice should be on whenever an ICE DETECTED alert is displayed or when icing conditions are expected.
   ["ENGINE ANTI-ICE", "AS REQUIRED"],
   ["AUTOBRAKES", "T/O"],
+  # note: Applies only if taxiing with less than all engines operating.
   ["HYD SYS", "MANUAL"],
-  ["APU AIR SWITCH", "OFF"],
-  ["APU ELEC SWITCH", "OFF"],
-  ["APU", "VERIFY OFF"],
+  # note: This item and the two that follow apply if two engines are running.
+  ["APU AIR SWITCH", "OFF", ["apu_on", "eq", false]],
+  ["APU ELEC SWITCH", "OFF", ["apu_on", "eq", false]],
+  ["APU", "VERIFY OFF", ["apu_on", "eq", false]],
 ]
 
 [[list]]
@@ -155,10 +186,10 @@ name = "Taxi"
 phase = "taxi"
 items = [
   ["FLAPS / SLATS", "FLAPS SET"],
-  ["SPOILERS", "ARMED"],
+  ["SPOILERS", "ARMED", ["spoilers_armed", "eq", true]],
   ["STAB TRIM", "SET"],
   ["FLIGHT CONTROLS", "TOPS / BOTTOMS"],
-  ["ALTIMETERS", "SET / CROSS-CHECKED"],
+  ["ALTIMETERS", "SET / CROSS-CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["FLIGHT / NAV INSTRUMENTS", "SET / CROSS-CHECKED"],
   ["SHOULDER HARNESS", "ON"],
 ]
@@ -171,10 +202,11 @@ items = [
   ["AUTO FLIGHT / NAV", "ON / AS REQUIRED"],
   ["FLAPS / SLATS", "FLAPS SET"],
   ["FLIGHT ATTENDANTS", "NOTIFIED / ACKNOWLEDGED"],
-  ["COCKPIT DOOR", "CLOSED"],
+  ["COCKPIT DOOR", "CLOSED", ["exits_open_pct", "max", 5]],
   ["TAKEOFF BRIEFING", "COMPLETE"],
   ["WING AND TAIL ANTI-ICE", "AS REQUIRED"],
   ["EAD", "CHECKED / GREEN BOX"],
+  # note: Final item of the Before Takeoff checklist.
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
 ]
 
@@ -183,16 +215,21 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: After 80 KIAS do not adjust the throttles except to prevent exceeding engine limits.
   ["TAKEOFF POWER (GE N1 OR PW EPR)", "SET BY 80 KIAS"],
+  # note: On a contaminated runway, release the parking brakes before setting takeoff power, advance the throttles to approximately 70 percent N1, verify symmetrical thrust, then continue with normal takeoff procedures. CAUTION: On a slippery runway maintain heading during a rolling takeoff by using small rudder pedal steering inputs. Nose gear steering of 3 deg or more may cause the nose gear to slip on an icy or wet runway. Do not use differential thrust.
   ["ENGINE INSTRUMENTS", "CHECK PROPER INDICATIONS EARLY IN THE TAKEOFF ROLL"],
+  # note: Recommended rotation technique. A two step or segmented rotation is not appropriate and will significantly impact takeoff performance. CAUTION: The aft fuselage will contact the runway at approximately 10 deg of pitch attitude with the struts compressed.
   ["ROTATION", "2.5 DEG PER SECOND TO APPROXIMATELY 15 DEG PITCH"],
+  # note: The Flight Director pitch bar is not usable until approximately five seconds after nose gear strut extension.
   ["FLIGHT DIRECTOR PITCH BAR", "FOLLOW AFTER NOSE GEAR STRUT EXTENSION"],
   ["POSITIVE RATE OF CLIMB", "CONFIRMED"],
-  ["LANDING GEAR", "UP"],
-  ["FLAPS / SLATS", "UP / RETRACT"],
-  ["SPOILERS", "DISARM"],
-  ["AUTOBRAKES", "OFF"],
-  ["ALTIMETERS (TRANSITION ALTITUDE)", "29.92 (1013) SET / CROSS-CHECKED"],
+  # note: VLO retraction 230 KCAS to Mach 0.70.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS / SLATS", "UP / RETRACT", ["flaps_index", "eq", 0]],
+  ["SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
+  ["AUTOBRAKES", "OFF", ["autobrake_pos", "eq", 0]],
+  ["ALTIMETERS (TRANSITION ALTITUDE)", "29.92 (1013) SET / CROSS-CHECKED", ["kohlsman_hpa", "near", 1013.25, 1.0]],
 ]
 
 [[list]]
@@ -201,9 +238,10 @@ name = "After takeoff"
 phase = "after_takeoff"
 items = [
   ["NO SMOKING / SEAT BELT LIGHTS", "CHECKED"],
-  ["ALTIMETERS (TRANSITION ALTITUDE)", "29.92 (1013) SET / CROSS-CHECKED"],
+  ["ALTIMETERS (TRANSITION ALTITUDE)", "29.92 (1013) SET / CROSS-CHECKED", ["kohlsman_hpa", "near", 1013.25, 1.0]],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
-  ["WING, TAIL AND ENGINE ANTI-ICE", "ON IF ICE DETECTED"],
+  # note: In moderate to severe icing conditions with prolonged periods of N1 settings less than 70 percent, every 10 minutes verify IGN OVRD is selected and, one engine at a time, reduce the throttle toward idle then advance to a minimum of 70 percent N1 for 10 to 30 seconds.
+  ["WING, TAIL AND ENGINE ANTI-ICE", "ON IF ICE DETECTED", ["engine_anti_ice_on", "eq", true]],
 ]
 
 [[list]]
@@ -213,12 +251,14 @@ phase = "descent"
 items = [
   ["GCP", "HDG / MAG"],
   ["WINDSHIELD ANTI-ICE", "AS REQUIRED"],
-  ["SEAT BELT LIGHTS", "ON"],
+  ["SEAT BELT LIGHTS", "ON", ["seatbelt_sign", "eq", true]],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
-  ["ALTIMETERS (TRANSITION LEVEL)", "SET / CROSS-CHECKED"],
+  ["ALTIMETERS (TRANSITION LEVEL)", "SET / CROSS-CHECKED", ["kohlsman_hpa", "near", 1013.25, 1.0]],
+  # note: The MD-11/MD-10 Landing Data Card records ATIS, gate, altimeter, international transition level, planned flap setting and runway, and minimum and medium braking figures.
   ["LANDING DATA", "CHECKED / SET"],
   ["SHOULDER HARNESS", "ON"],
   ["EAD", "CHECKED"],
+  # note: Approaching 10,000 feet the FMS SPD target drops to 245 knots. At approximately 15 miles to go it drops to clean foot plus 20 knots. Magenta ball cues appear at approximately 11 miles for slats, 7 miles for flaps 15, 6 miles for flaps 28 and 5 miles for flaps 35.
   ["FMS SPEED TARGET", "MONITOR"],
 ]
 
@@ -227,13 +267,17 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
+  # note: The pilot flying calls for the Approach checklist no earlier than adjusting all altimeters to the local pressure setting and no later than flaps 15, normally when below transition level with the briefing complete and the approach navaid tuned and identified.
   ["APPROACH BRIEFING", "COMPLETE"],
-  ["RADIO / BARO ALT BUGS", "SET / CROSS-CHECKED"],
+  ["RADIO / BARO ALT BUGS", "SET / CROSS-CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["EAD", "CHECKED"],
-  ["ALTIMETERS", "SET / CROSS-CHECKED"],
-  ["NO SMOKING LIGHTS", "CYCLED / ON"],
+  # note: This item and the two that follow are the Final Items of the Approach checklist.
+  ["ALTIMETERS", "SET / CROSS-CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["NO SMOKING LIGHTS", "CYCLED / ON", ["no_smoking_sign", "eq", true]],
   ["PFD / ND", "SET / CROSS-CHECKED"],
+  # note: Flaps and slats should not be used as drag devices to slow the aircraft by deploying them as soon as speed permits. Deploy each at a speed less than the maximum for the configuration desired. Flaps 15/EXT is the recommended configuration for maneuvering prior to the final approach fix. Placard speeds with slats extended: clean 280 KCAS, flaps 15 255 KCAS, flaps 22 240 KCAS, flaps 25 229 KCAS.
   ["FLAP / SLAT DEPLOYMENT", "SLATS FIRST, THEN FLAPS"],
+  # note: The wind additive is one half of the steady state wind in excess of 20 knots, or the full gust factor, whichever is greater. Minimum additive 5 knots, maximum additive 20 knots. The FMS automatically applies a standard 5 knot additive to VREF.
   ["VAPP", "VREF PLUS WIND ADDITIVE"],
   ["APPROACHING MINIMUMS / ALERT HEIGHT CALLOUT", "200 FEET ABOVE MINIMUMS"],
 ]
@@ -243,10 +287,12 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["LANDING GEAR", "DOWN / 4 GREEN"],
+  # note: VLO extension 260 KCAS. VLE, gear extended, 300 KCAS.
+  ["LANDING GEAR", "DOWN / 4 GREEN", ["gear_down", "eq", true]],
   ["AUTOBRAKES", "AS REQUIRED"],
+  # note: Flaps 35 or 50 are the normal landing configurations. Flaps 35 is recommended for crosswinds greater than 15 knots, potential windshear and noise abatement, and creates 10 percent less aerodynamic loading on the flap structure. Flaps 50 may be appropriate with tailwinds, contaminated runways, low visibility approaches and marginal computed landing distances, and decreases the approach deck angle by one degree and landing distance by up to 500 feet. Placard speeds with slats extended: flaps 28 219 KCAS, flaps 35 198 KCAS, flaps 50 178 KCAS.
   ["FLAPS / SLATS", "FLAPS 35 OR 50"],
-  ["SPOILERS", "ARMED"],
+  ["SPOILERS", "ARMED", ["spoilers_armed", "eq", true]],
   ["EAD", "CHECKED / GREEN BOX"],
   ["GCP", "CHECKED"],
   ["STABLE CALLOUT", "1,000 FEET AGL AND 500 FEET AGL"],
@@ -257,15 +303,24 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: During a visual approach the main landing gear should cross the runway threshold at approximately 50 feet above the TCH. Do not deviate from the visual glidepath in an attempt to touch down shorter than normal.
   ["TOUCHDOWN POINT", "PLAN 1,500 FEET FROM THE RUNWAY THRESHOLD"],
+  # note: In retard mode the throttles move to idle at a preprogrammed rate without regard to airspeed, vertical velocity or radio altitude. The pilot flying must maintain the appropriate glide path to touchdown and override the autothrottles if a deviation occurs.
   ["AUTOTHROTTLES", "RETARD MODE AT 50 FEET RA"],
+  # note: Initiate a smooth 2.5 deg flare at 30 feet so as to arrive below 10 feet in the landing attitude. Do not trim in the flare. Elevator back pressure should be relaxed and a constant pitch attitude maintained from 10 feet radio altitude to touchdown. CAUTION: The aft fuselage will contact the runway at approximately 10 deg pitch attitude with the struts compressed. One degree per second of increasing pitch attitude rate at touchdown generates as much pitch up tendency as full spoiler deployment.
   ["FLARE", "SMOOTH 2.5 DEG FLARE AT 30 FEET"],
+  # note: Fly the final approach in a wings level crab into the wind, then align the fuselage with the runway by smoothly applying rudder and maintain runway centerline by lowering the upwind wing. The align maneuver shall be established by 100 feet AGL.
   ["CROSSWIND ALIGN", "ALIGN AT APPROXIMATELY 200 FEET AGL"],
+  # note: At main wheel touchdown the autospoilers partially deploy if throttle number 2 is at idle. If throttle number 2 is above idle at touchdown, autospoilers and autobrakes may not activate. Counter any pitch up tendency associated with spoiler extension.
   ["AUTOSPOILERS", "MONITOR / DEPLOY MANUALLY IF REQUIRED"],
+  # note: Avoid full elevator down input. Do not delay lowering the nosewheel to the runway. Aerodynamic braking is ineffective and increases the likelihood of a tailstrike.
   ["NOSEWHEEL", "FLY SMOOTHLY TO THE RUNWAY"],
+  # note: A momentary pause is encountered at the interlock stop. Engine number 2 provides only idle thrust until nosewheel strut compression.
   ["THRUST REVERSERS", "REVERSE ALL THREE ENGINES AS SOON AS POSSIBLE"],
+  # note: At 80 knots smoothly move the reverse thrust levers toward the reverse idle detent so as to be at idle forward thrust by 60 knots. Fast movement out of reverse will produce a sudden surge of forward thrust that will negate some of the airplane's stopping ability.
   ["REVERSE LEVERS", "IDLE FORWARD THRUST BY 60 KNOTS"],
   ["ROLLOUT CALLOUTS", "80 / 60 KNOTS, AUTOBRAKES OFF"],
+  # note: The pilot flying may smoothly deactivate ABS by stowing the ground spoilers at or below 60 knots, or disarm ABS by manually applying the brake pedals.
   ["AUTOBRAKE SYSTEM", "TERMINATE BY RETRACTING SPOILERS OR DEPRESSING BRAKE PEDALS"],
 ]
 
@@ -276,12 +331,14 @@ phase = "after_landing"
 items = [
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["WING AND TAIL ANTI-ICE", "OFF"],
-  ["SPOILERS", "RETRACT"],
-  ["AUTOBRAKE SWITCH", "OFF"],
-  ["FLAPS / SLATS", "UP / RETRACT"],
+  ["SPOILERS", "RETRACT", ["speedbrake_pct", "max", 5]],
+  ["AUTOBRAKE SWITCH", "OFF", ["autobrake_pos", "eq", 0]],
+  # note: If the approach was made through icing conditions or the runway was covered by slush or snow, do not retract the flaps to less than 28 degrees on the MD-11 until an inspection after parking shows whether de-icing is required.
+  ["FLAPS / SLATS", "UP / RETRACT", ["flaps_index", "eq", 0]],
   ["STAB TRIM", "3 DEG ANU"],
   ["RADAR", "OFF / TEST"],
-  ["TRANSPONDER / TCAS", "STBY"],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER / TCAS", "STBY", ["transponder_state", "eq", 1]],
   ["APU", "AS REQUIRED"],
   ["EAD", "CHECKED"],
   ["FUEL SWITCHES", "AS REQUIRED"],
@@ -294,11 +351,11 @@ phase = "parking"
 items = [
   ["ENGINE / WINDSHIELD ANTI-ICE", "OFF"],
   ["WINDSHIELD DEFOG", "OFF"],
-  ["SEAT BELTS", "OFF"],
+  ["SEAT BELTS", "OFF", ["seatbelt_sign", "eq", false]],
   ["APU / EXTERNAL POWER", "AS REQUIRED"],
   ["EMERGENCY POWER SWITCH", "OFF"],
   ["FUEL SWITCHES", "OFF"],
-  ["BEACON", "OFF"],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
   ["AIR PANEL", "SET"],
   ["PARKING BRAKE", "AS REQUIRED"],
   ["ACARS INFO", "ENTERED"],

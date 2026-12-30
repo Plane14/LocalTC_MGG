@@ -9,31 +9,41 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Ice may form in visible moisture below +5 degC OAT. The aircraft may only enter known or forecast icing with all de-ice equipment serviceable. Ice may form in visible moisture below +5 degC OAT. The aircraft may only enter known or forecast icing with all de-ice equipment serviceable. Ice may form in visible moisture below +5 degC OAT. The aircraft may only enter known or forecast icing with all de-ice equipment serviceable. Ice may form in visible moisture below +5 degC OAT. The aircraft may only enter known or forecast icing with all de-ice equipment serviceable. Ice may form in visible moisture below +5 degC OAT. The aircraft may only enter known or forecast icing with all de-ice equipment serviceable. Ice may form in visible moisture below +5 degC OAT. The aircraft may only enter known or forecast icing with all de-ice equipment serviceable. Ice may form in visible moisture below +5 degC OAT. The aircraft may only enter known or forecast icing with all de-ice equipment serviceable. Ice may form in visible moisture below +5 degC OAT. The aircraft may only enter known or forecast icing with all de-ice equipment serviceable. Ice may form in visible moisture below +5 degC OAT. The aircraft may only enter known or forecast icing with all de-ice equipment serviceable. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: 2,268 lbs (1,029 kg) usable in the fuselage tanks: 181 USG forward, 197 USG aft. Optional wing tanks add 37 USG each (222 lbs total). 2,268 lbs (1,029 kg) usable in the fuselage tanks: 181 USG forward, 197 USG aft. Optional wing tanks add 37 USG each (222 lbs total). 2,268 lbs (1,029 kg) usable in the fuselage tanks: 181 USG forward, 197 USG aft. Optional wing tanks add 37 USG each (222 lbs total). 2,268 lbs (1,029 kg) usable in the fuselage tanks: 181 USG forward, 197 USG aft. Optional wing tanks add 37 USG each (222 lbs total). 2,268 lbs (1,029 kg) usable in the fuselage tanks: 181 USG forward, 197 USG aft. Optional wing tanks add 37 USG each (222 lbs total). 2,268 lbs (1,029 kg) usable in the fuselage tanks: 181 USG forward, 197 USG aft. Optional wing tanks add 37 USG each (222 lbs total). 2,268 lbs (1,029 kg) usable in the fuselage tanks: 181 USG forward, 197 USG aft. Optional wing tanks add 37 USG each (222 lbs total). 2,268 lbs (1,029 kg) usable in the fuselage tanks: 181 USG forward, 197 USG aft. Optional wing tanks add 37 USG each (222 lbs total). 2,268 lbs (1,029 kg) usable in the fuselage tanks: 181 USG forward, 197 USG aft. Optional wing tanks add 37 USG each (222 lbs total). Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: MTOW 12,500 lbs (5,670 kg). Vref and go-around speeds are weight dependent - carry the table for your planned landing weight. CAUTION: MTOW 12,500 lbs (5,670 kg). Vref and go-around speeds are weight dependent - carry the table for your planned landing weight. CAUTION: MTOW 12,500 lbs (5,670 kg). Vref and go-around speeds are weight dependent - carry the table for your planned landing weight. CAUTION: MTOW 12,500 lbs (5,670 kg). Vref and go-around speeds are weight dependent - carry the table for your planned landing weight. CAUTION: MTOW 12,500 lbs (5,670 kg). Vref and go-around speeds are weight dependent - carry the table for your planned landing weight. CAUTION: MTOW 12,500 lbs (5,670 kg). Vref and go-around speeds are weight dependent - carry the table for your planned landing weight. CAUTION: MTOW 12,500 lbs (5,670 kg). Vref and go-around speeds are weight dependent - carry the table for your planned landing weight. CAUTION: MTOW 12,500 lbs (5,670 kg). Vref and go-around speeds are weight dependent - carry the table for your planned landing weight. CAUTION: MTOW 12,500 lbs (5,670 kg). Vref and go-around speeds are weight dependent - carry the table for your planned landing weight. Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Flaps 20 landing distance is roughly 1.3 times the flaps 37.5 distance.
   ["TAKEOFF AND LANDING DISTANCES", "CALCULATED"],
+  # note: The Twin Otter commonly works short, unimproved strips. Confirm runway length, surface and obstacles.
   ["CHARTS AND FLIGHT PLAN", "PREPARED"],
   ["PASSENGER BRIEFING", "COMPLETE"],
   ["FLIGHT PLAN", "FILED"],
-  ["COCKPIT DOORS", "UNLOCKED (BOTH SIDES)"],
+  ["COCKPIT DOORS", "UNLOCKED (BOTH SIDES)", ["exits_open_pct", "max", 5]],
   ["PITOT HEADS AND STATIC VENTS", "COVERS REMOVED"],
   ["RAM AIR INTAKE", "CHECK UNOBSTRUCTED"],
   ["HYDRAULIC COMPARTMENT DOORS", "SECURED"],
   ["CREW OXYGEN PRESSURE", "CHECK"],
   ["NOSE BAGGAGE COMPARTMENT DOOR", "SECURED"],
+  # note: Check shock strut extension and that there are no leaks.
   ["NOSE WHEEL", "TYRE, STRUT, TORQUE LINK CHECKED"],
   ["RADOME", "CHECK CONDITION"],
   ["MAIN GEAR (BOTH SIDES)", "TYRES, BRAKE LINES, FAIRINGS CHECKED"],
   ["WING STRUTS", "CHECK UNDAMAGED"],
   ["EMERGENCY EXITS", "SECURE"],
+  # note: CAUTION: Do NOT turn the boost pumps on before draining the fuselage tanks. The nacelle drains DO require boost pumps on.
   ["FUEL DRAINS", "DRAIN - CHECK FOR WATER"],
+  # note: CHECK for nicks and security.
   ["PROPELLER BLADES AND SPINNERS", "CHECK FOR DAMAGE, MOUNTING SECURE"],
   ["AIR INLET AND EXIT DUCTS", "CHECK UNOBSTRUCTED"],
   ["EXHAUST STUBS AND COWLINGS", "CHECK SECURITY"],
   ["FIRE EXTINGUISHER DISCS", "CHECK FOR DISCHARGE"],
   ["WING LEADING EDGES AND UNDERSURFACES", "CHECK CLEAN AND UNDAMAGED"],
+  # note: On floatplanes the stall strip is installed on the right wing.
   ["STALL STRIP, FENCE AND WARNING VANES", "CHECK"],
   ["LANDING LIGHTS AND NAVIGATION LIGHTS", "CHECK LENSES SECURE"],
   ["STATIC WICKS AND BONDING STRAPS", "ALL PRESENT AND SECURE"],
@@ -44,63 +54,85 @@ items = [
   ["FUEL CAPS", "FORWARD AND AFT SECURE"],
   ["FROST, ICE OR SNOW", "REMOVED FROM ALL SURFACES"],
   ["DOCUMENTS", "AVAILABLE IN AIRCRAFT"],
-  ["PARKING BRAKE", "ON"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
   ["CONTROL LOCKS", "REMOVE AND STOW"],
   ["RAM AIR LEVER", "AS REQUIRED"],
   ["PITOT STATIC SELECTOR", "NORM"],
+  # note: Lighting, de-ice and unnecessary avionics off before applying power.
   ["ELECTRICAL LOADS", "OFF"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "IN"],
   ["EXTERNAL / BATTERY SWITCH", "AS REQUIRED"],
-  ["DC MASTER SWITCH", "MASTER (LOWER ON POSITION)"],
+  ["DC MASTER SWITCH", "MASTER (LOWER ON POSITION)", ["battery_master", "eq", true]],
+  # note: Emergency lights should come on and go out again when set back to ARM.
   ["LIGHTING EMER SWITCH", "ARM - TEST - ARM"],
   ["IGNITION SWITCH", "NORMAL AND GUARDED"],
   ["ENG IGNITER SWITCHES", "BOTH"],
-  ["GENERATOR SWITCHES", "OFF - L AND R CAUTION LIGHTS ON"],
+  ["GENERATOR SWITCHES", "OFF - L AND R CAUTION LIGHTS ON", ["generator_on", "eq", false]],
   ["BUS TIE", "NORMAL"],
+  # note: All 18 lights either side of the compass, the three beta systems, stall warning, battery temperature, beta back-up microswitch and autofeather SEL/ARM lights should illuminate and the stall horn sound.
   ["CAUTION LT TEST SWITCH", "TEST"],
-  ["NO SMOKING / FASTEN BELT SWITCHES", "ON"],
+  ["NO SMOKING / FASTEN BELT SWITCHES", "ON", ["no_smoking_sign", "eq", true]],
   ["BLEED AIR SWITCHES", "OFF"],
-  ["POWER LEVERS", "IDLE"],
-  ["PROP LEVERS", "FEATHER"],
-  ["FUEL LEVERS", "OFF"],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: CAUTION: The propeller levers stay in FEATHER for cockpit preparation and the start. They go to MAX RPM only after both engines are running.
+  ["PROP LEVERS", "FEATHER", ["prop_pct", "max", 5]],
+  ["FUEL LEVERS", "OFF", ["condition_pct", "max", 10]],
+  # note: Both ends of the two FIRE PULL handles should illuminate and the fire bell ring. The FIRE BELL MUTE switch stays down with the guard lowered.
   ["FIRE DETECTION SWITCH", "TEST"],
   ["FUEL CUT OFF EMERGENCY SWITCHES 1 AND 2", "NORMAL"],
   ["PROP AUTOFEATHER SWITCH", "OFF"],
   ["FUEL SELECTOR KNOB", "NORMAL (CENTRE POSITION)"],
   ["INVERTER SWITCH", "NO. 1 OR NO. 2"],
+  # note: Cycle the STDBY BOOST PUMP EMER AFT/FWD switches and the AFT/FWD BOOST pump switches through TEST and ON, confirming the BOOST PUMP PRESS caution lights extinguish and illuminate as expected.
   ["BOOST PUMP SYSTEM TEST", "PERFORM (EVERY 24 HOURS)"],
   ["DE-ICING MODE SWITCH", "OFF"],
   ["BLEED AIR SWITCHES", "BOTH OFF - PNEUMATIC LOW PRESS ILLUMINATED"],
-  ["POWER LEVERS", "IDLE NG + 15%"],
+  ["POWER LEVERS", "IDLE NG + 15%", ["throttle_pct", "max", 10]],
   ["BLEED AIR LEFT", "ON THEN OFF - LIGHT OUT THEN ON"],
   ["BLEED AIR RIGHT", "ON THEN OFF - LIGHT OUT THEN ON"],
+  # note: CAUTION: Release as soon as the 150 degree warning light illuminates, and before the indicator reaches 170.
   ["BATTERY TEMPERATURE MONITOR TEST", "PRESS AND HOLD"],
   ["POWER LEVER MICROSWITCH TEST", "PRESS UNTIL LIGHT ON, THEN RELEASE"],
   ["DE-ICE BOOTS", "MAN - TOGGLE INNER/OUTER WING AND LEFT/RIGHT STAB"],
   ["POWER LEVERS", "ADVANCE TO 80% NG"],
+  # note: A minimum of 80% Ng is required to extend the deflectors. Hold EXTEND 3 to 5 seconds after EXT is indicated.
   ["INTAKE DEFLECTORS", "EXTEND - DOLLSEYES EXT, THEN RETRACT"],
-  ["GENERATORS", "OFF (BOTH)"],
+  ["GENERATORS", "OFF (BOTH)", ["generator_on", "eq", false]],
   ["PROPELLER DE-ICE", "ON - CHECK BATTERY LOAD INCREASE, THEN OFF"],
   ["WINDSHIELD HEAT", "ON - CHECK BATTERY LOAD INCREASE, THEN OFF"],
-  ["GENERATORS", "ON (BOTH)"],
+  ["GENERATORS", "ON (BOTH)", ["generator_on", "eq", true]],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MASTER SWITCH", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -108,14 +140,17 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: Fire extinguishers charged, first aid kit sealed, all six exit doors unobstructed and secure, rear cabin door locking pins secure, safety cards present.
   ["CABIN PREPARATION", "COMPLETE"],
   ["WEIGHT AND BALANCE CHECKS", "COMPLETED"],
   ["PASSENGER BRIEFING", "COMPLETED"],
   ["HYD OIL PUMP CIRCUIT BREAKER", "CONFIRM NOT PULLED OR TRIPPED"],
+  # note: 1,500 PSI is a typical value.
   ["HYDRAULIC PRESSURES", "BOTH ABOVE 1,300 PSI"],
+  # note: The short checklist calls for greater than 25%. The forward tank feeds the left engine and the aft tank feeds the right.
   ["FUEL QUANTITY", "SUFFICIENT FOR PLANNED FLIGHT"],
   ["AFT BOOST AND FWD BOOST SWITCHES", "ON - ALL FOUR CAUTION LIGHTS OUT"],
-  ["RED ANTI-COLLISION BEACON", "ON"],
+  ["RED ANTI-COLLISION BEACON", "ON", ["beacon_light", "eq", true]],
 ]
 
 [[list]]
@@ -125,21 +160,26 @@ phase = "before_start"
 items = [
   ["EXTERNAL / BATTERY SWITCH", "BATTERY"],
   ["VOLTMETER", "CONFIRM 24 VOLTS"],
+  # note: CAUTION: The RIGHT engine is started first to keep the wind blast away from the ground crew.
   ["START SWITCH", "RIGHT"],
   ["GAS GENERATOR", "ALLOW TO STABILISE (16-18% NG)"],
   ["OIL PRESSURE", "CONFIRM RISING"],
   ["FUEL LEVER, RIGHT", "ON WITHOUT DELAY"],
   ["LIGHT-UP", "ACCELERATES TO IDLE (52% NG AT ISA)"],
-  ["START SWITCH", "RELEASE AT IDLE NG"],
+  # note: The respective GENERATOR caution light should illuminate when the start switch is released. Check oil pressure within limits. CAUTION: The RIGHT engine is started first to keep the wind blast away from the ground crew.
+  ["START SWITCH", "RELEASE AT IDLE NG", ["ignition_on", "eq", false]],
+  # note: The second engine will normally stabilise about 1% lower than the first because of battery depletion. Check battery voltage or recharge between starts if needed.
   ["LEFT ENGINE", "REPEAT START SEQUENCE"],
-  ["PROP LEVERS", "MAX RPM"],
-  ["POWER LEVERS", "IDLE NG + 15% IF HIGH ELECTRICAL LOAD ANTICIPATED"],
-  ["GENERATOR SWITCHES", "RESET, THEN ON"],
+  ["PROP LEVERS", "MAX RPM", ["prop_pct", "min", 95]],
+  ["POWER LEVERS", "IDLE NG + 15% IF HIGH ELECTRICAL LOAD ANTICIPATED", ["throttle_pct", "max", 10]],
+  # note: CAUTION: Check both GENERATOR caution lights extinguish and monitor T5 against the 660 degC idle limit.
+  ["GENERATOR SWITCHES", "RESET, THEN ON", ["generator_on", "eq", true]],
   ["GENERATOR IND SELECT SWITCH", "L GEN AND R GEN - LOAD BELOW 0.5 EACH"],
-  ["POWER LEVERS", "IDLE"],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["EXTERNAL POWER SOURCE", "28V, 800-1,700 AMP CAPACITY"],
   ["EXTERNAL / BATTERY SWITCH", "EXTERNAL"],
   ["VOLTMETER", "CONFIRM 28 VOLTS EXTERNAL"],
+  # note: CAUTION: The RIGHT engine is started first to keep the wind blast away from the ground crew.
   ["START SWITCH", "RIGHT, THEN LEFT"],
   ["START SEQUENCE", "AS PER BATTERY START"],
   ["EXTERNAL POWER SOURCE", "DISCONNECT"],
@@ -151,17 +191,18 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["DOORS", "SECURE - DOORS UNLOCKED CAUTION LIGHT OUT"],
+  ["DOORS", "SECURE - DOORS UNLOCKED CAUTION LIGHT OUT", ["exits_open_pct", "max", 5]],
   ["HYDRAULIC PRESSURE", "BETWEEN 1,300 AND 1,600 PSI"],
   ["CHOCKS", "REMOVED"],
   ["BLEED AIR SWITCHES", "ON IF CABIN HEAT OR DE-ICE REQUIRED"],
-  ["PROP LEVERS", "FULL INCREASE"],
+  ["PROP LEVERS", "FULL INCREASE", ["prop_pct", "min", 95]],
   ["CREW SEATS, BELTS AND HARNESSES", "CHECK SECURE"],
+  # note: Also confirm correct function of the electrically operated hydraulic pump motor.
   ["BRAKES", "OFF - CHECK NOSEWHEEL STEERING AND BRAKES"],
   ["COMPASS AND GYROS", "SET"],
-  ["ALTIMETERS AND CLOCKS", "SET"],
+  ["ALTIMETERS AND CLOCKS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["CAUTION LIGHTS", "APPROPRIATE"],
-  ["ANTI-COLLISION AND POSITION LIGHTS", "ON"],
+  ["ANTI-COLLISION AND POSITION LIGHTS", "ON", ["nav_light", "eq", true]],
 ]
 
 [[list]]
@@ -169,6 +210,7 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: TEST and SET.
   ["BRAKES", "CHECK"],
   ["GYROS AND TURN NEEDLES", "CHECKED"],
   ["COCKPIT LIGHTING", "AS REQUIRED"],
@@ -179,26 +221,29 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["AUTOFEATHER", "ARM"],
   ["ANTI-ICE", "AS REQUIRED"],
   ["AUTOPILOT", "CHECKED"],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECKED (GREATER THAN 25%)"],
-  ["FUEL PUMPS", "ON"],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: Rudder and aileron trim must be aligned with their respective markings.
   ["TRIM TABS", "SET AND ALIGNED"],
+  # note: The short checklist allows 10 to 20 degrees. Flaps 20 is the max performance STOL takeoff setting.
   ["FLAPS", "10 DEGREES"],
   ["FLIGHT INSTRUMENTS", "CHECKED"],
   ["NAV / COM RADIOS", "SET"],
-  ["PROPELLER LEVERS", "FULL FORWARD"],
+  ["PROPELLER LEVERS", "FULL FORWARD", ["prop_pct", "min", 95]],
   ["AUTOFEATHER", "ON - SELECT LIGHT ON"],
   ["ENGINE INSTRUMENTS", "CHECKED"],
   ["BLEED AIR LEFT AND RIGHT", "AS REQUIRED"],
-  ["PITOT HEAT", "ON"],
+  ["PITOT HEAT", "ON", ["pitot_heat", "eq", true]],
   ["DE-ICE", "AS REQUIRED"],
   ["FLIGHT CONTROLS", "FREE"],
-  ["TRANSPONDER", "SET AND ON"],
-  ["LANDING LIGHTS", "ON"],
-  ["STROBE LIGHTS", "ON"],
+  ["TRANSPONDER", "SET AND ON", ["transponder_state", "eq", 3]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["STROBE LIGHTS", "ON", ["strobe_light", "eq", true]],
   ["CAUTION LIGHTS", "AS APPROPRIATE"],
   ["RUNWAY AND HEADING", "CHECKED"],
 ]
@@ -208,18 +253,23 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["POWER LEVERS", "ADVANCE SMOOTHLY TO TAKEOFF POWER"],
+  ["POWER LEVERS", "ADVANCE SMOOTHLY TO TAKEOFF POWER", ["throttle_pct", "min", 95]],
+  # note: Above ISA, hold 85% Ng and let the engine air inlet condition stabilise before advancing to takeoff power.
   ["HOT AND HIGH TECHNIQUE", "STABILISE AT 85% NG FIRST"],
+  # note: CAUTION: Torque rises as airspeed increases at a constant power lever setting. Adjust to avoid exceeding torque and T5 limits.
   ["ENGINE INSTRUMENTS", "WITHIN LIMITS"],
+  # note: Rotation speed is weight dependent.
   ["ROTATE", "SEE AOM ROTATION SPEED TABLE"],
   ["LANDING GEAR", "FIXED - NO ACTION"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["AUTOFEATHER", "OFF"],
+  # note: Max climb limits are 50 PSI torque, T5 695 degC, Np 96%.
   ["CLIMB POWER", "SET"],
   ["NOSEWHEEL STEERING", "CENTERED"],
-  ["YAW DAMPER", "ON"],
+  ["YAW DAMPER", "ON", ["yaw_damper_on", "eq", true]],
   ["PASSENGER SIGNS", "AS REQUIRED"],
-  ["LANDING LIGHTS", "OFF"],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  # note: CAUTION: Sources disagree: the AOM limitations table gives Vy as 100 KIAS (103 CAS) flaps up, while the short checklist card prints 85 kts. The AOM value is used here.
   ["CLIMB SPEED", "100 KIAS (VY)"],
   ["PROPELLER", "75-96% NP AS DESIRED FOR CLIMB"],
 ]
@@ -229,9 +279,12 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Max cruise limits are 50 PSI torque, T5 695 degC, Np 96%.
   ["CRUISE POWER", "SET"],
+  # note: CAUTION: VMO is 166 KIAS to 6,700 ft, 156 at 10,000 ft, 141 at 15,000 ft, 126 at 20,000 ft, 112 at 25,000 ft. Floatplanes are limited to 160 CAS.
   ["AIRSPEED", "BELOW VMO"],
   ["ENGINE INSTRUMENTS", "MONITOR"],
+  # note: Low level warnings trigger below 75 lbs forward and 110 lbs aft.
   ["FUEL QUANTITY AND SELECTOR", "MONITOR"],
   ["DE-ICE", "AS REQUIRED"],
 ]
@@ -246,9 +299,9 @@ items = [
   ["HYDRAULIC PRESSURE", "CHECK"],
   ["CAUTION LIGHTS", "CHECK"],
   ["DE-ICE", "AS REQUIRED"],
-  ["ALTIMETERS", "SET"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["PASSENGER SIGNS", "ON"],
-  ["LANDING LIGHTS", "ON"],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
   ["APPROACH BRIEFING", "COMPLETE"],
 ]
 
@@ -258,10 +311,14 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["NOSEWHEEL STEERING", "CENTERED"],
-  ["YAW DAMPER", "OFF"],
+  ["YAW DAMPER", "OFF", ["yaw_damper_on", "eq", false]],
+  # note: Flaps 20 is the usually recommended landing setting. Flaps 37.5 is chosen only for runway length limitations.
   ["FLAPS", "SET 20 OR 37.5 DEGREES"],
+  # note: CAUTION: Vfe is 103 KIAS for flaps 10 and 93 KIAS from 10 to 37.5 degrees.
   ["FLAP LIMIT SPEEDS", "103 KIAS TO FLAPS 10, 93 KIAS BEYOND"],
-  ["PROPELLER LEVERS", "FULL FORWARD (96% NP)"],
+  # note: CAUTION: Propeller levers must be at MAX RPM no later than 500 ft above ground on a visual approach, or 500 ft above DH/MDA on an instrument approach.
+  ["PROPELLER LEVERS", "FULL FORWARD (96% NP)", ["prop_pct", "min", 95]],
+  # note: At 12,300 lbs: 80 kts at flaps 20, 74 kts at flaps 37.5. At 9,500 lbs: 70 and 64 kts.
   ["APPROACH SPEED", "PER VREF TABLE"],
 ]
 
@@ -270,12 +327,14 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["POWER LEVERS", "IDLE CROSSING THRESHOLD AT 50 FT AGL"],
+  ["POWER LEVERS", "IDLE CROSSING THRESHOLD AT 50 FT AGL", ["throttle_pct", "max", 10]],
   ["TOUCHDOWN", "ON MAIN WHEELS"],
+  # note: Most effective braking comes from intermittent full applications of about one second with the briefest possible intervals.
   ["BRAKES", "APPLY AS REQUIRED AFTER NOSEWHEEL CONTACT"],
   ["ZERO THRUST / REVERSE POWER", "AS REQUIRED"],
   ["DIRECTIONAL CONTROL", "DIFFERENTIAL REVERSE AND BRAKING"],
-  ["POWER LEVERS", "IDLE AFTER FULL STOP"],
+  # note: Bring the aircraft to a complete stop before advancing the power levers to IDLE out of reverse.
+  ["POWER LEVERS", "IDLE AFTER FULL STOP", ["throttle_pct", "max", 10]],
 ]
 
 [[list]]
@@ -283,12 +342,12 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["BLEED AIR LEFT AND RIGHT", "OFF"],
   ["DE-ICE", "OFF"],
-  ["LANDING LIGHTS", "OFF"],
-  ["STROBE LIGHTS", "OFF"],
-  ["TRANSPONDER", "OFF"],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["STROBE LIGHTS", "OFF", ["strobe_light", "eq", false]],
+  ["TRANSPONDER", "OFF", ["transponder_state", "eq", 0]],
   ["TRIM TABS", "RESET FOR TAKEOFF"],
 ]
 
@@ -297,20 +356,21 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["RADIOS", "OFF"],
-  ["POWER LEVERS", "IDLE"],
-  ["PROPELLER LEVERS", "FEATHER"],
-  ["GENERATORS", "OFF"],
-  ["FUEL LEVERS", "OFF"],
-  ["BOOST PUMPS", "OFF"],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: CAUTION: The propellers are feathered before the fuel levers are cut.
+  ["PROPELLER LEVERS", "FEATHER", ["prop_pct", "max", 5]],
+  ["GENERATORS", "OFF", ["generator_on", "eq", false]],
+  ["FUEL LEVERS", "OFF", ["condition_pct", "max", 10]],
+  ["BOOST PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["LIGHTS", "ALL OFF"],
-  ["EXTERNAL / BATTERY SWITCH", "OFF"],
-  ["DC MASTER SWITCH", "OFF"],
+  ["EXTERNAL / BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["DC MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
   ["CONTROL LOCKS", "ATTACHED"],
   ["AIRCRAFT", "SECURE"],
-  ["ENGINES", "OFF"],
-  ["AVIONICS", "OFF"],
-  ["EXTERIOR LIGHTS", "OFF"],
-  ["BATTERY MASTER", "OFF"],
+  ["ENGINES", "OFF", ["engines_running", "eq", false]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["EXTERIOR LIGHTS", "OFF", ["beacon_light", "eq", false]],
+  ["BATTERY MASTER", "OFF", ["battery_master", "eq", false]],
 ]

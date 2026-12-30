@@ -6,7 +6,7 @@ match = ["a103", "aerolite 103", "aerolite-103"]
 
 [[list]]
 id = "preflight"
-name = "{'en': 'preflight', 'fr': 'prévol'}"
+name = "Preflight"
 phase = "cockpit_prep"
 items = [
   ["WING CABLES AND BATTENS", "SECURE"],
@@ -16,27 +16,27 @@ items = [
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+name = "Before start"
 phase = "before_start"
 items = [
-  ["PARKING BRAKE / CHOCKS", "SET"],
-  ["THROTTLE", "IDLE"],
+  ["PARKING BRAKE / CHOCKS", "SET", ["parking_brake", "eq", true]],
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
 ]
 
 [[list]]
 id = "before_takeoff"
-name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["ENGINE TEMPERATURE AND RPM", "IN THE GREEN"],
-  ["FLAPS", "UP OR FIRST NOTCH"],
+  ["ENGINE TEMPERATURE AND RPM", "IN THE GREEN", ["engines_running", "eq", true]],
+  ["FLAPS", "UP OR FIRST NOTCH", ["flaps_index", "eq", 0]],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["THROTTLE", "IDLE"],
-  ["MAGNETOS / IGNITION", "OFF"],
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
+  ["MAGNETOS / IGNITION", "OFF", ["magneto_pos", "eq", 0]],
 ]

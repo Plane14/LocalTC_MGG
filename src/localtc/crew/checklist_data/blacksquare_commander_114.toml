@@ -9,32 +9,54 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: The 114 flies on vacuum-driven gyros with a standby vacuum pull handle as the only backup. Check icing and cloud tops before launching IFR. The 114 flies on vacuum-driven gyros with a standby vacuum pull handle as the only backup. Check icing and cloud tops before launching IFR. The 114 flies on vacuum-driven gyros with a standby vacuum pull handle as the only backup. Check icing and cloud tops before launching IFR. The 114 flies on vacuum-driven gyros with a standby vacuum pull handle as the only backup. Check icing and cloud tops before launching IFR. The 114 flies on vacuum-driven gyros with a standby vacuum pull handle as the only backup. Check icing and cloud tops before launching IFR. The 114 flies on vacuum-driven gyros with a standby vacuum pull handle as the only backup. Check icing and cloud tops before launching IFR. The 114 flies on vacuum-driven gyros with a standby vacuum pull handle as the only backup. Check icing and cloud tops before launching IFR. The 114 flies on vacuum-driven gyros with a standby vacuum pull handle as the only backup. Check icing and cloud tops before launching IFR. The 114 flies on vacuum-driven gyros with a standby vacuum pull handle as the only backup. Check icing and cloud tops before launching IFR. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: 70 US gal total, 68 usable (409 lbs). Typical cruise burn 86 PPH at 75% power, 65 PPH at 55%. 70 US gal total, 68 usable (409 lbs). Typical cruise burn 86 PPH at 75% power, 65 PPH at 55%. 70 US gal total, 68 usable (409 lbs). Typical cruise burn 86 PPH at 75% power, 65 PPH at 55%. 70 US gal total, 68 usable (409 lbs). Typical cruise burn 86 PPH at 75% power, 65 PPH at 55%. 70 US gal total, 68 usable (409 lbs). Typical cruise burn 86 PPH at 75% power, 65 PPH at 55%. 70 US gal total, 68 usable (409 lbs). Typical cruise burn 86 PPH at 75% power, 65 PPH at 55%. 70 US gal total, 68 usable (409 lbs). Typical cruise burn 86 PPH at 75% power, 65 PPH at 55%. 70 US gal total, 68 usable (409 lbs). Typical cruise burn 86 PPH at 75% power, 65 PPH at 55%. 70 US gal total, 68 usable (409 lbs). Typical cruise burn 86 PPH at 75% power, 65 PPH at 55%. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: Max ramp, takeoff and landing weight are all 3,140 lbs. Useful load is 1,255 lbs normally aspirated, 1,180 lbs turbonormalized. CAUTION: Max ramp, takeoff and landing weight are all 3,140 lbs. Useful load is 1,255 lbs normally aspirated, 1,180 lbs turbonormalized. CAUTION: Max ramp, takeoff and landing weight are all 3,140 lbs. Useful load is 1,255 lbs normally aspirated, 1,180 lbs turbonormalized. CAUTION: Max ramp, takeoff and landing weight are all 3,140 lbs. Useful load is 1,255 lbs normally aspirated, 1,180 lbs turbonormalized. CAUTION: Max ramp, takeoff and landing weight are all 3,140 lbs. Useful load is 1,255 lbs normally aspirated, 1,180 lbs turbonormalized. CAUTION: Max ramp, takeoff and landing weight are all 3,140 lbs. Useful load is 1,255 lbs normally aspirated, 1,180 lbs turbonormalized. CAUTION: Max ramp, takeoff and landing weight are all 3,140 lbs. Useful load is 1,255 lbs normally aspirated, 1,180 lbs turbonormalized. CAUTION: Max ramp, takeoff and landing weight are all 3,140 lbs. Useful load is 1,255 lbs normally aspirated, 1,180 lbs turbonormalized. CAUTION: Max ramp, takeoff and landing weight are all 3,140 lbs. Useful load is 1,255 lbs normally aspirated, 1,180 lbs turbonormalized. Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Book figures at sea level: takeoff 2,150 ft over 50 ft (1,390 ft ground roll); landing 1,200 ft over 50 ft (710 ft ground roll).
   ["TAKEOFF AND LANDING DISTANCE", "CALCULATED"],
+  # note: Service ceiling 17,400 ft normally aspirated, 25,000 ft turbonormalized. The turbo's critical altitude is 18,000 ft.
   ["CRUISE ALTITUDE AND POWER", "PLANNED"],
+  # note: Fifteen hot-swappable radio configurations, from a no-GPS Foster RNAV511 through KLN-90B, GNS 530/430 and GTN 750/650.
   ["RADIO STACK CONFIGURATION", "SELECTED"],
+  # note: 75+ system failures are configurable from the tablet, random by MTBF or scheduled.
   ["FAILURE SETTINGS", "REVIEWED"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MAGNETOS SWITCH", "OFF"],
-  ["MASTER SWITCH", "ON"],
+  ["MAGNETOS SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -44,32 +66,37 @@ phase = "before_start"
 items = [
   ["PREFLIGHT INSPECTION", "COMPLETE"],
   ["CONTROL LOCK", "REMOVE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEATBELTS", "SECURE"],
-  ["CABIN DOORS", "LATCHED"],
-  ["PARKING BRAKE", "SET"],
-  ["AVIONICS MASTER", "OFF"],
+  ["CABIN DOORS", "LATCHED", ["exits_open_pct", "max", 5]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
   ["CIRCUIT BREAKERS", "ALL IN"],
   ["ELECTRICAL SWITCHES", "ALL OFF"],
   ["ALTERNATE STATIC AIR", "NORMAL"],
-  ["LANDING GEAR", "DOWN"],
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
   ["ALTERNATE AIR", "PUSH (OFF)"],
+  # note: Turbonormalized model only.
   ["OXYGEN PRESSURE", "1550-1850 PSI"],
-  ["ELEVATOR TRIM", "NEUTRAL"],
+  ["ELEVATOR TRIM", "NEUTRAL", ["elevator_trim_pct", "near", 0, 3]],
   ["RUDDER TRIM", "NEUTRAL"],
   ["EMERGENCY GEAR VALVE", "HANDLE UP"],
-  ["THROTTLE", "CLOSED"],
-  ["PROPELLER", "HIGH RPM"],
-  ["MIXTURE", "FULL RICH"],
-  ["COWL FLAPS", "OPEN"],
-  ["STANDBY ALTERNATOR", "OFF"],
+  ["THROTTLE", "CLOSED", ["throttle_pct", "max", 10]],
+  ["PROPELLER", "HIGH RPM", ["prop_pct", "min", 95]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
+  # note: Turbonormalized model only - the 90 amp standby alternator is fitted with the optional air conditioning.
+  ["STANDBY ALTERNATOR", "OFF", ["alternator_on", "eq", false]],
+  # note: Turbonormalized model only.
   ["AIR CONDITIONER", "OFF"],
   ["CO DETECTOR", "TEST"],
   ["FUEL SELECTOR", "BOTH"],
-  ["BEACON LIGHT", "ON"],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
   ["STANDBY VACUUM", "PUSH (OFF)"],
   ["PITCH TRIM", "OFF"],
-  ["BATTERY MASTER", "ON"],
+  ["BATTERY MASTER", "ON", ["battery_master", "eq", true]],
   ["VOLTMETER", "11V MINIMUM"],
+  # note: 35 US gal per tank, 70 total. Main tank gauge maximum is 27 gal / 163 lbs. 35 US gal per tank, 70 total. Main tank gauge maximum is 27 gal / 163 lbs. 35 US gal per tank, 70 total. Main tank gauge maximum is 27 gal / 163 lbs. 35 US gal per tank, 70 total. Main tank gauge maximum is 27 gal / 163 lbs. 35 US gal per tank, 70 total. Main tank gauge maximum is 27 gal / 163 lbs. 35 US gal per tank, 70 total. Main tank gauge maximum is 27 gal / 163 lbs. 35 US gal per tank, 70 total. Main tank gauge maximum is 27 gal / 163 lbs. CHECK VISUALLY.
   ["FUEL QUANTITIES", "CHECK"],
 ]
 
@@ -78,18 +105,19 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["MIXTURE", "FULL RICH"],
-  ["PROPELLER", "HIGH RPM"],
-  ["THROTTLE", "FULL OPEN"],
-  ["FUEL PUMP", "ON FOR 2-3 SEC"],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["PROPELLER", "HIGH RPM", ["prop_pct", "min", 95]],
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
+  ["FUEL PUMP", "ON FOR 2-3 SEC", ["fuel_pump_on", "eq", true]],
   ["FUEL FLOW", "GREATER THAN 5 GPH"],
-  ["FUEL PUMP", "OFF"],
-  ["THROTTLE", "OPEN 1/4 IN"],
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  ["THROTTLE", "OPEN 1/4 IN", ["throttle_pct", "near", 25, 10]],
   ["PROPELLER AREA", "CLEAR"],
-  ["STARTER", "ENGAGE"],
+  ["STARTER", "ENGAGE", ["ignition_on", "eq", true]],
   ["THROTTLE", "800-1000 RPM"],
-  ["MIXTURE", "CUT-OFF"],
-  ["FUEL PUMP", "ON FOR 10-20 SEC"],
+  ["MIXTURE", "CUT-OFF", ["mixture_pct", "max", 5]],
+  # note: The long run purges vapour from the hot fuel lines before priming.
+  ["FUEL PUMP", "ON FOR 10-20 SEC", ["fuel_pump_on", "eq", true]],
   ["IF NO START", "REPEAT"],
 ]
 
@@ -98,20 +126,23 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: CAUTION: Shut the engine down if oil pressure does not rise within 30 seconds. Green arc is 60-100 psi, red below 25 psi.
   ["OIL PRESSURE", "INCREASE IN 30 SEC"],
-  ["ALTERNATOR", "ON"],
+  ["ALTERNATOR", "ON", ["alternator_on", "eq", true]],
   ["AMMETER", "CHARGING"],
   ["VOLTMETER", "13-16V"],
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["LIGHTS", "AS REQUIRED"],
-  ["AVIONICS", "ON"],
+  ["AVIONICS", "ON", ["avionics_master", "eq", true]],
   ["STORMSCOPE", "ON"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["DIRECTIONAL GYRO", "SET TO MAGNETIC"],
   ["CABIN VENT AND HEAT", "AS DESIRED"],
+  # note: Turbonormalized model only.
   ["AIR CONDITIONING", "AS DESIRED"],
   ["MIXTURE", "LEAN FOR TAXI"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
+  # note: TEST and SET.
   ["BRAKES", "CHECK"],
   ["NOSE WHEEL STEERING", "CHECK"],
 ]
@@ -121,18 +152,20 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  # note: The flap switch is momentary down and latching up; return it to centre once the flaps are fully retracted.
   ["FLAPS", "FULLY CYCLE"],
-  ["ELEVATOR TRIM", "NEUTRAL"],
+  ["ELEVATOR TRIM", "NEUTRAL", ["elevator_trim_pct", "near", 0, 3]],
   ["RUDDER TRIM", "NEUTRAL"],
-  ["MIXTURE", "FULL RICH"],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
   ["THROTTLE", "2000 RPM"],
   ["CHECK MAGNETOS", "175 RPM DROP MAX"],
   ["EXERCISE PROPELLER", "TO 300 RPM DROP"],
   ["ALTERNATE AIR", "TEST"],
+  # note: Green arc is 4.5-5.2 inHg.
   ["GYRO SUCTION", "GREEN"],
-  ["THROTTLE", "IDLE"],
+  ["THROTTLE", "IDLE", ["throttle_pct", "max", 10]],
   ["ENGINE PERSISTS", "600-700 RPM"],
   ["STANDBY VACUUM", "PULL ON"],
   ["VACUUM SECTION", "NOTE INCREASE"],
@@ -143,18 +176,18 @@ items = [
   ["AUTOPILOT HEADING", "ENGAGE"],
   ["YOKE MOVEMENT", "OBSERVE"],
   ["HEADING BUG", "30 DEGREES RIGHT"],
-  ["AUTOPILOT DISCONNECT", "PRESS OFF"],
-  ["ELEVATOR TRIM", "SET TAKEOFF"],
+  ["AUTOPILOT DISCONNECT", "PRESS OFF", ["autopilot", "eq", false]],
+  ["ELEVATOR TRIM", "SET TAKEOFF", ["elevator_trim_pct", "near", 0, 3]],
   ["FUEL SELECTOR", "BOTH"],
-  ["WINDOWS AND DOORS", "CLOSED"],
-  ["ALTIMETER", "SET"],
-  ["AUTOPILOT BAROMETER", "SET"],
+  ["WINDOWS AND DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["AUTOPILOT BAROMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["DEPARTURE ALTITUDE", "SET"],
   ["VERTICAL SPEED", "SET POSITIVE"],
   ["DIRECTIONAL GYRO", "SET TO MAGNETIC"],
   ["TAKEOFF HEADING", "SET"],
   ["PANEL LIGHTS", "DIM FOR TAKEOFF"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -162,19 +195,21 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["FUEL PUMP", "ON"],
-  ["MIXTURE", "MAX POWER"],
+  ["FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
+  ["MIXTURE", "MAX POWER", ["mixture_pct", "min", 95]],
   ["FLAPS", "10 DEG"],
-  ["LANDING LIGHT", "ON"],
-  ["STROBE LIGHTS", "ON"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+  ["STROBE LIGHTS", "ON", ["strobe_light", "eq", true]],
+  # note: Turbonormalized model only.
   ["AIR CONDITIONING", "OFF"],
-  ["TRANSPONDER", "ALT MODE"],
-  ["THROTTLE", "FULL POWER"],
+  ["TRANSPONDER", "ALT MODE", ["transponder_state", "eq", 4]],
+  # note: 29.6 inHg at sea level normally aspirated; the turbonormalized engine holds 29.9 inHg to its critical altitude.
+  ["THROTTLE", "FULL POWER", ["throttle_pct", "min", 95]],
   ["PROPELLER RPM", "2700"],
   ["ENGINE INSTRUMENTS", "CHECK"],
-  ["LANDING GEAR", "UP - NO RWY REMAINING"],
+  ["LANDING GEAR", "UP - NO RWY REMAINING", ["gear_down", "eq", false]],
   ["FLAPS", "RETRACT AT 70 KTS"],
-  ["AUTOPILOT", "ENGAGE"],
+  ["AUTOPILOT", "ENGAGE", ["autopilot", "eq", true]],
 ]
 
 [[list]]
@@ -182,17 +217,23 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: Vy. Vx is 79 kts.
   ["AIRSPEED", "91 KTS"],
-  ["THROTTLE", "FULL OPEN"],
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
   ["PROPELLER", "2700 RPM"],
-  ["MIXTURE", "MAX POWER"],
+  ["MIXTURE", "MAX POWER", ["mixture_pct", "min", 95]],
   ["COWL FLAPS", "AS REQUIRED"],
+  # note: Turbonormalized model only.
   ["AIR CONDITIONING", "OFF"],
+  # note: Turbonormalized model only.
   ["OXYGEN", "AS REQUIRED"],
+  # note: CAUTION: CHT redline 500 degF, EGT redline 1650 degF, oil temperature redline 245 degF.
   ["ENGINE PERFORMANCE", "MONITOR"],
+  # note: The performance tables recommend 90 kts to 10,000 ft, 85 kts to 16,000 ft and 80 kts to 25,000 ft for a book cruise climb. Vy. Vx is 79 kts.
   ["AIRSPEED", "100-120 KTS"],
-  ["THROTTLE", "25 INHG"],
+  ["THROTTLE", "25 INHG", ["throttle_pct", "min", 95]],
   ["PROPELLER", "2500 RPM"],
+  # note: Turbonormalized model only.
   ["AIR CONDITIONING", "AS DESIRED"],
 ]
 
@@ -203,12 +244,14 @@ phase = "cruise"
 items = [
   ["COWL FLAPS", "AS REQUIRED"],
   ["THROTTLE", "15-24 INHG"],
+  # note: Green arc is 2200-2700 RPM. 25 inHg / 2500 RPM is 75% power; 24 inHg / 2400 RPM is 65%; 21 inHg / 2200 RPM is 55%.
   ["PROPELLER", "2200-2700 RPM"],
-  ["FUEL PUMP", "OFF"],
-  ["LANDING LIGHT", "OFF"],
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  ["LANDING LIGHT", "OFF", ["landing_light", "eq", false]],
   ["FUEL SELECTOR", "MAINTAIN BALANCE"],
   ["LEAN MIXTURE", "LOP OR ROP"],
   ["CABIN VENT AND HEAT", "AS DESIRED"],
+  # note: Turbonormalized model only.
   ["AIR CONDITIONING", "AS DESIRED"],
   ["ENGINE PERFORMANCE", "MONITOR"],
 ]
@@ -218,9 +261,9 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
-  ["COWL FLAPS", "CLOSED"],
+  ["COWL FLAPS", "CLOSED", ["eng_cowl_pct", "max", 5]],
   ["THROTTLE", "REDUCE"],
-  ["MIXTURE", "ENRICHEN"],
+  ["MIXTURE", "ENRICHEN", ["mixture_pct", "min", 95]],
   ["ENGINE PERFORMANCE", "MONITOR"],
 ]
 
@@ -230,13 +273,16 @@ name = "Approach"
 phase = "approach"
 items = [
   ["SEATS AND SEATBELTS", "SECURE"],
-  ["OXYGEN", "OFF"],
+  # note: Turbonormalized model only.
+  ["OXYGEN", "OFF", ["oxygen_on", "eq", false]],
   ["FUEL SELECTOR", "BOTH"],
-  ["FUEL PUMP", "ON"],
-  ["LANDING LIGHT", "ON"],
+  ["FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+  # note: Turbonormalized model only.
   ["AIR CONDITIONING", "OFF"],
   ["COWL FLAPS", "AS REQUIRED"],
-  ["MIXTURE", "MAX POWER"],
+  ["MIXTURE", "MAX POWER", ["mixture_pct", "min", 95]],
+  # note: CAUTION: Vfe is 109 kts.
   ["FLAPS", "20 DEG"],
   ["AIRSPEED", "80 KTS"],
 ]
@@ -246,10 +292,11 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["PROPELLER", "HIGH RPM"],
-  ["MIXTURE", "MAX POWER"],
+  ["PROPELLER", "HIGH RPM", ["prop_pct", "min", 95]],
+  ["MIXTURE", "MAX POWER", ["mixture_pct", "min", 95]],
   ["FLAPS", "35 DEG"],
-  ["LANDING GEAR", "DOWN AND LOCKED"],
+  # note: CAUTION: Vle is 130 kts. Verify the three green gear position lights.
+  ["LANDING GEAR", "DOWN AND LOCKED", ["gear_down", "eq", true]],
   ["AIRSPEED", "71 KTS MIN"],
   ["AUTOPILOT DISCONNECT", "PRESS"],
 ]
@@ -259,10 +306,11 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "UP"],
-  ["COWL FLAPS", "OPEN"],
-  ["FUEL PUMP", "OFF"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
+  ["FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
   ["LIGHTS", "AS REQUIRED"],
+  # note: Turbonormalized model only. Give the turbocharger time to cool at idle before shutdown, especially in cold weather.
   ["AIR CONDITIONING", "AS DESIRED"],
   ["CABIN VENT AND HEAT", "AS DESIRED"],
 ]
@@ -272,16 +320,16 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["AVIONICS", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["ELECTRICAL EQUIPMENT", "ALL OFF"],
-  ["THROTTLE", "CLOSED"],
-  ["PROPELLER", "HIGH RPM"],
-  ["MIXTURE", "CUT-OFF"],
-  ["MAGNETOS", "OFF"],
-  ["ALTERNATORS", "OFF"],
-  ["BATTERY MASTER", "OFF"],
-  ["FUEL SELECTOR", "OFF"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["THROTTLE", "CLOSED", ["throttle_pct", "max", 10]],
+  ["PROPELLER", "HIGH RPM", ["prop_pct", "min", 95]],
+  ["MIXTURE", "CUT-OFF", ["mixture_pct", "max", 5]],
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
+  ["ALTERNATORS", "OFF", ["alternator_on", "eq", false]],
+  ["BATTERY MASTER", "OFF", ["battery_master", "eq", false]],
+  ["FUEL SELECTOR", "OFF", ["fuel_selector", "eq", 0]],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
   ["CONTROL LOCKS", "INSTALL"],
 ]

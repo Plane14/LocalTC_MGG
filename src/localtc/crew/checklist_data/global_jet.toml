@@ -9,81 +9,116 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: MSFS aircraft selection: search 'Global', then Configure to pick the cabin and livery (manual, Aircraft Selection and Liveries).
   ["AIRCRAFT, CABIN AND LIVERY", "SELECTED"],
+  # note: EFB Flight Info page. A SimBrief airframe profile for the Global Jet is published on the iniBuilds product page.
   ["SIMBRIEF FLIGHT PLAN", "DOWNLOADED"],
+  # note: EFB Ground Operations: import SimBrief or enter payload and fuel. Fuel capacity in the sim is 20,802 kg (45,861 lb).
   ["PAYLOAD AND FUEL", "PLANNED"],
+  # note: MTOW 45,132 kg (99,500 lb), MLW 35,652 kg (78,600 lb), MZFW 26,308 kg (58,000 lb), OEW 23,691 kg (52,230 lb).
   ["WEIGHT LIMITS", "CONFIRMED"],
+  # note: Max tailwind 10 kt and max certified crosswind 35 kt, take-off and landing.
   ["WIND LIMITS", "CHECKED"],
+  # note: iniBuilds NAV Terminal Charts: pin the charts you need to the pinboard.
   ["TERMINAL CHARTS", "PINNED"],
+  # note: EFB Throttle Calibration: set each detent, Reversers on Axis and Input Axis Count for your controller.
   ["THROTTLE CALIBRATION", "VERIFIED"],
+  # note: EFB Settings: Rudder Controls Tiller, Auto Tiller Disconnect (above 70% N1), Auto Step Climb, Plane Persistence.
   ["SIMULATION SETTINGS", "AS DESIRED"],
   ["FIRE DISCHARGE HANDLES", "IN AND VERTICAL"],
-  ["HYDRAULIC PUMPS", "OFF"],
+  # note: HYD synoptic: check quantities. PUMP 3A OFF. Then PUMP 1B, 2B and 3B each ON (check that system's pressure normal) then AUTO (confirm it turns off). PUMP 3A ON, check System 3 pressure normal.
+  ["HYDRAULIC PUMPS", "OFF", ["hydraulic_pump_on", "eq", false]],
   ["NOSE STEER", "OFF"],
-  ["LANDING GEAR LEVER", "DOWN"],
-  ["FLIGHT SPOILER LEVER", "RETRACTED"],
-  ["THRUST LEVERS", "IDLE"],
+  ["LANDING GEAR LEVER", "DOWN", ["gear_down", "eq", true]],
+  ["FLIGHT SPOILER LEVER", "RETRACTED", ["speedbrake_pct", "max", 5]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["ENG RUN SWITCHES", "OFF"],
-  ["SLAT/FLAP LEVER", "IN/0, RETRACTED"],
+  ["SLAT/FLAP LEVER", "IN/0, RETRACTED", ["flaps_index", "eq", 0]],
   ["RAT MANUAL RELEASE HANDLE", "STOWED"],
   ["LANDING GEAR MANUAL RELEASE HANDLE", "STOWED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: If desired, toggle in the EFB.
   ["EXT AC POWER", "ON"],
+  # note: If desired, toggle in the EFB.
   ["EXT DC POWER", "ON"],
+  # note: EMS STAT - press, reset any breakers that are out. EMS TEST - press, then FIRE TEST with the left LSK and press the right LSK.
   ["EMS CIRCUIT BREAKERS", "CHECK"],
+  # note: ECL INDEX - NORMAL, ECL FCN - RESET INDEX.
   ["ECL RESET", "PERFORM"],
-  ["NAV LIGHTS", "ON"],
+  ["NAV LIGHTS", "ON", ["nav_light", "eq", true]],
   ["COCKPIT LIGHTS", "SET"],
-  ["APU", "START"],
+  ["APU", "START", ["apu_on", "eq", true]],
+  # note: When the APU is running. Disconnect toggles in the EFB.
   ["EXT AC AND EXT DC POWER", "OFF"],
-  ["HYDRAULIC PUMP 3A", "ON"],
-  ["PARKING BRAKE", "ON"],
+  # note: HYD synoptic: check quantities. PUMP 3A OFF. Then PUMP 1B, 2B and 3B each ON (check that system's pressure normal) then AUTO (confirm it turns off). PUMP 3A ON, check System 3 pressure normal.
+  ["HYDRAULIC PUMP 3A", "ON", ["hydraulic_pump_on", "eq", true]],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  # note: Flight Info - download SimBrief. Ground Operations - import SimBrief or enter payload and fuel. Load Aircraft - select.
   ["EFB", "SET"],
+  # note: Confirm the NAV database is correct and check sensor status.
   ["FMS - INIT", "CHECK"],
+  # note: Enter data or select FPLN UPLINK. The uplink goes into the secondary flight plan: ACTIVATE SEC and EXEC.
   ["FMS - FPLN SETUP", "ENTER OR UPLINK"],
+  # note: Enter data or select FPLN WIND REQ.
   ["FMS - WIND", "ENTER"],
   ["FMS - FLIGHT PLAN ROUTE", "ENTER"],
+  # note: Select the departure runway and SID.
   ["FMS - DEP CIRCLE", "SET"],
+  # note: Select the arrival runway, approach and STAR.
   ["FMS - DEST CIRCLE", "SET"],
   ["FMS - VNAV-THRST", "CHECK"],
   ["FMS - WT & BAL", "ENTER & CONFIRM"],
+  # note: Enter conditions, then SEND when all fields are complete. ARMED shows until all configuration parameters match.
   ["FMS - DEP PERF", "ENTER, THEN SEND"],
   ["PASSENGER OXYGEN", "NORMAL"],
+  # note: Green light illuminates after 5 seconds.
   ["COCKPIT VOICE RECORDER", "TEST"],
   ["ELT", "ARM"],
-  ["HYDRAULIC PUMPS", "CHECKED AND SET"],
+  # note: HYD synoptic: check quantities. PUMP 3A OFF. Then PUMP 1B, 2B and 3B each ON (check that system's pressure normal) then AUTO (confirm it turns off). PUMP 3A ON, check System 3 pressure normal.
+  ["HYDRAULIC PUMPS", "CHECKED AND SET", ["hydraulic_pump_on", "eq", true]],
   ["CABIN OUTLETS", "ON"],
   ["CABIN POWER", "ON"],
   ["AURAL WARNING CH1 & CH2", "ON"],
+  # note: Switches out, tank quantities normal, WING XFER AUTO, AFT XFER AUTO.
   ["FUEL PANEL", "CHECK"],
+  # note: IGNITION out, ENG START AUTO, ENGINE switches EPR.
   ["ENGINE PANEL", "CHECK"],
+  # note: Temperature knobs as required, switches out, RAM AIR and AUX PRESS guarded, PACK CONTROL NORM, BLEED switches AUTO.
   ["TEMPERATURE / BLEED / AIR COND PANELS", "CHECK"],
+  # note: COWL anti-ice OFF, WING anti-ice OFF, WING XBLEED AUTO.
   ["ANTI-ICE PANEL", "CHECK"],
+  # note: AUTO/MAN out, EMER DEPRESS guarded, OUTFLOW VALVES out, Ditching out and guarded, LDG ELEV FMS, RATE NORM.
   ["PRESSURIZATION PANEL", "CHECK"],
-  ["WINDSHIELD HEAT", "ON"],
+  ["WINDSHIELD HEAT", "ON", ["window_heat_on", "eq", true]],
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
   ["EMERGENCY LIGHTS", "ARM"],
   ["STANDBY COMPASS", "CHECK INDICATION"],
   ["HUD", "DEPLOY IF REQUIRED"],
   ["HUD BRIGHTNESS", "ADJUST"],
+  # note: Push the HUD knob to display CVS, adjust brightness with the CVS knob.
   ["CVS", "AS REQUIRED"],
+  # note: PFD/HUD: PFD OVLY SVS or OFF. HSI FRMT: BRG 1 & 2 as required, MAG/TRUE MAG. MINIMUMS: BARO/RAD select and enter. RADAR as required. ATC/TCAS set.
   ["CTP", "SET"],
   ["NAV SRC", "AS REQUIRED"],
   ["PFD FULL/HALF", "AS REQUIRED"],
-  ["BARO", "SET QNH"],
+  ["BARO", "SET QNH", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: FD on. SPD MAN, select 200 kt, then SPD FMS. HDG initial departure heading. CPL Captain or FO. ALT target altitude.
   ["FCP", "SET"],
   ["STALL PUSHER SWITCHES", "ON"],
+  # note: EMS TEST, then with the left LSK select and right LSK run: STALL TEST, AURAL WARNING TEST 1 and 2, LAMP TEST 1 and 2. EMS NEXT PAGE, then RAT TEST.
   ["EMS TESTS", "PERFORM"],
   ["PFD & MFWS", "CHECK & SET"],
   ["ISI", "CHECK & SET"],
   ["TAWS/SMS PANEL", "ALL OUT"],
   ["AUDIO CONTROL PANELS", "AS REQUIRED"],
+  # note: DU brightness as required, DISPLAYS NORM, TUNE NORM, L and R PFD on normal source (rightmost FMA column blank).
   ["REVERSION SELECT PANEL", "CHECK"],
   ["GND LIFT DUMP", "AUTO"],
+  # note: Check for free movement, then set neutral.
   ["AILERON AND RUDDER TRIM", "CHECK"],
   ["STABILIZER TRIM", "SET FOR TAKE-OFF"],
-  ["PARKING BRAKE", "SET"],
-  ["BATTERIES", "ON"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BATTERIES", "ON", ["battery_master", "eq", true]],
 ]
 
 [[list]]
@@ -91,12 +126,14 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: Check oxygen quantity, test the oxygen mask.
   ["CREW OXYGEN", "CHECK"],
   ["PASSENGER SIGNS", "SET"],
-  ["DOORS", "CLOSED"],
-  ["HYDRAULIC PUMPS", "CHECK AUTO/ON"],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  # note: 1B, 3B, 2B AUTO. 3A ON.
+  ["HYDRAULIC PUMPS", "CHECK AUTO/ON", ["hydraulic_pump_on", "eq", true]],
   ["BEACON", "RED"],
-  ["PARKING BRAKE", "ON"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
   ["CAS", "CHECK"],
   ["XPDR/ATC/TCAS", "AUTO"],
 ]
@@ -107,6 +144,7 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["ENG START", "AUTO"],
+  # note: Either engine can be started first. Start the remaining engine after the first engine start is complete.
   ["ENG RUN SWITCHES", "ON"],
 ]
 
@@ -116,15 +154,21 @@ name = "After start"
 phase = "after_start"
 items = [
   ["APU", "AS REQUIRED"],
+  # note: Engine generators powering the busses, voltage and loads normal.
   ["AC ELEC SYNOPTIC PAGE", "CHECK"],
+  # note: TRUs powering the busses, voltage and loads normal.
   ["DC ELEC SYNOPTIC PAGE", "CHECK"],
+  # note: L & R COWL ON: check BLEED A-ICE synoptic, CAI on EICAS, message L-R COWL A/ICE ON. WING ON: check synoptic, WAI on EICAS, message WING A/ICE ON. Then WING & COWL as required.
   ["WING & COWL ANTI-ICE", "CHECK & SET"],
   ["SLAT/FLAP LEVER", "SET"],
+  # note: On the FLT CTRL synoptic page.
   ["FLIGHT CONTROLS", "CHECK"],
-  ["FLIGHT SPOILER LEVER", "DEPLOY THEN RETRACT"],
+  # note: FLT CTRL synoptic: check normal deployment and retraction.
+  ["FLIGHT SPOILER LEVER", "DEPLOY THEN RETRACT", ["speedbrake_pct", "max", 5]],
+  # note: MANUAL ARM: EICAS GND MANUAL ARM, all spoilers deployed on FLT CTRL. Then AUTO: message gone, all spoilers retracted.
   ["GND LIFT DUMP", "CHECK"],
   ["NOSE STEER", "ARMED"],
-  ["TAXI LIGHTS", "ON"],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
 ]
 
 [[list]]
@@ -133,9 +177,11 @@ name = "Taxi"
 phase = "taxi"
 items = [
   ["BRAKES", "CHECK"],
+  # note: First flight of the day: select minimum REV and check indications, then select IDLE.
   ["THRUST REVERSERS", "CHECK"],
   ["FLIGHT INSTRUMENTS", "CHECK"],
   ["RADAR", "ON"],
+  # note: Press TOGA.
   ["FLIGHT MODE ANNUNCIATOR", "CHECK"],
 ]
 
@@ -144,22 +190,28 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Ensure the pack configuration is correct before commencing the take-off.
   ["BLEED SWITCHES", "SET FOR TAKE-OFF"],
   ["WING & COWL ANTI-ICE", "OFF OR ON"],
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
   ["TAKE-OFF SPEEDS", "CONFIRM DISPLAYED"],
   ["CAS", "CHECK MESSAGES"],
   ["AUTO THRUST", "PRESS TO ARM"],
+  # note: Check engine indications stable.
   ["THRUST LEVERS", "ADVANCE TO 1.2 EPR"],
+  # note: Auto thrust engages as the levers advance and sets take-off thrust automatically. Check engine indications stable.
   ["THRUST LEVERS", "ADVANCE"],
+  # note: Rotate smoothly and follow FD pitch guidance.
   ["AT VR", "ROTATE"],
-  ["POSITIVE RATE OF CLIMB", "LANDING GEAR UP"],
+  ["POSITIVE RATE OF CLIMB", "LANDING GEAR UP", ["gear_down", "eq", false]],
+  # note: Select a vertical mode to commence acceleration.
   ["VERTICAL MODE", "SET"],
   ["AT VFTO -30 KT", "SLAT/FLAP OUT/0"],
   ["AT VFTO -10 KT", "SLAT/FLAP IN/0"],
+  # note: Ensure the pack configuration is correct before commencing the take-off.
   ["BLEED SWITCHES", "AUTO"],
   ["WING & COWL ANTI-ICE", "AS REQUIRED"],
-  ["APU", "OFF"],
+  ["APU", "OFF", ["apu_on", "eq", false]],
 ]
 
 [[list]]
@@ -170,8 +222,9 @@ items = [
   ["CLIMB THRUST", "SET/CHECK"],
   ["PRESSURIZATION", "CHECK NORMAL OPERATION"],
   ["PASSENGER SIGNS", "AS REQUIRED"],
-  ["LANDING AND TAXI LIGHTS", "OFF"],
-  ["BARO REFERENCE", "SET STD"],
+  ["LANDING AND TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
+  # note: At the transition altitude.
+  ["BARO REFERENCE", "SET STD", ["kohlsman_hpa", "near", 1013.25, 1.0]],
 ]
 
 [[list]]
@@ -188,11 +241,13 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: STATUS synoptic: check the landing elevation set by the FMS, or set it manually via MAN input.
   ["LANDING ELEVATION", "CHECK"],
   ["AUTOBRAKE", "SET"],
   ["FMS LANDING DATA", "SET"],
   ["NAVAIDS", "SET"],
-  ["BARO REFERENCE", "SET QNH"],
+  # note: At the transition level.
+  ["BARO REFERENCE", "SET QNH", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["PASSENGER SIGNS", "AS REQUIRED"],
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
 ]
@@ -202,10 +257,14 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
+  # note: Airspeed target 180 kt. Default FMS targets in the arrival speed area: clean 200, slats OUT 180, flaps 6 160, flaps 16 140 kt, flaps 30 VREF + addition.
   ["BELOW 225 KT", "SLAT/FLAP OUT/0"],
+  # note: Airspeed target 160 kt.
   ["BELOW 210 KT", "SLAT/FLAP OUT/6"],
+  # note: Airspeed target 140 kt. Airspeed target 160 kt.
   ["BELOW 210 KT", "SLAT/FLAP OUT/16"],
   ["BELOW 200 KT", "LANDING GEAR DN"],
+  # note: Airspeed target VREF + addition (defaults to VREF + 0 kt).
   ["BELOW 185 KT", "SLAT/FLAP OUT/30"],
 ]
 
@@ -217,6 +276,7 @@ items = [
   ["AT OR BELOW 50 FT", "IDLE"],
   ["CLOSE TO THE RUNWAY", "FLARE"],
   ["GROUND LIFT DUMPING", "CHECK DEPLOYED"],
+  # note: Apply manual braking if autobrake deceleration is unsatisfactory.
   ["DECELERATION", "MONITOR"],
   ["THRUST", "DEPLOY REVERSE"],
   ["WHEN SUITABLE", "STOW REVERSE"],
@@ -228,10 +288,10 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["SLAT/FLAP LEVER", "IN/0"],
+  ["SLAT/FLAP LEVER", "IN/0", ["flaps_index", "eq", 0]],
   ["EXTERNAL LIGHTS", "AS REQUIRED"],
   ["WING & COWL ANTI-ICE", "AS REQUIRED"],
-  ["APU", "START"],
+  ["APU", "START", ["apu_on", "eq", true]],
   ["RADAR", "OFF"],
 ]
 
@@ -240,30 +300,32 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "ON"],
-  ["TAXI LIGHTS", "OFF"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
   ["CHOCKS", "AS REQUIRED"],
-  ["ENG RUN SWITCHES", "OFF"],
-  ["BEACON LIGHTS", "OFF"],
+  ["ENG RUN SWITCHES", "OFF", ["engines_running", "eq", false]],
+  ["BEACON LIGHTS", "OFF", ["beacon_light", "eq", false]],
   ["PASSENGER SIGNS", "OFF"],
   ["WING & COWL ANTI-ICE", "OFF"],
-  ["HYDRAULIC PUMPS", "ALL OFF"],
+  ["HYDRAULIC PUMPS", "ALL OFF", ["hydraulic_pump_on", "eq", false]],
+  # note: If desired, toggle in the EFB.
   ["EXT AC POWER", "ON"],
+  # note: If desired, toggle in the EFB.
   ["EXT DC POWER", "ON"],
-  ["XPDR/ATC/TCAS", "STBY"],
+  ["XPDR/ATC/TCAS", "STBY", ["transponder_state", "eq", 1]],
   ["NOSE STEER", "OFF"],
   ["HUD", "STOW"],
   ["HUD BRIGHTNESS", "OFF"],
-  ["WINDSHIELD HEAT", "OFF"],
+  ["WINDSHIELD HEAT", "OFF", ["window_heat_on", "eq", false]],
   ["EMERGENCY LIGHTS", "OFF"],
   ["CABIN POWER", "OFF"],
   ["WING XFER", "OFF"],
-  ["APU BLEED", "OFF"],
-  ["APU", "OFF"],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU", "OFF", ["apu_on", "eq", false]],
   ["EXTERNAL LIGHTS", "OFF"],
-  ["BATTERY MASTER", "OFF"],
-  ["APU BLEED", "AUTO"],
-  ["ENGINE RUN SWITCHES", "OFF"],
-  ["BEACON AND EXTERIOR LIGHTS", "OFF"],
-  ["BATTERIES", "OFF"],
+  ["BATTERY MASTER", "OFF", ["battery_master", "eq", false]],
+  ["APU BLEED", "AUTO", ["apu_bleed_on", "eq", false]],
+  ["ENGINE RUN SWITCHES", "OFF", ["engines_running", "eq", false]],
+  ["BEACON AND EXTERIOR LIGHTS", "OFF", ["beacon_light", "eq", false]],
+  ["BATTERIES", "OFF", ["battery_master", "eq", false]],
 ]

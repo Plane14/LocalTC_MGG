@@ -9,64 +9,99 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Max take-off and landing altitude 8,000 ft. Max crosswind 35 kt, tailwind 10 kt with good braking action (p. 188).
   ["WEATHER / NOTAMS", "REVIEWED"],
+  # note: CAUTION: MTOW 45,810 kg. MLW 39,915 kg. MZFW 37,420 kg (p. 10).
   ["WEIGHTS", "WITHIN LIMITS"],
+  # note: Usable fuel 10,692 kg: wings 7,712 kg, centre tank 2,980 kg (p. 196). Usable fuel 10,692 kg: wings 7,712 kg, centre tank 2,980 kg (p. 196). Usable fuel 10,692 kg: wings 7,712 kg, centre tank 2,980 kg (p. 196). Usable fuel 10,692 kg: wings 7,712 kg, centre tank 2,980 kg (p. 196). Usable fuel 10,692 kg: wings 7,712 kg, centre tank 2,980 kg (p. 196). Usable fuel 10,692 kg: wings 7,712 kg, centre tank 2,980 kg (p. 196). Usable fuel 10,692 kg: wings 7,712 kg, centre tank 2,980 kg (p. 196). Usable fuel 10,692 kg: wings 7,712 kg, centre tank 2,980 kg (p. 196). Usable fuel 10,692 kg: wings 7,712 kg, centre tank 2,980 kg (p. 196). Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CALCULATED"],
+  # note: EFB Performance app, TAKEOFF page: V-speeds, flap, FLEX temperature and stabiliser trim. Standard take-off flap is 0 (p. 161).
   ["TAKE-OFF PERFORMANCE", "CALCULATED"],
+  # note: Max operating altitude 35,000 ft (p. 189).
   ["CRUISE LEVEL", "PLANNED"],
   ["CIRCUIT BREAKERS", "CHECKED"],
   ["FUEL LEVERS", "SHUT"],
   ["LG SELECTOR", "DOWN"],
-  ["BATTERIES", "ON"],
-  ["EXTERNAL POWER / APU", "ON"],
+  # note: Display selector BAT, VOLT button: min 24 V on both batteries.
+  ["BATTERIES", "ON", ["battery_master", "eq", true]],
+  # note: APU: start selector ON, pull over the baulk to START. AVAIL light in about 1 minute, then APU push-button on the ELECTRIC panel ON. APU: start selector ON, pull over the baulk to START. AVAIL light in about 1 minute, then APU push-button on the ELECTRIC panel ON. APU: start selector ON, pull over the baulk to START. AVAIL light in about 1 minute, then APU push-button on the ELECTRIC panel ON. APU: start selector ON, pull over the baulk to START. AVAIL light in about 1 minute, then APU push-button on the ELECTRIC panel ON. APU: start selector ON, pull over the baulk to START. AVAIL light in about 1 minute, then APU push-button on the ELECTRIC panel ON. APU: start selector ON, pull over the baulk to START. AVAIL light in about 1 minute, then APU push-button on the ELECTRIC panel ON. APU: start selector ON, pull over the baulk to START. AVAIL light in about 1 minute, then APU push-button on the ELECTRIC panel ON. APU: start selector ON, pull over the baulk to START. AVAIL light in about 1 minute, then APU push-button on the ELECTRIC panel ON. APU: start selector ON, pull over the baulk to START. AVAIL light in about 1 minute, then APU push-button on the ELECTRIC panel ON. ON if available.
+  ["EXTERNAL POWER / APU", "ON", ["apu_on", "eq", true]],
+  # note: Both mode selectors NAV. FMS INIT A: enter FROM/TO, check gate position, ALIGN IRS (LSK4R). Up to 15 minutes.
   ["IRS", "NAV"],
+  # note: NOT ARMED light out.
   ["EMERGENCY LIGHTS", "ARMED"],
-  ["EXTERIOR LIGHTS", "SET"],
+  # note: NAV/LOGO ON.
+  ["EXTERIOR LIGHTS", "SET", ["nav_light", "eq", true]],
   ["EMERGENCY EQUIPMENT", "CHECKED"],
+  # note: Flow test each crew panel with the RESET/TEST lever. Min dispatch pressure 1,060 PSI for 2 crew (p. 195).
   ["OXYGEN", "CHECKED"],
   ["MFDS", "ON"],
+  # note: SMOKE TEST, A-SKID TEST, GPWS TEST (5 s) and WARN SYS TEST (CMPL light after about 20 s).
   ["TEST PANEL", "CHECKED"],
+  # note: FDR/CVR GND CTRL ON. CVR TEST.
   ["FLIGHT RECORDER", "ON"],
   ["AIRCRAFT DOCUMENTS", "ON BOARD"],
+  # note: ALTN, FLT number, COST INDEX, CRZ FL.
   ["FMS INIT A", "SET"],
+  # note: BLOCK fuel and ZFW.
   ["FMS INIT B", "SET"],
+  # note: SID, airways (AIRWAYS page), STAR, approach and transition. Check continuity with the ND in PLAN.
   ["FMS F-PLN", "ENTERED AND CHECKED"],
+  # note: From the EFB Performance app or the TAKE OFF & LANDING DATA flipchart. Thrust reduction and acceleration altitudes default 1,500 ft AGL.
   ["FMS TAKEOFF PAGE", "V1 / VR / V2 ENTERED"],
   ["PINS AND COVERS", "ON BOARD"],
-  ["OXYGEN", "ON"],
+  # note: Flow test each crew panel with the RESET/TEST lever. Min dispatch pressure 1,060 PSI for 2 crew (p. 195).
+  ["OXYGEN", "ON", ["oxygen_on", "eq", true]],
+  # note: PRESSURIZATION: landing altitude set to departure field elevation. Window heat ON.
   ["OVERHEAD PANEL", "CHECKED"],
+  # note: EFIS: ND MAP, range 15B, CSTR and TRFC. FMP: FD switches ON after IRS alignment, NORMAL-V2 selector NORMAL, first SID speed and cruise altitude set.
   ["MAIN INSTRUMENT PANELS", "CHECKED"],
-  ["ALTIMETERS", "SET"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Flap UP, speed brake IN, fuel levers SHUT. TRP: FLX selected and FLX temperature set. Transponder flight ID set. WX radar GAIN 12 o'clock, TILT at least 5 UP.
   ["PEDESTAL", "CHECKED"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["FUEL QUANTITY", "CHECKED (KG)"],
   ["SERVICEABILITY", "CHECKED"],
   ["CREW BRIEFING", "COMPLETED"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
-  ["APU BLEED", "ON"],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["IRS / INERTIAL REFERENCE", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["MCP / ALTITUDE SELECTOR", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["BEACON LIGHT", "ON"],
-  ["DOORS", "CLOSED"],
-  ["THRUST LEVERS", "IDLE"],
+  # note: SET Initial Climb Altitude.
+  ["MCP / ALTITUDE SELECTOR", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 5]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE START SWITCHES", "CHECK"],
 ]
@@ -76,14 +111,17 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["SEAT BELTS", "ON"],
+  ["SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
+  # note: L1, L2, R1, R2 pumps ON, indicators blank. Centre tank pumps only with fuel in the centre tank.
   ["FUEL PANEL", "SET"],
-  ["WINDOW AND PROBE HEAT", "ON"],
+  # note: All seven push-buttons.
+  ["WINDOW AND PROBE HEAT", "ON", ["pitot_heat", "eq", true]],
   ["TAKE-OFF DATA", "CHECKED AND SET"],
   ["TRANSPONDER", "XPNDR"],
-  ["WINDOWS AND DOORS", "CLOSED"],
+  # note: No door messages on the MFDS STATUS page. Cockpit door closed and F-DK DOOR locked (NOT LKD light out).
+  ["WINDOWS AND DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["ARM SLIDES", "ANNOUNCED"],
-  ["BEACON LIGHTS", "ON"],
+  ["BEACON LIGHTS", "ON", ["beacon_light", "eq", true]],
 ]
 
 [[list]]
@@ -91,16 +129,20 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["PARKING BRAKE", "SET"],
+  # note: After pushback is complete.
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["STANDBY ENGINE INDICATOR (SEI)", "ON"],
   ["START PUSH-BUTTON", "ON"],
   ["IGNITION SELECTOR", "NORM"],
   ["ENGINE SELECTOR", "2 (MOMENTARILY)"],
+  # note: CAUTION: Max TGT during start 700 C, momentary (p. 201).
   ["ENGINE 2 FUEL LEVER", "OPEN AT 15% N2"],
+  # note: Ground idle N2 47.9% minimum (p. 201).
   ["ENGINE 2", "STABILISED AT GROUND IDLE"],
   ["ENGINE SELECTOR", "1 (MOMENTARILY)"],
   ["ENGINE 1 FUEL LEVER", "OPEN AT 15% N2"],
   ["ENGINE 1", "STABILISED AT GROUND IDLE"],
+  # note: ON light out.
   ["START PUSH-BUTTON", "OFF"],
   ["SEI", "OFF"],
 ]
@@ -111,9 +153,12 @@ name = "After start"
 phase = "after_start"
 items = [
   ["ANTI-ICING", "OFF / ON AS REQUIRED"],
-  ["APU", "OFF / ON"],
+  # note: APU start selector OFF when no longer required.
+  ["APU", "OFF / ON", ["apu_on", "eq", false]],
   ["ALERT LIGHTS", "OUT"],
+  # note: Flap 0 is standard (p. 161).
   ["FLAPS", "SET FOR TAKE-OFF"],
+  # note: Stabiliser trim from the EFB TO CG % (e.g. 21.3% = 2.7 UP).
   ["TRIMS", "SET"],
   ["GROUND EQUIPMENT", "REMOVED"],
 ]
@@ -123,14 +168,17 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
-  ["TAXI LIGHT", "ON"],
-  ["PARKING BRAKE", "RELEASED"],
+  ["TAXI LIGHT", "ON", ["taxi_light", "eq", true]],
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
   ["NAV SYSTEMS", "SET"],
+  # note: ATS, NAV and PROF armed.
   ["FMP", "SET"],
   ["FUEL LEVERS", "OPEN"],
   ["LIFTDUMPERS", "ARMED"],
   ["TRANSPONDER", "SET"],
+  # note: Flight control lock OFF. Full and free movement of ailerons, elevator, rudder.
   ["FLIGHT CONTROLS", "CHECKED"],
+  # note: Thrust levers must be at idle to select RTO.
   ["AUTOBRAKE", "RTO"],
 ]
 
@@ -139,11 +187,16 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: ALL ATTND push-button.
   ["CABIN", "READY / WARNED"],
+  # note: TAKE-OFF CONF test button: T-O CONFIG NORM memo on the MFDU.
   ["TO CONFIG", "NORMAL"],
+  # note: Max brake temperature before take-off: top of green band (p. 199).
   ["BRAKES", "CHECKED"],
-  ["STROBE LIGHTS", "ON"],
-  ["TRANSPONDER", "TA/RA"],
+  # note: Landing lights ON, taxi light OFF.
+  ["STROBE LIGHTS", "ON", ["strobe_light", "eq", true]],
+  ["TRANSPONDER", "TA/RA", ["transponder_state", "eq", 4]],
+  # note: Not to be used on the ground except when lining up (p. 198).
   ["WX RADAR", "ON"],
   ["CREW BRIEFING", "COMPLETED"],
   ["TAKE-OFF CLEARANCE", "RECEIVED"],
@@ -154,19 +207,28 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["THRUST LEVERS", "1.30 EPR"],
+  # note: Advance with brakes held (static) or rolling, check engine indications.
+  ["THRUST LEVERS", "1.30 EPR", ["throttle_pct", "max", 5]],
   ["BRAKES", "RELEASED"],
+  # note: ATS takes over thrust. Required EPR must be reached before 80 kt.
   ["TOGA TRIGGERS", "PULL (ABOUT 1 SECOND)"],
+  # note: Keep forward pressure on the control column during the take-off run.
   ["DIRECTIONAL CONTROL", "RUDDER PEDAL STEERING"],
   ["ROTATE AT VR", "ABOUT 8 DEG PITCH"],
-  ["GEAR", "UP"],
+  # note: Positive climb. All gear lights out.
+  ["GEAR", "UP", ["gear_down", "eq", false]],
+  # note: Whichever comes first. Min 500 ft HAA and V2 + 10 for turns (p. 209).
   ["INITIAL CLIMB", "V2 + 10 OR 18 DEG PITCH"],
-  ["AUTOPILOT", "AP1 ENGAGED"],
-  ["FLAPS", "UP AT ACCELERATION HEIGHT"],
-  ["ALTIMETERS", "SET (STD AT TRANSITION ALTITUDE)"],
+  # note: Min 35 ft AGL in TO mode (p. 192).
+  ["AUTOPILOT", "AP1 ENGAGED", ["autopilot", "eq", true]],
+  # note: At F speed. TRP changes from FLX to CLB at the thrust reduction altitude.
+  ["FLAPS", "UP AT ACCELERATION HEIGHT", ["flaps_index", "eq", 0]],
+  ["ALTIMETERS", "SET (STD AT TRANSITION ALTITUDE)", ["kohlsman_hpa", "near", 1013.25, 1.0]],
   ["MFDS", "CHECKED"],
+  # note: FL100 and above: FMS speed in PROF, otherwise 280 kt / M.73 (p. 209).
   ["CLIMB SPEED", "250 KT BELOW FL100"],
-  ["LANDING LIGHTS", "OFF"],
+  # note: May be retracted when passing transition altitude (p. 209).
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
   ["SEAT BELTS", "AS REQUIRED"],
 ]
 
@@ -175,8 +237,11 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Without PROF: 310 kt / M.73. Max in normal operation 310 kt / M.75 (p. 209).
   ["CRUISE SPEED", "FMS SPEED"],
+  # note: PFD altitudes compared on entering RVSM (FL290) and at least every hour (p. 210).
   ["RVSM ALTITUDE CHECK", "MAX 200 FT DIFFERENCE"],
+  # note: LDG ALT panel: destination elevation.
   ["LANDING ALTITUDE", "SET"],
 ]
 
@@ -185,11 +250,13 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: ILS frequency and course, EFIS APP, M/DA set. EFB landing performance, autobrake set. FMS APPROACH page (flaps 42 default) and DES FORECAST winds.
   ["APPROACH PREPARATION", "COMPLETED"],
   ["TERRAIN CLEARANCE / FMS POSITION", "CHECKED"],
   ["WX RADAR", "ON"],
   ["PRESSURIZATION", "SET"],
   ["MFDS", "CHECKED"],
+  # note: About 15 NM before T/D: set the FMP altitude and pull the ALTITUDE knob. Without PROF: 280 kt / M.73 above FL100, 250 kt below (p. 210).
   ["DESCENT MODE", "DES ARMED"],
 ]
 
@@ -198,17 +265,23 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
-  ["SEAT BELTS", "ON"],
-  ["LANDING LIGHTS", "ON"],
+  ["SEAT BELTS", "ON", ["seatbelt_sign", "eq", true]],
+  # note: At transition level (p. 210).
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
   ["APPROACH SETTINGS", "CHECKED AND SET"],
   ["CREW BRIEFING", "COMPLETED"],
-  ["ALTIMETERS", "SET (QNH)"],
+  ["ALTIMETERS", "SET (QNH)", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Flaps 8 max 250 kt (p. 189).
   ["SPEED / FLAPS 8", "GREEN DOT + 20 KT, THEN FLAPS 8"],
+  # note: LOC and G/S captured automatically.
   ["FMP", "LAND MODE ENGAGED"],
-  ["GEAR", "DOWN - 3 GREEN"],
+  ["GEAR", "DOWN - 3 GREEN", ["gear_down", "eq", true]],
+  # note: LIFTD ARM push-button, blue ARM light.
   ["LIFT DUMPERS", "ARM"],
   ["SPEED", "GREEN DOT - 10 KT"],
+  # note: Flaps 25 max 220 kt (p. 189).
   ["FLAPS 25", "SET - VMA + 5 KT"],
+  # note: Flaps 42 max 180 kt (p. 189). Wind correction: +5 kt for 11-20 kt, +10 kt above 20 kt (p. 212).
   ["FLAPS 42", "SET - VAPP"],
 ]
 
@@ -218,16 +291,20 @@ name = "Landing"
 phase = "landing"
 items = [
   ["CABIN", "WARNED"],
-  ["ALTIMETERS", "SET"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["MISSED APPROACH ALTITUDE", "SET"],
-  ["GEAR", "DOWN"],
+  ["GEAR", "DOWN", ["gear_down", "eq", true]],
   ["LIFTDUMPERS", "ARMED"],
   ["FLAPS", "SET"],
   ["STABILISED APPROACH", "BY 1,000 FT IMC / 500 FT VMC"],
-  ["AUTOPILOT / ATS", "OFF FOR MANUAL LANDING"],
+  # note: AP min 80 ft AGL with G/S-LOC, 0 ft with LAND 2 (p. 192).
+  ["AUTOPILOT / ATS", "OFF FOR MANUAL LANDING", ["autopilot", "eq", false]],
   ["FLARE", "30 FT RA - THRUST IDLE"],
+  # note: Both levers: they also work the lift dumpers. Lower the nose-wheel smoothly.
   ["REVERSE THRUST", "IDLE REVERSE AT MAIN GEAR TOUCHDOWN"],
+  # note: Manual braking disengages the autobrake.
   ["BRAKES", "AS REQUIRED"],
+  # note: Both levers: they also work the lift dumpers. Lower the nose-wheel smoothly.
   ["REVERSE THRUST", "IDLE BY 60 KT, STOW AT TAXI SPEED"],
 ]
 
@@ -236,12 +313,13 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["EXTERIOR LIGHTS", "SET"],
+  # note: Landing and strobe lights OFF, taxi light ON.
+  ["EXTERIOR LIGHTS", "SET", ["nav_light", "eq", true]],
   ["APU", "ON / OFF"],
   ["WX RADAR", "OFF"],
   ["TRANSPONDER", "XPNDR"],
   ["SPEED BRAKE", "IN"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["LIFT DUMPERS", "IN"],
   ["FLIGHT CONTROLS", "LOCKED"],
 ]
@@ -251,20 +329,25 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["DISARM SLIDES", "ANNOUNCED"],
+  # note: Confirm APU AVAIL first.
   ["FUEL LEVERS", "SHUT"],
-  ["TRANSPONDER", "STBY"],
-  ["SEAT BELTS", "OFF"],
-  ["EXTERIOR LIGHTS", "SET"],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
+  ["SEAT BELTS", "OFF", ["seatbelt_sign", "eq", false]],
+  # note: Beacon OFF once the engines have shut down.
+  ["EXTERIOR LIGHTS", "SET", ["nav_light", "eq", true]],
   ["ANTI-ICING", "OFF"],
-  ["FUEL PUMPS", "OFF"],
-  ["WINDOW AND PROBE HEAT", "OFF"],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  ["WINDOW AND PROBE HEAT", "OFF", ["pitot_heat", "eq", false]],
   ["IRS", "OFF"],
   ["DISPLAY UNITS", "OFF"],
-  ["EXTERIOR LIGHTS", "OFF"],
+  # note: Beacon OFF once the engines have shut down.
+  ["EXTERIOR LIGHTS", "OFF", ["nav_light", "eq", false]],
   ["EMERGENCY LIGHTS", "OFF"],
-  ["OXYGEN", "OFF"],
-  ["APU", "OFF"],
+  ["OXYGEN", "OFF", ["oxygen_on", "eq", false]],
+  ["APU", "OFF", ["apu_on", "eq", false]],
+  # note: CAUTION: Wait 70 seconds after APU shutdown before switching batteries off (p. 193).
   ["BATTERIES", "OFF"],
 ]

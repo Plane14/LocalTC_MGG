@@ -9,59 +9,94 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast at departure, enroute, and destination airports. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures, TFRs, and airspace restrictions. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: POH Section 5 Cruise Performance (Figure 5-8) at 2550 lb, recommended lean mixture: 8.2 GPH at 2400 RPM / 6000 ft, up to 10.4 GPH at 75% MCP. Usable fuel 53.0 US gal. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-8) at 2550 lb, recommended lean mixture: 8.2 GPH at 2400 RPM / 6000 ft, up to 10.4 GPH at 75% MCP. Usable fuel 53.0 US gal. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-8) at 2550 lb, recommended lean mixture: 8.2 GPH at 2400 RPM / 6000 ft, up to 10.4 GPH at 75% MCP. Usable fuel 53.0 US gal. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-8) at 2550 lb, recommended lean mixture: 8.2 GPH at 2400 RPM / 6000 ft, up to 10.4 GPH at 75% MCP. Usable fuel 53.0 US gal. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-8) at 2550 lb, recommended lean mixture: 8.2 GPH at 2400 RPM / 6000 ft, up to 10.4 GPH at 75% MCP. Usable fuel 53.0 US gal. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-8) at 2550 lb, recommended lean mixture: 8.2 GPH at 2400 RPM / 6000 ft, up to 10.4 GPH at 75% MCP. Usable fuel 53.0 US gal. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-8) at 2550 lb, recommended lean mixture: 8.2 GPH at 2400 RPM / 6000 ft, up to 10.4 GPH at 75% MCP. Usable fuel 53.0 US gal. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-8) at 2550 lb, recommended lean mixture: 8.2 GPH at 2400 RPM / 6000 ft, up to 10.4 GPH at 75% MCP. Usable fuel 53.0 US gal. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). POH Section 5 Cruise Performance (Figure 5-8) at 2550 lb, recommended lean mixture: 8.2 GPH at 2400 RPM / 6000 ft, up to 10.4 GPH at 75% MCP. Usable fuel 53.0 US gal. Plan trip fuel plus a 30-minute VFR reserve (45 min at night). Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: POH Section 2: max ramp weight 2558 lb, max takeoff and landing weight 2550 lb (normal category). CG range 35.0 in aft of datum at 1950 lb or less, varying linearly to 41.0 in at 2550 lb; aft limit 47.3 in at all weights. Max baggage 120 lb combined (Area A 120 lb, Area B 50 lb). CAUTION: POH Section 2: max ramp weight 2558 lb, max takeoff and landing weight 2550 lb (normal category). CG range 35.0 in aft of datum at 1950 lb or less, varying linearly to 41.0 in at 2550 lb; aft limit 47.3 in at all weights. Max baggage 120 lb combined (Area A 120 lb, Area B 50 lb). CAUTION: POH Section 2: max ramp weight 2558 lb, max takeoff and landing weight 2550 lb (normal category). CG range 35.0 in aft of datum at 1950 lb or less, varying linearly to 41.0 in at 2550 lb; aft limit 47.3 in at all weights. Max baggage 120 lb combined (Area A 120 lb, Area B 50 lb). CAUTION: POH Section 2: max ramp weight 2558 lb, max takeoff and landing weight 2550 lb (normal category). CG range 35.0 in aft of datum at 1950 lb or less, varying linearly to 41.0 in at 2550 lb; aft limit 47.3 in at all weights. Max baggage 120 lb combined (Area A 120 lb, Area B 50 lb). CAUTION: POH Section 2: max ramp weight 2558 lb, max takeoff and landing weight 2550 lb (normal category). CG range 35.0 in aft of datum at 1950 lb or less, varying linearly to 41.0 in at 2550 lb; aft limit 47.3 in at all weights. Max baggage 120 lb combined (Area A 120 lb, Area B 50 lb). CAUTION: POH Section 2: max ramp weight 2558 lb, max takeoff and landing weight 2550 lb (normal category). CG range 35.0 in aft of datum at 1950 lb or less, varying linearly to 41.0 in at 2550 lb; aft limit 47.3 in at all weights. Max baggage 120 lb combined (Area A 120 lb, Area B 50 lb). CAUTION: POH Section 2: max ramp weight 2558 lb, max takeoff and landing weight 2550 lb (normal category). CG range 35.0 in aft of datum at 1950 lb or less, varying linearly to 41.0 in at 2550 lb; aft limit 47.3 in at all weights. Max baggage 120 lb combined (Area A 120 lb, Area B 50 lb). CAUTION: POH Section 2: max ramp weight 2558 lb, max takeoff and landing weight 2550 lb (normal category). CG range 35.0 in aft of datum at 1950 lb or less, varying linearly to 41.0 in at 2550 lb; aft limit 47.3 in at all weights. Max baggage 120 lb combined (Area A 120 lb, Area B 50 lb). CAUTION: POH Section 2: max ramp weight 2558 lb, max takeoff and landing weight 2550 lb (normal category). CG range 35.0 in aft of datum at 1950 lb or less, varying linearly to 41.0 in at 2550 lb; aft limit 47.3 in at all weights. Max baggage 120 lb combined (Area A 120 lb, Area B 50 lb). Verify within limits.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: POH performance specification at 2550 lb, sea level, standard day: takeoff ground roll 960 ft, 1630 ft over a 50 ft obstacle; landing ground roll 575 ft, 1335 ft over a 50 ft obstacle. Account for density altitude, runway surface, and slope.
   ["TAKEOFF & LANDING DISTANCES", "CALCULATED"],
+  # note: Mark waypoints, frequencies, and altitude on sectional chart or EFB.
   ["VFR CHARTS / FLIGHT PLAN", "PREPARED"],
+  # note: POH Before Starting Engine item 2 calls for the passenger briefing to be complete before start. Brief seats, belts, doors, and sterile cockpit.
   ["PASSENGER BRIEFING", "PLANNED"],
+  # note: Check for pitot blockage. Check for pitot blockage. Check for pitot blockage. Check for pitot blockage. Check for pitot blockage. Check for pitot blockage. Check for pitot blockage. Check for pitot blockage. Check for pitot blockage. Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "REMOVE"],
   ["PILOT'S OPERATING HANDBOOK", "ACCESSIBLE TO PILOT"],
   ["GARMIN G1000 COCKPIT REFERENCE GUIDE", "ACCESSIBLE TO PILOT"],
   ["AIRPLANE WEIGHT AND BALANCE", "CHECKED"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["CONTROL WHEEL LOCK", "REMOVE"],
-  ["MAGNETOS SWITCH", "OFF"],
-  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "OFF"],
-  ["MASTER SWITCH (ALT AND BAT)", "ON"],
+  ["MAGNETOS SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "OFF", ["avionics_master", "eq", false]],
+  ["MASTER SWITCH (ALT AND BAT)", "ON", ["battery_master", "eq", true]],
+  # note: Verify PFD is on.
   ["PRIMARY FLIGHT DISPLAY (PFD)", "CHECK"],
   ["FUEL QTY (L AND R)", "CHECK"],
+  # note: Verify annunciators are not shown on the PFD.
   ["LOW FUEL L AND LOW FUEL R ANNUNCIATORS", "CHECK"],
+  # note: Verify annunciator IS shown (engine not running).
   ["OIL PRESSURE ANNUNCIATOR", "CHECK"],
+  # note: Verify annunciator IS shown (engine not running).
   ["LOW VACUUM ANNUNCIATOR", "CHECK"],
-  ["AVIONICS SWITCH (BUS 1)", "ON"],
+  ["AVIONICS SWITCH (BUS 1)", "ON", ["avionics_master", "eq", true]],
+  # note: Verify fan is heard.
   ["FORWARD AVIONICS FAN", "CHECK"],
-  ["AVIONICS SWITCH (BUS 1)", "OFF"],
-  ["AVIONICS SWITCH (BUS 2)", "ON"],
+  ["AVIONICS SWITCH (BUS 1)", "OFF", ["avionics_master", "eq", false]],
+  ["AVIONICS SWITCH (BUS 2)", "ON", ["avionics_master", "eq", true]],
+  # note: Verify fan is heard.
   ["AFT AVIONICS FAN", "CHECK"],
-  ["AVIONICS SWITCH (BUS 2)", "OFF"],
-  ["PITOT HEAT SWITCH", "ON"],
-  ["PITOT HEAT SWITCH", "OFF"],
+  ["AVIONICS SWITCH (BUS 2)", "OFF", ["avionics_master", "eq", false]],
+  # note: Carefully check that the pitot tube is warm to the touch within 30 seconds.
+  ["PITOT HEAT SWITCH", "ON", ["pitot_heat", "eq", true]],
+  # note: Carefully check that the pitot tube is warm to the touch within 30 seconds.
+  ["PITOT HEAT SWITCH", "OFF", ["pitot_heat", "eq", false]],
+  # note: Verify annunciator is shown.
   ["LOW VOLTS ANNUNCIATOR", "CHECK"],
-  ["MASTER SWITCH (ALT AND BAT)", "OFF"],
+  ["MASTER SWITCH (ALT AND BAT)", "OFF", ["battery_master", "eq", false]],
   ["ELEVATOR TRIM CONTROL", "TAKEOFF POSITION"],
   ["FUEL SELECTOR VALVE", "BOTH"],
   ["ALT STATIC AIR VALVE", "OFF (PUSH FULL IN)"],
+  # note: Verify gage pointer in the green arc.
   ["FIRE EXTINGUISHER", "CHECK"],
+  # note: POH walkaround: baggage door CHECK and lock with key; autopilot static source opening (if installed) clear; rudder gust lock (if installed) REMOVE; tail tiedown DISCONNECT; control surfaces free and secure; elevator trim tab secure; antennas secure and in good condition. MSFS does not model most walkaround items; the full POH list is grouped here by station.
   ["EMPENNAGE", "CHECK"],
+  # note: POH walkaround: flap secure and in good condition; aileron free and secure.
   ["RIGHT WING TRAILING EDGE", "CHECK"],
+  # note: POH walkaround: wing tiedown DISCONNECT; main wheel tire inflation and condition; fuel tank sump quick drain valves DRAIN (at least a cupful from each sump, check for water, sediment and proper fuel grade); fuel quantity checked visually; fuel filler cap secure and vent clear.
   ["RIGHT WING", "CHECK"],
+  # note: POH walkaround: fuel strainer quick drain valve DRAIN; engine oil dipstick/filler cap check and secure; engine cooling air inlets clear; propeller and spinner free of nicks and secure; air filter clear; nosewheel strut and tire; static source opening clear. CAUTION: Do not operate with less than 5 quarts. Fill to 8 quarts for extended flight.
   ["NOSE", "CHECK"],
+  # note: POH walkaround: fuel tank vent opening clear; stall warning opening clear; landing/taxi light cover condition and cleanliness.
   ["LEFT WING LEADING EDGE", "CHECK"],
+  # note: POH walkaround: wing tiedown DISCONNECT; fuel quantity checked visually; fuel filler cap secure and vent clear; fuel tank sump quick drain valves DRAIN; main wheel tire inflation and condition.
   ["LEFT WING", "CHECK"],
+  # note: POH walkaround: aileron free and secure; flap secure and in good condition.
   ["LEFT WING TRAILING EDGE", "CHECK"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MASTER SWITCH", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
 ]
 
@@ -72,11 +107,13 @@ phase = "before_start"
 items = [
   ["PREFLIGHT INSPECTION", "COMPLETE"],
   ["PASSENGER BRIEFING", "COMPLETE"],
+  # note: Verify inertia reel locking.
   ["SEATS AND SEAT BELTS", "ADJUST AND LOCK"],
   ["BRAKES", "TEST AND SET"],
   ["CIRCUIT BREAKERS", "CHECK IN"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "OFF"],
+  # note: CAUTION: The AVIONICS switch (BUS 1 and BUS 2) must be OFF during engine start to prevent possible damage to avionics.
+  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "OFF", ["avionics_master", "eq", false]],
   ["FUEL SELECTOR VALVE", "BOTH"],
   ["FUEL SHUTOFF VALVE", "ON (PUSH FULL IN)"],
 ]
@@ -86,27 +123,40 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["THROTTLE CONTROL", "OPEN 1/4 INCH"],
-  ["MIXTURE CONTROL", "IDLE CUTOFF (PULL FULL OUT)"],
-  ["STBY BATT SWITCH", "TEST THEN ARM"],
+  ["THROTTLE CONTROL", "OPEN 1/4 INCH", ["throttle_pct", "near", 25, 10]],
+  ["MIXTURE CONTROL", "IDLE CUTOFF (PULL FULL OUT)", ["mixture_pct", "max", 5]],
+  # note: Hold TEST for 20 seconds and verify the green TEST lamp does not go off, then select ARM and verify the PFD comes on.
+  ["STBY BATT SWITCH", "TEST THEN ARM", ["battery_master", "eq", true]],
+  # note: Verify no red X's through the ENGINE page indicators.
   ["ENGINE INDICATING SYSTEM", "CHECK PARAMETERS"],
+  # note: Verify 24 VOLTS minimum shown.
   ["BUS E VOLTS", "CHECK"],
+  # note: Verify 1.5 VOLTS or less shown.
   ["M BUS VOLTS", "CHECK"],
+  # note: Verify discharge (negative) shown.
   ["BATT S AMPS", "CHECK"],
+  # note: Verify annunciator is shown.
   ["STBY BATT ANNUNCIATOR", "CHECK"],
+  # note: CAUTION: Verify that all people and equipment are at a safe distance from the propeller.
   ["PROPELLER AREA", "CLEAR"],
-  ["MASTER SWITCH (ALT AND BAT)", "ON"],
-  ["BEACON LIGHT SWITCH", "ON"],
-  ["FUEL PUMP SWITCH", "ON"],
-  ["MIXTURE CONTROL", "FULL RICH THEN IDLE CUTOFF"],
-  ["FUEL PUMP SWITCH", "OFF"],
-  ["MAGNETOS SWITCH", "START (RELEASE WHEN ENGINE STARTS)"],
-  ["MIXTURE CONTROL", "ADVANCE SMOOTHLY TO RICH"],
+  ["MASTER SWITCH (ALT AND BAT)", "ON", ["battery_master", "eq", true]],
+  ["BEACON LIGHT SWITCH", "ON", ["beacon_light", "eq", true]],
+  # note: If the engine is warm, omit the priming steps (FUEL PUMP ON, mixture prime, FUEL PUMP OFF).
+  ["FUEL PUMP SWITCH", "ON", ["fuel_pump_on", "eq", true]],
+  # note: Set FULL RICH (full forward) until stable fuel flow is indicated (approximately 3 to 5 seconds), then set to IDLE CUTOFF (full aft).
+  ["MIXTURE CONTROL", "FULL RICH THEN IDLE CUTOFF", ["mixture_pct", "max", 5]],
+  # note: If the engine is warm, omit the priming steps (FUEL PUMP ON, mixture prime, FUEL PUMP OFF).
+  ["FUEL PUMP SWITCH", "OFF", ["fuel_pump_on", "eq", false]],
+  ["MAGNETOS SWITCH", "START (RELEASE WHEN ENGINE STARTS)", ["magneto_pos", "in", [3, 4]]],
+  # note: If the engine is primed too much (flooded), set the mixture to IDLE CUTOFF, open the throttle 1/2 to full, and engage the starter. When the engine starts, advance the mixture to FULL RICH and retard the throttle promptly.
+  ["MIXTURE CONTROL", "ADVANCE SMOOTHLY TO RICH", ["mixture_pct", "min", 95]],
   ["OIL PRESSURE", "CHECK"],
   ["AMPS (M BATT AND BATT S)", "CHECK CHARGE (POSITIVE)"],
+  # note: Verify annunciator is NOT shown.
   ["LOW VOLTS ANNUNCIATOR", "CHECK"],
   ["NAV LIGHTS SWITCH", "ON AS REQUIRED"],
-  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "ON"],
+  # note: For a start with external power the POH adds a ground-power connect/disconnect sequence, an internal-power check, and a 1500 RPM battery charge period before this step.
+  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "ON", ["avionics_master", "eq", true]],
 ]
 
 [[list]]
@@ -114,9 +164,13 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: POH Section 4 Amplified Procedures, Leaning for Ground Operations: applies to all ground operations, once the engine is running smoothly after start.
   ["THROTTLE CONTROL", "1200 RPM"],
+  # note: POH: if ground operation is required after the Before Takeoff checklist is complete, lean the mixture again until ready for the Takeoff checklist.
   ["MIXTURE CONTROL", "LEAN FOR MAXIMUM RPM"],
+  # note: POH: an RPM appropriate for ground operations, 800 to 1000 RPM recommended. POH Section 4 Amplified Procedures, Leaning for Ground Operations: applies to all ground operations, once the engine is running smoothly after start.
   ["THROTTLE CONTROL", "800 - 1000 RPM"],
+  # note: POH Section 4 Amplified Procedures, Taxiing: hold speed and use of brakes to a minimum and use all controls (Figure 4-2, Taxiing Diagram) to keep directional control and balance. Taxi over loose gravel or cinders at low engine speed to protect the propeller tips. The LOW VOLTS annunciator may come on at low RPM with a high electrical load and goes off at higher RPM; verify M BATT AMPS shows a positive (charging) current at the higher RPM. CAUTION: POH Figure 4-2: strong quartering tailwinds require caution. Avoid sudden bursts of throttle and sharp braking; use the steerable nosewheel and rudder to keep direction.
   ["TAXI SPEED AND BRAKES", "MINIMUM"],
 ]
 
@@ -125,40 +179,50 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["PILOT AND PASSENGER SEAT BACKS", "MOST UPRIGHT POSITION"],
   ["SEATS AND SEAT BELTS", "CHECK SECURE"],
-  ["CABIN DOORS", "CLOSED AND LOCKED"],
+  ["CABIN DOORS", "CLOSED AND LOCKED", ["exits_open_pct", "max", 5]],
   ["FLIGHT CONTROLS", "FREE AND CORRECT"],
+  # note: Verify no red X's.
   ["FLIGHT INSTRUMENTS (PFD)", "CHECK"],
-  ["ALTIMETERS", "SET"],
+  # note: PFD (BARO) set, standby altimeter set, and KAP 140 autopilot (BARO) set if installed.
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: There is no connection between the G1000 ALT SEL feature and the KAP 140 altitude preselect or altitude hold; the two are set independently.
   ["G1000 ALT SEL", "SET"],
   ["KAP 140 ALTITUDE PRESELECT (IF INSTALLED)", "SET"],
   ["STANDBY FLIGHT INSTRUMENTS", "CHECK"],
+  # note: CAUTION: Verify level is correct. Flight is not recommended when both fuel quantity indicators are in the yellow arc range. CAUTION: Verify level is correct. Flight is not recommended when both fuel quantity indicators are in the yellow arc range. CAUTION: Verify level is correct. Flight is not recommended when both fuel quantity indicators are in the yellow arc range. CAUTION: Verify level is correct. Flight is not recommended when both fuel quantity indicators are in the yellow arc range. CAUTION: Verify level is correct. Flight is not recommended when both fuel quantity indicators are in the yellow arc range. CAUTION: Verify level is correct. Flight is not recommended when both fuel quantity indicators are in the yellow arc range. CAUTION: Verify level is correct. Flight is not recommended when both fuel quantity indicators are in the yellow arc range. CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
-  ["MIXTURE CONTROL", "RICH"],
+  ["MIXTURE CONTROL", "RICH", ["mixture_pct", "min", 95]],
   ["FUEL SELECTOR VALVE", "SET BOTH"],
   ["ELEVATOR TRIM CONTROL", "SET FOR TAKEOFF"],
+  # note: Refer to POH/AFM Supplement 3 for Manual Electric Trim check procedures.
   ["MANUAL ELECTRIC TRIM (MET) SYSTEM (IF INSTALLED)", "CHECK"],
   ["THROTTLE CONTROL", "1800 RPM"],
+  # note: RPM drop should not exceed 150 RPM on either magneto or 50 RPM differential between magnetos.
   ["MAGNETOS SWITCH", "CHECK"],
+  # note: Normal operating range 4.5 to 5.5 in.hg.
   ["VAC INDICATOR", "CHECK"],
   ["ENGINE INDICATORS", "CHECK"],
   ["AMMETERS AND VOLTMETERS", "CHECK"],
+  # note: Verify no annunciators are shown.
   ["ANNUNCIATORS", "CHECK"],
-  ["THROTTLE CONTROL", "CHECK IDLE"],
+  ["THROTTLE CONTROL", "CHECK IDLE", ["throttle_pct", "max", 10]],
   ["THROTTLE CONTROL", "1000 RPM OR LESS"],
   ["THROTTLE CONTROL FRICTION LOCK", "ADJUST"],
   ["COM FREQUENCY(S)", "SET"],
   ["NAV FREQUENCY(S)", "SET"],
+  # note: Check GPS availability on the AUX-GPS STATUS page. No annunciation is provided for loss of GPS2.
   ["FMS/GPS FLIGHT PLAN", "AS DESIRED"],
   ["XPDR", "SET"],
+  # note: CAUTION: The G1000 HSI does not provide a warning flag when a valid navigation signal is not supplied; the missing course deviation bar (D-BAR) is the warning flag.
   ["CDI SOFTKEY", "SELECT NAV SOURCE"],
-  ["AUTOPILOT (IF INSTALLED)", "OFF"],
+  ["AUTOPILOT (IF INSTALLED)", "OFF", ["autopilot", "eq", false]],
   ["CABIN PWR 12V SWITCH (IF INSTALLED)", "OFF"],
   ["WING FLAPS", "UP TO 10 DEG (10 DEG PREFERRED)"],
-  ["CABIN WINDOWS", "CLOSED AND LOCKED"],
-  ["STROBE LIGHTS SWITCH", "ON"],
+  ["CABIN WINDOWS", "CLOSED AND LOCKED", ["exits_open_pct", "max", 5]],
+  ["STROBE LIGHTS SWITCH", "ON", ["strobe_light", "eq", true]],
   ["BRAKES", "RELEASE"],
 ]
 
@@ -167,12 +231,18 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Short field takeoff uses 10 deg flaps with brakes applied before full throttle.
   ["WING FLAPS", "UP TO 10 DEG (10 DEG PREFERRED)"],
+  # note: Static RPM range at full throttle is 2300 to 2400 RPM.
   ["THROTTLE CONTROL", "FULL (PUSH FULL IN)"],
-  ["MIXTURE CONTROL", "RICH"],
+  # note: Above 3000 feet pressure altitude, lean for maximum RPM.
+  ["MIXTURE CONTROL", "RICH", ["mixture_pct", "min", 95]],
+  # note: Short field technique: hold the elevator slightly tail low after brake release.
   ["ELEVATOR CONTROL", "LIFT NOSEWHEEL AT 55 KIAS"],
+  # note: Short field: climb at 56 KIAS until all obstacles are cleared.
   ["CLIMB SPEED", "70 - 80 KIAS"],
-  ["WING FLAPS", "RETRACT AT SAFE ALTITUDE"],
+  # note: Short field: retract slowly when airspeed is more than 60 KIAS. Short field takeoff uses 10 deg flaps with brakes applied before full throttle.
+  ["WING FLAPS", "RETRACT AT SAFE ALTITUDE", ["flaps_index", "eq", 0]],
 ]
 
 [[list]]
@@ -180,9 +250,11 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: POH Section 4 Airspeeds for Normal Operation: normal enroute climb 75-85 KIAS at sea level, 70-80 KIAS at 10,000 ft. Best rate-of-climb 74 KIAS at sea level, 72 KIAS at 10,000 ft. Best angle-of-climb 62 KIAS at sea level, 67 KIAS at 10,000 ft.
   ["AIRSPEED", "70 - 85 KIAS"],
   ["THROTTLE CONTROL", "FULL (PUSH FULL IN)"],
-  ["MIXTURE CONTROL", "RICH"],
+  # note: Above 3000 feet pressure altitude, lean for maximum RPM.
+  ["MIXTURE CONTROL", "RICH", ["mixture_pct", "min", 95]],
 ]
 
 [[list]]
@@ -190,9 +262,11 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: CAUTION: No more than 75% power is recommended. Operations above 75% MCP must use full rich mixture.
   ["POWER", "2100 - 2700 RPM"],
   ["ELEVATOR TRIM CONTROL", "ADJUST"],
   ["MIXTURE CONTROL", "LEAN FOR DESIRED PERFORMANCE OR ECONOMY"],
+  # note: Review and brief OBS/SUSP softkey operation for holding pattern procedure (IFR).
   ["FMS/GPS", "REVIEW AND BRIEF"],
 ]
 
@@ -202,13 +276,17 @@ name = "Descent"
 phase = "descent"
 items = [
   ["POWER", "AS DESIRED"],
+  # note: Adjust if necessary to make the engine run smoothly.
   ["MIXTURE", "ADJUST"],
-  ["ALTIMETERS", "SET"],
+  # note: PFD (BARO) set, standby altimeter set, and KAP 140 autopilot (BARO) set if installed.
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["G1000 ALT SEL", "SET"],
   ["KAP 140 ALTITUDE PRESELECT (IF INSTALLED)", "SET"],
   ["CDI SOFTKEY", "SELECT NAV SOURCE"],
+  # note: Review and brief OBS/SUSP softkey operation for holding pattern procedure (IFR).
   ["FMS/GPS", "REVIEW AND BRIEF"],
   ["FUEL SELECTOR VALVE", "BOTH"],
+  # note: CAUTION: UP to 10 deg below 110 KIAS; 10 deg to FULL below 85 KIAS.
   ["WING FLAPS", "AS DESIRED"],
 ]
 
@@ -220,9 +298,9 @@ items = [
   ["PILOT AND PASSENGER SEAT BACKS", "MOST UPRIGHT POSITION"],
   ["SEATS AND SEAT BELTS", "SECURED AND LOCKED"],
   ["FUEL SELECTOR VALVE", "BOTH"],
-  ["MIXTURE CONTROL", "RICH"],
-  ["LANDING AND TAXI LIGHT SWITCHES", "ON"],
-  ["AUTOPILOT (IF INSTALLED)", "OFF"],
+  ["MIXTURE CONTROL", "RICH", ["mixture_pct", "min", 95]],
+  ["LANDING AND TAXI LIGHT SWITCHES", "ON", ["taxi_light", "eq", true]],
+  ["AUTOPILOT (IF INSTALLED)", "OFF", ["autopilot", "eq", false]],
   ["CABIN PWR 12V SWITCH (IF INSTALLED)", "OFF"],
 ]
 
@@ -232,11 +310,14 @@ name = "Landing"
 phase = "landing"
 items = [
   ["AIRSPEED", "65 - 75 KIAS (FLAPS UP)"],
+  # note: CAUTION: UP to 10 deg below 110 KIAS; 10 deg to FULL below 85 KIAS.
   ["WING FLAPS", "AS DESIRED"],
+  # note: Short field landing: FULL flaps and 61 KIAS until the flare, then reduce power to idle after clearing the obstacle.
   ["AIRSPEED", "60 - 70 KIAS (FLAPS FULL)"],
   ["ELEVATOR TRIM CONTROL", "ADJUST"],
   ["TOUCHDOWN", "MAIN WHEELS FIRST"],
   ["LANDING ROLL", "LOWER NOSEWHEEL GENTLY"],
+  # note: Short field landing: apply brakes heavily, then raise the wing flaps.
   ["BRAKING", "MINIMUM REQUIRED"],
 ]
 
@@ -245,7 +326,8 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["WING FLAPS", "UP"],
+  ["WING FLAPS", "UP", ["flaps_index", "eq", 0]],
+  # note: POH Section 4 Amplified Procedures, Leaning for Ground Operations (applies to all ground operations): throttle 1200 RPM, lean for maximum RPM, then 800 to 1000 RPM for taxi.
   ["MIXTURE CONTROL", "LEAN FOR GROUND OPERATIONS"],
 ]
 
@@ -254,14 +336,15 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["THROTTLE CONTROL", "IDLE (PULL FULL OUT)"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["THROTTLE CONTROL", "IDLE (PULL FULL OUT)", ["throttle_pct", "max", 10]],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "OFF"],
-  ["MIXTURE CONTROL", "IDLE CUTOFF (PULL FULL OUT)"],
-  ["MAGNETOS SWITCH", "OFF"],
-  ["MASTER SWITCH (ALT AND BAT)", "OFF"],
-  ["STBY BATT SWITCH", "OFF"],
+  ["AVIONICS SWITCH (BUS 1 AND BUS 2)", "OFF", ["avionics_master", "eq", false]],
+  ["MIXTURE CONTROL", "IDLE CUTOFF (PULL FULL OUT)", ["mixture_pct", "max", 5]],
+  ["MAGNETOS SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["MASTER SWITCH (ALT AND BAT)", "OFF", ["battery_master", "eq", false]],
+  ["STBY BATT SWITCH", "OFF", ["battery_master", "eq", false]],
   ["CONTROL LOCK", "INSTALL"],
+  # note: Select LEFT or RIGHT to prevent crossfeeding between tanks.
   ["FUEL SELECTOR VALVE", "LEFT OR RIGHT"],
 ]

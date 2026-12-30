@@ -9,33 +9,55 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check icing. The Analog Bonanza flies on vacuum-driven gyros with a standby gyro pump as the only backup. Check icing. The Analog Bonanza flies on vacuum-driven gyros with a standby gyro pump as the only backup. Check icing. The Analog Bonanza flies on vacuum-driven gyros with a standby gyro pump as the only backup. Check icing. The Analog Bonanza flies on vacuum-driven gyros with a standby gyro pump as the only backup. Check icing. The Analog Bonanza flies on vacuum-driven gyros with a standby gyro pump as the only backup. Check icing. The Analog Bonanza flies on vacuum-driven gyros with a standby gyro pump as the only backup. Check icing. The Analog Bonanza flies on vacuum-driven gyros with a standby gyro pump as the only backup. Check icing. The Analog Bonanza flies on vacuum-driven gyros with a standby gyro pump as the only backup. Check icing. The Analog Bonanza flies on vacuum-driven gyros with a standby gyro pump as the only backup. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: 74 US gal usable (445 lbs), or 104 US gal (625 lbs) with the optional tip tanks. Fuel flow redline is 27.5 GPH. 74 US gal usable (445 lbs), or 104 US gal (625 lbs) with the optional tip tanks. Fuel flow redline is 27.5 GPH. 74 US gal usable (445 lbs), or 104 US gal (625 lbs) with the optional tip tanks. Fuel flow redline is 27.5 GPH. 74 US gal usable (445 lbs), or 104 US gal (625 lbs) with the optional tip tanks. Fuel flow redline is 27.5 GPH. 74 US gal usable (445 lbs), or 104 US gal (625 lbs) with the optional tip tanks. Fuel flow redline is 27.5 GPH. 74 US gal usable (445 lbs), or 104 US gal (625 lbs) with the optional tip tanks. Fuel flow redline is 27.5 GPH. 74 US gal usable (445 lbs), or 104 US gal (625 lbs) with the optional tip tanks. Fuel flow redline is 27.5 GPH. 74 US gal usable (445 lbs), or 104 US gal (625 lbs) with the optional tip tanks. Fuel flow redline is 27.5 GPH. 74 US gal usable (445 lbs), or 104 US gal (625 lbs) with the optional tip tanks. Fuel flow redline is 27.5 GPH. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: Max takeoff weight 3,600 lbs normally aspirated, 4,030 lbs turbonormalized. Max ramp 3,650 / 4,080 lbs. CAUTION: Max takeoff weight 3,600 lbs normally aspirated, 4,030 lbs turbonormalized. Max ramp 3,650 / 4,080 lbs. CAUTION: Max takeoff weight 3,600 lbs normally aspirated, 4,030 lbs turbonormalized. Max ramp 3,650 / 4,080 lbs. CAUTION: Max takeoff weight 3,600 lbs normally aspirated, 4,030 lbs turbonormalized. Max ramp 3,650 / 4,080 lbs. CAUTION: Max takeoff weight 3,600 lbs normally aspirated, 4,030 lbs turbonormalized. Max ramp 3,650 / 4,080 lbs. CAUTION: Max takeoff weight 3,600 lbs normally aspirated, 4,030 lbs turbonormalized. Max ramp 3,650 / 4,080 lbs. CAUTION: Max takeoff weight 3,600 lbs normally aspirated, 4,030 lbs turbonormalized. Max ramp 3,650 / 4,080 lbs. CAUTION: Max takeoff weight 3,600 lbs normally aspirated, 4,030 lbs turbonormalized. Max ramp 3,650 / 4,080 lbs. CAUTION: Max takeoff weight 3,600 lbs normally aspirated, 4,030 lbs turbonormalized. Max ramp 3,650 / 4,080 lbs. Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: Book figures: takeoff 2,040 ft over 50 ft (962 ft ground roll); landing 1,450 ft over 50 ft (833 ft ground roll).
   ["TAKEOFF AND LANDING DISTANCE", "CALCULATED"],
+  # note: CAUTION: Do not take off with the fuel gauges in the yellow arc, or with less than 13 US gal usable in each main tank.
   ["MINIMUM DEPARTURE FUEL", "CHECKED"],
+  # note: Black Square's hot-swappable radio panels run from no-GPS period stacks to modern touchscreen navigators.
   ["RADIO STACK CONFIGURATION", "SELECTED"],
+  # note: 80+ system failures are configurable from the in-cockpit interface, random by MTBF or scheduled.
   ["FAILURE SETTINGS", "REVIEWED"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MAGNETOS SWITCH", "OFF"],
-  ["MASTER SWITCH", "ON"],
+  ["MAGNETOS SWITCH", "OFF", ["magneto_pos", "eq", 0]],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "CHECK"],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -44,38 +66,41 @@ name = "Before start"
 phase = "before_start"
 items = [
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEATBELTS", "SECURE"],
-  ["CABIN DOORS", "LATCHED"],
-  ["PARKING BRAKE", "SET"],
+  ["CABIN DOORS", "LATCHED", ["exits_open_pct", "max", 5]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["EMERGENCY GEAR HANDLE", "STOWED"],
   ["AVIONICS BREAKERS", "ALL IN"],
-  ["FLAPS", "UP"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  # note: The manual's instrument markings show the oxygen green arc as 1850-2200 psi; the checklist calls for 1550-1850 psi.
   ["OXYGEN PRESSURE", "1550-1850 PSI"],
-  ["AVIONICS", "OFF"],
-  ["THROTTLE", "CLOSED"],
-  ["PROPELLER", "HIGH RPM"],
-  ["MIXTURE", "FULL RICH"],
-  ["COWL FLAPS", "OPEN"],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["THROTTLE", "CLOSED", ["throttle_pct", "max", 10]],
+  ["PROPELLER", "HIGH RPM", ["prop_pct", "min", 95]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
   ["AILERON TRIM", "CENTERED"],
   ["ALTERNATE AIR", "OFF"],
   ["FIREWALL VALVE", "OPEN (PUSH)"],
-  ["LANDING GEAR", "DOWN"],
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
   ["ALL SUBPANEL SWITCHES", "OFF"],
   ["LOADMETER", "PRIMARY"],
   ["MAIN BREAKERS", "ALL IN"],
   ["ALTERNATE STATIC AIR", "NORMAL"],
   ["CO DETECTOR", "TEST"],
   ["FUEL SELECTOR", "FULLEST TANK"],
-  ["BEACON LIGHT", "ON"],
-  ["BATTERY MASTER", "ON"],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["BATTERY MASTER", "ON", ["battery_master", "eq", true]],
   ["BUS VOLTS", "23V MINIMUM"],
   ["ANNUNCIATORS", "TEST AND CONSIDER"],
-  ["PRIMARY ALTERNATOR", "ON"],
-  ["STANDBY ALTERNATOR", "ON"],
+  ["PRIMARY ALTERNATOR", "ON", ["alternator_on", "eq", true]],
+  ["STANDBY ALTERNATOR", "ON", ["alternator_on", "eq", true]],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITIES", "CHECK"],
   ["AUX FUEL PUMP", "LO"],
   ["AUX FUEL PUMP", "AUDIBLE"],
-  ["AUX FUEL PUMP", "OFF"],
+  ["AUX FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
   ["STANDBY GYRO PUMP", "ON"],
   ["STBY GYRO P ANNUN", "ILLUMINATED"],
   ["INSTRUMENT AIR", "GREEN"],
@@ -87,16 +112,17 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["MIXTURE", "FULL RICH"],
-  ["PROPELLER", "HIGH RPM"],
-  ["THROTTLE", "FULL OPEN"],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
+  ["PROPELLER", "HIGH RPM", ["prop_pct", "min", 95]],
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
   ["AUX FUEL PUMP", "HI FOR 2-3 SEC"],
   ["FUEL FLOW", "GREATER THAN 3 GPH"],
-  ["AUX FUEL PUMP", "OFF"],
-  ["THROTTLE", "OPEN 1/2 IN"],
-  ["STARTER", "ENGAGE"],
+  ["AUX FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  ["THROTTLE", "OPEN 1/2 IN", ["throttle_pct", "near", 50, 15]],
+  # note: CAUTION: Do not engage the starter for more than 30 seconds in any 4-minute period.
+  ["STARTER", "ENGAGE", ["ignition_on", "eq", true]],
   ["THROTTLE", "1000-1200 RPM"],
-  ["MIXTURE", "CUT-OFF"],
+  ["MIXTURE", "CUT-OFF", ["mixture_pct", "max", 5]],
   ["AUX FUEL PUMP", "HI FOR 10-20 SEC"],
   ["IF NO START", "REPEAT"],
 ]
@@ -115,11 +141,11 @@ items = [
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["LIGHTS", "AS REQUIRED"],
   ["WEATHER RADAR", "OFF / STANDBY"],
-  ["AVIONICS", "ON"],
+  ["AVIONICS", "ON", ["avionics_master", "eq", true]],
   ["CABIN AIR AND HEAT", "AS DESIRED"],
   ["AIR CONDITIONING", "AS DESIRED"],
   ["MIXTURE", "LEAN FOR TAXI"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
   ["BRAKES", "CHECK"],
 ]
 
@@ -128,27 +154,27 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["ANNUNCIATORS", "TEST AND CONSIDER"],
   ["REMOTE COMPASS", "SLAVED AND ALIGNED"],
-  ["MIXTURE", "FULL RICH"],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
   ["THROTTLE", "1700 RPM"],
   ["EXERCISE PROPELLER", "TO 300 RPM DROP"],
   ["CHECK MAGNETOS", "150 RPM DROP MAX"],
   ["INSTRUMENT AIR", "GREEN"],
-  ["PRIMARY ALTERNATOR", "OFF"],
+  ["PRIMARY ALTERNATOR", "OFF", ["alternator_on", "eq", false]],
   ["LOADMETER", "SECONDARY"],
   ["ALTERNATOR LOAD", "INCREASE"],
   ["STBY ALT ANNUN", "ILLUMINATED"],
-  ["STANDBY ALTERNATOR", "OFF"],
+  ["STANDBY ALTERNATOR", "OFF", ["alternator_on", "eq", false]],
   ["ALTERNATOR LOAD", "ZERO"],
   ["LOADMETER", "PRIMARY"],
-  ["PRIMARY ALTERNATOR", "ON"],
-  ["STANDBY ALTERNATOR", "ON"],
+  ["PRIMARY ALTERNATOR", "ON", ["alternator_on", "eq", true]],
+  ["STANDBY ALTERNATOR", "ON", ["alternator_on", "eq", true]],
   ["ALTERNATOR LOAD", "ABOVE 25A"],
-  ["PROPELLER HEAT", "ON"],
+  ["PROPELLER HEAT", "ON", ["prop_deice_on", "eq", true]],
   ["PROPELLER AMPS", "20-25A"],
-  ["PROPELLER HEAT", "OFF"],
+  ["PROPELLER HEAT", "OFF", ["prop_deice_on", "eq", false]],
   ["THROTTLE", "1000-1200 RPM"],
   ["ELECTRIC TRIM", "EXERCISE"],
   ["AUTOPILOT", "TEST"],
@@ -159,25 +185,25 @@ items = [
   ["FLIGHT DIRECTOR", "BANK LEFT"],
   ["HEADING BUG", "30 DEGREES RIGHT"],
   ["FLIGHT DIRECTOR", "BANK RIGHT"],
-  ["AUTOPILOT DISCONNECT", "PRESS AP OFF"],
-  ["AUTOPILOT DISCONNECT", "PRESS FD OFF"],
+  ["AUTOPILOT DISCONNECT", "PRESS AP OFF", ["autopilot", "eq", false]],
+  ["AUTOPILOT DISCONNECT", "PRESS FD OFF", ["autopilot", "eq", false]],
   ["ELEVATOR TRIM", "SET TAKEOFF"],
   ["FLAPS", "CHECK OPERATION"],
   ["FLAPS", "SET TAKEOFF"],
-  ["WINDOWS", "CLOSED"],
+  ["WINDOWS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["AFT DOOR ANNUN", "EXTINGUISHED"],
   ["FLIGHT CONTROLS", "FREE AND CORRECT"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["DEPARTURE ALTITUDE", "SET"],
   ["TAKEOFF HEADING", "SET"],
   ["PANEL LIGHTS", "DIM FOR TAKEOFF"],
-  ["PARKING BRAKE", "RELEASE"],
-  ["MIXTURE", "MAX POWER"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
+  ["MIXTURE", "MAX POWER", ["mixture_pct", "min", 95]],
   ["OIL TEMPERATURE", "24 DEGC MINIMUM"],
-  ["AUX FUEL PUMP", "OFF"],
+  ["AUX FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
   ["AIR CONDITIONING", "OFF"],
-  ["LANDING LIGHT", "ON"],
-  ["TRANSPONDER", "ALT MODE"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+  ["TRANSPONDER", "ALT MODE", ["transponder_state", "eq", 4]],
   ["WEATHER RADAR", "ON"],
 ]
 
@@ -186,12 +212,14 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["THROTTLE", "FULL OPEN"],
+  # note: CAUTION: Manifold pressure redline is 29.6 inHg. Do not fully retard the throttle above the 19,000 ft critical altitude on the turbonormalized model.
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
+  # note: TEST and SET.
   ["BRAKES", "RELEASE"],
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["LANDING GEAR UP", "NO RUNWAY REMAINING"],
   ["FLAPS", "RETRACT AT 80 KTS"],
-  ["AUTOPILOT", "ENGAGE"],
+  ["AUTOPILOT", "ENGAGE", ["autopilot", "eq", true]],
 ]
 
 [[list]]
@@ -199,13 +227,16 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["MIXTURE", "MAX POWER"],
+  ["MIXTURE", "MAX POWER", ["mixture_pct", "min", 95]],
+  # note: CAUTION: 2,700 RPM is the engine redline.
   ["PROPELLER", "2700 RPM"],
-  ["THROTTLE", "FULL OPEN"],
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
   ["COWL FLAPS", "AS REQUIRED"],
   ["AIR CONDITIONING", "AS DESIRED"],
+  # note: CAUTION: 2,700 RPM is the engine redline.
   ["PROPELLER", "2500 RPM"],
   ["OXYGEN", "AS REQUIRED"],
+  # note: CAUTION: CHT redline 238 degC (460 degF). Oil temperature redline 116 degC (240 degF).
   ["ENGINE PERFORMANCE", "MONITOR"],
 ]
 
@@ -214,15 +245,15 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["COWL FLAPS", "CLOSE"],
-  ["LANDING LIGHT", "OFF"],
-  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC"],
+  ["COWL FLAPS", "CLOSE", ["eng_cowl_pct", "max", 5]],
+  ["LANDING LIGHT", "OFF", ["landing_light", "eq", false]],
+  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC", ["pitot_heat", "eq", true]],
   ["PROPELLER HEAT", "AS REQUIRED"],
   ["FUEL IMBALANCE", "15 GAL MAX"],
   ["TIP TANK TRANSFER", "AS REQUIRED"],
   ["LEAN MIXTURE", "LOP OR ROP"],
   ["PROPELLER", "2500 RPM"],
-  ["THROTTLE", "FULL OPEN"],
+  ["THROTTLE", "FULL OPEN", ["throttle_pct", "min", 95]],
   ["CABIN AIR AND HEAT", "AS DESIRED"],
   ["AIR CONDITIONING", "AS DESIRED"],
   ["ENGINE PERFORMANCE", "MONITOR"],
@@ -233,9 +264,9 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
-  ["COWL FLAPS", "CLOSED"],
+  ["COWL FLAPS", "CLOSED", ["eng_cowl_pct", "max", 5]],
   ["THROTTLE", "REDUCE"],
-  ["MIXTURE", "ENRICHEN"],
+  ["MIXTURE", "ENRICHEN", ["mixture_pct", "min", 95]],
   ["ENGINE PERFORMANCE", "MONITOR"],
   ["CYLINDER HEAD TEMP", "116 DEGC MINIMUM"],
 ]
@@ -249,13 +280,14 @@ items = [
   ["FUEL SELECTOR", "FULLEST TANK"],
   ["FUEL IMBALANCE", "15 GAL MAX"],
   ["TIP TANK TRANSFER", "AS REQUIRED"],
-  ["OXYGEN", "OFF"],
-  ["LANDING LIGHT", "ON"],
-  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC"],
-  ["PROPELLER HEAT", "OFF"],
+  ["OXYGEN", "OFF", ["oxygen_on", "eq", false]],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
+  ["PITOT HEAT", "ON IF OAT LESS THAN 4 DEGC", ["pitot_heat", "eq", true]],
+  ["PROPELLER HEAT", "OFF", ["prop_deice_on", "eq", false]],
   ["AIR CONDITIONING", "OFF"],
   ["COWL FLAPS", "AS REQUIRED"],
-  ["MIXTURE", "MAX POWER"],
+  ["MIXTURE", "MAX POWER", ["mixture_pct", "min", 95]],
+  # note: Vfe is 123 kts.
   ["FLAPS", "APPROACH"],
 ]
 
@@ -264,11 +296,12 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["PROPELLER", "HIGH RPM"],
-  ["MIXTURE", "MAX POWER"],
+  ["PROPELLER", "HIGH RPM", ["prop_pct", "min", 95]],
+  ["MIXTURE", "MAX POWER", ["mixture_pct", "min", 95]],
   ["FLAPS", "AS REQUIRED"],
-  ["LANDING GEAR", "DOWN AND LOCKED"],
-  ["AUTOPILOT DISCONNECT", "PRESS ONCE"],
+  # note: CAUTION: Vle is 152 kts.
+  ["LANDING GEAR", "DOWN AND LOCKED", ["gear_down", "eq", true]],
+  ["AUTOPILOT DISCONNECT", "PRESS ONCE", ["autopilot", "eq", false]],
 ]
 
 [[list]]
@@ -276,10 +309,10 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["COWL FLAPS", "OPEN"],
-  ["FLAPS", "UP"],
+  ["COWL FLAPS", "OPEN", ["eng_cowl_pct", "min", 95]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["LIGHTS", "AS REQUIRED"],
-  ["PITOT HEAT", "OFF"],
+  ["PITOT HEAT", "OFF", ["pitot_heat", "eq", false]],
   ["AIR CONDITIONING", "AS DESIRED"],
   ["CABIN AIR AND HEAT", "AS DESIRED"],
 ]
@@ -289,14 +322,14 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["AVIONICS", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
   ["ALL SUBPANEL SWITCHES", "OFF"],
-  ["THROTTLE", "CLOSED"],
-  ["PROPELLER", "HIGH RPM"],
-  ["MIXTURE", "CUT-OFF"],
-  ["MAGNETOS", "OFF"],
-  ["ALTERNATORS", "OFF"],
-  ["BATTERY MASTER", "OFF"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["THROTTLE", "CLOSED", ["throttle_pct", "max", 10]],
+  ["PROPELLER", "HIGH RPM", ["prop_pct", "min", 95]],
+  ["MIXTURE", "CUT-OFF", ["mixture_pct", "max", 5]],
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
+  ["ALTERNATORS", "OFF", ["alternator_on", "eq", false]],
+  ["BATTERY MASTER", "OFF", ["battery_master", "eq", false]],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
 ]

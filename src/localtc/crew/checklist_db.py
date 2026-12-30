@@ -46,13 +46,18 @@ MSFS_STEPS = {"PREFLIGHT_GATE": "cockpit_prep", "PREFLIGHT_PUSHBACK": "before_st
 class Line:
     """One item: its challenge and response ("PARKING BRAKE", "SET"); a condition the aircraft shows it by, when its
     author gave one ((variable, comparison, value): "L:A32NX_PARK_BRAKE_LEVER_POS", "==", 1); the copilot's action
-    for it, when its author gave one (a key event and its value)."""
+    for it, when its author gave one (a key event and its value).
+
+    A converted card's condition may carry a tolerance as a fourth element ("near"), a list of conditions to all
+    hold (a tuple of tuples), and an expected value that is a number, a bool, a list ("in") or a "$reference" the
+    flight resolves (``_ref`` in checklist_run)."""
 
     challenge: str
     response: str = ""
-    condition: tuple[str, str, float] | None = None
+    condition: tuple | None = None
     action: tuple[str, int] | None = None
     note: bool = False  # a line to read, nothing to answer
+    rules: str | None = None  # a converted card's "ifr"/"vfr": the item applies to that flight only
 
 
 @dataclass(frozen=True)
@@ -81,8 +86,14 @@ class ChecklistSet:
 
     def variables(self) -> tuple[str, ...]:
         """The aircraft's variables its conditions read (to watch while it's loaded)."""
-        names = [ln.condition[0] for c in self.checklists for ln in c.lines if ln.condition]
-        return tuple(dict.fromkeys(n for n in names if n.startswith("L:")))
+        names = []
+        for c in self.checklists:
+            for ln in c.lines:
+                if not ln.condition:
+                    continue
+                checks = ln.condition if not isinstance(ln.condition[0], str) else (ln.condition,)
+                names += [chk[0] for chk in checks]
+        return tuple(dict.fromkeys(n for n in names if isinstance(n, str) and n.startswith("L:")))
 
     def to_json(self) -> dict:
         return {"name": self.name, "source": self.source, "origin": self.origin,
@@ -225,13 +236,30 @@ def from_msfs(folder: Path, name: str) -> ChecklistSet | None:
     return ChecklistSet(name, f"{name}'s own checklists (the sim's checklist)", "aircraft", tuple(lists)) if lists else None
 
 
+def _line(item) -> Line:
+    """One TOML item: [challenge, response], then optionally the condition(s) — ["var", "op", value(, tol)] or a
+    list of those when every one must hold — then optionally "ifr"/"vfr" when the item is one rules' own."""
+    a, b = item[0], item[1] if len(item) > 1 else ""
+    cond = None
+    if len(item) > 2:
+        cond = item[2]
+        if cond and isinstance(cond[0], list):  # a conjunction: every check
+            cond = tuple(tuple(c) for c in cond)
+        elif cond:
+            cond = tuple(cond)
+        else:
+            cond = None
+    rules = str(item[3]).lower() if len(item) > 3 and isinstance(item[3], str) else None
+    return Line(a.lstrip("- ").strip(), b, cond, rules=rules)
+
+
 def bundled(folder: Path = BUNDLED) -> list[ChecklistSet]:
     out = []
     for path in sorted(folder.glob("*.toml")):
         data = tomllib.loads(path.read_text(encoding="utf-8"))
         s = data.get("set", {})
         lists = tuple(Checklist(c["id"], c["name"], c["phase"],
-                                tuple(Line(a.lstrip("- ").strip(), b) for a, b in c["items"])) for c in data.get("list", []))
+                                tuple(_line(item) for item in c["items"])) for c in data.get("list", []))
         out.append(ChecklistSet(s["name"], s["source"], "manufacturer", lists, tuple(s.get("match", ()))))
     return out
 

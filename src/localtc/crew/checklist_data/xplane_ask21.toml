@@ -6,27 +6,27 @@ match = ["ask21", "ask 21", "ask-21", "schleicher ask", "schleicher-ask"]
 
 [[list]]
 id = "preflight"
-name = "{'en': 'preflight', 'fr': 'prévol'}"
+name = "Preflight"
 phase = "cockpit_prep"
 items = [
   ["CONTROLS AND AIRBRAKES", "FREE, FULL AND CORRECT"],
-  ["MASTER SWITCH AND VARIOMETER", "ON"],
-  ["ALTIMETER", "SET TO QNH OR FIELD ELEVATION"],
+  ["MASTER SWITCH AND VARIOMETER", "ON", ["battery_master", "eq", true]],
+  ["ALTIMETER", "SET TO QNH OR FIELD ELEVATION", ["kohlsman_hpa", "near", "$qnh", 1.0]],
 ]
 
 [[list]]
 id = "before_takeoff"
-name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["HARNESSES AND CANOPY", "SECURED AND LOCKED"],
-  ["AIRBRAKES", "CLOSED AND LOCKED"],
+  ["HARNESSES AND CANOPY", "SECURED AND LOCKED", ["exits_open_pct", "max", 5]],
+  ["AIRBRAKES", "CLOSED AND LOCKED", ["speedbrake_pct", "max", 5.0]],
   ["TOW HOOK AND RELEASE", "CHECKED"],
 ]
 
 [[list]]
 id = "before_landing"
-name = "{'en': 'before landing', 'fr': 'avant atterrissage'}"
+name = "Before landing"
 phase = "approach"
 items = [
   ["UNDERCARRIAGE", "FIXED WHEEL CHECKED"],
@@ -35,8 +35,8 @@ items = [
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["RADIO AND BATTERY", "OFF"],
+  ["RADIO AND BATTERY", "OFF", ["battery_master", "eq", false]],
 ]

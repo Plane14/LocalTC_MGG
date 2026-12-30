@@ -9,11 +9,15 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Max takeoff and landing weight 5,500 lb; max baggage 240 lb; CG 157.66 in. (12% MAC) at 4,600 lb to 167.88 in. (28% MAC) at 5,500 lb. Use the tablet Fuel / Payload page (A2A manual, General, Limitations and Weight & Balance).
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: 174.5 gal usable: fuselage tank 42 gal, each wing 66.25 gal. Minimum grade 100/130 (100LL). Range at 65% power, 10,000 ft: 1,400 miles with 170 gal and 30 min reserve (A2A manual, General and Performance).
   ["FUEL PLANNING", "VERIFIED"],
+  # note: Capacity 12 quarts per engine (A2A manual, General).
   ["OIL QUANTITY", "CHECK"],
+  # note: Approved for day/night VFR and IFR with required equipment; flight into known icing prohibited (Limitations). Max crosswind 20 kt (tablet Speeds & Power Settings page, shown on manual p. 44).
   ["FLIGHT CONDITIONS", "WITHIN LIMITS"],
-  ["BATTERY MASTER", "ON"],
+  ["BATTERY MASTER", "ON", ["battery_master", "eq", true]],
 ]
 
 [[list]]
@@ -21,22 +25,28 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: Confirm via the tablet checklist.
   ["PREFLIGHT", "COMPLETE"],
   ["PASSENGERS", "BRIEFED"],
   ["SEAT BELTS", "SECURED"],
-  ["CABIN DOOR", "CLOSED & LOCKED"],
-  ["BATTERY / IGNITION", "OFF"],
-  ["LANDING GEAR HANDLE", "DOWN"],
-  ["GEAR", "DOWN"],
-  ["FLAPS", "UP"],
+  ["CABIN DOOR", "CLOSED & LOCKED", ["exits_open_pct", "max", 5]],
+  ["BATTERY / IGNITION", "OFF", ["battery_master", "eq", false]],
+  ["LANDING GEAR HANDLE", "DOWN", ["gear_down", "eq", true]],
+  # note: Verify 3 green / gear lock lights ON.
+  ["GEAR", "DOWN", ["gear_down", "eq", true]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  # note: Flight controls FREE.
   ["BRAKES", "TEST FOR FIRM"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: Then Battery ON.
   ["SWITCHES", "ALL OFF"],
   ["ELEVATOR & RUDDER TRIM", "NEUTRAL"],
   ["HYDRAULIC SHUTOFF", "OPEN"],
+  # note: Low fuel warning OFF.
   ["FUEL", "CHECK"],
   ["CIRCUIT BREAKERS", "IN"],
-  ["ALTIMETER & CLOCK", "SET"],
+  # note: Tablet quick-set available.
+  ["ALTIMETER & CLOCK", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
 ]
 
 [[list]]
@@ -44,18 +54,25 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: The right engine drives the hydraulic pump.
   ["START RIGHT ENGINE FIRST", "FIRST"],
-  ["PROP", "FULL FORWARD"],
-  ["MIXTURE", "IDLE CUTOFF"],
-  ["BATTERY", "ON"],
+  ["PROP", "FULL FORWARD", ["prop_pct", "min", 95]],
+  # note: Throttle CRACKED.
+  ["MIXTURE", "IDLE CUTOFF", ["mixture_pct", "max", 5]],
+  # note: Low fuel warning OUT.
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: Valve actuation.
   ["FUEL SELECTORS", "CYCLE & LISTEN"],
   ["RIGHT FUEL BOOST", "ON"],
+  # note: Check fuel flow, then OFF (prime).
   ["RIGHT MIXTURE", "FULL, THEN OFF"],
-  ["RIGHT STARTER", "ENGAGE"],
+  ["RIGHT STARTER", "ENGAGE", ["eng2_ignition_on", "eq", true]],
+  # note: Set 1,000 RPM.
   ["AS ENGINE FIRES", "MIXTURE FULL RICH"],
   ["RIGHT FUEL BOOST", "OFF"],
   ["GYRO PRESSURE", "CHECK"],
-  ["RIGHT ALTERNATOR SWITCH", "ON"],
+  ["RIGHT ALTERNATOR SWITCH", "ON", ["eng2_alternator_on", "eq", true]],
+  # note: Repeat the start sequence for the left engine.
   ["LEFT ENGINE", "REPEAT"],
 ]
 
@@ -64,26 +81,33 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: Engine temperatures CHECK.
   ["WARM UP", "1,000 RPM"],
-  ["PROP", "FULL FORWARD"],
+  # note: Mixture RICH.
+  ["PROP", "FULL FORWARD", ["prop_pct", "min", 95]],
+  # note: Engine instruments CHECK.
   ["THROTTLE", "1,500 RPM"],
   ["ALTERNATOR", "CHECK FOR 28 VOLTS"],
+  # note: Engine instruments CHECK.
   ["THROTTLE", "SET FOR 2,100 RPM"],
-  ["PROP", "CYCLE"],
+  # note: Between about 1,000 RPM and max, up to 4 times. Mixture RICH.
+  ["PROP", "CYCLE", ["prop_pct", "min", 95]],
+  # note: 175 RPM max drop.
   ["MAGNETOS", "CHECK"],
   ["GYRO PRESSURE", "CHECK"],
-  ["CABIN DOOR", "CLOSED & LOCKED"],
+  ["CABIN DOOR", "CLOSED & LOCKED", ["exits_open_pct", "max", 5]],
   ["CONTROLS", "FREE"],
-  ["MIXTURE", "FULL FORWARD"],
-  ["FUEL SELECTORS", "ON"],
-  ["BOOST PUMPS", "ON"],
+  ["MIXTURE", "FULL FORWARD", ["mixture_pct", "min", 95]],
+  ["FUEL SELECTORS", "ON", [["fuel_selector", "ne", 0], ["eng2_fuel_selector", "ne", 0]]],
+  ["BOOST PUMPS", "ON", ["fuel_pump_on", "eq", true]],
   ["INSTRUMENTS", "CHECK"],
   ["RADIOS", "SET"],
   ["FLAPS", "0-20 DEG"],
   ["TRIM", "SET"],
   ["PITOT HEAT", "AS DESIRED"],
-  ["PARKING BRAKE", "RELEASED"],
-  ["THROTTLE", "FULL FORWARD"],
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
+  # note: For the takeoff roll. Rotate (Vr) 85 kt at max takeoff weight (tablet, manual p. 44). Engine instruments CHECK.
+  ["THROTTLE", "FULL FORWARD", ["throttle_pct", "min", 95]],
 ]
 
 [[list]]
@@ -91,9 +115,10 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Stop wheel rotation.
   ["WHEELS", "BRAKE"],
-  ["GEAR", "UP"],
-  ["FLAPS", "UP"],
+  ["GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
 ]
 
 [[list]]
@@ -102,7 +127,7 @@ name = "After takeoff"
 phase = "after_takeoff"
 items = [
   ["MAXIMUM CLIMB", "122 KT"],
-  ["FUEL PUMP", "OFF AT 1,000 FT AGL"],
+  ["FUEL PUMP", "OFF AT 1,000 FT AGL", ["fuel_pump_on", "eq", false]],
   ["POWER", "24 IN MP & 2,400 RPM"],
   ["TRIM", "CLIMB SPEED 122-160 KT"],
 ]
@@ -112,10 +137,13 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Tablet: up to 24 in. MP, 2,000-2,400 RPM (manual p. 44).
   ["POWER", "SET"],
+  # note: Tablet: slowly lean until EGT peaks; best power enrich until 100 F drop, best economy lean until 50 F drop (manual p. 44).
   ["MIXTURES", "SET AS DESIRED"],
   ["FUEL QUANTITY", "MONITOR"],
-  ["FUEL PUMP", "VERIFY OFF"],
+  # note: Fuel pressure CHECK.
+  ["FUEL PUMP", "VERIFY OFF", ["fuel_pump_on", "eq", false]],
   ["ENGINE GAUGES", "CHECK"],
 ]
 
@@ -124,12 +152,14 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
-  ["AUTOPILOT MASTER", "OFF"],
-  ["BOOST PUMPS", "ON"],
-  ["MIXTURE", "FULL RICH"],
+  ["AUTOPILOT MASTER", "OFF", ["autopilot", "eq", false]],
+  ["BOOST PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  ["MIXTURE", "FULL RICH", ["mixture_pct", "min", 95]],
   ["FUEL SELECTOR", "ON"],
+  # note: The Limitations page gives Vfe 125 mph (109 kt); the procedure and the tablet give 175 kt for 20 deg and 140 kt for full flap. This step follows the procedure. CAUTION: Manual conflict on flap speed - see note.
   ["FLAPS", "20 DEG BELOW 175 KT"],
-  ["GEAR", "DOWN BELOW 157 KT"],
+  # note: The Limitations page gives Vlo 150 mph (130 kt); the procedure and the tablet give 157 kt. This step follows the procedure. CAUTION: Manual conflict on gear speed - see note.
+  ["GEAR", "DOWN BELOW 157 KT", ["gear_down", "eq", true]],
   ["GEAR LIGHTS", "ON (3 GREEN)"],
   ["HYDRAULIC PRESSURE", "CHECK"],
   ["AIRSPEED", "140 KT"],
@@ -140,7 +170,9 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: Max full flap extension 140 kt (tablet, manual p. 44).
   ["FLAPS", "FULL DOWN"],
+  # note: Target about 100 kt.
   ["POWER", "REDUCE"],
 ]
 
@@ -149,9 +181,9 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["PROP", "FULL FORWARD"],
-  ["FLAPS", "UP"],
-  ["BOOST PUMPS", "OFF"],
+  ["PROP", "FULL FORWARD", ["prop_pct", "min", 95]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["BOOST PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["TRIM TABS", "NEUTRAL"],
   ["CABIN HEATER", "OFF"],
 ]
@@ -161,16 +193,16 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["IDLE", "ENGINE COOLDOWN"],
   ["RADIOS & LIGHTS", "OFF"],
-  ["MIXTURE", "IDLE CUTOFF"],
-  ["MAGNETOS", "OFF"],
-  ["FUEL SELECTOR", "OFF"],
-  ["ALTERNATOR", "OFF"],
-  ["BATTERY", "OFF"],
-  ["AVIONICS", "OFF"],
-  ["MIXTURES", "IDLE CUT-OFF"],
-  ["ALTERNATORS", "OFF"],
-  ["BATTERY MASTER", "OFF"],
+  ["MIXTURE", "IDLE CUTOFF", ["mixture_pct", "max", 5]],
+  ["MAGNETOS", "OFF", ["magneto_pos", "eq", 0]],
+  ["FUEL SELECTOR", "OFF", ["fuel_selector", "eq", 0]],
+  ["ALTERNATOR", "OFF", ["alternator_on", "eq", false]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["MIXTURES", "IDLE CUT-OFF", ["mixture_pct", "max", 5]],
+  ["ALTERNATORS", "OFF", ["alternator_on", "eq", false]],
+  ["BATTERY MASTER", "OFF", ["battery_master", "eq", false]],
 ]

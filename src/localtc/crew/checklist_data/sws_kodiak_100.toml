@@ -10,20 +10,26 @@ name = "Preflight"
 phase = "cockpit_prep"
 items = [
   ["WEATHER AND NOTAMS", "REVIEWED"],
+  # note: 320 US gal total, 315 usable.
   ["FUEL PLANNING", "CALCULATED"],
+  # note: Maximum gross weight 7,255 lb. The cargo pod adds 175 lb.
   ["WEIGHT", "WITHIN LIMITS"],
   ["CENTER OF GRAVITY", "14% TO 40% MAC"],
+  # note: Use the takeoff torque chart in the SimWorks manual.
   ["TAKEOFF TORQUE", "DETERMINED"],
+  # note: This phase lists the walkaround areas in the SimWorks preflight supplement.
   ["CHOCKS", "REMOVED"],
   ["PITOT-STATIC COVERS", "REMOVED"],
   ["ENGINE AND PROPELLER COVERS", "REMOVED"],
   ["TIRES, BRAKES AND STRUTS", "INSPECTED"],
   ["FLAPS, AILERONS, ELEVATORS AND RUDDER", "INSPECTED"],
+  # note: Put the dipstick back before closing the left engine door.
   ["ENGINE OIL LEVEL", "CHECKED"],
-  ["ENGINE DOORS", "CLOSED"],
-  ["CARGO POD AND CARGO DOORS", "CLOSED"],
-  ["BATTERY MASTER", "ON"],
-  ["CONDITION LEVER", "CUT-OFF"],
+  # note: They only move when the pilot doors are closed.
+  ["ENGINE DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["CARGO POD AND CARGO DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["BATTERY MASTER", "ON", ["battery_master", "eq", true]],
+  ["CONDITION LEVER", "CUT-OFF", ["condition_pct", "max", 10]],
 ]
 
 [[list]]
@@ -33,18 +39,20 @@ phase = "before_start"
 items = [
   ["PREFLIGHT INSPECTION, WEIGHT AND BALANCE", "COMPLETE"],
   ["PASSENGER BRIEFING", "COMPLETE"],
-  ["CABIN DOORS", "LATCHED"],
-  ["MASTER SWITCH", "ON"],
-  ["AVIONICS MASTER SWITCH", "ON"],
-  ["PARKING BRAKE", "SET"],
+  # note: Check the aft door.
+  ["CABIN DOORS", "LATCHED", ["exits_open_pct", "max", 5]],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  ["AVIONICS MASTER SWITCH", "ON", ["avionics_master", "eq", true]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["ENGINE INLET", "AS REQUIRED"],
   ["FUEL SELECTOR VALVES", "LEFT AND RIGHT ON"],
   ["FIREWALL FUEL SHUTOFF", "FUEL ON, PUSHED IN"],
   ["EMERGENCY POWER LEVER", "NORMAL"],
-  ["POWER LEVER", "IDLE"],
-  ["PROPELLER CONTROL LEVER", "FEATHER"],
-  ["FUEL CONDITION LEVER", "CUTOFF"],
-  ["WING FLAPS", "UP"],
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
+  ["PROPELLER CONTROL LEVER", "FEATHER", ["prop_pct", "max", 10]],
+  ["FUEL CONDITION LEVER", "CUTOFF", ["condition_pct", "max", 10]],
+  ["WING FLAPS", "UP", ["flaps_index", "eq", 0]],
+  # note: Breakers for systems that are not simulated stay pulled out.
   ["CIRCUIT BREAKERS", "IN"],
   ["CABIN HEAT", "OFF"],
   ["TAKEOFF TORQUE LIMIT", "DETERMINE FROM CHART"],
@@ -58,30 +66,33 @@ phase = "before_start"
 items = [
   ["EXTERNAL POWER (IF USED)", "CONNECT, THEN ON"],
   ["BUS VOLTAGES", "CHECK 24 V MINIMUM"],
-  ["FLASHING BEACON", "ON"],
+  ["FLASHING BEACON", "ON", ["beacon_light", "eq", true]],
   ["EMERGENCY POWER LEVER", "NORMAL, EMER PWR LVR NOT SHOWN ON PFD"],
   ["PROPELLER AREA", "CLEAR"],
-  ["AUXILIARY FUEL PUMP", "ON, AUX PUMP ON SHOWN, FUEL FLOW ZERO"],
+  ["AUXILIARY FUEL PUMP", "ON, AUX PUMP ON SHOWN, FUEL FLOW ZERO", ["fuel_pump_on", "eq", true]],
   ["IGNITION SWITCH", "ON FOR LO/MOTOR START, OFF FOR HI START"],
   ["STARTER SWITCH", "HI OR LO/MOTOR AS REQUIRED"],
-  ["IGNITION ON ANNUNCIATOR", "SHOWN ON PFD"],
+  ["IGNITION ON ANNUNCIATOR", "SHOWN ON PFD", ["magneto_pos", "eq", 3]],
   ["ENGINE OIL PRESSURE", "CHECK RISING"],
   ["NG", "ACCELERATING THROUGH 14% MINIMUM"],
-  ["FUEL CONDITION LEVER", "LOW IDLE"],
+  ["FUEL CONDITION LEVER", "LOW IDLE", ["condition_pct", "near", 50, 15]],
+  # note: 80 to 110 lb/hr.
   ["FUEL FLOW", "CHECK 12 TO 16 GPH"],
+  # note: Limited to 2 seconds. Do not start with residual ITT above 150 C: dry-motor the engine with LO/MOTOR first.
   ["ITT", "MONITOR, 1,090 C MAXIMUM"],
   ["NG", "52% MINIMUM"],
-  ["STARTER SWITCH", "OFF, STARTER ON NOT SHOWN"],
-  ["IGNITION SWITCH", "OFF, IGNITION ON NOT SHOWN"],
-  ["PROPELLER LEVER", "MAX RPM"],
+  ["STARTER SWITCH", "OFF, STARTER ON NOT SHOWN", ["ignition_on", "eq", false]],
+  ["IGNITION SWITCH", "OFF, IGNITION ON NOT SHOWN", ["ignition_on", "eq", false]],
+  ["PROPELLER LEVER", "MAX RPM", ["prop_pct", "min", 95]],
   ["ENGINE INSTRUMENTS", "CHECK"],
-  ["AUXILIARY FUEL PUMP", "STBY"],
+  ["AUXILIARY FUEL PUMP", "STBY", ["fuel_pump_on", "eq", false]],
   ["EXTERNAL POWER (IF USED)", "DISCONNECT"],
-  ["GENERATOR", "ON"],
-  ["ALTERNATOR", "ON"],
+  ["GENERATOR", "ON", ["generator_on", "eq", true]],
+  ["ALTERNATOR", "ON", ["alternator_on", "eq", true]],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
+  # note: The AUX BUS switch powers the climate system.
   ["CABIN HEAT, VENTILATION AND DEFROST", "AS REQUIRED"],
-  ["RADIOS AND AVIONICS", "SET"],
+  ["RADIOS AND AVIONICS", "SET", ["avionics_master", "eq", true]],
 ]
 
 [[list]]
@@ -99,33 +110,37 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["SEATS, SEATBELTS AND SHOULDER HARNESSES", "LOCKED AND SECURE"],
   ["INERTIA REEL LEVERS", "LOCKED"],
   ["FLIGHT CONTROLS", "FREE AND CORRECT"],
   ["FLIGHT INSTRUMENTS", "CHECK AND SET"],
-  ["AUXILIARY FUEL PUMP", "ON"],
+  ["AUXILIARY FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
   ["FUEL SELECTORS", "RECHECK LEFT AND RIGHT ON"],
   ["FIREWALL FUEL SHUTOFF", "RECHECK FUEL ON, FULL IN"],
   ["FUEL QUANTITY", "CHECK AND SET FUEL TOTALIZER"],
   ["WING FLAPS", "SET FOR TAKEOFF"],
+  # note: First flight of the day.
   ["AILERON AND ELEVATOR TRIM", "SYSTEM CHECKS"],
+  # note: SimWorks tips: elevator 0 to 75% nose-down, more with an aft center of gravity. Rudder 30 to 50% right, less with a right crosswind.
   ["ELEVATOR, AILERON AND RUDDER TRIM", "SET FOR TAKEOFF"],
+  # note: First flight of the day.
   ["ENGINE INLET", "SYSTEM CHECK"],
   ["POWER LEVER", "300 FT-LB"],
   ["BUS VOLTAGES", "CHECK 26 V MINIMUM"],
   ["ENGINE INSTRUMENTS", "CHECK"],
-  ["POWER LEVER", "IDLE"],
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
+  # note: First flight of the day.
   ["ENGINE INLET", "AS REQUIRED, ANNUNCIATION VERIFIED"],
-  ["PITOT-STATIC HEAT", "ON BELOW 4 C WITH VISIBLE MOISTURE"],
-  ["AVIONICS EQUIPMENT", "CHECK AND SET"],
+  ["PITOT-STATIC HEAT", "ON BELOW 4 C WITH VISIBLE MOISTURE", ["pitot_heat", "eq", true]],
+  ["AVIONICS EQUIPMENT", "CHECK AND SET", ["avionics_master", "eq", true]],
   ["TRANSPONDER", "SET"],
   ["CDI", "SET"],
   ["ANNUNCIATORS", "CHECK"],
   ["STROBE LIGHTS", "AS REQUIRED"],
-  ["PARKING BRAKE", "RELEASE"],
-  ["PROPELLER LEVER", "MAX RPM"],
-  ["FUEL CONDITION LEVER", "HIGH IDLE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
+  ["PROPELLER LEVER", "MAX RPM", ["prop_pct", "min", 95]],
+  ["FUEL CONDITION LEVER", "HIGH IDLE", ["condition_pct", "min", 90]],
 ]
 
 [[list]]
@@ -135,10 +150,12 @@ phase = "line_up"
 items = [
   ["WING FLAPS", "0 TO 20 DEG"],
   ["ELEVATOR TRIM", "RECHECK SET FOR TAKEOFF"],
+  # note: CAUTION: Observe the torque, ITT and Ng limits: 1,790 ft-lb at 2,200 RPM, 790 C, 101.6% Ng.
   ["POWER", "SET FOR TAKEOFF"],
   ["ANNUNCIATORS", "CHECK"],
   ["ENGINE INSTRUMENTS", "CHECK"],
   ["ROTATE", "60 TO 65 KIAS"],
+  # note: SimWorks lists 88 KIAS with flaps 20.
   ["CLIMB SPEED", "85 TO 95 KIAS"],
   ["WING FLAPS", "RETRACT TO 10 DEG AFTER 85 KIAS, 0 AFTER 95 KIAS"],
 ]
@@ -148,10 +165,12 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["AUXILIARY FUEL PUMP", "STBY"],
-  ["PITOT-STATIC HEAT", "ON BELOW 4 C WITH VISIBLE MOISTURE"],
+  ["AUXILIARY FUEL PUMP", "STBY", ["fuel_pump_on", "eq", false]],
+  ["PITOT-STATIC HEAT", "ON BELOW 4 C WITH VISIBLE MOISTURE", ["pitot_heat", "eq", true]],
   ["ENGINE INLET", "AS REQUIRED"],
+  # note: 101 KIAS for a maximum performance climb.
   ["AIRSPEED", "110 TO 120 KIAS"],
+  # note: 1,670 ft-lb at 2,200 RPM, 1,840 ft-lb at 2,000 RPM.
   ["TORQUE", "SET, MAXIMUM CLIMB OR LESS"],
   ["PROPELLER", "2,000 TO 2,200 RPM"],
   ["ITT AND NG LIMITS", "OBSERVE"],
@@ -162,8 +181,9 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["PITOT-STATIC HEAT", "ON BELOW 4 C WITH VISIBLE MOISTURE"],
+  ["PITOT-STATIC HEAT", "ON BELOW 4 C WITH VISIBLE MOISTURE", ["pitot_heat", "eq", true]],
   ["PROPELLER", "2,000 TO 2,200 RPM"],
+  # note: Observe the cruise ITT and Ng limits. SimWorks warns that exceeding 740 C ITT wears the engine faster.
   ["POWER", "SET PER CRUISE POWER TABLES"],
 ]
 
@@ -173,8 +193,8 @@ name = "Descent"
 phase = "descent"
 items = [
   ["ENGINE INLET", "AS REQUIRED"],
-  ["PITOT-STATIC HEAT", "ON BELOW 4 C WITH VISIBLE MOISTURE"],
-  ["ALTIMETER", "SET"],
+  ["PITOT-STATIC HEAT", "ON BELOW 4 C WITH VISIBLE MOISTURE", ["pitot_heat", "eq", true]],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["CDI", "SET APPROPRIATELY"],
   ["POWER", "AS REQUIRED FOR RATE OF DESCENT"],
   ["SEATS, SEATBELTS AND SHOULDER HARNESSES", "ADJUSTED AND SECURE"],
@@ -187,13 +207,14 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["FUEL SELECTOR VALVES", "LEFT AND RIGHT ON"],
-  ["AUXILIARY FUEL PUMP", "ON"],
+  ["AUXILIARY FUEL PUMP", "ON", ["fuel_pump_on", "eq", true]],
   ["FIREWALL FUEL SHUTOFF", "FUEL ON, PUSHED IN"],
-  ["FUEL CONDITION LEVER", "HIGH IDLE"],
-  ["PROPELLER LEVER", "MAXIMUM RPM"],
+  ["FUEL CONDITION LEVER", "HIGH IDLE", ["condition_pct", "min", 90]],
+  ["PROPELLER LEVER", "MAXIMUM RPM", ["prop_pct", "min", 95]],
+  # note: 10 deg below 138 KIAS, 20 deg below 120 KIAS, 35 deg below 108 KIAS.
   ["WING FLAPS", "AS DESIRED"],
   ["LANDING AND TAXI LIGHTS", "AS REQUIRED"],
-  ["YAW DAMPER", "OFF"],
+  ["YAW DAMPER", "OFF", ["yaw_damper_on", "eq", false]],
 ]
 
 [[list]]
@@ -202,9 +223,10 @@ name = "Landing"
 phase = "landing"
 items = [
   ["WING FLAPS", "FULL DOWN"],
+  # note: 76 KIAS for a short field.
   ["AIRSPEED", "80 TO 85 KIAS"],
   ["TOUCHDOWN", "MAIN WHEELS FIRST"],
-  ["POWER LEVER", "BETA RANGE AFTER TOUCHDOWN"],
+  ["POWER LEVER", "BETA RANGE AFTER TOUCHDOWN", ["throttle_pct", "max", 10]],
   ["BRAKES", "AS REQUIRED"],
 ]
 
@@ -213,12 +235,12 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["WING FLAPS", "UP"],
-  ["FUEL CONDITION LEVER", "LOW IDLE"],
-  ["AUXILIARY FUEL PUMP", "OFF"],
-  ["STROBE LIGHTS", "OFF"],
+  ["WING FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["FUEL CONDITION LEVER", "LOW IDLE", ["condition_pct", "near", 50, 15]],
+  ["AUXILIARY FUEL PUMP", "OFF", ["fuel_pump_on", "eq", false]],
+  ["STROBE LIGHTS", "OFF", ["strobe_light", "eq", false]],
   ["LANDING AND TAXI LIGHTS", "AS REQUIRED"],
-  ["PITOT HEAT", "OFF"],
+  ["PITOT HEAT", "OFF", ["pitot_heat", "eq", false]],
 ]
 
 [[list]]
@@ -226,22 +248,23 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["ENVIRONMENTAL CONTROL SYSTEMS", "OFF"],
   ["AUX BUS SWITCH", "OFF"],
-  ["POWER LEVER", "IDLE"],
-  ["PROPELLER CONTROL LEVER", "FEATHER"],
-  ["GENERATOR", "OFF"],
-  ["ALTERNATOR", "OFF"],
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
+  ["PROPELLER CONTROL LEVER", "FEATHER", ["prop_pct", "max", 10]],
+  ["GENERATOR", "OFF", ["generator_on", "eq", false]],
+  ["ALTERNATOR", "OFF", ["alternator_on", "eq", false]],
   ["ITT", "STABILIZED AT MINIMUM FOR ONE MINUTE"],
-  ["FUEL CONDITION LEVER", "CUTOFF"],
-  ["OXYGEN SUPPLY CONTROL SWITCH", "OFF"],
+  ["FUEL CONDITION LEVER", "CUTOFF", ["condition_pct", "max", 10]],
+  ["OXYGEN SUPPLY CONTROL SWITCH", "OFF", ["oxygen_on", "eq", false]],
   ["LIGHT SWITCHES", "OFF"],
-  ["FUEL SELECTOR", "OFF IF PARKED ON A SLOPE"],
-  ["AVIONICS MASTER SWITCH", "OFF"],
-  ["MASTER SWITCH", "OFF"],
-  ["AVIONICS", "OFF"],
-  ["PROPELLER LEVER", "FEATHER"],
-  ["ENGINE", "OFF"],
-  ["BATTERY MASTER", "OFF"],
+  # note: Turn off the valve of the higher wing to prevent fuel transfer.
+  ["FUEL SELECTOR", "OFF IF PARKED ON A SLOPE", ["fuel_selector", "eq", 0]],
+  ["AVIONICS MASTER SWITCH", "OFF", ["avionics_master", "eq", false]],
+  ["MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["PROPELLER LEVER", "FEATHER", ["prop_pct", "max", 10]],
+  ["ENGINE", "OFF", ["engines_running", "eq", false]],
+  ["BATTERY MASTER", "OFF", ["battery_master", "eq", false]],
 ]

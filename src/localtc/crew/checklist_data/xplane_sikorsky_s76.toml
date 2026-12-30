@@ -6,77 +6,78 @@ match = ["s76", "s 76", "s-76", "sikorsky s 76", "sikorsky-s 76", "sikorsky s-76
 
 [[list]]
 id = "preflight"
-name = "{'en': 'preflight', 'fr': 'prévol'}"
+name = "Preflight"
 phase = "cockpit_prep"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["BATTERY", "ON"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
 ]
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+name = "Before start"
 phase = "before_start"
 items = [
-  ["BEACON", "ON"],
-  ["BOOST PUMPS", "ON"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["BOOST PUMPS", "ON", [["fuel_pump_on", "eq", true], ["eng2_fuel_pump_on", "eq", true]]],
 ]
 
 [[list]]
 id = "after_start"
-name = "{'en': 'after start', 'fr': 'après démarrage'}"
+name = "After start"
 phase = "after_start"
 items = [
-  ["ENGINES AND NR", "107 PERCENT FLIGHT IDLE"],
-  ["GENERATORS", "ON"],
-  ["AVIONICS AND EFIS", "ON"],
-  ["GOVERNOR", "ON, 100 PERCENT"],
+  ["ENGINES AND NR", "107 PERCENT FLIGHT IDLE", [["engines_running", "eq", true], ["rotor_rpm_pct", "min", 90, 5]]],
+  ["GENERATORS", "ON", [["generator_on", "eq", true], ["eng2_generator_on", "eq", true]]],
+  ["AVIONICS AND EFIS", "ON", ["avionics_master", "eq", true]],
+  # note: Governor on; Nr 107 percent at flight idle.
+  ["GOVERNOR", "ON, 100 PERCENT", ["rotor_governor_on", "eq", true]],
 ]
 
 [[list]]
 id = "taxi"
-name = "{'en': 'taxi', 'fr': 'roulage'}"
+name = "Taxi"
 phase = "taxi"
 items = [
-  ["PARKING BRAKE", "RELEASED"],
-  ["TAXI LIGHT", "ON"],
+  ["PARKING BRAKE", "RELEASED", ["parking_brake", "eq", false]],
+  ["TAXI LIGHT", "ON", ["taxi_light", "eq", true]],
 ]
 
 [[list]]
 id = "before_takeoff"
-name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PITOT HEAT", "ON"],
-  ["STROBE AND LANDING LIGHT", "ON"],
-  ["TRANSPONDER", "ALT"],
+  ["PITOT HEAT", "ON", ["pitot_heat", "eq", true]],
+  ["STROBE AND LANDING LIGHT", "ON", [["strobe_light", "eq", true], ["landing_light", "eq", true]]],
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
 ]
 
 [[list]]
 id = "after_takeoff"
-name = "{'en': 'after takeoff', 'fr': 'après décollage'}"
+name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
 ]
 
 [[list]]
 id = "before_landing"
-name = "{'en': 'before landing', 'fr': 'avant atterrissage'}"
+name = "Before landing"
 phase = "approach"
 items = [
-  ["LANDING GEAR", "DOWN, THREE GREEN"],
-  ["LANDING LIGHT", "ON"],
+  ["LANDING GEAR", "DOWN, THREE GREEN", ["gear_down", "eq", true]],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["IDLE COOL-DOWN", "OFF AFTER 2 MINUTE COOL-DOWN"],
-  ["ROTOR BRAKE", "APPLIED AT LOW ROTOR SPEED"],
-  ["AVIONICS", "OFF"],
-  ["BATTERY", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["IDLE COOL-DOWN", "OFF AFTER 2 MINUTE COOL-DOWN", ["engines_running", "eq", false]],
+  ["ROTOR BRAKE", "APPLIED AT LOW ROTOR SPEED", ["rotor_brake_active", "eq", true]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]

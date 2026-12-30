@@ -9,88 +9,145 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  # note: Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures, navigation aid outages, and airspace restrictions. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Route, fuel, winds, and alternates. On the line this is the dispatch release plus the performance/weight and balance (PWB) message the Before Push and Departure Plan checklists call for.
   ["OPERATIONAL FLIGHT PLAN", "REVIEWED"],
+  # note: Taxi, trip, contingency, alternate, and final reserve. The Before Takeoff checklist requires minimum takeoff fuel to be verified against the release. Taxi, trip, contingency, alternate, and final reserve. The Before Takeoff checklist requires minimum takeoff fuel to be verified against the release. Taxi, trip, contingency, alternate, and final reserve. The Before Takeoff checklist requires minimum takeoff fuel to be verified against the release. Taxi, trip, contingency, alternate, and final reserve. The Before Takeoff checklist requires minimum takeoff fuel to be verified against the release. Taxi, trip, contingency, alternate, and final reserve. The Before Takeoff checklist requires minimum takeoff fuel to be verified against the release. Taxi, trip, contingency, alternate, and final reserve. The Before Takeoff checklist requires minimum takeoff fuel to be verified against the release. Taxi, trip, contingency, alternate, and final reserve. The Before Takeoff checklist requires minimum takeoff fuel to be verified against the release. Taxi, trip, contingency, alternate, and final reserve. The Before Takeoff checklist requires minimum takeoff fuel to be verified against the release. Taxi, trip, contingency, alternate, and final reserve. The Before Takeoff checklist requires minimum takeoff fuel to be verified against the release. Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "VERIFIED"],
+  # note: Zero fuel weight and gross weight are set and crosschecked on the Before Push checklist. Zero fuel weight and gross weight are set and crosschecked on the Before Push checklist. Zero fuel weight and gross weight are set and crosschecked on the Before Push checklist. Zero fuel weight and gross weight are set and crosschecked on the Before Push checklist. Zero fuel weight and gross weight are set and crosschecked on the Before Push checklist. Zero fuel weight and gross weight are set and crosschecked on the Before Push checklist. Zero fuel weight and gross weight are set and crosschecked on the Before Push checklist. Zero fuel weight and gross weight are set and crosschecked on the Before Push checklist. Zero fuel weight and gross weight are set and crosschecked on the Before Push checklist. Verify ZFW, TOW, and LW within limits.
   ["WEIGHT AND BALANCE / LOADSHEET", "WITHIN LIMITS"],
+  # note: Review the departure and the expected arrival and approach, including transition altitude and transition level.
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: Review any Minimum Equipment List or Configuration Deviation List items and their operational restrictions.
   ["MEL / CDL ITEMS", "CHECKED"],
+  # note: Runway, flap setting, N1s (reduced or MAX), V speeds, stab trim, and minimum cleanup altitude. All of these are set and read back on the Before Push / Departure Plan checklist. Takeoff flap settings authorized by the operator are 1, 5, 10, 15 and 25; flaps 2 is not authorized for takeoff (Southwest B737 AOM Table 3.18).
   ["TAKEOFF PERFORMANCE", "CALCULATED"],
+  # note: 737-800 AFM limitations: maximum operating altitude 41,000 ft; maximum takeoff and landing pressure altitude 8,400 ft; turbulent air penetration 280 knots / M0.76, whichever is lower; maximum takeoff and landing tailwind component 15 knots, with specific performance data required over 10 knots; maximum demonstrated takeoff and landing crosswind 33 knots.
   ["AIRPLANE LIMITATIONS", "REVIEWED"],
+  # note: Departure from a non-maintenance station requires 60 percent; from a maintenance base, 70 percent. Arrange oil servicing when terminating at a non-maintenance station below 65 percent.
   ["MINIMUM DISPATCH OIL QUANTITY", "CHECKED"],
+  # note: The PMDG 737 does not load fuel or payload through the MSFS fuel and payload dialogue. Use CDU MENU, then FS ACTIONS at LSK 5R, which loads to real 737NG weight and balance practice.
   ["FUEL AND PAYLOAD (PMDG)", "LOADED VIA CDU MENU, FS ACTIONS"],
+  # note: Chocks, ground power, ground crew connection and pushback are all called from the CDU rather than the MSFS toolbar.
   ["GROUND SERVICES (PMDG)", "SET VIA CDU MENU, FS ACTIONS, GROUND SERVICES"],
+  # note: Airframe options live under PMDG SETUP, AIRCRAFT, EQUIPMENT. The head-up guidance system is off by default and is enabled on page 11, INSTRUMENTS.
   ["OPTIONAL EQUIPMENT (PMDG)", "CONFIGURED VIA CDU MENU, PMDG SETUP"],
-  ["BATTERY SWITCH", "ON, GUARD CLOSED"],
+  # note: First action in a cold and dark flight deck. Powers the DC standby buses and the standby instruments. CAUTION: Do not move the airplane until the Integrated Standby Flight Display alignment is complete.
+  ["BATTERY SWITCH", "ON, GUARD CLOSED", ["battery_master", "eq", true]],
   ["STANDBY POWER SWITCH", "AUTO, GUARD CLOSED"],
+  # note: No stock simulator variable or event exposes the guarded alternate-flaps master switch; verify it by the challenge-response flow rather than masquerading as the battery switch.
   ["ALTERNATE FLAPS MASTER SWITCH", "OFF, GUARD CLOSED"],
   ["WINDSHIELD WIPER SELECTORS", "PARK"],
-  ["ELECTRIC HYDRAULIC PUMPS", "OFF"],
-  ["LANDING GEAR LEVER", "DOWN"],
+  ["ELECTRIC HYDRAULIC PUMPS", "OFF", ["hydraulic_pump_on", "eq", false]],
+  # note: Verify the green landing gear indicator lights are illuminated and the red lights are extinguished.
+  ["LANDING GEAR LEVER", "DOWN", ["gear_down", "eq", true]],
+  # note: Verify the SOURCE OFF, TRANSFER BUS OFF and STANDBY PWR OFF lights are extinguished.
   ["GROUND POWER (IF EXTERNAL POWER IS NEEDED)", "AVAILABLE LIGHT ON, SWITCH ON"],
+  # note: Checked before APU power is selected.
   ["ENGINE NO. 1, APU AND ENGINE NO. 2 FIRE SWITCHES", "IN"],
   ["OVERHEAT DETECTOR SWITCHES", "NORMAL"],
+  # note: Hold to FAULT/INOP: MASTER CAUTION, OVHT/DET and FAULT lights illuminate. Hold to OVHT/FIRE: bell sounds and the master FIRE WARN lights illuminate. CAUTION: Alert ground personnel before the test. Do not operate the APU if the APU DET INOP light fails to illuminate.
   ["FIRE AND OVERHEAT TEST", "FAULT/INOP, THEN OVHT/FIRE"],
+  # note: Hold to position 1, verify three green lights, release, then repeat for position 2.
   ["EXTINGUISHER TEST SWITCH", "TEST 1 AND 2, THREE GREEN LIGHTS"],
-  ["APU SWITCH", "START, THEN ON"],
-  ["APU GENERATOR BUS SWITCHES", "ON"],
+  # note: Spring loaded to ON. This is the item the challenge-response card assumes is already done.
+  ["APU SWITCH", "START, THEN ON", ["apu_on", "eq", true]],
+  # note: Selected when the APU GEN OFF BUS light illuminates. Verify the APU MAINT, LOW OIL PRESSURE, FAULT and OVERSPEED lights are extinguished.
+  ["APU GENERATOR BUS SWITCHES", "ON", ["apu_gen_on", "eq", true]],
+  # note: Done once AC power is established. Hold the test switch to OVHT/FIRE and verify the WHEEL WELL light illuminates.
   ["WHEEL WELL FIRE DETECTION SYSTEM", "TESTED"],
+  # note: A full alignment is recommended before each flight. ON DC lights illuminate then extinguish, ALIGN lights illuminate. Keep the airplane stationary.
   ["IRS MODE SELECTORS", "OFF, THEN NAV"],
   ["OXYGEN, HYDRAULIC AND ENGINE OIL QUANTITIES", "SUFFICIENT FOR FLIGHT"],
   ["MAINTENANCE DOCUMENTS AND AIRCRAFT MANUALS", "CHECKED"],
+  # note: Fire extinguisher, crash axe, escape ropes, life vests and protective breathing equipment.
   ["EMERGENCY EQUIPMENT", "CHECKED AND STOWED"],
+  # note: Verify the ELT light is extinguished.
   ["ELT SWITCH", "GUARD CLOSED"],
   ["PSEU AND GPS LIGHTS", "EXTINGUISHED"],
   ["FLIGHT DECK ACCESS SYSTEM SWITCH", "GUARD CLOSED"],
   ["SERVICE INTERPHONE SWITCH", "OFF"],
+  # note: Verify the REVERSER and ENGINE CONTROL lights are extinguished.
   ["ENGINE PANEL", "EEC SWITCHES ON"],
-  ["PASSENGER OXYGEN SWITCH", "GUARD CLOSED"],
+  # note: CAUTION: Activating the PASSENGER OXYGEN switch deploys the passenger oxygen masks.
+  ["PASSENGER OXYGEN SWITCH", "GUARD CLOSED", ["oxygen_on", "eq", false]],
   ["FLIGHT RECORDER SWITCH", "GUARD CLOSED"],
   ["MACH AIRSPEED WARNING TEST SWITCHES", "PUSH ONE AT A TIME, CLACKER SOUNDS"],
+  # note: Each control column must vibrate. The test needs the AC transfer buses powered for up to 4 minutes.
   ["STALL WARNING TEST SWITCHES", "PUSH AND HOLD ONE AT A TIME"],
+  # note: Check carefully after maintenance action or an overnight, when breakers may be found pulled.
   ["CIRCUIT BREAKERS (P6 AND P18 PANELS)", "CHECKED"],
+  # note: Verify the flight control LOW PRESSURE lights are illuminated and the STBY RUD ON light is extinguished.
   ["FLIGHT CONTROL SWITCHES", "GUARDS CLOSED"],
   ["FLIGHT SPOILER SWITCHES", "GUARDS CLOSED"],
+  # note: Verify the FEEL DIFF PRESS, SPEED TRIM FAIL, MACH TRIM FAIL and AUTO SLAT FAIL lights are extinguished.
   ["ALTERNATE FLAPS POSITION SWITCH", "OFF"],
-  ["YAW DAMPER SWITCH", "ON"],
+  ["YAW DAMPER SWITCH", "ON", ["yaw_damper_on", "eq", true]],
+  # note: Verify the VALVE OPEN light is extinguished and the ENG VALVE CLOSED and SPAR VALVE CLOSED lights are dim.
   ["FUEL CROSSFEED SELECTOR", "CLOSED"],
+  # note: CAB/UTIL and IFE/PASS SEAT power ON. Standby power, battery, generator drive disconnect and bus transfer guards closed.
   ["ELECTRICAL PANEL", "SET"],
   ["EQUIPMENT COOLING SWITCHES", "NORM"],
-  ["EMERGENCY EXIT LIGHTS SWITCH", "ARMED, GUARD CLOSED"],
-  ["WING AND ENGINE ANTI-ICE SWITCHES", "OFF"],
+  # note: Verify the NOT ARMED light is extinguished.
+  ["EMERGENCY EXIT LIGHTS SWITCH", "ARMED, GUARD CLOSED", ["exits_open_pct", "max", 5]],
+  # note: Verify the VALVE OPEN, COWL ANTI-ICE and COWL VALVE OPEN lights are extinguished. Anti-ice is set for conditions on the Before Taxi card.
+  ["WING AND ENGINE ANTI-ICE SWITCHES", "OFF", ["engine_anti_ice_on", "eq", false]],
+  # note: Trim air ON, recirculation fans AUTO, packs AUTO or HIGH, isolation valve OPEN, engine bleeds ON, APU bleed ON. CAUTION: With both the APU bleed and the engine bleeds open the DUAL BLEED light illuminates. Thrust must be limited to idle with DUAL BLEED illuminated.
   ["AIR CONDITIONING PANEL", "SET"],
   ["LIGHTING PANEL", "LANDING, TURNOFF, TAXI OFF"],
+  # note: Alternate the position on subsequent starts. Consider BOTH for the first flight of the day above 2,000 ft with temperature below 5 degC.
   ["IGNITION SELECT SWITCH", "IGN L OR IGN R"],
-  ["ENGINE START SWITCHES", "OFF"],
+  ["ENGINE START SWITCHES", "OFF", ["ignition_on", "eq", false]],
+  # note: Courses set, flight director ON (pilot flying first), minimums and barometric references set, mode selector to MAP.
   ["MODE CONTROL PANEL AND EFIS", "SET"],
   ["AUTOPILOT DISENGAGE BAR", "UP"],
   ["CLOCK", "SET, UTC"],
   ["DISPLAY SELECT PANEL", "MAIN AND LOWER UNITS NORM"],
   ["TAKEOFF CONFIG AND CABIN ALTITUDE LIGHTS", "EXTINGUISHED"],
+  # note: Position 1 gives steady amber A/P, A/T and FMC lights. Position 2 gives steady red A/P and A/T with amber FMC.
   ["DISENGAGE LIGHT TEST SWITCH", "HOLD TO 1, THEN 2"],
+  # note: FLAP, GEAR, TERRAIN and RUNWAY inhibit switches guarded.
   ["GROUND PROXIMITY PANEL", "GUARDS CLOSED, INOP EXTINGUISHED"],
-  ["LANDING GEAR PANEL", "DOWN, 3 GREEN"],
+  # note: Verify the red landing gear indicator lights are extinguished.
+  ["LANDING GEAR PANEL", "DOWN, 3 GREEN", ["gear_down", "eq", true]],
+  # note: Move the fuel flow switch to RESET, then RATE.
   ["ENGINE DISPLAY CONTROL PANEL", "N1 AUTO, SPD REF AUTO, FUEL FLOW RATE"],
-  ["OXYGEN", "TESTED AND SET, 100%"],
+  # note: Crew oxygen pressure must not decrease more than 100 psi during the test, and the yellow cross must clear when the test is released.
+  ["OXYGEN", "TESTED AND SET, 100%", ["oxygen_on", "eq", true]],
+  # note: Detector select switches NORM, then push TEST. Needed once per flight day.
   ["CARGO FIRE PANEL", "CHECKED"],
-  ["SPEED BRAKE LEVER", "DOWN DETENT"],
-  ["REVERSE AND FORWARD THRUST LEVERS", "DOWN, CLOSED"],
+  # note: Verify the SPEED BRAKE ARMED, DO NOT ARM and EXTENDED lights are extinguished.
+  ["SPEED BRAKE LEVER", "DOWN DETENT", ["speedbrake_pct", "max", 5]],
+  ["REVERSE AND FORWARD THRUST LEVERS", "DOWN, CLOSED", ["throttle_pct", "max", 10]],
   ["FLAP LEVER", "SET TO AGREE WITH FLAP POSITION"],
   ["STABILIZER TRIM OVERRIDE SWITCH", "GUARD CLOSED"],
   ["RADIO TUNING PANEL AND NAV RADIOS", "SET FOR DEPARTURE"],
   ["WEATHER RADAR CONTROL PANEL", "SET"],
+  # note: Adjust the seat for optimum eye reference and verify a positive fore and aft seat lock.
   ["SEAT, RUDDER PEDALS, HARNESS", "ADJUSTED"],
+  # note: Confirm the navigation database ACTIVE date range is current.
   ["IDENT PAGE", "MODEL, ENG RATING, NAV DATA VERIFIED"],
+  # note: Enter the most accurate latitude and longitude on the SET IRS POS line.
   ["POS INIT PAGE", "PRESENT POSITION SET"],
+  # note: Activate and execute the route.
   ["RTE PAGE", "ORIGIN, ROUTE, FLIGHT NUMBER ENTERED"],
   ["DEPARTURES PAGE", "RUNWAY AND SID SELECTED, EXECUTED"],
+  # note: Verify the correct RNP for the departure as needed.
   ["LEGS PAGE", "VERIFIED AGAINST THE CLEARANCE"],
+  # note: CAUTION: Do not enter the ZFW into the GW boxes. The FMC will calculate performance data with significant errors.
   ["PERF INIT PAGE - ZERO FUEL WEIGHT", "ENTERED"],
+  # note: Fuel on the CDU, the dispatch papers and the fuel quantity indicators must agree. Verify gross weight and cruise CG against the papers.
   ["PERF INIT PAGE - FUEL AND GROSS WEIGHT", "CROSSCHECKED"],
+  # note: Confirm the OAT is reasonable, then select assumed temperature, fixed derate, or both, plus climb derate as needed.
   ["N1 LIMIT PAGE", "TAKEOFF AND CLIMB THRUST SELECTED"],
+  # note: Make the entries on page 2/2 before page 1/2.
   ["TAKEOFF REF PAGE - CG AND TRIM", "CG ENTERED, TRIM SHOWN"],
+  # note: Also verify or enter the engine out acceleration height, then verify the preflight is complete.
   ["TAKEOFF REF PAGE - V SPEEDS AND HEIGHTS", "V SPEEDS, ACCEL HEIGHT, THRUST REDUCTION SET"],
+  # note: The Departure Plan block is re-accomplished whenever the runway, flap setting or performance data changes after the Before Push checklist.
   ["FMC", "PROGRAMMED"],
   ["BRIEFINGS", "COMPLETE"],
   ["PWB REMARKS", "REVIEWED"],
@@ -100,30 +157,43 @@ items = [
   ["V SPEEDS", "SET"],
   ["STAB TRIM", "SET"],
   ["MIN CLEANUP ALTITUDE", "SET"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
-  ["APU BLEED", "ON"],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["IRS / INERTIAL REFERENCE", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["MCP / ALTITUDE SELECTOR", "CHECK"],
-  ["BEACON LIGHT", "ON"],
-  ["DOORS", "CLOSED"],
-  ["THRUST LEVERS", "IDLE"],
+  # note: SET Initial Climb Altitude.
+  ["MCP / ALTITUDE SELECTOR", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 5]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE START SWITCHES", "CHECK"],
 ]
@@ -133,35 +203,44 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: The originating block is done on the first flight of the day only.
   ["LOGBOOK", "ABOARD"],
   ["LANDING GEAR PINS", "3 ABOARD"],
   ["FIRE WARNING AND OVERHEAT", "CHECKED"],
-  ["START LEVERS", "CUTOFF"],
+  ["START LEVERS", "CUTOFF", ["mixture_pct", "max", 5]],
   ["STAB TRIM CUTOUT SWITCHES", "NORMAL"],
   ["LIGHTS TEST", "CHECKED"],
   ["FMC", "PROGRAMMED"],
+  # note: Departure briefing covers the clearance, MCP and VHF NAV radio, FMC route and the engine failure procedure as required items.
   ["BRIEFINGS", "COMPLETE"],
   ["OXYGEN MASKS AND QUANTITY", "CHECKED"],
+  # note: CAUTION: For takeoff with the EECs in the alternate mode, reduced thrust is not allowed and both EECs must be selected alternate.
   ["EECS", "ON"],
   ["NAVIGATION SWITCHES", "NORMAL"],
   ["DISPLAYS SWITCHES", "AUTO AND NORMAL"],
+  # note: Fuel on board is compared with the released figure and the center tank pumps are configured accordingly.
   ["FUEL", "CLEARED, CENTER PUMPS ON / OFF"],
   ["PASSENGER SIGNS", "ON"],
-  ["WINDOW HEAT", "ON"],
-  ["HYDRAULIC PUMPS", "A'S OFF, B'S ON"],
+  ["WINDOW HEAT", "ON", ["window_heat_on", "eq", true]],
+  # note: This is the operator's gate configuration on the Before Start checklist; the A system electric pumps come on later.
+  ["HYDRAULIC PUMPS", "A'S OFF, B'S ON", ["hydraulic_pump_on", "eq", false]],
   ["PRESSURIZATION", "SET, AUTO"],
+  # note: Altimeters set and crosschecked.
   ["FLIGHT INSTRUMENTS", "SET"],
   ["AUTO BRAKE", "RTO"],
   ["TAKEOFF WARNING HORN", "CHECKED"],
-  ["PARKING BRAKE", "SET"],
-  ["TRANSPONDER", "TA/RA"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["TRANSPONDER", "TA/RA", ["transponder_state", "eq", 4]],
   ["AILERON AND RUDDER TRIM", "CENTERED"],
   ["ZERO FUEL WEIGHT", "SET"],
   ["GROSS WEIGHT", "CROSSCHECKED"],
+  # note: Performance and weight/balance message remarks.
   ["PWB REMARKS", "REVIEWED"],
+  # note: Either the reduced (assumed temperature) N1 pair or the MAX N1 is set.
   ["N1S", "REDUCED SET OR MAX SET"],
   ["RUNWAY", "SET"],
   ["FLAPS", "PWB AND CDU AGREE"],
+  # note: V1, VR and V2.
   ["V SPEEDS", "SET"],
   ["STAB TRIM", "SET"],
   ["MIN CLEANUP ALTITUDE", "SET"],
@@ -174,16 +253,22 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["SECONDARY ENGINE INDICATIONS", "DISPLAYED"],
+  # note: Clearance to pressurize the hydraulic systems and to start the engines.
   ["START CLEARANCE", "OBTAINED"],
   ["START SEQUENCE", "ANNOUNCED"],
-  ["AIR CONDITIONING PACK SWITCHES", "OFF"],
-  ["APU BLEED AIR SWITCH", "ON"],
-  ["ENGINE START SWITCH (FIRST ENGINE)", "GRD"],
+  ["AIR CONDITIONING PACK SWITCHES", "OFF", [["pack_left_on", "eq", false], ["pack_right_on", "eq", false]]],
+  ["APU BLEED AIR SWITCH", "ON", ["apu_bleed_on", "eq", true]],
+  # note: Each start attempt is limited to 2 minutes of starter usage, with a minimum of 10 seconds between attempts.
+  ["ENGINE START SWITCH (FIRST ENGINE)", "GRD", ["ignition_on", "eq", true]],
   ["N2 RPM", "INCREASING"],
-  ["ENGINE START LEVER", "IDLE DETENT AT 25% N2"],
+  # note: If 25% N2 is not possible, at maximum motoring and a minimum of 20% N2. Maximum motoring is N2 acceleration of less than 1% in about 5 seconds.
+  ["ENGINE START LEVER", "IDLE DETENT AT 25% N2", ["mixture_pct", "min", 95]],
   ["FUEL FLOW AND EGT", "MONITORED"],
-  ["ENGINE START SWITCH", "OFF AT 56% N2"],
+  # note: Starter cutout on the CFM56-7B is 56% N2. Move the switch to OFF manually if it does not cut out, and verify the START VALVE OPEN alert extinguishes.
+  ["ENGINE START SWITCH", "OFF AT 56% N2", ["ignition_on", "eq", false]],
+  # note: Monitor N1, N2, EGT, fuel flow and oil pressure while the engine accelerates to a stable idle.
   ["ENGINE PARAMETERS", "STABLE AT IDLE"],
+  # note: Started only after the first engine is stable at idle. CAUTION: Do not re-engage the ENGINE START switch until engine RPM is below 20% N2.
   ["SECOND ENGINE", "START"],
 ]
 
@@ -193,10 +278,11 @@ name = "After start"
 phase = "after_start"
 items = [
   ["ELECTRICAL", "GENERATORS ON"],
-  ["PROBE HEAT", "ON"],
+  ["PROBE HEAT", "ON", ["pitot_heat", "eq", true]],
   ["ANTI-ICE", "AS REQUIRED"],
   ["FLIGHT CONTROLS", "FREE"],
-  ["FLIGHT DECK WINDOWS", "CLOSED AND LOCKED"],
+  ["FLIGHT DECK WINDOWS", "CLOSED AND LOCKED", ["exits_open_pct", "max", 5]],
+  # note: The CDU entry, the flap indicator and the green LE DEVICES EXT light must all agree.
   ["FLAPS", "CDU, INDICATES, GREEN LIGHT"],
 ]
 
@@ -215,8 +301,9 @@ items = [
   ["START SWITCHES", "LEFT, CONT"],
   ["APU", "AS REQUIRED"],
   ["FLAPS", "CDU, INDICATES, GREEN LIGHT"],
-  ["START LEVERS", "IDLE"],
+  ["START LEVERS", "IDLE", ["mixture_pct", "min", 95]],
   ["RECALL", "CHECKED"],
+  # note: Prior to applying takeoff thrust, operate the engines at or near idle after rollback for a minimum of 2 minutes on the NG. On the first flight of the day, a minimum of 5 minutes is required.
   ["ENGINE STABILIZATION", "2 MINUTES AT IDLE"],
 ]
 
@@ -235,14 +322,22 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
-  ["CENTER TANK FUEL PUMPS", "OFF AT LOW QUANTITY"],
+  # note: Boeing's amplified Descent Procedure sets the center tank fuel pump switches OFF when center tank quantity reaches approximately 3,000 pounds (approximately 1,400 kilograms on kg-configured airplanes). The exact wording depends on the airplane's AD/AMOC configuration.
+  ["CENTER TANK FUEL PUMPS", "OFF AT LOW QUANTITY", ["fuel_pump_on", "eq", false]],
+  # note: Boeing amplified Descent Procedure: verify that pressurization is set to landing altitude. Start the Descent Procedure before leaving cruise altitude and complete it by 10,000 ft MSL.
   ["PRESSURIZATION", "SET FOR LANDING ALTITUDE"],
+  # note: Set the RADIO or BARO minimums as needed for the approach.
   ["MINIMUMS", "SET"],
+  # note: Enter VREF on the APPROACH REF page and verify it.
   ["VREF AND VTARGET", "SET"],
+  # note: Boeing amplified Descent Procedure.
   ["NAVIGATION RADIOS AND COURSE", "SET OR VERIFIED"],
+  # note: Boeing amplified Descent Procedure.
   ["LANDING PERFORMANCE", "CHECKED"],
   ["AUTO BRAKE", "AS REQUIRED"],
+  # note: Recall and review the system annunciator lights.
   ["RECALL", "CHECKED"],
+  # note: Boeing amplified Descent Procedure: the pilot flying does the approach briefing, then calls for the DESCENT checklist.
   ["APPROACH BRIEFING", "COMPLETE"],
 ]
 
@@ -251,8 +346,8 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
-  ["ALTIMETERS", "SET"],
-  ["PACKS", "AUTO"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["PACKS", "AUTO", [["pack_left_on", "eq", true], ["pack_right_on", "eq", true]]],
   ["START SWITCHES", "AS REQUIRED"],
 ]
 
@@ -261,8 +356,8 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["SPEEDBRAKE", "ARMED, GREEN LIGHT"],
-  ["LANDING GEAR", "DOWN, 3 GREEN"],
+  ["SPEEDBRAKE", "ARMED, GREEN LIGHT", ["spoilers_armed", "eq", true]],
+  ["LANDING GEAR", "DOWN, 3 GREEN", ["gear_down", "eq", true]],
   ["FLAPS", "SET, GREEN LIGHT"],
 ]
 
@@ -271,24 +366,29 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
+  # note: Prior to shutdown, operate the engines at or near idle for a minimum of 1 minute on the NG. When operational conditions permit, three minutes should be used.
   ["ENGINE COOLDOWN", "1 MINUTE AT IDLE"],
   ["PARKING BRAKE", "AS REQUIRED"],
-  ["START LEVERS", "CUTOFF"],
+  ["START LEVERS", "CUTOFF", ["mixture_pct", "max", 5]],
   ["FUEL PUMPS", "AS REQUIRED"],
-  ["WINDOW HEAT", "OFF"],
+  ["WINDOW HEAT", "OFF", ["window_heat_on", "eq", false]],
   ["PROBE HEAT", "AUTO"],
-  ["ANTI-ICE", "OFF"],
-  ["HYDRAULIC PUMPS", "ELECTRICS OFF"],
-  ["START SWITCHES", "OFF"],
+  ["ANTI-ICE", "OFF", ["engine_anti_ice_on", "eq", false]],
+  ["HYDRAULIC PUMPS", "ELECTRICS OFF", ["hydraulic_pump_on", "eq", false]],
+  ["START SWITCHES", "OFF", ["ignition_on", "eq", false]],
+  # note: Recorded as a percentage.
   ["OIL QUANTITY", "CHECKED"],
+  # note: Recorded as a percentage, refill as required.
   ["HYDRAULIC QUANTITY", "CHECKED / REFILL"],
   ["RADAR", "TEST"],
-  ["TRANSPONDER", "STANDBY AND ZEROS"],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY AND ZEROS", ["transponder_state", "eq", 1]],
   ["STAB TRIM", "GREEN BAND"],
   ["IRSS", "OFF"],
   ["EMERGENCY EXIT LIGHTS", "OFF"],
   ["EXTERNAL LIGHTS", "OFF"],
   ["GROUND POWER", "OFF"],
-  ["APU", "OFF"],
-  ["BATTERY", "OFF"],
+  ["APU", "OFF", ["apu_on", "eq", false]],
+  # note: CAUTION: After the APU GEN OFF BUS light extinguishes, wait approximately 2 minutes on the NG before positioning the battery switch OFF.
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]

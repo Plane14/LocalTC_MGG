@@ -9,32 +9,46 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check current conditions and forecast at departure, enroute, destination and alternate airports.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: The X-Plane manual recommends generating the flight plan before using the GPS units. The X530 loads saved plans in .fms, .flp or .fml format.
   ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  # note: X-Plane manual load sheet (215 KTAS / 145 KIAS at 20,000 ft): takeoff and climb 20 minutes, 205 lb; cruise 310 lb per 30 minutes; descent 25 minutes, 75 lb. The manual quotes an average burn of 617 lb/hr and a capacity of 384 US gal (2,573 lb).
   ["TRIP FUEL", "CALCULATED"],
+  # note: X-Plane manual: Customize, Weight, Balance & Fuel, then use the Total Fuel Weight slider. It distributes the fuel so the default center of gravity is kept.
   ["FUEL LOAD", "SET"],
+  # note: CAUTION: X-Plane manual limits: max takeoff weight 9,650 lb, max landing weight 9,168 lb, standard empty weight 5,765 lb, max useful load 3,885 lb, baggage 350 lb. The real C90B POH (LJ-1353 and after) allows 10,100 lb takeoff, 9,600 lb landing and 10,160 lb ramp weight, with 350 lb each in the rear baggage and nose avionics compartments.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: X-Plane manual: rotate at 90+ knots, climb away at 100+ knots. C90B POH at 10,100 lb, flaps up: rotation 97 knots, 104 knots at 50 ft. Max demonstrated crosswind 25 knots in both.
   ["TAKEOFF SPEEDS", "CONFIRMED"],
-  ["LANDING GEAR LEVER", "DOWN"],
-  ["PARKING BRAKE", "ON"],
-  ["BATTERY SWITCH", "ON"],
+  ["LANDING GEAR LEVER", "DOWN", ["gear_down", "eq", true]],
+  # note: The X-Plane manual notes the parking brake is not modeled in the cockpit; set it with your assigned key or button.
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: X-Plane manual: 24 volts with the generators off, 26 to 28 volts with them running. The C90B POH preflight minimum is 23 volts.
   ["BATTERY VOLTAGE", "CHECK (24+)"],
-  ["LANDING LIGHTS", "ON"],
-  ["TAXI LIGHTS", "ON"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["BEACON", "ON"],
-  ["STROBES", "ON"],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["STROBES", "ON", ["strobe_light", "eq", true]],
+  # note: Extended now so the exterior inspection can confirm they moved.
   ["FLAPS", "EXTENDED"],
-  ["PASSENGER DOOR", "CHECK CLOSED"],
+  # note: The door is opened and closed from inside the main cabin with a mouse click.
+  ["PASSENGER DOOR", "CHECK CLOSED", ["exits_open_pct", "max", 5]],
+  # note: Hold the roll axis at full deflection and visually check the corresponding aileron movement.
   ["AILERONS", "CHECK MOVEMENT"],
+  # note: Hold the pitch axis at full deflection and visually check the corresponding elevator movement.
   ["ELEVATORS", "CHECK MOVEMENT"],
+  # note: Hold the yaw axis at full deflection and visually check the corresponding rudder movement.
   ["RUDDER", "CHECK MOVEMENT"],
+  # note: Extended now so the exterior inspection can confirm they moved.
   ["FLAPS", "CHECK EXTENDED"],
   ["STROBE LIGHTS", "CHECK OPERATING"],
   ["BEACON LIGHT", "CHECK OPERATING"],
-  ["NAVIGATION LIGHTS", "CHECK OPERATING"],
+  ["NAVIGATION LIGHTS", "CHECK OPERATING", ["nav_light", "eq", true]],
   ["TAXI LIGHT", "CHECK OPERATING"],
-  ["LANDING LIGHTS", "CHECK OPERATING"],
+  ["LANDING LIGHTS", "CHECK OPERATING", ["landing_light", "eq", true]],
 ]
 
 [[list]]
@@ -42,14 +56,19 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
+  # note: Passenger door closed; control surfaces, flaps and all exterior lights checked.
   ["EXTERIOR INSPECTION", "COMPLETED"],
-  ["POWER LEVERS", "IDLE"],
-  ["PROPELLER LEVERS", "FULL FORWARD"],
-  ["CONDITION LEVERS", "CUT OFF"],
-  ["ALL SWITCHES", "OFF"],
-  ["BATTERY SWITCH", "ON"],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  ["PROPELLER LEVERS", "FULL FORWARD", ["prop_pct", "min", 95]],
+  # note: Three positions: HIGH IDLE, LOW IDLE and FUEL CUT OFF.
+  ["CONDITION LEVERS", "CUT OFF", ["condition_pct", "max", 10]],
+  # note: The exterior inspection's high-intensity light test does not leave the landing, taxi or strobe lights burning; navigation and beacon lights remain as required.
+  ["ALL SWITCHES", "OFF", [["landing_light", "eq", false], ["taxi_light", "eq", false], ["strobe_light", "eq", false], ["landing_light", "eq", false], ["taxi_light", "eq", false], ["strobe_light", "eq", false]]],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
   ["FUEL QUANTITY", "CHECK"],
-  ["LEFT AND RIGHT BOOST PUMPS", "ON"],
+  # note: Not in the X-Plane checklist. The X-Plane manual's Fuel Management Panel section says the boost pumps feed the engines before start and should be used during the start procedure; the C90B POH turns them on in Before Engine Starting.
+  ["LEFT AND RIGHT BOOST PUMPS", "ON", ["eng2_fuel_pump_on", "eq", true]],
+  # note: Press the test button to the left of the annunciator panel; every light should illuminate. C90B POH Before Engine Starting item.
   ["ANNUNCIATOR PANEL", "TEST"],
   ["INVERTER ONE OR TWO", "ON"],
 ]
@@ -59,23 +78,33 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: Switch UP for the primary inverter, DOWN for the secondary. The autopilot will not operate without an inverter.
   ["INVERTER 1 (OR INVERTER 2)", "ON"],
+  # note: X-Plane publishes only the shared ignition actuator/annunciator, not a separate per-engine auto-ignition arming switch.
   ["RIGHT ENGINE AUTO IGNITION ARM", "ON"],
-  ["RIGHT IGNITION AND ENGINE START SWITCH", "ON"],
-  ["RIGHT CONDITION LEVER", "LOW IDLE AT 12% TURBINE RPM"],
+  # note: R IGNITION ON annunciator illuminates. R IGNITION ON annunciator illuminates. C90B POH item, not in the X-Plane checklist. R IGNITION ON annunciator illuminates.
+  ["RIGHT IGNITION AND ENGINE START SWITCH", "ON", ["eng2_ignition_on", "eq", true]],
+  # note: CAUTION: C90B POH: if no ITT rise is seen within 10 seconds, move the condition lever to CUT-OFF and the start switch to OFF, allow 30 seconds for fuel to drain, then follow the engine clearing procedure.
+  ["RIGHT CONDITION LEVER", "LOW IDLE AT 12% TURBINE RPM", ["eng2_condition_pct", "near", 50, 15]],
   ["RIGHT ITT AND N1", "MONITOR (1090 DEG C MAX)"],
-  ["RIGHT ENGINE OIL PRESSURE", "CHECK"],
+  ["RIGHT ENGINE OIL PRESSURE", "CHECK", ["eng2_oil_pressure_psi", "min", 10]],
   ["RIGHT ENGINE TURBINE RPM", "CHECK"],
-  ["RIGHT IGNITION AND ENGINE START SWITCH", "OFF AT 51% N1"],
-  ["RIGHT GENERATOR", "ON"],
+  # note: C90B POH item, not in the X-Plane checklist. R IGNITION ON annunciator illuminates. C90B POH item, not in the X-Plane checklist. R IGNITION ON annunciator illuminates.
+  ["RIGHT IGNITION AND ENGINE START SWITCH", "OFF AT 51% N1", ["eng2_ignition_on", "eq", false]],
+  # note: C90B POH: RESET, then ON; R DC GEN annunciator extinguishes.
+  ["RIGHT GENERATOR", "ON", ["eng2_generator_on", "eq", true]],
+  # note: X-Plane publishes only the shared ignition actuator/annunciator, not a separate per-engine auto-ignition arming switch.
   ["LEFT ENGINE AUTO IGNITION ARM", "ON"],
-  ["LEFT IGNITION AND ENGINE START SWITCH", "ON"],
-  ["LEFT CONDITION LEVER", "LOW IDLE AT 12% TURBINE RPM"],
+  # note: L IGNITION ON annunciator illuminates. L IGNITION ON annunciator illuminates. C90B POH item, not in the X-Plane checklist. L IGNITION ON annunciator illuminates.
+  ["LEFT IGNITION AND ENGINE START SWITCH", "ON", ["ignition_on", "eq", true]],
+  ["LEFT CONDITION LEVER", "LOW IDLE AT 12% TURBINE RPM", ["condition_pct", "near", 50, 15]],
   ["LEFT ITT AND N1", "MONITOR (1090 DEG C MAX)"],
-  ["LEFT ENGINE OIL PRESSURE", "CHECK"],
+  ["LEFT ENGINE OIL PRESSURE", "CHECK", ["oil_pressure_psi", "min", 10]],
   ["LEFT ENGINE TURBINE RPM", "CHECK"],
-  ["LEFT IGNITION AND ENGINE START SWITCH", "OFF AT 51% N1"],
-  ["LEFT GENERATOR", "ON"],
+  # note: C90B POH item, not in the X-Plane checklist. L IGNITION ON annunciator illuminates. C90B POH item, not in the X-Plane checklist. L IGNITION ON annunciator illuminates.
+  ["LEFT IGNITION AND ENGINE START SWITCH", "OFF AT 51% N1", ["ignition_on", "eq", false]],
+  ["LEFT GENERATOR", "ON", ["generator_on", "eq", true]],
+  # note: C90B POH item. Type certificate warning: stabilized ground operation within the propeller restricted RPM range can fatigue the propeller.
   ["LEFT AND RIGHT PROP RPM", "1100 MINIMUM"],
 ]
 
@@ -84,17 +113,23 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["AVIONICS MASTER SWITCH", "ON"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  # note: Powers the EHSI, COMM and NAV radios, transponder, ADF and both GPS units.
+  ["AVIONICS MASTER SWITCH", "ON", ["avionics_master", "eq", true]],
+  # note: Separate from the avionics bus; the EADI and EHSI stay dark until it is ON.
   ["EFIS POWER", "ON"],
   ["LIGHTS", "AS REQUIRED"],
   ["RADIOS", "AS REQUIRED"],
+  # note: X-Plane 530 Manual: hold CLR, press FPL, turn the GPS inner knob to the Flight Plan Catalog page, activate the cursor, select the saved plan and press ENT.
   ["GNS 530 FLIGHT PLAN", "LOADED"],
+  # note: COURSE knob at ACT, hold CRS SEL until the source on the EHSI turns white, click to cycle sources, then hold until it turns green to make it active.
   ["EHSI NAV SOURCE", "SELECT"],
-  ["TRANSPONDER", "ON AND SET"],
+  # note: X-Plane manual: set the code in STBY on the ground and select ON when airborne.
+  ["TRANSPONDER", "ON AND SET", ["transponder_state", "eq", 3]],
+  # note: C90B POH Taxi item.
   ["BRAKES", "CHECK"],
-  ["LEFT ENGINE OIL PRESSURE AND TURBINE RPM", "CHECK"],
-  ["LEFT IGNITION AND ENGINE START SWITCH", "OFF AT FIFTY-ONE PERCENT N-ONE"],
+  ["LEFT ENGINE OIL PRESSURE AND TURBINE RPM", "CHECK", ["oil_pressure_psi", "min", 10]],
+  ["LEFT IGNITION AND ENGINE START SWITCH", "OFF AT FIFTY-ONE PERCENT N-ONE", ["ignition_on", "eq", false]],
 ]
 
 [[list]]
@@ -102,15 +137,21 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["CONDITION LEVERS", "HIGH IDLE"],
-  ["ELEVATOR TRIM", "SET FOR TAKEOFF"],
-  ["FLAPS", "SET TO APPROACH (ONE NOTCH)"],
-  ["AUTOPILOT", "OFF"],
+  ["CONDITION LEVERS", "HIGH IDLE", ["condition_pct", "min", 90]],
+  # note: X-Plane manual recommends 5 degrees nose up. X-Plane's trim dataref is elevator travel equivalent: the C90B aircraft file gives 22 degrees of up elevator, so five degrees is about 23 percent.
+  ["ELEVATOR TRIM", "SET FOR TAKEOFF", ["elevator_trim_pct", "near", 23, 3]],
+  # note: X-Plane manual Before Takeoff: SET TO APPROACH (one notch). The real C90B POH's alternate flaps-up takeoff speeds are not the X-Plane manual procedure being flown here.
+  ["FLAPS", "SET TO APPROACH (ONE NOTCH)", ["flaps_index", "eq", 1]],
+  ["AUTOPILOT", "OFF", ["autopilot", "eq", false]],
+  # note: C90B POH Before Takeoff item, not in the X-Plane checklist.
   ["FLIGHT CONTROLS", "CHECK FREEDOM OF MOVEMENT AND PROPER DIRECTION"],
+  # note: C90B POH Before Takeoff item. The X-Plane checklist turns it OFF in the climb and arms it again before landing.
   ["AUTO FEATHER", "ARM"],
+  # note: X-Plane manual: use only when the temperature and moisture make icing possible. The C90B POH keeps it ON for all ground operations to minimize debris ingestion.
   ["ENGINE ANTI-ICE", "AS REQUIRED"],
+  # note: C90B POH Before Takeoff (Final Items).
   ["ANNUNCIATORS", "EXTINGUISHED OR CONSIDERED"],
-  ["ELEVATOR TRIM CONTROL", "ON"],
+  ["ELEVATOR TRIM CONTROL", "ON", ["elev_trim_control", "eq", true]],
 ]
 
 [[list]]
@@ -118,13 +159,18 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Takeoff: brakes on, takeoff power set, monitor ITT and torque, brakes off.
   ["BRAKES", "ON"],
-  ["PROPELLER LEVERS", "CHECK FULL FORWARD"],
-  ["CONDITION LEVERS", "CHECK HIGH IDLE"],
+  ["PROPELLER LEVERS", "CHECK FULL FORWARD", ["prop_pct", "min", 95]],
+  ["CONDITION LEVERS", "CHECK HIGH IDLE", ["condition_pct", "min", 90]],
+  # note: Takeoff: brakes on, takeoff power set, monitor ITT and torque, brakes off.
   ["BRAKES", "OFF"],
-  ["THROTTLES", "TAKEOFF POWER"],
+  # note: Type certificate takeoff limits (5 minutes): 550 shp, 101.5% N1, 2200 prop RPM, 695 deg C ITT. C90B POH: L and R AUTOFEATHER annunciators illuminate on the takeoff roll.
+  ["THROTTLES", "TAKEOFF POWER", ["throttle_pct", "min", 95]],
+  # note: C90B POH: increasing airspeed will cause torque and ITT to increase.
   ["ITT AND ENGINE TORQUE", "MONITOR"],
   ["ROTATE", "90+ KNOTS"],
+  # note: X-Plane manual: two-engine best angle 101 KIAS, best rate 118 KIAS, single-engine best rate 112 KIAS. The POH blue radial (one engine inoperative best rate) is 108 KIAS.
   ["CLIMB AWAY", "100+ KNOTS"],
 ]
 
@@ -133,18 +179,22 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["GEAR", "UP"],
-  ["FLAPS", "CHECK RETRACTED"],
+  # note: POH max landing gear retraction speed 163 KIAS.
+  ["GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "CHECK RETRACTED", ["flaps_index", "eq", 0]],
+  # note: Observe ITT, torque and N1 limits (POH). Cruise climb speeds, X-Plane manual: 140 KIAS to 10,000 ft, 120 to 20,000 ft, 110 to 25,000 ft, 100 above. The C90B POH figures are 10 knots higher in each band.
   ["CLIMB POWER", "SET"],
+  # note: C90B POH: 2000 RPM for cruise climb, 2200 RPM for max continuous power.
   ["PROPELLER RPM", "2000"],
+  # note: C90B POH Climb item. Toggle switch up; a stationary disc on the indicator shows the propellers are synchronized.
   ["PROPELLER SYNC", "ON"],
   ["AUTO FEATHER", "OFF"],
   ["ENGINE INSTRUMENTS", "MONITOR"],
-  ["LANDING & TAXI LIGHTS", "OFF"],
+  ["LANDING & TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
   ["ROTATE", "NINETY PLUS KNOTS, CLIMB AWAY ONE HUNDRED PLUS"],
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
   ["PROPELLER RPM", "TWO THOUSAND"],
-  ["LANDING AND TAXI LIGHTS", "OFF"],
+  ["LANDING AND TAXI LIGHTS", "OFF", ["landing_light", "eq", false]],
 ]
 
 [[list]]
@@ -152,10 +202,14 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: X-Plane manual load sheets assume 215 KTAS / 145 KIAS at 20,000 ft.
   ["CRUISE POWER", "SET"],
   ["ENGINE INSTRUMENTS", "CHECKED"],
+  # note: The transfer pumps, crossfeed and fuel quantity mode switch are not modeled; the gauges show fuel in all tanks.
   ["FUEL SYSTEM", "CHECKED"],
+  # note: Press AP ENG, then select a mode: HDG follows the EHSI heading bug, NAV follows the GNS 530 (GPS mode for the flight plan, VLOC for a VOR radial), ALT SEL with V/S or IAS climbs or descends to the pre-selected altitude.
   ["AUTOPILOT", "AS REQUIRED"],
+  # note: C90B POH: ON before visible moisture is encountered at +5 deg C and below, with Auto Ignition ARMED. Torque drop and ITT rise confirm operation.
   ["ENGINE ANTI-ICE", "AS REQUIRED"],
 ]
 
@@ -164,10 +218,13 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
-  ["ALTIMETERS", "SET"],
+  ["ALTIMETERS", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: C90B POH: approximately 75% N1 is required to maintain the pressurization schedule during descent.
   ["DESCENT POWER", "SET"],
   ["ENGINE INSTRUMENTS", "CHECKED"],
+  # note: X-Plane manual: APPR mode needs the ILS frequency on NAV 1; for a GPS-coupled flight plan the GNS 530 must be in GPS mode, for VOR or ILS in VLOC.
   ["NAV 1", "ILS FREQUENCY SET"],
+  # note: APPR ARM and GS ARM show until the localizer and glideslope are captured. Combine with HDG for the intercept; use BC for a back course (no glideslope).
   ["AUTOPILOT APPR MODE", "AS REQUIRED"],
 ]
 
@@ -177,11 +234,13 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["AUTO FEATHER", "ARM"],
+  # note: C90B POH limits: APPROACH below 184 KIAS, DOWN below 148 KIAS.
   ["FLAPS", "AS REQUIRED"],
-  ["LANDING GEAR", "DOWN"],
-  ["LANDING LIGHTS", "ON"],
+  # note: Max landing gear extension speed 182 KIAS (POH). Three green lights when down and locked. RVS NOT READY illuminates if the prop levers are not at HIGH RPM with the gear down.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
   ["TAXI LIGHTS", "AS REQUIRED"],
-  ["PROPELLER LEVERS", "FULL FORWARD"],
+  ["PROPELLER LEVERS", "FULL FORWARD", ["prop_pct", "min", 95]],
   ["POWER", "AS REQUIRED"],
 ]
 
@@ -190,10 +249,14 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: C90B POH Normal Landing. Not in the X-Plane checklist, which leaves flaps AS REQUIRED.
   ["FLAPS", "DOWN"],
+  # note: C90B POH landing final approach speed, flaps down, 9,600 lb. Balked landing: max allowable power, 101 knots, flaps UP, gear UP.
   ["AIRSPEED", "101 KNOTS"],
-  ["YAW DAMPER", "OFF"],
-  ["POWER LEVERS", "IDLE"],
+  # note: C90B POH Normal Landing item.
+  ["YAW DAMPER", "OFF", ["yaw_damper_on", "eq", false]],
+  # note: C90B POH Normal Landing item.
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["BRAKES", "AS REQUIRED"],
 ]
 
@@ -204,13 +267,13 @@ phase = "after_landing"
 items = [
   ["LANDING & TAXI LIGHTS", "AS REQUIRED"],
   ["AUTO FEATHER", "OFF"],
-  ["RIGHT ENGINE AUTO IGNITION ARM", "OFF"],
-  ["LEFT ENGINE AUTO IGNITION ARM", "OFF"],
-  ["ELEVATOR TRIM", "ZERO"],
-  ["FLAPS", "RETRACTED"],
-  ["TRANSPONDER", "OFF"],
+  ["RIGHT ENGINE AUTO IGNITION ARM", "OFF", ["eng2_ignition_on", "eq", false]],
+  ["LEFT ENGINE AUTO IGNITION ARM", "OFF", ["ignition_on", "eq", false]],
+  ["ELEVATOR TRIM", "ZERO", ["elevator_trim_pct", "near", 0, 3]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["TRANSPONDER", "OFF", ["transponder_state", "eq", 0]],
   ["LANDING AND TAXI LIGHTS", "AS REQUIRED"],
-  ["BOTH ENGINE AUTO IGNITION ARMS", "OFF"],
+  ["BOTH ENGINE AUTO IGNITION ARMS", "OFF", ["ignition_on", "eq", false]],
 ]
 
 [[list]]
@@ -218,20 +281,24 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  # note: The X-Plane manual has no shutdown checklist. This phase follows the C90B POH Shutdown and Securing checklist, keeping only the controls the X-Plane manual documents.
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["EFIS POWER", "OFF"],
-  ["AVIONICS MASTER SWITCH", "OFF"],
+  ["AVIONICS MASTER SWITCH", "OFF", ["avionics_master", "eq", false]],
   ["INVERTER", "OFF"],
   ["AUTO FEATHER", "OFF"],
+  # note: CAUTION: C90B POH: monitor ITT during shutdown; if sustained combustion is observed, go immediately to the engine clearing procedure.
   ["ITT", "STABILIZED AT MINIMUM FOR ONE MINUTE"],
-  ["POWER LEVERS", "IDLE"],
-  ["CONDITION LEVERS", "FUEL CUT OFF"],
-  ["PROPELLERS", "FEATHERED"],
-  ["BOOST PUMPS", "OFF BELOW 10% N1"],
-  ["BATTERY AND GENERATORS", "OFF"],
-  ["AVIONICS MASTER", "OFF"],
+  ["POWER LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: X-Plane manual: the fuel cutoff position is selected at the end of the flight to stop the engines.
+  ["CONDITION LEVERS", "FUEL CUT OFF", ["condition_pct", "max", 10]],
+  ["PROPELLERS", "FEATHERED", ["prop_pct", "max", 10]],
+  ["BOOST PUMPS", "OFF BELOW 10% N1", ["fuel_pump_on", "eq", false]],
+  # note: C90B POH: the boost pumps, crossfeed and emergency lighting are on the battery bus and will discharge the battery if left on.
+  ["BATTERY AND GENERATORS", "OFF", [["generator_on", "eq", false], ["battery_master", "eq", false]]],
+  ["AVIONICS MASTER", "OFF", ["avionics_master", "eq", false]],
   ["ITT", "STABILIZED AT MINIMUM OBTAINABLE TEMPERATURE FOR ONE MINUTE"],
-  ["PROPELLER LEVERS", "FEATHERED"],
+  ["PROPELLER LEVERS", "FEATHERED", ["prop_pct", "max", 10]],
   ["BOOST PUMPS", "OFF BELOW TEN PERCENT N1"],
 ]
 
@@ -240,10 +307,10 @@ id = "taxi"
 name = "Before taxi"
 phase = "taxi"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["AVIONICS MASTER SWITCH", "ON"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["AVIONICS MASTER SWITCH", "ON", ["avionics_master", "eq", true]],
   ["EFIS POWER", "ON"],
   ["LIGHTS", "AS REQUIRED"],
   ["RADIOS", "AS REQUIRED"],
-  ["TRANSPONDER", "ON AND SET"],
+  ["TRANSPONDER", "ON AND SET", ["transponder_state", "eq", 3]],
 ]

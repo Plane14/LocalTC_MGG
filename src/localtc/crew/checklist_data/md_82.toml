@@ -10,23 +10,34 @@ name = "Preflight"
 phase = "cockpit_prep"
 items = [
   ["WEATHER AND ALTERNATES", "REVIEWED"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECKED"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["OFP / FLIGHT PLAN", "GENERATED"],
   ["BLOCK AND TRIP FUEL", "CALCULATED"],
+  # note: DC-9-82 (MD-82) certificated maxima: taxi and ramp 150,000 lb, start of takeoff 149,500 lb, landing 130,000 lb, zero fuel 122,000 lb. All weight above 122,000 lb must be usable fuel. No fuel jettison system is installed. 26 ply rating main gear tires are required for ramp weights over 141,000 lb. DC-9-82 (MD-82) certificated maxima: taxi and ramp 150,000 lb, start of takeoff 149,500 lb, landing 130,000 lb, zero fuel 122,000 lb. All weight above 122,000 lb must be usable fuel. No fuel jettison system is installed. 26 ply rating main gear tires are required for ramp weights over 141,000 lb. DC-9-82 (MD-82) certificated maxima: taxi and ramp 150,000 lb, start of takeoff 149,500 lb, landing 130,000 lb, zero fuel 122,000 lb. All weight above 122,000 lb must be usable fuel. No fuel jettison system is installed. 26 ply rating main gear tires are required for ramp weights over 141,000 lb. DC-9-82 (MD-82) certificated maxima: taxi and ramp 150,000 lb, start of takeoff 149,500 lb, landing 130,000 lb, zero fuel 122,000 lb. All weight above 122,000 lb must be usable fuel. No fuel jettison system is installed. 26 ply rating main gear tires are required for ramp weights over 141,000 lb. DC-9-82 (MD-82) certificated maxima: taxi and ramp 150,000 lb, start of takeoff 149,500 lb, landing 130,000 lb, zero fuel 122,000 lb. All weight above 122,000 lb must be usable fuel. No fuel jettison system is installed. 26 ply rating main gear tires are required for ramp weights over 141,000 lb. DC-9-82 (MD-82) certificated maxima: taxi and ramp 150,000 lb, start of takeoff 149,500 lb, landing 130,000 lb, zero fuel 122,000 lb. All weight above 122,000 lb must be usable fuel. No fuel jettison system is installed. 26 ply rating main gear tires are required for ramp weights over 141,000 lb. DC-9-82 (MD-82) certificated maxima: taxi and ramp 150,000 lb, start of takeoff 149,500 lb, landing 130,000 lb, zero fuel 122,000 lb. All weight above 122,000 lb must be usable fuel. No fuel jettison system is installed. 26 ply rating main gear tires are required for ramp weights over 141,000 lb. DC-9-82 (MD-82) certificated maxima: taxi and ramp 150,000 lb, start of takeoff 149,500 lb, landing 130,000 lb, zero fuel 122,000 lb. All weight above 122,000 lb must be usable fuel. No fuel jettison system is installed. 26 ply rating main gear tires are required for ramp weights over 141,000 lb. DC-9-82 (MD-82) certificated maxima: taxi and ramp 150,000 lb, start of takeoff 149,500 lb, landing 130,000 lb, zero fuel 122,000 lb. All weight above 122,000 lb must be usable fuel. No fuel jettison system is installed. 26 ply rating main gear tires are required for ramp weights over 141,000 lb. Verify ZFW, TOW, and LW within limits.
   ["WEIGHT AND BALANCE / LOADSHEET", "COMPUTED"],
+  # note: Entered at Prestart item 58 (Zero Fuel Weight and P.M.S.).
   ["ZERO FUEL WEIGHT", "READY FOR PMS ENTRY"],
+  # note: Set at Prestart item 57 from the loadsheet CG.
   ["STABILIZER / CG AND FLAP T.O. WINDOW", "COMPUTED"],
+  # note: Set and cross-checked at Prestart item 59, then re-checked at the Taxi checklist E.P.R. bugs item.
   ["TAKEOFF DATA (V-SPEEDS, EPR, FLAP SETTING)", "COMPUTED"],
+  # note: If icing conditions exist, use the Takeoff EPR Error Check table as a crosscheck for EPR error due to a plugged Pt2 probe. It is a crosscheck only and is not used for setting takeoff thrust; actual N1 during takeoff will normally be higher than the tabulated minimum values.
   ["ICING CONDITIONS", "ASSESSED"],
+  # note: Maximum operating altitude 37,000 ft. VMO 340 KCAS, MMO Mach 0.84.
   ["CRUISE ALTITUDE AND SPEED LIMITS", "CHECKED"],
+  # note: Delivered at Taxi item 8 (T/O Briefing), covering takeoff speeds, thrust and flaps, plus adverse weather, runway status, noise abatement procedures and MEL restrictions.
   ["DEPARTURE BRIEFING", "PREPARED"],
+  # note: The full Prestart checklist (59 items) is performed before the first flight of the day. On subsequent flights where a pilot remains onboard during the stopover, an abbreviated 26 item version is used.
   ["T.L.G. / CREW AND AIRCRAFT DOCUMENTATION", "CHECKED"],
   ["PINS", "REMOVED"],
   ["CIRCUIT BREAKERS", "CHECKED"],
-  ["BATTERY SWITCH", "ON AND LOCKED"],
+  ["BATTERY SWITCH", "ON AND LOCKED", ["battery_master", "eq", true]],
   ["GROUND SERVICE ELEC. PWR SWITCHES", "ALL OFF"],
   ["FIRE DETECT LOOPS AND FIRE WARNING", "CHECKED"],
-  ["APU / EXTERNAL POWER", "SET"],
+  # note: ON if available.
+  ["APU / EXTERNAL POWER", "SET", ["apu_on", "eq", true]],
   ["REINFORCED COCKPIT DOOR", "CHECKED"],
   ["AIR CONDITIONING", "SET"],
   ["INSTRUMENTS NAV SELECTORS", "NORMAL"],
@@ -39,7 +50,7 @@ items = [
   ["STALL WARNING SYSTEM", "CHECKED"],
   ["MAX. SPEED WARNING AND MACH TRIM", "CHECKED AND NORMAL"],
   ["PWIDS / WING HEATERS (IF INSTALLED)", "CHECKED AND SET"],
-  ["YAW DAMPER", "ON"],
+  ["YAW DAMPER", "ON", ["yaw_damper_on", "eq", true]],
   ["ELECTRICAL POWER SWITCHES", "SET"],
   ["EMERGENCY POWER", "CHECKED AND OFF"],
   ["RADIO RACK", "FAN"],
@@ -47,61 +58,79 @@ items = [
   ["RAM AIR", "SET"],
   ["CABIN PRESSURE CONTROLLER", "CHECKED AND SET"],
   ["FUEL PUMPS AND X-FEED LEVER", "CHECKED, SET AND OFF"],
-  ["IGNITION", "OFF"],
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
   ["EMERGENCY LIGHTS", "CHECKED AND ARMED"],
-  ["NO SMOKING AND SEAT BELTS", "SET"],
+  ["NO SMOKING AND SEAT BELTS", "SET", ["seatbelt_sign", "eq", true]],
+  # note: Seven separate actions. Heating is supplied to the sensors (pitot tubes, static pressure ports, angle of attack transducers and RAT probe) only if the outside temperature is below 6 degC. Required before the first flight of the day.
   ["ICE PROTECTION", "CHECKED AND SET"],
   ["ANNUNCIATOR AND DIGITAL LIGHTS", "CHECKED"],
   ["EXTERIOR AND LOGO LIGHTS", "SET"],
   ["D.F.G.S.", "TESTED AND SET"],
+  # note: The Automatic Reserve Thrust system supplies additional thrust if an engine fails on takeoff. With the actuator in AUTO and the slats extended to MID or EXT, the READY light illuminates after a successful self test.
   ["T.R.I. AND A.R.T. SWITCH", "CHECKED AND SET"],
   ["GEAR LIGHTS AND AURAL WARNING", "CHECKED"],
   ["FUEL / OIL / HYD. QUANTITY", "CHECKED"],
   ["ENGINE INSTRUMENTS", "CHECKED"],
-  ["HYDRAULIC PUMPS", "CHECKED AND SET"],
+  ["HYDRAULIC PUMPS", "CHECKED AND SET", ["hydraulic_pump_on", "eq", true]],
   ["BRAKE PRESS. AND TEMP", "CHECKED"],
   ["FLIGHT INSTRUMENTS AND HSI / ND MODE", "CHECKED"],
-  ["ALTIMETERS", "SET AND CHECKED"],
+  ["ALTIMETERS", "SET AND CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["STATIC AIR", "NORMAL"],
   ["FMS / ACARS", "CHECKED AND SET"],
   ["RADAR", "CHECKED AND OFF"],
   ["STABILIZER TRIM", "CHECKED"],
-  ["SPOILERS", "DISARM"],
+  ["SPOILERS", "DISARM", ["spoilers_armed", "eq", false]],
   ["RUDDER CONTROL LEVER", "POWER"],
-  ["T/O WARNING AND THROTTLES", "CHECKED AND IDLE"],
+  # note: This is the Takeoff Warning System check. Required before the first flight of the day.
+  ["T/O WARNING AND THROTTLES", "CHECKED AND IDLE", ["throttle_pct", "max", 10]],
   ["FUEL LEVERS", "OFF"],
-  ["FLAPS AND SLATS", "UP AND RETRACTED"],
-  ["TRANSPONDER / TCAS", "CHECK / STBY"],
+  # note: Flap placard speeds (VFE): 0.1 to 13 deg 280 KCAS, 13.1 to 20 deg 240 KCAS, 20.1 to 25 deg 220 KCAS, 25.1 to 30 deg 200 KCAS, 31 to 40 deg 195 KCAS. Slat extended takeoff (17.8 deg) 280 KCAS, slat extended landing (21 deg) 240 KCAS, autoslat extension 280 KCAS.
+  ["FLAPS AND SLATS", "UP AND RETRACTED", ["flaps_index", "eq", 0]],
+  ["TRANSPONDER / TCAS", "CHECK / STBY", ["transponder_state", "eq", 1]],
   ["PNEUMATIC X-FEED LEVERS", "OPEN"],
   ["TRIM TABS", "SET"],
   ["EMERGENCY EQUIPMENT", "CHECKED"],
   ["OXYGEN SUPPLY", "CHECKED"],
+  # note: Items 57 to 59 sit below the dotted line and are read as the Down the Line group. Set at Prestart item 57 from the loadsheet CG.
   ["STABILIZER / C.G. AND FLAP T.O. WINDOW", "SET"],
+  # note: Entered at Prestart item 58 (Zero Fuel Weight and P.M.S.).
   ["ZERO FUEL WEIGHT AND P.M.S.", "INSERT / UPDATE"],
   ["T/O DATA", "SET AND CROSS-CHECKED"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
-  ["APU BLEED", "ON"],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["IRS / INERTIAL REFERENCE", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["MCP / ALTITUDE SELECTOR", "CHECK"],
-  ["PARKING BRAKE", "SET"],
-  ["BEACON LIGHT", "ON"],
-  ["THRUST LEVERS", "IDLE"],
+  # note: SET Initial Climb Altitude.
+  ["MCP / ALTITUDE SELECTOR", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 5]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE START SWITCHES", "CHECK"],
 ]
@@ -111,13 +140,13 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["PARKING BRAKES", "ON"],
-  ["SEAT BELTS SWITCH", "ON"],
-  ["DOORS", "CLOSED"],
+  ["PARKING BRAKES", "ON", ["parking_brake", "eq", true]],
+  ["SEAT BELTS SWITCH", "ON", ["seatbelt_sign", "eq", true]],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["ANTI-COLLISION", "ON"],
   ["CABIN REPORT", "RECEIVED"],
-  ["FLIGHT DECK DOOR", "CLOSED AND LOCKED"],
-  ["TRANSPONDER / TCAS", "TA / RA"],
+  ["FLIGHT DECK DOOR", "CLOSED AND LOCKED", ["exits_open_pct", "max", 5]],
+  ["TRANSPONDER / TCAS", "TA / RA", ["transponder_state", "eq", 4]],
   ["START PROCEDURE", "COMPLETED"],
 ]
 
@@ -126,14 +155,17 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["IGNITION", "OFF"],
+  # note: JT8D-217/-217A/-217C EGT limits: ground start 475 degC (500 degC when AFM Appendix 11 is used), in-flight start 625 degC, normal takeoff 590 degC (595 degC for 2 minutes), maximum takeoff 625 degC (630 degC for 2 minutes), maximum continuous 580 degC. Oil pressure 40 to 55 psi.
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
   ["AIR CONDITIONING AND A.P.U.", "AUTO AND SET"],
   ["ELECTRICAL PWR.", "CHECKED"],
+  # note: Performed by the captain. Energizes the RAT probe heater via the meter selector and heat rotary switch.
   ["ICE PROTECTION AND FUEL HEAT", "SET"],
   ["ANNUN. PANEL AND LIGHTS", "CHECKED"],
-  ["HYDRAULIC PUMPS AND PRESS", "SET AND CHECKED"],
+  ["HYDRAULIC PUMPS AND PRESS", "SET AND CHECKED", ["hydraulic_pump_on", "eq", true]],
   ["PNEUM. X-FEED VALVE LEVERS", "SET"],
   ["CLEAR SIGNAL AND LIGHTS", "RECEIVED / ON"],
+  # note: Extend the flaps when the all clear signal is received from the ground crew. The first officer selects the flap deflection from the performance calculation and both pilots confirm the slat indicating light sequence is correct.
   ["FLAPS AND SLATS", "SET AND CHECKED"],
 ]
 
@@ -146,6 +178,7 @@ items = [
   ["FLIGHT CONTROLS", "CHECKED"],
   ["FLIGHT INSTRUMENTS", "CHECKED"],
   ["NAV. AIDS, DFGS AND TAWS", "SET AND CHECKED"],
+  # note: Checks availability of the additional automatic thrust in the event of an engine failure on takeoff (ART) and the calculated takeoff thrust EPR values.
   ["T.R.I. / A.R.T. SWITCH AND E.P.R. BUGS", "SET AND CHECKED"],
   ["AIR CONDITIONING", "SET"],
   ["TRANSPONDER", "SET"],
@@ -158,18 +191,25 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["CABIN", "ALERTED"],
-  ["IGNITION", "SET"],
-  ["SPOILERS AND ABS", "ARMED"],
+  ["IGNITION", "SET", ["ignition_on", "eq", true]],
+  ["SPOILERS AND ABS", "ARMED", ["spoilers_armed", "eq", true]],
   ["BRAKE PRESS AND TEMP", "CHECKED"],
-  ["WINDOWS", "CLOSED"],
+  ["WINDOWS", "CLOSED", ["exits_open_pct", "max", 5]],
+  # note: Spoken aloud from memory by the first officer and supervised by the captain. Checks the parameters and settings for takeoff critical components, including the flap and slat indicators.
   ["FINAL ITEMS", "PERFORMED"],
+  # note: Autothrottle takeoff sequence: select TO or TO FLEX on the thrust rating panel, press the TO/GA button on the throttle levers, then engage the autothrottle switch on the flight guidance control panel.
   ["TRP", "TO OR TO FLEX SELECTED"],
   ["TO/GA BUTTON", "PRESSED"],
+  # note: To engage takeoff mode the flaps must be in a takeoff position (flap lever anywhere other than UP/RET) and the aircraft must have been on the ground for more than 20 seconds.
   ["AUTOTHROTTLE SWITCH (FGCP)", "ENGAGED"],
+  # note: With TO selected the autothrottle advances the throttle levers until the EPR limit is reached and the reference needle moves automatically to that value.
   ["THROTTLES", "ADVANCE TO EPR LIMIT"],
+  # note: At 60 KIAS clamp mode activates and locks out the throttle levers.
   ["60 KIAS", "CLAMP MODE ACTIVE"],
+  # note: VR is the rotation speed at which rotation about the main gear is initiated so as to reach V2 at an altitude of 35 ft.
   ["VR", "ROTATE"],
-  ["POSITIVE RATE", "GEAR UP"],
+  # note: VLO retraction 250 KCAS / Mach 0.70. VLO extension and VLE extended 300 KCAS / Mach 0.70.
+  ["POSITIVE RATE", "GEAR UP", ["gear_down", "eq", false]],
 ]
 
 [[list]]
@@ -177,20 +217,21 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["FLAPS / SLATS", "UP / RET"],
+  # note: The Climb checklist is a silent checklist.
+  ["FLAPS / SLATS", "UP / RET", ["flaps_index", "eq", 0]],
   ["FLAP T.O. SEL WHEEL", "STOWED"],
-  ["LANDING GEAR", "HANDLE UP"],
-  ["HYDRAULIC PUMPS", "OFF, LOW AND OFF"],
+  ["LANDING GEAR", "HANDLE UP", ["gear_down", "eq", false]],
+  ["HYDRAULIC PUMPS", "OFF, LOW AND OFF", ["hydraulic_pump_on", "eq", false]],
   ["ENGINE / AIRFOIL ANTI-ICE", "ON / OFF"],
-  ["IGNITION", "OFF"],
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
   ["APU", "AS REQUIRED"],
-  ["FUEL PUMPS", "SET"],
+  ["FUEL PUMPS", "SET", ["fuel_pump_on", "eq", true]],
   ["PRESSURIZATION", "CHECKED"],
   ["RUDDER TRAVEL UNRESTRICTED LIGHT", "OUT"],
   ["ART SWITCH", "AUTO"],
   ["ENGINE SYNC", "ON / OFF"],
   ["ALTIMETERS (AT TRANSITION ALTITUDE)", "29.92"],
-  ["LANDING LIGHTS", "OFF"],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
 ]
 
 [[list]]
@@ -203,14 +244,15 @@ items = [
   ["HYD PUMPS QTY AND PRESS", "ON, HIGH AND CHECKED"],
   ["AIR COND AND PRESS", "CHECKED AND SET"],
   ["ENGINE SYNC", "OFF"],
-  ["FUEL PUMPS AND CROSSFEED", "SET"],
+  ["FUEL PUMPS AND CROSSFEED", "SET", ["fuel_pump_on", "eq", true]],
   ["FUEL HEAT", "OFF"],
   ["ANTI-ICE", "ON / OFF"],
   ["WINDSHIELD ANTI-FOG", "ON / OFF"],
   ["V SPEEDS", "SET"],
   ["EGPWS (TERRAIN DISPLAY)", "ON / OFF"],
-  ["SEAT BELT SIGN", "ON"],
-  ["ALTIMETERS", "SET AND CROSS-CHECKED"],
+  # note: Items 123 to 126 are the At Transition Altitude group.
+  ["SEAT BELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["ALTIMETERS", "SET AND CROSS-CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["EXTERIOR LIGHTS", "ON / OFF"],
   ["SHOULDER HARNESSES", "ON"],
 ]
@@ -232,13 +274,17 @@ name = "Before landing"
 phase = "approach"
 items = [
   ["HYD PUMPS, QTY AND PRESS", "ON, HIGH AND CHECKED"],
-  ["IGNITION", "ON"],
+  ["IGNITION", "ON", ["ignition_on", "eq", true]],
   ["FLIGHT ATTENDANTS", "SEATED"],
-  ["LANDING GEAR", "DOWN AND 3 GREEN"],
-  ["SPOILERS", "ARMED"],
+  # note: The flying pilot commands the landing gear down and the non-flying pilot responds down three green.
+  ["LANDING GEAR", "DOWN AND 3 GREEN", ["gear_down", "eq", true]],
+  # note: Lift the SPOILER lever, observe the lever remains up when released and the red arm placard is visible at the base of the lever. CAUTION: Do not arm the spoilers if the AUTO SPOILER DO NOT USE light is illuminated.
+  ["SPOILERS", "ARMED", ["spoilers_armed", "eq", true]],
   ["BRAKE PRESSURE", "CHECKED"],
+  # note: Verbally verify the flap/slat handle position, the flap position indicator and SLAT LAND light illumination.
   ["FLAPS / SLATS", "LAND BLUE LIGHT"],
   ["AUTOPILOT", "ENGAGED / OFF"],
+  # note: The MD-80 autobrake system is optional and will operate only if the spoiler handle is in the armed position.
   ["AUTOBRAKES", "AS REQUIRED"],
 ]
 
@@ -249,8 +295,11 @@ phase = "landing"
 items = [
   ["TOUCHDOWN", "MAIN GEAR FIRST"],
   ["NOSEWHEEL", "LOWER TO THE RUNWAY"],
+  # note: CAUTION: Do not exceed 1.3 EPR reverse thrust on the slippery portions of the runway, except in an emergency. As reverse thrust increases above 1.3 EPR, rudder effectiveness decreases until it provides no control at about 1.6 EPR.
   ["REVERSE THRUST", "APPLY AS SOON AS POSSIBLE AFTER NOSEWHEEL TOUCHDOWN"],
+  # note: If the airplane starts drifting across the runway while reversing, immediately return the reverse thrust levers to idle reverse to assist in regaining directional control and to restore rudder effectiveness.
   ["DIRECTIONAL CONTROL", "MONITOR FOR YAW FROM ASYMMETRIC THRUST"],
+  # note: CAUTION: Sudden transition of the reversers before the engines spool down will cause a forward acceleration.
   ["REVERSERS", "DO NOT STOW AT HIGH RPM"],
   ["BRAKES", "AS REQUIRED"],
 ]
@@ -260,20 +309,22 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
+  # note: The After Landing checklist is a silent checklist.
   ["REVERSE LIGHTS", "OUT"],
   ["LANDING / TAXI LIGHTS", "AS REQUIRED"],
   ["ANTI-SKID", "OFF"],
-  ["FLAPS / SLATS", "UP / RET"],
+  ["FLAPS / SLATS", "UP / RET", ["flaps_index", "eq", 0]],
   ["SPOILER LEVER", "FORWARD, DETENT"],
   ["RADAR", "OFF"],
-  ["TRANSPONDER", "STBY"],
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
   ["HYDRAULIC PRESSURE AND QUANTITY", "CHECKED"],
   ["AIRFOIL ANTI-ICE", "OFF"],
   ["ENGINE ANTI-ICE", "ON / OFF"],
-  ["PITOT / WINDSHIELD HEAT", "OFF"],
-  ["IGNITION", "OFF"],
+  ["PITOT / WINDSHIELD HEAT", "OFF", ["pitot_heat", "eq", false]],
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
   ["APU", "ON / OFF"],
-  ["FUEL CONTROL LEVER (SINGLE ENGINE TAXI)", "OFF"],
+  # note: If single engine taxi is desired, on the captain's command, APU ON then the selected fuel control lever OFF.
+  ["FUEL CONTROL LEVER (SINGLE ENGINE TAXI)", "OFF", ["mixture_pct", "max", 5]],
 ]
 
 [[list]]
@@ -281,33 +332,35 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKES", "SET"],
+  ["PARKING BRAKES", "SET", ["parking_brake", "eq", true]],
   ["ELECTRICAL SWITCHES", "SET"],
-  ["FUEL CONTROL LEVERS", "OFF"],
-  ["SEAT BELT SIGN", "OFF"],
-  ["ENGINE ANTI-ICE", "OFF"],
+  ["FUEL CONTROL LEVERS", "OFF", ["mixture_pct", "max", 5]],
+  ["SEAT BELT SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  ["ENGINE ANTI-ICE", "OFF", ["engine_anti_ice_on", "eq", false]],
   ["ANTI-COLLISION LIGHTS", "OFF"],
   ["CVR CIRCUIT BREAKER", "AS REQUIRED"],
   ["CHOCKS", "IN PLACE"],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
   ["FUEL PUMPS", "AS REQUIRED"],
   ["AIR CONDITIONING SUPPLY SWITCHES", "AS REQUIRED"],
-  ["AUX AND TRANS HYDRAULIC PUMPS", "OFF"],
-  ["TRANSPONDER", "STANDBY"],
+  ["AUX AND TRANS HYDRAULIC PUMPS", "OFF", ["hydraulic_pump_on", "eq", false]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
   ["FLIGHT DIRECTORS", "OFF"],
+  # note: The Terminating checklist is a silent checklist.
   ["AIR COND SUPPLY SWITCHES", "OFF"],
-  ["APU AIR SWITCH", "OFF"],
+  ["APU AIR SWITCH", "OFF", ["apu_on", "eq", false]],
   ["MANUAL PRESS CONTROL", "CLOSED"],
-  ["RADIOS / TRANSPONDER / RADAR", "OFF"],
+  ["RADIOS / TRANSPONDER / RADAR", "OFF", ["transponder_state", "eq", 0]],
   ["PNEUMATIC CROSSFEEDS", "CLOSED"],
-  ["OXYGEN VALVES AND REGULATORS", "OFF"],
+  ["OXYGEN VALVES AND REGULATORS", "OFF", ["oxygen_on", "eq", false]],
   ["EMERGENCY LIGHTS", "OFF"],
   ["AC / DC METER SELECTOR SWITCH", "EXT PWR"],
   ["GALLEY POWER", "OFF"],
-  ["APU BUS SWITCHES", "OFF"],
-  ["APU MASTER SWITCH", "OFF"],
-  ["FUEL PUMPS", "OFF"],
-  ["BATTERY SWITCH", "OFF"],
+  ["APU BUS SWITCHES", "OFF", ["apu_on", "eq", false]],
+  ["APU MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  ["BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
   ["GEAR PINS / ENGINE PLUGS", "AS REQUIRED"],
-  ["CABIN DOOR", "CLOSED"],
+  ["CABIN DOOR", "CLOSED", ["exits_open_pct", "max", 5]],
 ]

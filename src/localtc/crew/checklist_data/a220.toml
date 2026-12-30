@@ -9,91 +9,148 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, enroute, destination, and alternate weather. Note wind, QNH, icing levels, and any significant weather along route.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  # note: Check for runway closures, navaid outages, airspace restrictions at departure and destination. Check for runway closures, navaid outages, airspace restrictions at departure and destination. Check for runway closures, navaid outages, airspace restrictions at departure and destination. Check for runway closures, navaid outages, airspace restrictions at departure and destination. Check for runway closures, navaid outages, airspace restrictions at departure and destination. Check for runway closures, navaid outages, airspace restrictions at departure and destination. Check for runway closures, navaid outages, airspace restrictions at departure and destination. Check for runway closures, navaid outages, airspace restrictions at departure and destination. Check for runway closures, navaid outages, airspace restrictions at departure and destination. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Generate and review Operational Flight Plan - route, fuel, winds, alternates, cost index.
   ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED"],
+  # note: Block fuel: taxi + trip + contingency + alternate + final reserve + extra. Total fuel capacity is approximately 21,500 L (17,400 kg at 0.809 kg/L). Block fuel: taxi + trip + contingency + alternate + final reserve + extra. Total fuel capacity is approximately 21,500 L (17,400 kg at 0.809 kg/L). Block fuel: taxi + trip + contingency + alternate + final reserve + extra. Total fuel capacity is approximately 21,500 L (17,400 kg at 0.809 kg/L). Block fuel: taxi + trip + contingency + alternate + final reserve + extra. Total fuel capacity is approximately 21,500 L (17,400 kg at 0.809 kg/L). Block fuel: taxi + trip + contingency + alternate + final reserve + extra. Total fuel capacity is approximately 21,500 L (17,400 kg at 0.809 kg/L). Block fuel: taxi + trip + contingency + alternate + final reserve + extra. Total fuel capacity is approximately 21,500 L (17,400 kg at 0.809 kg/L). Block fuel: taxi + trip + contingency + alternate + final reserve + extra. Total fuel capacity is approximately 21,500 L (17,400 kg at 0.809 kg/L). Block fuel: taxi + trip + contingency + alternate + final reserve + extra. Total fuel capacity is approximately 21,500 L (17,400 kg at 0.809 kg/L). Block fuel: taxi + trip + contingency + alternate + final reserve + extra. Total fuel capacity is approximately 21,500 L (17,400 kg at 0.809 kg/L). Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "VERIFIED"],
+  # note: CAUTION: A220-300 structural limits: MTOW 70,896 kg, MLW 58,740 kg, MZFW 55,792 kg. Note ZFW, MAC ZFW, and PAX for FMS entry. CAUTION: A220-300 structural limits: MTOW 70,896 kg, MLW 58,740 kg, MZFW 55,792 kg. Note ZFW, MAC ZFW, and PAX for FMS entry. CAUTION: A220-300 structural limits: MTOW 70,896 kg, MLW 58,740 kg, MZFW 55,792 kg. Note ZFW, MAC ZFW, and PAX for FMS entry. CAUTION: A220-300 structural limits: MTOW 70,896 kg, MLW 58,740 kg, MZFW 55,792 kg. Note ZFW, MAC ZFW, and PAX for FMS entry. CAUTION: A220-300 structural limits: MTOW 70,896 kg, MLW 58,740 kg, MZFW 55,792 kg. Note ZFW, MAC ZFW, and PAX for FMS entry. CAUTION: A220-300 structural limits: MTOW 70,896 kg, MLW 58,740 kg, MZFW 55,792 kg. Note ZFW, MAC ZFW, and PAX for FMS entry. CAUTION: A220-300 structural limits: MTOW 70,896 kg, MLW 58,740 kg, MZFW 55,792 kg. Note ZFW, MAC ZFW, and PAX for FMS entry. CAUTION: A220-300 structural limits: MTOW 70,896 kg, MLW 58,740 kg, MZFW 55,792 kg. Note ZFW, MAC ZFW, and PAX for FMS entry. CAUTION: A220-300 structural limits: MTOW 70,896 kg, MLW 58,740 kg, MZFW 55,792 kg. Note ZFW, MAC ZFW, and PAX for FMS entry. Verify ZFW, TOW, and LW within limits.
   ["WEIGHT AND BALANCE / LOADSHEET", "WITHIN LIMITS"],
+  # note: Review departure procedure, expected arrival, and alternate approach. Check transition altitudes and MSA.
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: Review Minimum Equipment List, Configuration Deviation List, and any applicable Operations Engineering Bulletins for dispatch.
   ["MEL / CDL AND OEB ITEMS", "CHECKED"],
+  # note: Thrust rating (TO, TO-1, TO-2, TO-3 or FLEX), takeoff flap (1, 2 or 3), V1, VR, V2, and stab trim. Entered on FMS PERF - DEP page.
   ["TAKEOFF PERFORMANCE", "CALCULATED"],
-  ["PARK BRAKE", "ON"],
+  # note: First four items are done from memory - the Electronic Checklist is not available until the batteries are on.
+  ["PARK BRAKE", "ON", ["parking_brake", "eq", true]],
   ["BATT 1", "AUTO"],
   ["BATT 2", "AUTO"],
+  # note: Call up the Electronic Checklist on Display Unit 2. On battery power, use the right CCP with UPR selected, then the MENU key.
   ["ECL", "DU 2"],
   ["PTU", "AUTO"],
   ["HYD 3A", "AUTO"],
   ["HYD 3B", "AUTO"],
   ["HYD 2B", "AUTO"],
-  ["LANDING GEAR LEVER", "DN"],
-  ["THRUST LEVERS", "IDLE"],
+  ["LANDING GEAR LEVER", "DN", ["gear_down", "eq", true]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
   ["L ENG RUN SWITCH", "OFF"],
   ["R ENG RUN SWITCH", "OFF"],
+  # note: APU switch to START for at least 3 seconds, then allow it to spring back to RUN. Wait for APU ON and the generator online on the ELEC synoptic before any electrical reconfiguration. APU switch to START for at least 3 seconds, then allow it to spring back to RUN. Wait for APU ON and the generator online on the ELEC synoptic before any electrical reconfiguration. APU switch to START for at least 3 seconds, then allow it to spring back to RUN. Wait for APU ON and the generator online on the ELEC synoptic before any electrical reconfiguration. APU switch to START for at least 3 seconds, then allow it to spring back to RUN. Wait for APU ON and the generator online on the ELEC synoptic before any electrical reconfiguration. APU switch to START for at least 3 seconds, then allow it to spring back to RUN. Wait for APU ON and the generator online on the ELEC synoptic before any electrical reconfiguration. APU switch to START for at least 3 seconds, then allow it to spring back to RUN. Wait for APU ON and the generator online on the ELEC synoptic before any electrical reconfiguration. ON if available.
   ["APU OR EXTERNAL POWER", "AS REQUIRED"],
   ["EQUIP COOLING, INLET", "AUTO"],
   ["AIRPLANE DOCUMENTS AND OEBS", "ON BOARD, CHECKED"],
   ["EMERGENCY EQUIPMENT", "CHECKED"],
   ["GEAR PINS (3)", "ON BOARD"],
-  ["EXTERIOR LIGHTS", "NAV ON"],
+  # note: Add LOGO and WING for the walkaround in low visibility or at night.
+  ["EXTERIOR LIGHTS", "NAV ON", ["nav_light", "eq", true]],
+  # note: Check covers, plugs and pins removed, probes clear, no leaks, tyre condition, all doors and access panels secure.
   ["EXTERNAL WALKAROUND", "COMPLETE"],
+  # note: A220 dark cockpit concept: with every switch in AUTO or the middle position and no lights showing, the systems are configured for flight.
   ["OVERHEAD PANEL", "CHECKED - DARK COCKPIT"],
+  # note: Only needed with snow or ice on the probes.
   ["PROBE HEAT", "GND ON, IF REQUIRED"],
   ["EMER LTS", "ARM"],
+  # note: SEATBELTS ON for boarding after refuelling. The second sign is NO PED, not a no smoking sign.
   ["CABIN SIGNS", "AS REQUIRED"],
+  # note: Work the CTP V-flow: MAP, then SYN, then CNS. Set range, NAV source, BARO, and check the IRS aligned symbol.
   ["CTP - MAP", "SET"],
+  # note: The A220 aligns its inertial reference automatically on power up - there is no overhead ADIRS knob to select NAV.
   ["IRS ALIGNMENT", "CHECK ALIGNED"],
+  # note: Full range on both axes. Confirm full deflection and that the blue dot returns to centre when the sidestick is released.
   ["CTP - SYN, FLT CTRL PAGE", "SIDESTICK TEST COMPLETE"],
+  # note: AVIONIC synoptic page, ICE DETECT test, then check circuit breaker status on the CB page.
   ["FIRST FLIGHT OF DAY TESTS - ICE DETECTOR, CIRCUIT BREAKERS", "COMPLETE"],
+  # note: COMs, NAVs, XPDR to STBY, and set the flight ID.
   ["CTP - CNS", "SET"],
+  # note: CAUTION: Both pilots respond to this item. Review every CAS message before continuing.
   ["EICAS AND INFO", "CHECKED - DISPLAYS CONFIGURED, NO FLAGS"],
-  ["ALTIMETERS", "SET AND CROSS-CHECKED"],
+  # note: Includes the Integrated Standby Instrument (ISI).
+  ["ALTIMETERS", "SET AND CROSS-CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: CAUTION: RTO is a discrete position on the autobrake selector (RTO, OFF, LO, MED, HI). It is set here, on the centre panel, for every departure.
   ["AUTOBRAKE", "RTO"],
+  # note: Select SPKR and INT on before the oxygen mask test.
   ["ACP", "AS REQUIRED"],
   ["OXYGEN MASKS", "CHECKED (FIRST FLIGHT OF DAY)"],
+  # note: Rudder trim checked and centred. The FDRAS test is done on return from the walkaround.
   ["RUDDER TRIM AND FDRAS (COCKPIT DOOR) TEST", "CHECKED / COMPLETE (FIRST FLIGHT OF DAY)"],
+  # note: CNS - DLK - AOC - PREFLIGHT - INIT. Select INIT REQ and enter the ATS flight ID.
   ["ACARS INITIALISATION", "COMPLETE"],
+  # note: Datalink (CNS - DLK - ATS) or voice. Set QNH on both altimeters and the ISI, and note runway, wind, and transition level.
   ["ATIS", "OBTAINED"],
+  # note: Set squawk code and cleared altitude.
   ["EN-ROUTE CLEARANCE", "OBTAINED"],
+  # note: Thrust rating (TO, TO-1, TO-2, TO-3 or FLEX), takeoff flap (1, 2 or 3), V1, VR, V2, and stab trim. Entered on FMS PERF - DEP page.
   ["TAKEOFF PERFORMANCE", "COMPUTED - BOTH PILOTS INDEPENDENTLY"],
-  ["BARO MINIMA", "SET TO OEI ACCELERATION ALTITUDE"],
+  # note: A220 practice: the departure BARO minima is set to the engine-out acceleration altitude.
+  ["BARO MINIMA", "SET TO OEI ACCELERATION ALTITUDE", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["COM / NAV FREQUENCIES AND BRG POINTERS", "SET"],
+  # note: Confirm aircraft and engine variant and that the navigation database is in date.
   ["FMS - DBASE", "CHECKED"],
+  # note: Cycle FMS, IRS, GNSS and VOR/DME tabs. Check position and RAIM availability.
   ["FMS - POS", "CHECKED"],
+  # note: Open SEC FPLN and select FPLN UPLINK, fill in any empty fields, ACTIVATE SEC, then enter the flight number last.
   ["FMS - FPLN - INIT", "SET"],
+  # note: Select FPLN WIND REQ or enter manually. If there is no uplink, enter the route before the wind data.
   ["FMS - FPLN - WIND / TEMP", "SET"],
+  # note: Preliminary ZFW, CG, PAX, FOB and taxi fuel. A FOB that differs from the actual fuel on board posts an FMS FUEL message on EICAS.
   ["FMS - FPLN - FUEL", "SET"],
+  # note: Thrust rating, flap setting, bleed source, anti-icing, NADP, then the speeds. Press SET VSPEEDS last, once refuelling is complete.
   ["FMS - PERF - DEP", "SET"],
   ["FMS - PERF - CLB / CRZ / DES", "SET - SPEED PROFILES AND LIMITS"],
+  # note: Enter the waypoint (TO) first, then the airway (VIA). Cross-check against the departure charts including all speed and altitude constraints.
   ["FMS - ROUTE - VIA / TO", "ENTERED / VERIFIED"],
+  # note: Use the FIX page to enter reference fixes, for example the engine-out departure route.
   ["FMS - ROUTE - LEGS", "CHECKED"],
+  # note: Armed after FMS PERF - DEP is set. This is what arms the takeoff mode on the A220.
   ["FCP - TOGA + NAV + VNAV", "SELECTED"],
+  # note: Runway heading, initial cleared altitude, and green dot / FMS speed.
   ["FCP - HDG, ALT, SPD", "SET"],
+  # note: Pilot flying side on FMS PERF - DEP, pilot monitoring side on FMS ROUTE - LEGS.
   ["DU 5 MFW", "SET"],
   ["PREFLIGHT CHECKLIST", "COMPLETE"],
+  # note: Plan, threats, mitigations, miscellaneous. Cockpit door closed for a distraction-free environment.
   ["DEPARTURE BRIEFING", "COMPLETE"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
   ["ADIRS", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["FCU ALTITUDE", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
-  ["PARKING BRAKE", "SET"],
-  ["BEACON LIGHT", "ON"],
+  # note: SET Initial Climb Altitude.
+  ["FCU ALTITUDE", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE MODE SELECTOR", "CHECK"],
 ]
@@ -103,17 +160,23 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["APU", "RUNNING"],
+  # note: Have the APU running before any engine start so bleed air is available to motor an engine if a tailpipe fire occurs.
+  ["APU", "RUNNING", ["apu_on", "eq", true]],
   ["FINAL LOADSHEET", "RECEIVED - ZFW, MAC ZFW, PAX"],
+  # note: CAUTION: Read back TOW and STAB TRIM and cross-check against the loadsheet. Re-enter taxi fuel first if the APU is running.
   ["FMS - FPLN - FUEL", "UPDATED WITH FINAL FIGURES"],
+  # note: Any change producing an EXEC prompt clears TO CG and TRIM. Reselect V2 and press SET VSPEEDS again.
   ["TAKEOFF PERFORMANCE", "UPDATED - SET VSPEEDS SELECTED"],
+  # note: Per FOT A220-FOT-21-63-001, select TRIM AIR OFF before engine start and back to AUTO once both engines are stable.
   ["TRIM AIR", "OFF"],
   ["XPDR", "AUTO"],
   ["TAKEOFF BRIEFING", "COMPLETE"],
-  ["SEATBELTS", "ON"],
-  ["DOORS", "CLOSED AND LOCKED"],
-  ["BEACON", "ON"],
+  ["SEATBELTS", "ON", ["seatbelt_sign", "eq", true]],
+  # note: CAUTION: Confirm all doors closed and slides armed before requesting pushback.
+  ["DOORS", "CLOSED AND LOCKED", ["exits_open_pct", "max", 5]],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
   ["PARK BRAKE", "AS REQUIRED"],
+  # note: CAUTION: Confirm the tug is attached and the ground crew is ready and clear before releasing the park brake.
   ["PUSHBACK / START CLEARANCE", "RECEIVED"],
 ]
 
@@ -123,14 +186,19 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["AIR SYNOPTIC - DUCT PRESSURE", "CHECK 38 PSI"],
+  # note: CAUTION: If either wing tank holds more than 2,830 kg, the left engine must be started first. Do not engage the starter if indicated N2 exceeds 20%.
   ["ENG 1 RUN SWITCH", "ON"],
+  # note: The FADEC runs the whole start. Motoring is longer if the engine was not held at idle for 3 minutes before the last shutdown, or in extreme OAT.
   ["ENGINE 1 MOTORING", "12% N2 FOR 45 SECONDS"],
   ["ENGINE 1 FUEL FLOW, IGNITION AND CUTOUT", "FUEL FLOW AND IGNITION AT 18-20% N2, CUTOUT AT 51% N2"],
   ["ENGINE 1 STABILISED", "START FLAG OUT"],
+  # note: Only start the second engine once the START flag for the first has disappeared.
   ["ENG 2 RUN SWITCH", "ON"],
+  # note: CAUTION: Same sequence: motoring at 12% N2, fuel flow and ignition at 18-20% N2, cutout at 51% N2. Abort if an exceedance is imminent.
   ["ENGINE 2 START SEQUENCE", "MONITOR"],
   ["ENGINE 2 STABILISED", "START FLAG OUT"],
   ["ELEC SYNOPTIC", "CHECK - BOTH ENGINE GENERATORS ONLINE"],
+  # note: Restored once both engines have stabilised, per A220-FOT-21-63-001.
   ["TRIM AIR", "AUTO"],
 ]
 
@@ -139,11 +207,17 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: Selecting OFF starts a 1-minute cooldown before shutdown and inlet door closure.
   ["APU", "AS REQUIRED"],
+  # note: Flap 1, 2 or 3 for takeoff as entered in the FMS. Flap 2 is the most common; flap 3 for heavier departures. Check FMS PERF DEP CONFIG on a mismatch.
   ["FLAP", "SET TAKEOFF FLAP"],
+  # note: Advance N1 to 30% (dual bleed) or 50% (single bleed) at or below 8,000 ft, ANTI-ICE WING ON, then AVIONIC page, TEST - WING A/ICE, confirm PASS.
   ["WING ANTI-ICE TEST", "COMPLETE (ONCE EACH DAY)"],
+  # note: ON if OAT is 10 C or below with visible moisture in any form.
   ["ANTI-ICE, COWL", "AS REQUIRED"],
+  # note: ON if OAT is 5 C or below with visible moisture in any form.
   ["ANTI-ICE, WING", "AS REQUIRED"],
+  # note: CAUTION: Monitor the FLT CTRL synoptic. Full sidestick travel in both axes, then full rudder both sides once the flaps are in position.
   ["FLIGHT CONTROLS", "CHECKED - FULL AND FREE"],
   ["NOSE STEER", "ON"],
   ["EICAS AND INFO", "CHECKED"],
@@ -157,16 +231,22 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: Let the speed build then brake back rather than riding the brakes. Around 10 kts groundspeed for 90 degree turns.
   ["TAXI SPEED", "30 KTS GS MAX, THEN BRAKE TO 15 KTS"],
-  ["STROBES", "ON CROSSING OR ENTERING ACTIVE RUNWAYS"],
+  ["STROBES", "ON CROSSING OR ENTERING ACTIVE RUNWAYS", ["strobe_light", "eq", true]],
+  # note: CAUTION: Holding on the pedals for extended periods can overheat the electromechanical brake actuators.
   ["PARK BRAKE", "ON IF HOLDING OVER 1 MINUTE"],
-  ["APU BLEED", "OFF IF OAT IS 15 C OR BELOW"],
+  # note: If the APU is being shut down, APU bleed may be left in AUTO.
+  ["APU BLEED", "OFF IF OAT IS 15 C OR BELOW", ["apu_bleed_on", "eq", false]],
   ["FMS", "SET"],
+  # note: Stab trim comes from FMS PERF - DEP and is displayed for cross-check. Rudder trim centred.
   ["TRIMS", "SET"],
   ["FLAP", "SET AND CONFIRMED"],
   ["AUTOBRAKE", "RTO"],
   ["EICAS AND INFO", "CHECKED"],
+  # note: Check the CABIN tile on EICAS is showing READY.
   ["CABIN", "READY"],
+  # note: Confirm the FMS departure runway is shown in cyan on the MAP, then zoom out of the airport moving map.
   ["RUNWAY", "CONFIRMED"],
 ]
 
@@ -175,9 +255,12 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["STROBES, TAXI LTS, LDG LTS L AND R", "ON / WIDE / ON"],
+  ["STROBES, TAXI LTS, LDG LTS L AND R", "ON / WIDE / ON", ["strobe_light", "eq", true]],
+  # note: The cycle is the cabin signal that takeoff is imminent.
   ["SEATBELTS", "CYCLE OFF, ON"],
+  # note: ON if weather is anticipated on the departure route.
   ["WXR", "AS REQUIRED"],
+  # note: CAUTION: Proceeding onto the departure runway, do not exceed 35 kts groundspeed or 55% N1 until within 10 degrees of runway heading.
   ["RUNWAY ENTRY", "35 KTS GS / 55% N1 MAX"],
   ["TAKEOFF CLEARANCE", "RECEIVED AND READ BACK"],
   ["NOSE LDG LT", "ON"],
@@ -189,23 +272,34 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["HEADING", "VERIFY AGREES WITH ASSIGNED RUNWAY"],
+  # note: At OAT 3 C or below with visible moisture: hold the brakes, advance to 60% N1 momentarily, then back to idle to shed ice.
   ["ICE SHEDDING", "AS REQUIRED"],
+  # note: Rolling takeoff is standard. A standing takeoff holds the brakes until the levers are advanced to the takeoff setting.
   ["BRAKES", "AS REQUIRED"],
   ["AUTOTHROTTLE", "ARM - THRUST WHITE ON FMA"],
+  # note: Placing the thrust command in line with the EGT red line gives approximately 55% N1. Check N1 stabilised on both engines.
   ["THRUST LEVERS", "ADVANCE TO 55% N1"],
+  # note: CAUTION: The autothrottle takes the levers to the FMS takeoff N1 target. Failing to reach takeoff thrust by 60 kts groundspeed can extend the spoilers. Placing the thrust command in line with the EGT red line gives approximately 55% N1. Check N1 stabilised on both engines.
   ["THRUST LEVERS", "ADVANCE UNTIL AT ENGAGES"],
+  # note: Check N1 has reached the target on the thrust rating vernier.
   ["80 KNOTS", "THRUST SET, AIRSPEED CROSS-CHECKED"],
   ["V1", "AUTO-CALLOUT - HANDS OFF THRUST LEVERS"],
+  # note: CAUTION: Pitch beyond 11 degrees risks an aft fuselage strike and bank beyond 15 degrees risks a nacelle strike.
   ["VR", "ROTATE 3-5 DEG/SEC TOWARDS THE PTM"],
-  ["POSITIVE RATE OF CLIMB", "GEAR UP"],
+  ["POSITIVE RATE OF CLIMB", "GEAR UP", ["gear_down", "eq", false]],
+  # note: Applies when NAV was armed on the ground.
   ["200 FT AGL", "CONFIRM FMS 1(2) ENGAGED"],
+  # note: Select NAV or HDG if NAV was not armed on the ground. Keep a hand on the sidestick and thrust levers to at least 2,500 ft AGL.
   ["400 FT AGL", "LATERAL MODE SELECTED / AP AS DESIRED"],
+  # note: Standard NADP gives a 1,500 ft acceleration altitude with thrust reduction at flaps up. NADP 1 is 3000/800, NADP 2 is 800/3000.
   ["ACCELERATION ALTITUDE", "CONFIRM V-FLC OR SELECT FLC"],
-  ["FLAPS", "RETRACT ON F3, F2, F1, F0 SPEEDS"],
-  ["LANDING GEAR", "UP"],
-  ["FLAP", "0"],
+  # note: Add 10 kts if manoeuvring at 30 degrees of bank.
+  ["FLAPS", "RETRACT ON F3, F2, F1, F0 SPEEDS", ["flaps_index", "eq", 0]],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  # note: The AFTER TAKEOFF checklist is called once the flaps are up and the speed is above green dot.
+  ["FLAP", "0", ["flaps_index", "eq", 0]],
   ["ANTI-ICE, L COWL / WING / R COWL", "AUTO"],
-  ["APU BLEED", "AUTO"],
+  ["APU BLEED", "AUTO", ["apu_bleed_on", "eq", true]],
   ["EICAS", "CHECKED"],
   ["BARO", "STD AT TRANSITION ALTITUDE (LATEST)"],
   ["PASSING 10,000 FT", "LOGO, WING, TAXI, LDG LTS OFF - SEATBELTS AUTO"],
@@ -218,7 +312,9 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: CAUTION: MMO is M0.82. VMO is 300 kts at or below 8,000 ft and 330 kts at or above 10,000 ft.
   ["CRUISE SPEED", "M0.76-0.80 TYPICAL"],
+  # note: Above 29,100 ft the maximum N1 is 95.2%. Maximum operating altitude is 41,000 ft.
   ["CRUISE THRUST", "MONITOR"],
   ["FUEL CHECK", "COMPARE WITH OFP - NOTE ANY DISCREPANCY"],
   ["SYSTEMS AND WEATHER RADAR", "MONITOR - HYDRAULICS, BLEED, ELECTRICAL, PRESSURISATION, RADAR ACTIVE"],
@@ -230,25 +326,34 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Set QNH on the ISI as well as both altimeters when the time comes.
   ["DESTINATION ATIS", "OBTAINED"],
   ["LANDING PERFORMANCE", "COMPUTED"],
+  # note: Set the transition level and the calculated vertical path angle.
   ["FMS - PERF - DES", "SET"],
+  # note: Arrival, runway, approach type and transitions, RNP or LPV, temperature compensation if OAT is 0 C or below, then OAT, runway wind and QNH.
   ["FMS - PERF - ARR", "SET"],
+  # note: Flap 4 or flap 5 for landing. Flap 5 is the normal short-field and full-stop setting.
   ["FMS - SLAT / FLAP", "LANDING FLAP SET"],
+  # note: CAUTION: Add 5 kts if the autothrottle is used for landing, plus half the gust. The combined increment must not exceed 10 kts. Then select SET VSPEEDS.
   ["FMS - VREF", "SET"],
+  # note: Set the final approach course and minima (temperature corrected). Do not make the ILS frequency active until required.
   ["CTP - COURSE, FREQUENCIES, MINIMA", "SET"],
+  # note: Base 3.0 deg at 55 t. Add 0.2 deg per 5 t below, subtract 0.1 deg per 5 t above, then correct for ISA deviation, wind, and anti-ice use.
   ["DESCENT PATH ANGLE", "CALCULATED"],
   ["ARRIVAL BRIEFING", "COMPLETE"],
   ["ANTI-ICE, WING", "AUTO BELOW 35,000 FT"],
   ["MINIMA", "SET"],
+  # note: LO, MED or HI depending on runway length and condition.
   ["AUTOBRAKE", "AS REQUIRED"],
   ["EICAS", "CHECKED"],
   ["VNAV", "OFF APPROACHING T/D"],
   ["ALT SEL", "SET CLEARED LEVEL"],
+  # note: The A220 is a low-drag airframe and the autothrottle is not especially responsive. Start the descent gradually so thrust can come back to idle.
   ["FLC", "SELECT"],
   ["SPEED REDUCTION", "250 KTS BETWEEN 11,000 AND 12,000 FT"],
   ["PASSING 10,000 FT", "TAXI AND LDG LTS ON, SEATBELTS ON, LOGO AND WING AS REQUIRED"],
-  ["BARO", "QNH AT TRANSITION LEVEL (LATEST)"],
+  ["BARO", "QNH AT TRANSITION LEVEL (LATEST)", ["kohlsman_hpa", "near", 1013.25, 1.0]],
   ["PRESSURISATION", "CHECK - CABIN DESCENDING TO FIELD ELEVATION"],
 ]
 
@@ -258,17 +363,22 @@ name = "Approach"
 phase = "approach"
 items = [
   ["SPEED", "200 KTS BETWEEN 25 AND 15 NM"],
+  # note: CAUTION: Slat / flap limit speeds: flap 1 230 kts, flap 2 and 3 210 kts, flap 4 190 kts, flap 5 170 kts.
   ["FLAP 1", "SELECT LATEST AT F1 SPEED"],
+  # note: For an ILS use NAV to intercept, then select APPR within 1 dot.
   ["APPR", "ARM WHEN CLEARED"],
+  # note: Latest at F2 speed, while reducing towards 180 kts.
   ["FLAP 2", "SELECT BEFORE GLIDEPATH INTERCEPT"],
   ["FLAP 3", "SELECT IF GLIDEPATH ANGLE EXCEEDS 3.0 DEG"],
   ["MISSED APPROACH ALTITUDE", "SET ON FCP AFTER GLIDEPATH CAPTURE"],
   ["6 NM / 2,000 FT AAE", "SPEED 160 KTS"],
-  ["LANDING CONFIGURATION", "GEAR DOWN, FLAP 3, FLAP 4 (5)"],
+  # note: Establish the landing configuration in one continuous flow. Maximum gear extension speed is 250 kts.
+  ["LANDING CONFIGURATION", "GEAR DOWN, FLAP 3, FLAP 4 (5)", ["gear_down", "eq", true]],
   ["SEATBELTS", "CYCLE OFF, ON"],
-  ["ALTIMETERS", "SET AND CROSS-CHECKED"],
+  ["ALTIMETERS", "SET AND CROSS-CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["LANDING GEAR AND FLAP", "DN / INDICATING LANDING SETTING"],
   ["CABIN", "READY"],
+  # note: Minimum speed with flight spoilers extended is VREF + 10 kts.
   ["4 NM / 1,300 FT AAE", "SPEED VAPP"],
   ["1,000 FT AAE", "STABILISED"],
   ["DA / MDA", "LAND OR GO AROUND"],
@@ -279,14 +389,21 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["AUTOPILOT", "OFF LATEST AT 80 FT AGL"],
+  # note: Except for an autoland. Press AP / PTY twice, the second press cancels the disconnect alert.
+  ["AUTOPILOT", "OFF LATEST AT 80 FT AGL", ["autopilot", "eq", false]],
+  # note: THIRTY is an auto-callout. If the autothrottle does not retard, disconnect it and bring the thrust levers to idle.
   ["30 FT AGL", "FLARE - CHECK RETARD MODE"],
+  # note: CAUTION: Pitch beyond 10 degrees on landing risks an aft fuselage strike, bank beyond 15 degrees a nacelle strike.
   ["TOUCHDOWN", "DE-ROTATE - LOWER THE NOSEWHEEL SLOWLY"],
-  ["THRUST LEVERS", "IDLE REV"],
+  # note: Wait for the reverser interlock to release before selecting further reverse.
+  ["THRUST LEVERS", "IDLE REV", ["throttle_pct", "max", 10]],
   ["REVERSE THRUST", "AS REQUIRED"],
-  ["GROUND SPOILERS", "VERIFY DEPLOYED"],
+  # note: Ground spoilers extend and retract automatically on landing and during a rejected takeoff. The A220 has no spoiler arm position.
+  ["GROUND SPOILERS", "VERIFY DEPLOYED", ["speedbrake_pct", "min", 90]],
+  # note: Reverse auto cutback reduces to reverse idle at 60 kts. Monitor autobrake deceleration and disconnect it by pressing the brake pedals when appropriate.
   ["60 KNOTS", "THRUST LEVERS IDLE REV"],
-  ["THRUST LEVERS", "FORWARD IDLE AT SAFE TAXI SPEED"],
+  # note: Wait for the reverser interlock to release before selecting further reverse.
+  ["THRUST LEVERS", "FORWARD IDLE AT SAFE TAXI SPEED", ["throttle_pct", "max", 10]],
 ]
 
 [[list]]
@@ -294,11 +411,14 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
+  # note: CAUTION: Engines must run at or near idle (below 40% N1) for at least 3 minutes before shutdown, 5 minutes recommended.
   ["TIMING", "START WHEN RUNWAY VACATED"],
-  ["APU BLEED", "OFF BEFORE APU START"],
-  ["APU", "START BEFORE REACHING STAND"],
-  ["STROBES, LANDING LTS (3), TAXI LTS", "OFF / OFF / NARROW OR WIDE"],
-  ["FLAP", "0"],
+  # note: Per A220-FOT-36-11-001, to avoid a PRSOV failure when transitioning from engine bleed to APU bleed.
+  ["APU BLEED", "OFF BEFORE APU START", ["apu_bleed_on", "eq", false]],
+  # note: Start at least 1 minute before arrival at the stand unless ground power is confirmed available.
+  ["APU", "START BEFORE REACHING STAND", ["apu_on", "eq", true]],
+  ["STROBES, LANDING LTS (3), TAXI LTS", "OFF / OFF / NARROW OR WIDE", ["strobe_light", "eq", false]],
+  ["FLAP", "0", ["flaps_index", "eq", 0]],
 ]
 
 [[list]]
@@ -311,18 +431,21 @@ items = [
   ["NOSE STEER", "OFF"],
   ["XPDR", "CODE 2000, STBY"],
   ["APU AND / OR EXTERNAL POWER", "AS REQUIRED"],
+  # note: CAUTION: Confirm the 3-minute near-idle period is complete, plus an additional period equal to any time spent above 40% N1.
   ["L ENG RUN SWITCH", "OFF"],
   ["R ENG RUN SWITCH", "OFF"],
-  ["BEACON", "OFF"],
-  ["APU BLEED", "AUTO ONCE BOTH ENGINES ARE SHUT DOWN"],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
+  ["APU BLEED", "AUTO ONCE BOTH ENGINES ARE SHUT DOWN", ["apu_bleed_on", "eq", true]],
+  # note: HYD 2B, 3B and PTU ON, then AVIONIC TEST - FLT CTRL, confirm PASS, then return PTU, HYD 3B and HYD 2B to AUTO.
   ["FLIGHT CONTROL TEST", "COMPLETE (ONCE EACH DAY)"],
   ["ECL", "DU 2"],
   ["EQUIP COOLING, INLET", "OFF"],
   ["EMER LTS", "OFF"],
   ["HYD 3A, 3B, 2B", "OFF"],
-  ["APU", "OFF"],
+  ["APU", "OFF", ["apu_on", "eq", false]],
   ["EXT PWR (IF CONNECTED)", "AVAIL"],
   ["DOME", "OFF"],
-  ["BATT 1", "OFF"],
-  ["BATT 2", "OFF"],
+  # note: CAUTION: Confirm the APU has completed its cooldown and is shut down (RPM 0%, inlet door closed) before removing battery power.
+  ["BATT 1", "OFF", ["battery_master", "eq", false]],
+  ["BATT 2", "OFF", ["battery_master", "eq", false]],
 ]

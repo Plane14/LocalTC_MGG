@@ -65,6 +65,233 @@ class Progress:
                            "why": self.skipped.get(i, "")} for i, (ln, r) in enumerate(zip(self.checklist.lines, self.results))]}
 
 
+# --- the converted cards' conditions (Meridian's variable names on LocalTC's readings) --------------------------------
+
+# Bare variable -> the systems field it reads (or (field, scale)); "engN_<var>" reads the same field's engine N.
+_SYSTEM_VARS = {
+    "battery_master": "battery", "autopilot": "ap_master", "autothrottle": "autothrottle_active",
+    "seatbelt_sign": "seatbelt", "beacon_light": "light_beacon", "landing_light": "light_landing",
+    "taxi_light": "light_taxi", "nav_light": "light_nav", "strobe_light": "light_strobe",
+    "avionics_master": "avionics", "pitot_heat": "pitot_heat", "window_heat_on": "window_heat",
+    "wing_deice_on": "wing_heat", "oxygen_on": "oxygen_on", "no_smoking_sign": "no_smoking",
+    "yaw_damper_on": "yaw_damper", "hydraulic_pump_on": "hydraulic_pump", "hydraulic_pressure": "hydraulic_pressure",
+    "main_bus_volts": "main_bus_volts", "battery_amps": "battery_amps", "suction_inhg": "suction_inhg",
+    "wiper_pos": "wiper_pos", "exits_open_pct": "doors_open_pct", "brake_left_pct": "brake_left_pct",
+    "minimums_ft": "minimums_ft", "cabin_altitude_ft": "cabin_altitude_ft",
+    "cabin_altitude_goal_ft": "cabin_altitude_goal_ft", "apu_on": "apu_on", "apu_bleed_on": "apu_bleed",
+    "apu_gen_on": "apu_gen", "pack_left_on": "pack_left", "pack_right_on": "pack_right",
+    "bleed_air_on": "bleed_air_on", "spoilers_armed": "spoilers_armed", "speedbrake_pct": "spoilers_pct",
+    "autobrake_pos": "autobrake", "ap_altitude_ft": "ap_altitude_sel", "apu_pct": ("apu_pct", 100.0),
+    "engines_running": "engines_running", "com1_standby": "com1_standby_mhz",
+    "thrust_vector_ratio": "thrust_vector_ratio", "rotor_brake_active": "rotor_brake",
+    "rotor_governor_on": "rotor_governor", "rotor_clutch_active": "rotor_clutch_ratio",
+    "rotor_rpm_pct": "rotor_rpm_pct", "rotor_collective_ratio": "collective_ratio",
+    "collective_position": ("collective_ratio", 100.0), "elevator_trim_pct": "elevator_trim_pct",
+}
+# Per-engine variables -> (the tuple field, its scale). A bare name is engine one; "engN_<var>" is engine N.
+_ENGINE_VARS = {
+    "throttle_pct": ("engine_throttle_pct", 1.0), "condition_pct": ("engine_condition_ratio", 100.0),
+    "mixture_pct": ("engine_mixture_pct", 1.0), "prop_pct": ("engine_prop_ratio", 100.0),
+    "magneto_pos": ("engine_ignition", 1.0), "starter_active": ("engine_starter", 1.0),
+    "fuel_pump_on": ("engine_fuel_pump", 1.0), "generator_on": ("engine_generator", 1.0),
+    "alternator_on": ("engine_generator", 1.0), "oil_pressure_psi": ("engine_oil_pressure_psi", 1.0),
+    "carb_heat_pct": ("engine_carb_heat_pct", 1.0), "eng_cowl_pct": ("engine_cowl_pct", 1.0),
+    "engine_anti_ice_on": ("engine_anti_ice_on", 1.0), "prop_deice_on": ("engine_prop_deice_on", 1.0),
+    "bleed_air_on": ("engine_bleed_on", 1.0), "fuel_selector": ("fuel_selectors", "enum"),
+    "ignition_on": ("engine_ignition", 1.0), "igniter": ("engine_igniters", 1.0),
+}
+# LocalTC's transponder-mode names as the transponder_state enum the cards check (0 off, 1 standby, 2 test, 3 on,
+# 4 alt, 5 ground).
+XPDR_INT = {"off": 0, "standby": 1, "test": 2, "on": 3, "alt": 4, "ground": 5}
+# The fuel selector's names as SimConnect's enum the cards check.
+FUEL_SELECTOR_INT = {"off": 0, "all": 1, "left": 2, "right": 3, "left_aux": 4, "right_aux": 5, "center": 6,
+                     "center2": 7, "center3": 8, "external1": 9, "external2": 10, "right_tip": 11, "left_tip": 12,
+                     "crossfeed": 13, "crossfeed_left": 14, "crossfeed_right": 15, "both": 16, "external": 17,
+                     "isolate": 18, "left_main": 19, "right_main": 20}
+# A scalar's "not published" sentinel: an unknown reading never objects (the cards' convention).
+_UNPUBLISHED = {"hydraulic_pressure": -1.0, "wiper_pos": -1, "rotor_clutch_ratio": -1.0, "autobrake": -1,
+                "main_bus_volts": -1.0}
+_HPA_PER_INHG = 33.8639
+
+
+def _conditions(line: Line) -> list[tuple]:
+    """A line's condition as a list of (var, op, value, tolerance): a single check or all of a conjunction."""
+    cond = line.condition
+    if cond is None:
+        return []
+    if cond and not isinstance(cond[0], str):  # a tuple of checks: every one must hold
+        return [tuple(c) + (0.0,) * (4 - len(c)) for c in cond]
+    return [tuple(cond) + (0.0,) * (4 - len(cond))]
+
+
+def _engine_slot(var: str) -> tuple[str, int]:
+    """The variable's base name and its engine index: "eng2_fuel_pump_on" -> ("fuel_pump_on", 1)."""
+    m = re.match(r"^eng(\d{1,2})_(.+)$", var)
+    return (m.group(2), int(m.group(1)) - 1) if m else (var, 0)
+
+
+def check_value(var: str, c: Cockpit):
+    """What the aircraft shows for a converted card's variable, or None when nothing reports it: an aircraft
+    variable watched, else the own-ship or systems reading the name maps to."""
+    if var in c.vars:
+        return float(c.vars[var])
+    base, index = _engine_slot(var)
+    s, own = c.systems, c.own
+    if var in ("parking_brake", "gear_down", "flaps_index", "transponder_code", "transponder_state",
+               "kohlsman_hpa", "indicated_airspeed_kt"):
+        if own is None:
+            return None
+        if var == "parking_brake":
+            return float(own.parking_brake)
+        if var == "gear_down":
+            return float(own.gear_down)
+        if var == "flaps_index":
+            return float(own.flaps_index)
+        if var == "transponder_code":
+            try:
+                return float(str(own.squawk).strip())
+            except (TypeError, ValueError):
+                return None
+        if var == "transponder_state":
+            return XPDR_INT.get(str(own.xpdr_mode), -1)
+        if var == "kohlsman_hpa":
+            setting = own.altimeter_setting_inhg if getattr(own, "altimeter_setting_inhg", 0) else own.altimeter_inhg
+            return setting * _HPA_PER_INHG
+        return own.ias_kt
+    if var == "magneto1_left":
+        return None if s is None or not s.engine_ignition else float(s.engine_ignition[0] in (1, 3))
+    if var == "magneto1_right":
+        return None if s is None or not s.engine_ignition else float(s.engine_ignition[0] in (2, 3))
+    if s is None:
+        return _read(var, c)  # the sim's own checklists: an own-only base resolves without systems
+    mapped = _SYSTEM_VARS.get(var)  # a bare name is the system's own ("bleed_air_on"), never engine one's
+    if mapped is None and base in _ENGINE_VARS:  # "engN_<var>" is engine N's; a bare engine var is engine one's
+        field, scale = _ENGINE_VARS[base]
+        values = getattr(s, field, ())
+        if index >= len(values):
+            return None
+        value = values[index]
+        if scale == "enum":
+            return FUEL_SELECTOR_INT.get(value)
+        if base == "ignition_on":  # a key position past off, or a turbine's igniter firing
+            igniters = getattr(s, "engine_igniters", ())
+            return float(bool(value) or (index < len(igniters) and bool(igniters[index])))
+        return float(value) * scale
+    if mapped is not None:
+        field, scale = (mapped if isinstance(mapped, tuple) else (mapped, 1.0))
+        if field == "apu_on":
+            return float(s.apu_on or s.apu_pct > 0.5)
+        value = getattr(s, field, None)
+        if value is None or (field in _UNPUBLISHED and value == _UNPUBLISHED[field]):
+            return None
+        return float(value) * scale
+    return _read(var, c)  # the sim's own checklists: a simvar name on its systems/ownship fields
+
+
+def _hpa(value: float) -> float:
+    """An altimeter setting in hectopascals, whichever unit it came in (the cards' convention)."""
+    value = float(value)
+    if value < 100.0:
+        return value * _HPA_PER_INHG
+    if 2000.0 < value < 3300.0:
+        return value / 100.0 * _HPA_PER_INHG
+    return value
+
+
+def _ref(want, c: Cockpit, values: dict[str, str]):
+    """A check's expected value: a number or a list stays; "$qnh"/"$squawk"/"$altitude"/"$heading"/"$frequency"
+    resolve against the flight (None when never issued — an unknown agrees, like an unreadable variable)."""
+    if not isinstance(want, str):
+        return want
+    if not want.startswith("$"):
+        try:
+            return float(want)
+        except ValueError:
+            return want
+    name = want[1:]
+    if name == "qnh":
+        text = values.get("altimeter") or ""
+        if text.strip().upper() in ("STD", "STANDARD"):
+            return 29.92 * _HPA_PER_INHG
+        try:
+            return _hpa(float(text))
+        except (TypeError, ValueError):
+            return None
+    if name == "squawk":
+        text = values.get("squawk") or c.assigned_squawk or ""
+        try:
+            return float(str(text).strip())
+        except (TypeError, ValueError):
+            return None
+    if name == "altitude":
+        return float(c.cleared_altitude_ft) if c.cleared_altitude_ft else None
+    if name == "heading":
+        try:
+            return float(values.get("heading") or "")
+        except (TypeError, ValueError):
+            return None
+    if name == "frequency":
+        try:
+            return float(values.get("frequency") or "")
+        except (TypeError, ValueError):
+            return None
+    return None  # "$runway", "$said": not comparable here
+
+
+def _same(var: str, actual, expected, tolerance: float) -> bool:
+    """The cards' equality: booleans as booleans, a code as a number, else within the check's tolerance of it."""
+    if isinstance(expected, (list, tuple, set, frozenset)):
+        return any(_same(var, actual, one, tolerance) for one in expected)
+    if var == "transponder_code":
+        try:
+            return int(float(str(actual))) == int(float(str(expected)))
+        except (TypeError, ValueError):
+            return str(actual).strip() == str(expected).strip()
+    if isinstance(expected, bool):
+        return bool(actual) == bool(expected)
+    if var == "kohlsman_hpa":
+        try:
+            return abs(_hpa(actual) - _hpa(expected)) <= max(tolerance, 0.5)
+        except (TypeError, ValueError):
+            return str(actual).strip().lower() == str(expected).strip().lower()
+    if var.startswith("com"):
+        try:
+            return abs(float(actual) - float(expected)) <= max(tolerance, 0.003)
+        except (TypeError, ValueError):
+            return str(actual).strip().lower() == str(expected).strip().lower()
+    try:
+        return abs(float(actual) - float(expected)) <= max(tolerance, 0.01)
+    except (TypeError, ValueError):
+        return str(actual).strip().lower() == str(expected).strip().lower()
+
+
+def _holds(var: str, op: str, actual, expected, tolerance: float) -> bool:
+    """Whether the aircraft agrees with a check. An unresolvable expected value never objects."""
+    if expected is None:
+        return True
+    if op in ("eq", "=="):
+        return _same(var, actual, expected, tolerance)
+    if op in ("ne", "!="):
+        return not _same(var, actual, expected, tolerance)
+    if op in ("in", "near"):
+        return _same(var, actual, expected, tolerance)
+    try:
+        a = _hpa(actual) if var == "kohlsman_hpa" else float(actual)
+        e = _hpa(expected) if var == "kohlsman_hpa" else float(expected)
+    except (TypeError, ValueError):
+        return False
+    # The converted cards' "min"/"max" carry a tolerance; the sim's own checklists' comparisons are exact.
+    if op in ("min", ">="):
+        return a >= e - tolerance
+    if op in ("max", "<="):
+        return a <= e + tolerance
+    if op == "<":
+        return a < e
+    if op == ">":
+        return a > e
+    return True
+
+
 def wanted_on(response: str) -> bool | None:
     """What a response asks for of a switch: on (True), off (False), or nothing said (None: "___", "AS RQRD")."""
     r = response.upper()
@@ -78,11 +305,15 @@ def wanted_on(response: str) -> bool | None:
 def seen(line: Line, c: Cockpit, values: dict[str, str]) -> tuple[str, bool | None] | None:
     """What the copilot sees of a line: (in words, whether it's as the checklist wants it, None: nothing wanted to
     compare it with), or None when it can't see it."""
-    if line.condition is not None:
-        var, op, want = line.condition
-        value = _read(var, c)
-        if value is not None:
-            ok = OPS.get(op, OPS["=="])(value, want)
+    checks = _conditions(line)
+    if checks:
+        verdicts = []
+        for var, op, want, tol in checks:
+            value = check_value(var, c)
+            if value is not None:
+                verdicts.append(_holds(var, op, value, _ref(want, c, values), tol))
+        if verdicts:
+            ok = all(verdicts)
             return ("as it should be" if ok else "not as it should be"), ok
     key = sense_key(line.challenge)
     if key is None or c.own is None:

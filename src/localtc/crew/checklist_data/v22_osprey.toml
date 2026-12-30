@@ -6,37 +6,37 @@ match = ["v22", "v 22", "v-22", "osprey", "mv 22", "mv-22", "aw609"]
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+name = "Before start"
 phase = "before_start"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["NACELLES", "90 DEGREES VTOL"],
-  ["BATTERY AND BEACON", "ON"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["NACELLES", "90 DEGREES VTOL", ["thrust_vector_ratio", "min", 0.9]],
+  ["BATTERY AND BEACON", "ON", [["battery_master", "eq", true], ["beacon_light", "eq", true]]],
 ]
 
 [[list]]
 id = "before_takeoff"
-name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PROPROTORS / ENGINES", "100 PERCENT, BALANCED"],
-  ["TRANSPONDER AND LIGHTS", "ALT / ON"],
+  ["PROPROTORS / ENGINES", "100 PERCENT, BALANCED", ["engines_running", "eq", true]],
+  ["TRANSPONDER AND LIGHTS", "ALT / ON", [["transponder_state", "eq", 4], ["strobe_light", "eq", true]]],
 ]
 
 [[list]]
 id = "after_takeoff"
-name = "{'en': 'after takeoff', 'fr': 'après décollage'}"
+name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["LANDING GEAR", "UP"],
-  ["NACELLES", "0 DEGREES AIRPLANE MODE"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["NACELLES", "0 DEGREES AIRPLANE MODE", ["thrust_vector_ratio", "max", 0.1]],
 ]
 
 [[list]]
 id = "before_landing"
-name = "{'en': 'before landing', 'fr': 'avant atterrissage'}"
+name = "Before landing"
 phase = "approach"
 items = [
-  ["NACELLES", "85 TO 90 DEGREES VTOL"],
-  ["LANDING GEAR", "DOWN, THREE GREEN"],
+  ["NACELLES", "85 TO 90 DEGREES VTOL", ["thrust_vector_ratio", "min", 0.75]],
+  ["LANDING GEAR", "DOWN, THREE GREEN", ["gear_down", "eq", true]],
 ]

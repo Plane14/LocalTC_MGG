@@ -9,54 +9,67 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Demonstrated crosswind 30 kt for takeoff and 35 kt for landing. Category 2 ILS limits: 25 kt headwind, 10 kt tailwind, 15 kt crosswind.
   ["WEATHER AND NOTAMS", "REVIEWED"],
+  # note: Maximum operating altitude, flaps up.
   ["CRUISE ALTITUDE", "30,000 FT OR BELOW"],
+  # note: Capacity 11,728 litres / 3,096 US gal. Recommended minimum per wing: 317 kg for takeoff, 159 kg for a go-around. Wing imbalance must not exceed 680 kg.
   ["FUEL PLANNING", "CALCULATED"],
+  # note: Maximum takeoff / landing: 146-100 38,101 / 35,153 kg, 146-200 42,184 / 36,740 kg, 146-300 45,132 / 39,235 kg.
   ["WEIGHTS", "WITHIN LIMITS"],
+  # note: Forward 1,520 kg, aft 1,506 kg.
   ["BAGGAGE", "WITHIN LIMITS"],
+  # note: Maximum airfield altitude 8,000 ft. Maximum air temperature +50 C below 2,525 ft, ISA +40 C from 2,525 to 8,000 ft.
   ["AIRFIELD LIMITS", "CHECKED"],
   ["WEATHER RADAR", "OFF, TILT +15 UP"],
-  ["TRANSPONDER", "STBY"],
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
   ["AIRBRAKE LEVER", "FULL FORWARD (IN)"],
   ["FLAP LEVER", "AGREES WITH FLAP POSITION INDICATOR"],
-  ["BATT 1 AND 2", "ON"],
+  ["BATT 1 AND 2", "ON", ["battery_master", "eq", true]],
+  # note: The tutorial asks for 24 V.
   ["DC VOLTS, BATT 1 AND 2", "MINIMUM 23 V"],
   ["MWS AMBER CAUTION LIGHT", "PRESS TO CANCEL"],
   ["NAVIGATION LIGHTS", "HI INT"],
   ["NO SMOKING SIGNS", "AUTO"],
   ["CABIN EMERGENCY LIGHTS", "ARM"],
-  ["LANDING GEAR LEVER", "DOWN, THREE GREENS"],
+  ["LANDING GEAR LEVER", "DOWN, THREE GREENS", ["gear_down", "eq", true]],
   ["BRAKES LEVER", "YEL AND PARK"],
   ["YAW DAMP MASTER 1 AND 2", "ON"],
   ["AP MSTR", "ON"],
-  ["AVIONICS MASTER A AND B", "ON"],
+  ["AVIONICS MASTER A AND B", "ON", ["avionics_master", "eq", true]],
   ["ANTI SKID", "ON"],
   ["LIFT SPLRS YEL AND GRN", "ON"],
   ["BUS-TIE SWITCHES", "AUTO"],
   ["STBY INV AND STBY GEN", "ARM"],
   ["GEN 1 AND GEN 4", "OFF/RESET"],
-  ["APU GEN", "ON"],
+  ["APU GEN", "ON", ["apu_on", "eq", true]],
   ["FIRE HANDLES 1, 2, 3, 4", "FULLY IN"],
   ["CONT IGN A AND B", "OFF"],
-  ["APU FIRE TEST BUTTON", "PRESS AND HOLD, CHECK WARNINGS, RELEASE"],
-  ["FUEL PUMP L INNER", "ON"],
-  ["APU AIR", "OFF"],
+  # note: Fire bell, APU FIRE captions and APU LOOP FAULT lit, all out on release.
+  ["APU FIRE TEST BUTTON", "PRESS AND HOLD, CHECK WARNINGS, RELEASE", ["apu_on", "eq", false]],
+  # note: Gives sufficient fuel flow to the APU. APU FUEL LO PRESS stays lit until it is ON.
+  ["FUEL PUMP L INNER", "ON", ["fuel_pump_on", "eq", true]],
+  ["APU AIR", "OFF", ["apu_on", "eq", false]],
   ["APU VLV NOT SHUT ANNUNCIATOR", "OUT"],
   ["APU START/STOP", "START"],
   ["START PWR ON ANNUNCIATOR", "LIT, THEN OUT ABOVE 60% RPM"],
+  # note: Maximum 870 C during start (974 C for 10 seconds), 732 C running.
   ["APU TGT", "WITHIN LIMITS"],
   ["APU OIL LO PRESS ANNUNCIATOR", "OUT"],
+  # note: After 95% RPM. The tutorial says 97% plus 4 seconds.
   ["APU PWR AVAILABLE ANNUNCIATOR", "LIT"],
   ["APU GEN OFFLINE ANNUNCIATOR", "OUT"],
   ["DISCH VALVES", "NORMAL, INDICATORS OPEN"],
-  ["APU AIR", "ON, TGT STABILISED"],
-  ["PACK 1 OR 2", "ON, TGT STABILISED"],
+  ["APU AIR", "ON, TGT STABILISED", ["apu_on", "eq", true]],
+  # note: One pack is enough on the ground: the tutorial uses pack 1 on odd days and pack 2 on even days.
+  ["PACK 1 OR 2", "ON, TGT STABILISED", ["pack_left_on", "eq", true]],
   ["FLT DECK AND CABIN TEMP CTRL", "AUTO"],
   ["CABIN FAN", "ON"],
   ["MWS PUSH TEST", "PRESS, ALL CAPTIONS AND AUDIO CHECKED, RELEASE"],
   ["ANNUN TEST", "PRESS, OVERHEAD ANNUNCIATORS LIT, RELEASE"],
+  # note: Fire bell, ENG FIRE and LOOP FAULT captions, fire handle and thrust lever lamps.
   ["ENG FIRE 1, 2, 3, 4 TESTS", "PRESS EACH, CHECK WARNINGS, RELEASE"],
-  ["ENG + APU EXT TEST", "PRESS, EXT USED ANNUNCIATORS LIT, RELEASE"],
+  ["ENG + APU EXT TEST", "PRESS, EXT USED ANNUNCIATORS LIT, RELEASE", ["apu_on", "eq", false]],
   ["SMOKE TEST", "PRESS, ELECT SMOKE CAPTION LIT, RELEASE"],
   ["REAR BAY HI TEMP TEST", "PRESS, AIR COND CAPTION LIT, RELEASE"],
   ["ZONE LOOPS A AND B", "TESTED, HI TEMP ANNUNCIATORS OUT"],
@@ -73,6 +86,7 @@ items = [
   ["DC PUMP", "HOLD ON, YELLOW BRAKE PRESSURE INCREASING, RELEASE OFF"],
   ["AC PUMP", "ON, YELLOW 3,000 +/- 50 PSI"],
   ["PTU", "ON, GREEN 2,600 +/- 200 PSI"],
+  # note: Both hydraulic systems must be pressurised before the rudder trim check.
   ["RUD TRIM AND AIL TRIM", "FULL MOVEMENT CHECKED, SET NEUTRAL"],
   ["ELEV TRIM AND ELECTRIC TRIM", "FULL MOVEMENT AND SENSE CHECKED"],
   ["ELEV AND AIL DISCONNECT HANDLES", "FULLY IN"],
@@ -80,10 +94,10 @@ items = [
   ["PTU", "OFF"],
   ["FLIGHT DECK EMERGENCY LIGHTS", "ARM"],
   ["YD BUTTON", "PRESS, YD 1 AND YD 2 LIT"],
-  ["OXYGEN MAIN VALVE", "FULL ON, 1,450-1,850 PSI"],
+  ["OXYGEN MAIN VALVE", "FULL ON, 1,450-1,850 PSI", ["oxygen_on", "eq", true]],
   ["OXYGEN MASKS", "SUPPLY TESTED"],
-  ["PARKING BRAKE", "SET"],
-  ["BATTERIES", "ON"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BATTERIES", "ON", ["battery_master", "eq", true]],
 ]
 
 [[list]]
@@ -92,9 +106,10 @@ name = "Before start"
 phase = "before_start"
 items = [
   ["PAYLOAD AND FUEL", "LOADED VIA EFB"],
+  # note: The tutorial uses the DC PUMP to recharge below 2,500 PSI.
   ["BRAKES LEVER", "YEL AND PARK, MINIMUM 2,200 PSI"],
-  ["THRUST LEVERS", "FUEL OFF"],
-  ["HYDRAULIC PUMPS AND PTU", "ALL OFF"],
+  ["THRUST LEVERS", "FUEL OFF", ["engines_running", "eq", false]],
+  ["HYDRAULIC PUMPS AND PTU", "ALL OFF", ["hydraulic_pump_on", "eq", false]],
   ["FEED TANKS INDICATORS (4)", "FULL"],
   ["CTR TANK TRANSFER", "AUTO IF CENTRE TANK FUEL, OTHERWISE SHUT"],
   ["X FEED AND COMMON FEED L AND R", "SHUT"],
@@ -103,28 +118,35 @@ items = [
   ["FUEL USED RESET KNOBS (4)", "ZERO"],
   ["PRESSURISATION MODE SELECTOR", "AUTO"],
   ["DISCH VALVES", "NORMAL"],
+  # note: For cruise at 28,000 ft or above, set CABIN altitude to 8,000 ft instead.
   ["FLIGHT ALT", "SET PLANNED CRUISE ALTITUDE"],
   ["ENG AIR (4)", "OFF"],
   ["ICE DETECT", "ON"],
   ["FLIGHT DATA RECORDER", "DATE, FLIGHT LEG AND NUMBER ENTERED"],
   ["TMS PWR", "ON"],
+  # note: An amber light means a TMS fault: do not use it.
   ["TMS TEST", "PRESS, GREEN LIGHT"],
   ["TMS TREF", "SET AMBIENT OR FLEX TEMPERATURE"],
   ["TMS TO BUTTON", "PRESS, N1 REF DISPLAYED"],
+  # note: Maximum climb TGT is 840 C.
   ["N1 AND TGT BUGS", "SET"],
+  # note: Read them from the speeds flipchart. Clicking it sets the bugs automatically.
   ["TAKEOFF SPEEDS V1, VR, V2, VFTO", "CHECKED AND BUGGED"],
   ["TMS PWR", "OFF FOR ENGINE START"],
   ["FD BARS", "ON"],
   ["NAV, COMM AND ADF RADIOS", "ON AND SET"],
+  # note: Uses the YELLOW system: AC PUMP ON while they retract, then OFF.
   ["AIRSTAIRS", "RETRACTED"],
-  ["DOORS", "CLOSED"],
+  ["DOORS", "CLOSED", ["exits_open_pct", "max", 5]],
   ["CHOCKS", "REMOVED"],
   ["FASTEN BELTS", "ON"],
-  ["BEACON", "ON"],
-  ["PACK 1 AND 2", "OFF"],
-  ["APU AIR", "OFF"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
+  ["PACK 1 AND 2", "OFF", ["pack_left_on", "eq", false]],
+  # note: Required when starting from the APU generator.
+  ["APU AIR", "OFF", ["apu_on", "eq", false]],
   ["PUSHBACK", "COMPLETE, PARKING BRAKE SET"],
-  ["FUEL PUMPS (4)", "ON"],
+  ["FUEL PUMPS (4)", "ON", ["fuel_pump_on", "eq", true]],
+  # note: As in the tutorial, which selects them ON before start and OFF afterwards if no icing is expected.
   ["ENG ANTI-ICE (4)", "ON FOR START"],
 ]
 
@@ -133,8 +155,10 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
+  # note: CAUTION: Do not select COLD with the APU as the power source.
   ["START PWR", "NORM"],
   ["START MASTER", "ON, START PWR ON LIT"],
+  # note: Normal sequence is 4, 3, 2, 1.
   ["START SELECT", "ENGINE 4"],
   ["ENGINE SWITCH", "START FOR 1 SECOND, THEN RELEASE TO RUN"],
   ["STARTER OPERATING AND ENG IGN A AND B", "LIT"],
@@ -142,6 +166,7 @@ items = [
   ["TGT, N1, N2, OIL PRESSURE AND FUEL FLOW", "RISING NORMALLY"],
   ["ENG IGN A AND B", "OUT AT 45% N2"],
   ["GROUND IDLE N2", "50%"],
+  # note: CAUTION: Do not move the thrust lever above ground idle, or START SELECT to the next engine, until this light is out.
   ["STARTER OPERATING", "OUT WITHIN 10 SECONDS"],
   ["OIL PRESSURE", "GREEN BAND"],
   ["ENGINES 3, 2 AND 1", "REPEAT START PROCEDURE"],
@@ -154,19 +179,21 @@ phase = "after_start"
 items = [
   ["START SELECT", "OFF"],
   ["START MASTER", "OFF, START PWR ON OUT"],
+  # note: ON at +5 C or below with visible moisture reducing visibility below 1,000 m.
   ["ENG ANTI-ICE (4)", "AS REQUIRED"],
   ["GEN 4 AND GEN 1", "CHECK VOLTS AND FREQUENCY, ON"],
-  ["APU AIR", "ON, TGT STABILISED"],
-  ["PACK 1 AND 2", "ON"],
+  ["APU AIR", "ON, TGT STABILISED", ["apu_on", "eq", true]],
+  ["PACK 1 AND 2", "ON", ["pack_left_on", "eq", true]],
   ["BRK FAN", "AUTO"],
   ["ENG 2 PUMP", "ON, YELLOW 3,100 +/- 50 PSI"],
   ["ENG 3 PUMP", "ON, GREEN 3,100 +/- 50 PSI"],
+  # note: After a pushback, leave ENG 3 PUMP and PTU off until the towbar is disconnected.
   ["PTU", "ON"],
   ["SCREEN HEAT L AND R", "ON"],
-  ["PITOT HTRS, L AND R VANE", "ON"],
+  ["PITOT HTRS, L AND R VANE", "ON", ["pitot_heat", "eq", true]],
   ["MWS DOOR CAPTIONS", "OUT"],
   ["TMS", "ON, TO MODE ARMED"],
-  ["TRANSPONDER", "ON (TA)"],
+  ["TRANSPONDER", "ON (TA)", ["transponder_state", "eq", 3]],
 ]
 
 [[list]]
@@ -174,21 +201,25 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: 18, 24 or 30 deg. The tutorial uses 18.
   ["FLAPS", "TAKEOFF SETTING, INDICATOR CONFIRMED"],
-  ["TAXI LIGHTS", "ON"],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
   ["BRAKES", "YEL AND GRN CHECKED, SELECT YEL"],
   ["FLIGHT INSTRUMENTS", "CHECKED DURING TURNS"],
+  # note: Click the CG% SMC box on the EFB to set it automatically.
   ["ELEV TRIM", "SET FOR CG"],
   ["RUDDER AND AIL TRIM", "NEUTRAL"],
   ["CONFIG CHECK", "PRESS, NO HORN, CONFIG CAPTION OUT"],
   ["CONTROLS", "FULL AND FREE"],
   ["AC PUMP", "ON"],
+  # note: ON with engine anti-ice ON, or with standing water or snow on the runway.
   ["CONT IGN A AND B", "AS REQUIRED"],
   ["TMS", "TO MODE, N1 REF CONFIRMED"],
   ["V1, VR, V2, VFTO", "CHECKED"],
+  # note: Minimum 15 minutes after a landing or rejected takeoff with all brake fans operative.
   ["BRAKE AND TYRE COOLING PERIOD", "ADEQUATE"],
   ["CABIN", "SECURED"],
-  ["LANDING AND STROBE LIGHTS", "ON"],
+  ["LANDING AND STROBE LIGHTS", "ON", ["strobe_light", "eq", true]],
   ["MWS CAPTIONS", "OUT, EXCEPT APPROPRIATE GREENS"],
 ]
 
@@ -198,28 +229,37 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["THRUST LEVERS", "ABOUT 55% N1, ENGINES STABLE"],
+  # note: Set power before brake release unless field length allows a rolling start.
   ["TAKEOFF THRUST", "SET N1 REF"],
   ["BRAKES", "RELEASE"],
+  # note: CAUTION: Up to 80 kt, abandon the takeoff if N1 falls more than 1% below target or engine limits are exceeded.
   ["ENGINE INSTRUMENTS", "MONITOR"],
+  # note: Reach the V2 + 10 kt attitude in about four seconds. Do not exceed 20 deg pitch.
   ["VR", "ROTATE SMOOTHLY"],
-  ["LANDING GEAR", "UP WITH POSITIVE CLIMB, INDICATORS OUT"],
+  ["LANDING GEAR", "UP WITH POSITIVE CLIMB, INDICATORS OUT", ["gear_down", "eq", false]],
   ["INITIAL CLIMB SPEED", "V2 + 10 KT OR ABOVE"],
+  # note: At or above 400 ft and clear of obstacles. From 18: UP at VFTO. From 24: 18 at V2 + 10, UP at VFTO. From 30: 24 at V2 + 10, 18 at V2 + 20, UP at VFTO.
   ["FLAPS", "RETRACT ON SCHEDULE"],
   ["LANDING GEAR AND FLAPS", "UP"],
+  # note: Tutorial baseline 88% N1, plus 1% for every 5,000 ft.
   ["CLIMB THRUST", "SET"],
   ["TMS", "N1 SYNC OR TGT MODE"],
   ["AUTOPILOT", "AS REQUIRED, NOT BELOW 300 FT AGL"],
   ["ENG AIR (4)", "ON"],
-  ["APU AIR", "OFF IMMEDIATELY AFTER ENG AIR ON"],
+  # note: APU VLV NOT SHUT and NRV LEAK annunciators out.
+  ["APU AIR", "OFF IMMEDIATELY AFTER ENG AIR ON", ["apu_on", "eq", false]],
   ["PRESSURISATION", "CHECK AIRCRAFT PRESSURISING"],
   ["AC PUMP", "OFF"],
+  # note: From the tutorial, which selects it ON again for descent.
   ["PTU", "OFF"],
   ["APU START/STOP", "STOP"],
   ["BRK FAN", "AUTO"],
+  # note: In icing: ENG, OUTER WING and TAIL ANTI-ICE ON with 67% N2 minimum. When clear of icing, INNER WING DE-ICE ON for 1 minute.
   ["ICE PROTECTION", "AS REQUIRED"],
-  ["ALTIMETERS", "RESET TO STANDARD"],
-  ["LANDING LIGHTS", "OFF ABOVE 10,000 FT"],
+  ["ALTIMETERS", "RESET TO STANDARD", ["kohlsman_hpa", "near", 1013.25, 1.0]],
+  ["LANDING LIGHTS", "OFF ABOVE 10,000 FT", ["landing_light", "eq", false]],
   ["FASTEN BELTS", "OFF ABOVE 10,000 FT"],
+  # note: Tutorial figure. Mach 0.6 if climbing above 24,000 ft.
   ["CLIMB SPEED", "250 KIAS"],
 ]
 
@@ -228,8 +268,11 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Tutorial cruise is 280 KIAS or Mach 0.68. There is no autothrottle. CAUTION: Limits are 295 KIAS and Mach 0.70. Do not exceed 840 C TGT in cruise.
   ["THRUST", "SET FOR CRUISE SPEED"],
+  # note: Maximum normal differential 6.55 PSI.
   ["CABIN ALTITUDE AND DIFFERENTIAL", "STABLE, WITHIN LIMITS"],
+  # note: If CTR TANK TRANSFER in AUTO leaves fuel in the centre tank, select OPEN, then SHUT when the transfer is complete.
   ["FUEL QUANTITY AND BALANCE", "MONITOR"],
 ]
 
@@ -243,9 +286,11 @@ items = [
   ["CABIN ALTITUDE", "SET DESTINATION PRESSURE ALTITUDE"],
   ["VREF AND VFTO", "CHECKED AND BUGGED"],
   ["N1 GA", "SET N1 BUGS"],
-  ["RADIO ALTIMETER", "SET DECISION HEIGHT"],
-  ["ALTIMETERS, AIRSPEEDS AND COMPASSES", "SET AND CROSS-CHECKED"],
+  ["RADIO ALTIMETER", "SET DECISION HEIGHT", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["ALTIMETERS, AIRSPEEDS AND COMPASSES", "SET AND CROSS-CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Keep 67% N2 minimum in icing.
   ["ICE PROTECTION", "ON BEFORE ENTERING ICING"],
+  # note: In N1 SYNC keep at least 70% N2 from FL300 to FL250 and 65% N2 from FL250 to FL200.
   ["TMS", "DESC OR N1 SYNC"],
 ]
 
@@ -254,14 +299,16 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
-  ["LANDING LIGHTS", "ON BELOW 10,000 FT"],
+  ["LANDING LIGHTS", "ON BELOW 10,000 FT", ["landing_light", "eq", true]],
   ["FASTEN BELTS", "ON"],
-  ["ALTIMETERS", "QNH SET, CROSS-CHECKED"],
+  ["ALTIMETERS", "QNH SET, CROSS-CHECKED", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["FUEL QUANTITY", "CHECK"],
   ["X FEED AND COMMON FEED L AND R", "SHUT"],
   ["BRK FAN", "AUTO"],
-  ["APU", "START"],
+  # note: Starting envelope: 15,000 ft maximum, 250 KIAS up to 10,000 ft reducing to 200 KIAS at 15,000 ft.
+  ["APU", "START", ["apu_on", "eq", true]],
   ["CABIN", "SECURED"],
+  # note: Do not operate the flaps above 14,000 ft.
   ["FLAPS", "18 DEG BELOW 210 KIAS"],
 ]
 
@@ -270,20 +317,25 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
-  ["LANDING GEAR", "DOWN BELOW 205 KIAS, THREE GREENS"],
+  ["LANDING GEAR", "DOWN BELOW 205 KIAS, THREE GREENS", ["gear_down", "eq", true]],
   ["FLAPS", "24 DEG BELOW 180 KIAS"],
   ["SPEED", "VREF33 + 20 KT"],
   ["FLAPS", "33 DEG BELOW 145 KIAS"],
+  # note: Cross the threshold at VREF. Add the gust factor, up to 10 kt.
   ["SPEED", "VREF33 + 5 KT"],
   ["AC PUMP", "AUTO"],
+  # note: Normal Procedures check GRN before landing. The tutorial lands on YEL.
   ["BRAKES LEVER", "GRN PRESSURE CHECKED, THEN YEL"],
-  ["APU AIR", "ON"],
+  ["APU AIR", "ON", ["apu_on", "eq", true]],
+  # note: Select immediately after APU AIR ON.
   ["ENG AIR (4)", "OFF BY 200 FT"],
   ["WING AND TAIL ICE PROTECTION", "OFF AT 200 FT"],
-  ["AUTOPILOT", "DISCONNECT"],
+  # note: Coupled ILS: no lower than 50 ft. Non-precision approach: 500 ft AGL.
+  ["AUTOPILOT", "DISCONNECT", ["autopilot", "eq", false]],
+  # note: May be used at any time on approach. Extending it before the threshold shortens the landing.
   ["AIRBRAKE", "OUT AT THE THRESHOLD"],
-  ["THRUST LEVERS", "FLIGHT IDLE IN THE FLARE"],
-  ["AFTER TOUCHDOWN - THRUST LEVERS", "GROUND IDLE"],
+  ["THRUST LEVERS", "FLIGHT IDLE IN THE FLARE", ["throttle_pct", "max", 10]],
+  ["AFTER TOUCHDOWN - THRUST LEVERS", "GROUND IDLE", ["throttle_pct", "max", 10]],
   ["AFTER TOUCHDOWN - AIRBRAKE LEVER", "LIFT SPLR"],
   ["WHEEL BRAKES", "APPLY"],
 ]
@@ -294,11 +346,11 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["AIRBRAKE AND LIFT SPOILERS", "IN"],
-  ["FLAPS", "UP"],
-  ["TAXI LIGHTS", "ON"],
-  ["STROBE LIGHTS", "OFF"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["STROBE LIGHTS", "OFF", ["strobe_light", "eq", false]],
   ["TMS", "OFF"],
-  ["TRANSPONDER", "STBY"],
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
   ["WEATHER RADAR", "STBY"],
   ["CONT IGN A AND B", "OFF"],
   ["ENG ANTI-ICE (4)", "AS REQUIRED"],
@@ -310,37 +362,39 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["TAXI LIGHTS", "OFF"],
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
   ["BRAKES", "PARK, PRESSURE CHECKED"],
   ["CABIN", "DEPRESSURISED"],
   ["MWS GRND OP", "PULLED OUT"],
   ["ENG 2 AND 3 PUMPS, AC, DC AND PTU", "OFF"],
   ["ENG ANTI-ICE (4)", "OFF"],
+  # note: Select before shutting down engines 1 and 4.
   ["GEN 1 AND GEN 4", "OFF/RESET"],
-  ["THRUST LEVERS", "FUEL OFF"],
+  ["THRUST LEVERS", "FUEL OFF", ["engines_running", "eq", false]],
   ["FASTEN BELTS", "OFF"],
   ["FUEL PUMPS", "OFF, EXCEPT L INNER FOR THE APU"],
-  ["SCREEN HEAT AND PITOT HTRS", "OFF"],
+  ["SCREEN HEAT AND PITOT HTRS", "OFF", ["pitot_heat", "eq", false]],
   ["ICE DETECT", "OFF"],
-  ["BEACON", "OFF"],
+  ["BEACON", "OFF", ["beacon_light", "eq", false]],
   ["DOORS AND AIRSTAIRS", "OPEN AND EXTENDED"],
   ["CHOCKS", "SET"],
   ["YAW DAMP MASTER 1 AND 2", "OFF"],
   ["AP MSTR", "OFF"],
   ["WEATHER RADAR", "OFF"],
-  ["AVIONICS MASTER A AND B", "OFF"],
+  ["AVIONICS MASTER A AND B", "OFF", ["avionics_master", "eq", false]],
   ["BRK FAN", "OFF WHEN BRAKES ARE COOL"],
   ["ANTI SKID", "OFF"],
   ["LIFT SPLRS YEL AND GRN", "OFF"],
-  ["OXYGEN VALVES", "FULLY OFF"],
+  ["OXYGEN VALVES", "FULLY OFF", ["oxygen_on", "eq", false]],
   ["CABIN EMERGENCY LIGHTS", "OFF"],
-  ["PACK 1 AND 2", "OFF"],
+  ["PACK 1 AND 2", "OFF", ["pack_left_on", "eq", false]],
   ["FLT DECK AND CABIN FANS", "OFF"],
-  ["APU AIR", "OFF, VLV NOT SHUT OUT, TGT STABILISED"],
+  ["APU AIR", "OFF, VLV NOT SHUT OUT, TGT STABILISED", ["apu_on", "eq", false]],
+  # note: The tutorial stops it by holding the APU OVSPD test button instead.
   ["APU START/STOP", "STOP"],
-  ["FUEL PUMPS", "ALL OFF"],
+  ["FUEL PUMPS", "ALL OFF", ["fuel_pump_on", "eq", false]],
   ["GALLEY", "SHED"],
   ["ALL REMAINING LIGHTS", "OFF"],
-  ["BATT 1 AND 2", "OFF"],
-  ["BATTERIES", "OFF"],
+  ["BATT 1 AND 2", "OFF", ["battery_master", "eq", false]],
+  ["BATTERIES", "OFF", ["battery_master", "eq", false]],
 ]

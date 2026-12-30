@@ -9,29 +9,43 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, enroute, destination, and alternate weather. Note winds aloft, SIGMET areas, and icing levels.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  # note: Check for runway closures, navigation aid outages, and airspace restrictions at origin and destination. Check for runway closures, navigation aid outages, and airspace restrictions at origin and destination. Check for runway closures, navigation aid outages, and airspace restrictions at origin and destination. Check for runway closures, navigation aid outages, and airspace restrictions at origin and destination. Check for runway closures, navigation aid outages, and airspace restrictions at origin and destination. Check for runway closures, navigation aid outages, and airspace restrictions at origin and destination. Check for runway closures, navigation aid outages, and airspace restrictions at origin and destination. Check for runway closures, navigation aid outages, and airspace restrictions at origin and destination. Check for runway closures, navigation aid outages, and airspace restrictions at origin and destination. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Generate and review Operational Flight Plan - route, fuel, winds aloft, step climbs, alternates.
   ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED"],
+  # note: Block fuel: taxi, trip, contingency, alternate, final reserve and extra. Block fuel: taxi, trip, contingency, alternate, final reserve and extra. Block fuel: taxi, trip, contingency, alternate, final reserve and extra. Block fuel: taxi, trip, contingency, alternate, final reserve and extra. Block fuel: taxi, trip, contingency, alternate, final reserve and extra. Block fuel: taxi, trip, contingency, alternate, final reserve and extra. Block fuel: taxi, trip, contingency, alternate, final reserve and extra. Block fuel: taxi, trip, contingency, alternate, final reserve and extra. Block fuel: taxi, trip, contingency, alternate, final reserve and extra. Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "VERIFIED"],
+  # note: CAUTION: Maximum weights: zero fuel 239,950 kg, landing 251,290 kg, takeoff 351,534 kg (340,194 kg without the optional weight increase). CAUTION: Maximum weights: zero fuel 239,950 kg, landing 251,290 kg, takeoff 351,534 kg (340,194 kg without the optional weight increase). CAUTION: Maximum weights: zero fuel 239,950 kg, landing 251,290 kg, takeoff 351,534 kg (340,194 kg without the optional weight increase). CAUTION: Maximum weights: zero fuel 239,950 kg, landing 251,290 kg, takeoff 351,534 kg (340,194 kg without the optional weight increase). CAUTION: Maximum weights: zero fuel 239,950 kg, landing 251,290 kg, takeoff 351,534 kg (340,194 kg without the optional weight increase). CAUTION: Maximum weights: zero fuel 239,950 kg, landing 251,290 kg, takeoff 351,534 kg (340,194 kg without the optional weight increase). CAUTION: Maximum weights: zero fuel 239,950 kg, landing 251,290 kg, takeoff 351,534 kg (340,194 kg without the optional weight increase). CAUTION: Maximum weights: zero fuel 239,950 kg, landing 251,290 kg, takeoff 351,534 kg (340,194 kg without the optional weight increase). CAUTION: Maximum weights: zero fuel 239,950 kg, landing 251,290 kg, takeoff 351,534 kg (340,194 kg without the optional weight increase). Verify ZFW, TOW, and LW within limits.
   ["WEIGHT AND BALANCE / LOADSHEET", "WITHIN LIMITS"],
+  # note: Review SID, expected routing, alternate STARs, and instrument approaches at destination.
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: Review any Minimum Equipment List or Configuration Deviation List items affecting dispatch.
   ["MEL / CDL ITEMS", "CHECKED"],
+  # note: V1, VR, V2, assumed temperature or derate, flap setting and trim. Takeoff flaps are 5, 15 or 20. V1, VR, V2, assumed temperature or derate, flap setting and trim. Takeoff flaps are 5, 15 or 20. V1, VR, V2, assumed temperature or derate, flap setting and trim. Takeoff flaps are 5, 15 or 20. V1, VR, V2, assumed temperature or derate, flap setting and trim. Takeoff flaps are 5, 15 or 20. V1, VR, V2, assumed temperature or derate, flap setting and trim. Takeoff flaps are 5, 15 or 20. V1, VR, V2, assumed temperature or derate, flap setting and trim. Takeoff flaps are 5, 15 or 20. V1, VR, V2, assumed temperature or derate, flap setting and trim. Takeoff flaps are 5, 15 or 20. V1, VR, V2, assumed temperature or derate, flap setting and trim. Takeoff flaps are 5, 15 or 20. V1, VR, V2, assumed temperature or derate, flap setting and trim. Takeoff flaps are 5, 15 or 20. V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF DATA", "CALCULATED"],
-  ["BATTERY SWITCH", "ON"],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
   ["PRIMARY AND SECONDARY EXTERNAL POWER", "PRESS WHEN AVAIL, VERIFY ON"],
-  ["PARKING BRAKE", "SET"],
+  # note: Aircraft movement disturbs the alignment.
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: One switch starts the alignment. It usually takes 6 to 7 minutes.
   ["ADIRU SWITCH", "ON"],
+  # note: Complete when the full PFD and ND are displayed. Set the position on the POS INIT page.
   ["IRS ALIGNMENT", "COMPLETE"],
+  # note: Turn on one hydraulic pump at a time and wait for its FAULT light to go out.
   ["LEFT AND RIGHT ELECTRIC DEMAND PUMPS", "AUTO"],
   ["C1 AND C2 ELECTRIC PRIMARY PUMPS", "ON"],
   ["FORWARD AND AFT OUTFLOW VALVE SWITCHES", "AUTO"],
   ["ISOLATION VALVES (L, C, R)", "AUTO"],
-  ["APU BLEED", "AUTO"],
-  ["ALTIMETERS (BOTH)", "SET LOCAL QNH"],
-  ["STANDBY ALTIMETER", "SET LOCAL QNH"],
+  ["APU BLEED", "AUTO", ["apu_bleed_on", "eq", true]],
+  ["ALTIMETERS (BOTH)", "SET LOCAL QNH", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["STANDBY ALTIMETER", "SET LOCAL QNH", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["OXYGEN", "TESTED, 100%"],
   ["FLIGHT INSTRUMENTS", "CHECK HEADING AND ALTIMETER"],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - IDENT PAGE", "VERIFY MODEL, ENGINE RATING AND NAVIGATION DATA"],
+  # note: Enter the reference airport, then copy the GPS position into the inertial position line. Enter the reference airport, then copy the GPS position into the inertial position line. Enter the reference airport, then copy the GPS position into the inertial position line. Enter the reference airport, then copy the GPS position into the inertial position line. Enter the reference airport, then copy the GPS position into the inertial position line. Enter the reference airport, then copy the GPS position into the inertial position line. ENTER Flight Number, Cost Index.
   ["FMC - POS INIT PAGE", "SET INERTIAL POSITION"],
   ["FMC - RTE PAGE", "ENTER ORIGIN, RUNWAY, DESTINATION AND FLIGHT NUMBER"],
   ["FMC - DEPARTURES PAGE", "SELECT RUNWAY AND SID"],
@@ -39,8 +53,11 @@ items = [
   ["FMC - ROUTE ACTIVATION", "ACTIVATE AND EXECUTE"],
   ["FMC - ROUTE VERIFY", "CHECK ON THE RTE AND LEGS PAGES"],
   ["FMC - NAV RADIO PAGE", "TUNE AS NEEDED"],
+  # note: Verify that the fuel on the CDU, the dispatch papers and EICAS agree and is sufficient. Verify that the fuel on the CDU, the dispatch papers and EICAS agree and is sufficient. Verify that the fuel on the CDU, the dispatch papers and EICAS agree and is sufficient. Verify that the fuel on the CDU, the dispatch papers and EICAS agree and is sufficient. Verify that the fuel on the CDU, the dispatch papers and EICAS agree and is sufficient. Verify that the fuel on the CDU, the dispatch papers and EICAS agree and is sufficient. ENTER Flight Number, Cost Index.
   ["FMC - PERF INIT PAGE", "ENTER ZFW, RESERVES, CRUISE ALTITUDE AND COST INDEX"],
+  # note: Use an assumed temperature, a fixed derate (TO 1, TO 2) or both, as needed.
   ["FMC - THRUST LIM PAGE", "SELECT TAKEOFF AND CLIMB THRUST"],
+  # note: Takeoff flaps are 5, 15 or 20. Complete page 2 before page 1, and note the takeoff trim.
   ["FMC - TAKEOFF REF PAGE", "ENTER FLAPS, CG AND V-SPEEDS"],
   ["MCP - FLIGHT DIRECTORS (BOTH)", "ON"],
   ["MCP - AUTOTHROTTLE ARM SWITCHES (BOTH)", "ARM"],
@@ -48,29 +65,44 @@ items = [
   ["MCP - HEADING WINDOW", "SET RUNWAY HEADING"],
   ["MCP - SPEED WINDOW", "SET V2"],
   ["MCP - LNAV / VNAV", "ARM AS NEEDED"],
+  # note: Needs hydraulic power.
   ["STABILISER TRIM", "SET PER TAKEOFF REF PAGE"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
+  # note: V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "AVAILABLE"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
-  ["APU BLEED", "ON"],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
   ["IRS / INERTIAL REFERENCE", "NAV"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["MCP / ALTITUDE SELECTOR", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
+  # note: SET Initial Climb Altitude.
+  ["MCP / ALTITUDE SELECTOR", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
   ["PACK SWITCHES", "OFF"],
   ["ENGINE START SWITCHES", "CHECK"],
 ]
@@ -80,12 +112,13 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["BEACON LIGHT", "ON"],
-  ["FUEL CONTROL SWITCHES (1 AND 2)", "VERIFY CUTOFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  ["FUEL CONTROL SWITCHES (1 AND 2)", "VERIFY CUTOFF", ["mixture_pct", "max", 5]],
   ["PUSHBACK / START CLEARANCE", "OBTAINED"],
-  ["DOORS", "CLOSED AND ARMED"],
-  ["FLIGHT DECK DOOR", "CLOSED AND LOCKED"],
+  # note: Check the DOOR synoptic.
+  ["DOORS", "CLOSED AND ARMED", ["exits_open_pct", "max", 5]],
+  ["FLIGHT DECK DOOR", "CLOSED AND LOCKED", ["exits_open_pct", "max", 5]],
   ["PASSENGER SIGNS", "SET"],
   ["MCP", "VERIFY V2, HEADING OR TRACK, AND ALTITUDE"],
   ["TAKEOFF SPEEDS", "VERIFY V1, VR AND V2"],
@@ -99,18 +132,25 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["MAIN TANK FUEL PUMPS (L FWD, L AFT, R FWD, R AFT)", "ON"],
-  ["CENTRE TANK FUEL PUMPS (L, R)", "OFF IF THE CENTRE TANK IS EMPTY"],
-  ["APU SWITCH", "START, THEN ON"],
-  ["APU GENERATOR SWITCH", "VERIFY ON"],
-  ["AIR CONDITIONING PACKS (L AND R)", "OFF"],
-  ["THRUST LEVERS", "IDLE"],
-  ["ENGINE 2 START / IGNITION SWITCH", "START"],
-  ["ENGINE 2 FUEL CONTROL SWITCH", "RUN IMMEDIATELY"],
+  ["MAIN TANK FUEL PUMPS (L FWD, L AFT, R FWD, R AFT)", "ON", ["eng2_fuel_pump_on", "eq", true]],
+  # note: The PRESS light shows that there is no fuel in the centre tank.
+  ["CENTRE TANK FUEL PUMPS (L, R)", "OFF IF THE CENTRE TANK IS EMPTY", ["fuel_pump_on", "eq", false]],
+  # note: The switch springs back to ON. Wait for APU RUNNING on EICAS.
+  ["APU SWITCH", "START, THEN ON", ["apu_on", "eq", true]],
+  ["APU GENERATOR SWITCH", "VERIFY ON", ["apu_gen_on", "eq", true]],
+  # note: Leaves enough APU bleed pressure for the start.
+  ["AIR CONDITIONING PACKS (L AND R)", "OFF", ["pack_left_on", "eq", false]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  ["ENGINE 2 START / IGNITION SWITCH", "START", ["eng2_ignition_on", "eq", true]],
+  # note: Autostart and the EEC introduce the fuel at the right N2. There is no need to time it.
+  ["ENGINE 2 FUEL CONTROL SWITCH", "RUN IMMEDIATELY", ["eng2_mixture_pct", "min", 95]],
+  # note: CAUTION: The ground start EGT limit is 750 C.
   ["ENGINE 2 - EGT", "MONITOR"],
+  # note: About 20% N1 and 70% N2. The start switch then returns to NORM by itself.
   ["ENGINE 2 - IDLE PARAMETERS", "STABLE"],
-  ["ENGINE 1 START / IGNITION SWITCH", "START"],
-  ["ENGINE 1 FUEL CONTROL SWITCH", "RUN IMMEDIATELY"],
+  ["ENGINE 1 START / IGNITION SWITCH", "START", ["ignition_on", "eq", true]],
+  ["ENGINE 1 FUEL CONTROL SWITCH", "RUN IMMEDIATELY", ["mixture_pct", "min", 95]],
+  # note: Monitor N1, fuel flow, EGT, oil pressure and oil temperature.
   ["ENGINE 1 - IDLE PARAMETERS", "STABLE"],
   ["START / IGNITION SWITCHES (BOTH)", "VERIFY NORM"],
 ]
@@ -120,11 +160,12 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["MAIN AND BACKUP GENERATORS (L AND R)", "VERIFY ON"],
-  ["ENGINE-DRIVEN HYDRAULIC PUMPS (L AND R)", "VERIFY ON"],
+  ["MAIN AND BACKUP GENERATORS (L AND R)", "VERIFY ON", ["generator_on", "eq", true]],
+  ["ENGINE-DRIVEN HYDRAULIC PUMPS (L AND R)", "VERIFY ON", ["hydraulic_pump_on", "eq", true]],
   ["IFE / PASS SEATS AND CABIN / UTILITY SWITCHES", "VERIFY ON"],
   ["GROUND POWER AND WHEEL CHOCKS", "REMOVED"],
-  ["APU SWITCH", "OFF"],
+  # note: The APU cools down and then shuts down by itself.
+  ["APU SWITCH", "OFF", ["apu_on", "eq", false]],
   ["ENGINE BLEEDS (L AND R)", "VERIFY ON"],
   ["AIR CONDITIONING PACKS (L AND R)", "AUTO"],
   ["RECIRCULATION FANS (UPPER AND LOWER)", "VERIFY ON"],
@@ -133,15 +174,16 @@ items = [
   ["WING ANTI-ICE", "AS REQUIRED"],
   ["WINDOW HEAT", "AS REQUIRED"],
   ["FLIGHT CONTROLS", "CHECK"],
+  # note: Verify flap indication matches takeoff configuration.
   ["FLAP LEVER", "SET TAKEOFF POSITION (5, 15, OR 20)"],
   ["AUTOBRAKE", "RTO"],
-  ["SPEEDBRAKE LEVER", "DOWN, NOT ARMED"],
-  ["TAXI LIGHT", "ON"],
+  ["SPEEDBRAKE LEVER", "DOWN, NOT ARMED", ["spoilers_armed", "eq", false]],
+  ["TAXI LIGHT", "ON", ["taxi_light", "eq", true]],
   ["RUNWAY TURNOFF LIGHTS", "ON"],
-  ["NAVIGATION, LOGO AND WING LIGHTS", "ON"],
+  ["NAVIGATION, LOGO AND WING LIGHTS", "ON", ["nav_light", "eq", true]],
   ["SEAT BELT AND NO SMOKING SWITCHES", "AUTO"],
   ["EMERGENCY LIGHTS", "ARMED"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -152,9 +194,10 @@ items = [
   ["FLAPS", "CONFIRM TAKEOFF SETTING"],
   ["MCP - ALTITUDE", "CONFIRM INITIAL CLEARED ALTITUDE SET"],
   ["WEATHER RADAR", "AS REQUIRED"],
-  ["TRANSPONDER", "SET CODE, TA/RA"],
-  ["LANDING LIGHTS", "ON"],
-  ["STROBE LIGHTS", "ON"],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "SET CODE, TA/RA", ["transponder_state", "eq", 4]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["STROBE LIGHTS", "ON", ["strobe_light", "eq", true]],
   ["CABIN READY", "CONFIRMED FROM CABIN CREW"],
 ]
 
@@ -168,18 +211,21 @@ items = [
   ["TO/GA SWITCHES", "PRESS"],
   ["80 KNOTS", "VERIFY AUTOTHROTTLE HOLD"],
   ["V1", "CONTINUE TAKEOFF"],
+  # note: CAUTION: Rotate at 2 to 2.5 degrees per second. Liftoff is at about 8.5 degrees; the tail touches at 10 degrees with the wheels on the runway.
   ["VR", "ROTATE TOWARD 15 DEGREES PITCH"],
   ["POSITIVE CLIMB", "VERIFY"],
-  ["LANDING GEAR", "UP"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
   ["INITIAL CLIMB", "FOLLOW FLIGHT DIRECTOR, V2 + 15 TO V2 + 25"],
-  ["AUTOPILOT", "ENGAGE ABOVE 400 FT"],
+  ["AUTOPILOT", "ENGAGE ABOVE 400 FT", ["autopilot", "eq", true]],
   ["LNAV / VNAV", "VERIFY ENGAGED"],
-  ["LANDING GEAR", "CONFIRM UP"],
-  ["AUTOBRAKE", "OFF"],
-  ["FLAPS", "RETRACT ON THE SPEED TAPE"],
-  ["LANDING LIGHTS", "OFF"],
-  ["RUNWAY TURNOFF AND TAXI LIGHTS", "OFF"],
-  ["ALTIMETERS (BOTH)", "SET STD AT TRANSITION ALTITUDE"],
+  ["LANDING GEAR", "CONFIRM UP", ["gear_down", "eq", false]],
+  ["AUTOBRAKE", "OFF", ["autobrake_pos", "eq", 0]],
+  # note: Flaps UP at the UP speed on the tape.
+  ["FLAPS", "RETRACT ON THE SPEED TAPE", ["flaps_index", "eq", 0]],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["RUNWAY TURNOFF AND TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
+  # note: 18,000 ft in the USA, lower in Europe.
+  ["ALTIMETERS (BOTH)", "SET STD AT TRANSITION ALTITUDE", ["kohlsman_hpa", "near", 1013.25, 1.0]],
   ["MCP - ALTITUDE", "SET CRUISE ALTITUDE AND PUSH"],
 ]
 
@@ -202,15 +248,18 @@ items = [
   ["FMC - ARRIVAL AIRPORT DATA", "VERIFY STAR, TRANSITION, AND APPROACH ENTERED"],
   ["FMC - NAV RADIO PAGE", "SELECT ILS"],
   ["MINIMUMS", "SET BARO"],
+  # note: Use the weight expected at landing.
   ["FMC - APPROACH REF PAGE", "ENTER GROSS WEIGHT, SELECT FLAPS AND VREF"],
   ["APPROACH BRIEFING", "COMPLETED"],
   ["AUTOBRAKE", "SELECT AS REQUIRED"],
   ["STANDBY ATTITUDE INDICATOR", "APP"],
   ["MCP - DESCENT ALTITUDE", "SET INITIAL DESCENT ALTITUDE"],
   ["FMC - DESCENT FORECAST PAGE", "ENTER TRANSITION LEVEL"],
+  # note: VNAV starts down by itself. Use DES NOW on the CDU for an earlier, shallower start.
   ["VNAV DESCENT", "VERIFY AT TOP OF DESCENT"],
-  ["LANDING LIGHTS", "ON AT FL100"],
-  ["ALTIMETERS (BOTH)", "SET QNH AT TRANSITION LEVEL"],
+  ["LANDING LIGHTS", "ON AT FL100", ["landing_light", "eq", true]],
+  ["ALTIMETERS (BOTH)", "SET QNH AT TRANSITION LEVEL", ["kohlsman_hpa", "near", 1013.25, 1.0]],
+  # note: CAUTION: Avoid the speedbrake with flaps beyond 5, and retract it before 1,000 ft above ground.
   ["SPEEDBRAKE", "AS REQUIRED"],
 ]
 
@@ -220,17 +269,22 @@ name = "Approach"
 phase = "approach"
 items = [
   ["AIRSPEED", "REDUCE TO FLAPS UP SPEED"],
+  # note: Then set the flaps 5 speed from the speed tape.
   ["FLAPS 5", "EXTEND BELOW 245 KTS"],
   ["LOC MODE", "ARM"],
   ["APP MODE", "ARM"],
+  # note: Then set the flaps 15 speed from the speed tape.
   ["FLAPS 15", "EXTEND BELOW 230 KTS"],
   ["LOCALISER AND GLIDE SLOPE", "VERIFY CAPTURED"],
   ["MCP - ALTITUDE", "SET GO-AROUND ALTITUDE"],
+  # note: Then set the flaps 20 speed from the speed tape.
   ["FLAPS 20", "EXTEND"],
-  ["LANDING GEAR", "DOWN"],
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
   ["FLAPS 30", "EXTEND"],
   ["APPROACH SPEED", "SET VREF + 5"],
-  ["SPEEDBRAKE", "ARM"],
+  # note: It extends on touchdown with the thrust levers at idle.
+  ["SPEEDBRAKE", "ARM", ["spoilers_armed", "eq", true]],
+  # note: LAND 3 for an autoland. Disconnect both to land manually.
   ["LANDING MODE", "VERIFY LAND 3, OR DISCONNECT A/P AND A/T"],
   ["STABILISED APPROACH", "VERIFY OR GO AROUND"],
 ]
@@ -240,10 +294,12 @@ id = "landing"
 name = "Landing"
 phase = "landing"
 items = [
+  # note: Raise the pitch 2 to 3 degrees. CAUTION: Do not float or hold the aircraft off.
   ["FLARE", "START AT 20 TO 30 FT"],
-  ["THRUST LEVERS", "IDLE AT FLARE"],
+  # note: The autothrottle retards at 25 ft radio altitude.
+  ["THRUST LEVERS", "IDLE AT FLARE", ["throttle_pct", "max", 10]],
   ["NOSEWHEEL", "LOWER TO THE RUNWAY"],
-  ["SPEEDBRAKE", "VERIFY UP"],
+  ["SPEEDBRAKE", "VERIFY UP", ["speedbrake_pct", "min", 90]],
   ["AUTOBRAKE", "VERIFY BRAKING"],
   ["THRUST REVERSERS", "DEPLOY"],
 ]
@@ -253,11 +309,11 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["SPEEDBRAKE", "DOWN"],
-  ["AUTOBRAKE", "OFF"],
-  ["FLAPS", "UP"],
-  ["LANDING LIGHTS", "OFF"],
-  ["STROBE LIGHTS", "OFF"],
+  ["SPEEDBRAKE", "DOWN", ["speedbrake_pct", "max", 5]],
+  ["AUTOBRAKE", "OFF", ["autobrake_pos", "eq", 0]],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["STROBE LIGHTS", "OFF", ["strobe_light", "eq", false]],
   ["TAXI TO GATE", "AS DIRECTED BY GROUND CONTROL"],
 ]
 
@@ -266,14 +322,15 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: ON if available.
   ["EXTERNAL POWER", "PRESS WHEN AVAIL, VERIFY ON"],
-  ["APU SWITCH", "START, THEN ON IF NO EXTERNAL POWER"],
-  ["ENGINE 1 FUEL CONTROL SWITCH", "CUTOFF"],
-  ["ENGINE 2 FUEL CONTROL SWITCH", "CUTOFF"],
-  ["BEACON LIGHT", "OFF"],
-  ["FUEL PUMPS (ALL)", "OFF"],
+  ["APU SWITCH", "START, THEN ON IF NO EXTERNAL POWER", ["apu_on", "eq", true]],
+  ["ENGINE 1 FUEL CONTROL SWITCH", "CUTOFF", ["mixture_pct", "max", 5]],
+  ["ENGINE 2 FUEL CONTROL SWITCH", "CUTOFF", ["eng2_mixture_pct", "max", 5]],
+  ["BEACON LIGHT", "OFF", ["beacon_light", "eq", false]],
+  ["FUEL PUMPS (ALL)", "OFF", ["fuel_pump_on", "eq", false]],
   ["ADIRU SWITCH", "OFF"],
-  ["APU SWITCH", "OFF"],
-  ["BATTERY", "OFF"],
+  ["APU SWITCH", "OFF", ["apu_on", "eq", false]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]

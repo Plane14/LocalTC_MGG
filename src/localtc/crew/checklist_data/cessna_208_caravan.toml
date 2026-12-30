@@ -9,18 +9,27 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, enroute, destination and alternate weather. POH Section 2 outside air temperature limits: cold day -54 degC sea level to 25,000 ft; hot day ground operations +53 degC sea level to 5,000 ft. Check departure, enroute, destination and alternate weather. POH Section 2 outside air temperature limits: cold day -54 degC sea level to 25,000 ft; hot day ground operations +53 degC sea level to 5,000 ft. Check departure, enroute, destination and alternate weather. POH Section 2 outside air temperature limits: cold day -54 degC sea level to 25,000 ft; hot day ground operations +53 degC sea level to 5,000 ft. Check departure, enroute, destination and alternate weather. POH Section 2 outside air temperature limits: cold day -54 degC sea level to 25,000 ft; hot day ground operations +53 degC sea level to 5,000 ft. Check departure, enroute, destination and alternate weather. POH Section 2 outside air temperature limits: cold day -54 degC sea level to 25,000 ft; hot day ground operations +53 degC sea level to 5,000 ft. Check departure, enroute, destination and alternate weather. POH Section 2 outside air temperature limits: cold day -54 degC sea level to 25,000 ft; hot day ground operations +53 degC sea level to 5,000 ft. Check departure, enroute, destination and alternate weather. POH Section 2 outside air temperature limits: cold day -54 degC sea level to 25,000 ft; hot day ground operations +53 degC sea level to 5,000 ft. Check departure, enroute, destination and alternate weather. POH Section 2 outside air temperature limits: cold day -54 degC sea level to 25,000 ft; hot day ground operations +53 degC sea level to 5,000 ft. Check departure, enroute, destination and alternate weather. POH Section 2 outside air temperature limits: cold day -54 degC sea level to 25,000 ft; hot day ground operations +53 degC sea level to 5,000 ft. Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
+  # note: Check runway closures, TFRs, airspace restrictions and destination field conditions. Check runway closures, TFRs, airspace restrictions and destination field conditions. Check runway closures, TFRs, airspace restrictions and destination field conditions. Check runway closures, TFRs, airspace restrictions and destination field conditions. Check runway closures, TFRs, airspace restrictions and destination field conditions. Check runway closures, TFRs, airspace restrictions and destination field conditions. Check runway closures, TFRs, airspace restrictions and destination field conditions. Check runway closures, TFRs, airspace restrictions and destination field conditions. Check runway closures, TFRs, airspace restrictions and destination field conditions. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: POH Section 2: usable fuel 332 US gal with both tanks on (165 US gal per tank on a single tank). POH Section 5 cruise, 10,000 ft, 8000 lb, ISA: 1900 RPM max cruise 1669 ft-lbs = 379 pph (about 57 US gal/hr at 6.7 lb/gal) for 186 KTAS; best-range 1175 ft-lbs = 276 pph (about 41 US gal/hr) for 154 KTAS. POH Section 2: usable fuel 332 US gal with both tanks on (165 US gal per tank on a single tank). POH Section 5 cruise, 10,000 ft, 8000 lb, ISA: 1900 RPM max cruise 1669 ft-lbs = 379 pph (about 57 US gal/hr at 6.7 lb/gal) for 186 KTAS; best-range 1175 ft-lbs = 276 pph (about 41 US gal/hr) for 154 KTAS. POH Section 2: usable fuel 332 US gal with both tanks on (165 US gal per tank on a single tank). POH Section 5 cruise, 10,000 ft, 8000 lb, ISA: 1900 RPM max cruise 1669 ft-lbs = 379 pph (about 57 US gal/hr at 6.7 lb/gal) for 186 KTAS; best-range 1175 ft-lbs = 276 pph (about 41 US gal/hr) for 154 KTAS. POH Section 2: usable fuel 332 US gal with both tanks on (165 US gal per tank on a single tank). POH Section 5 cruise, 10,000 ft, 8000 lb, ISA: 1900 RPM max cruise 1669 ft-lbs = 379 pph (about 57 US gal/hr at 6.7 lb/gal) for 186 KTAS; best-range 1175 ft-lbs = 276 pph (about 41 US gal/hr) for 154 KTAS. POH Section 2: usable fuel 332 US gal with both tanks on (165 US gal per tank on a single tank). POH Section 5 cruise, 10,000 ft, 8000 lb, ISA: 1900 RPM max cruise 1669 ft-lbs = 379 pph (about 57 US gal/hr at 6.7 lb/gal) for 186 KTAS; best-range 1175 ft-lbs = 276 pph (about 41 US gal/hr) for 154 KTAS. POH Section 2: usable fuel 332 US gal with both tanks on (165 US gal per tank on a single tank). POH Section 5 cruise, 10,000 ft, 8000 lb, ISA: 1900 RPM max cruise 1669 ft-lbs = 379 pph (about 57 US gal/hr at 6.7 lb/gal) for 186 KTAS; best-range 1175 ft-lbs = 276 pph (about 41 US gal/hr) for 154 KTAS. POH Section 2: usable fuel 332 US gal with both tanks on (165 US gal per tank on a single tank). POH Section 5 cruise, 10,000 ft, 8000 lb, ISA: 1900 RPM max cruise 1669 ft-lbs = 379 pph (about 57 US gal/hr at 6.7 lb/gal) for 186 KTAS; best-range 1175 ft-lbs = 276 pph (about 41 US gal/hr) for 154 KTAS. POH Section 2: usable fuel 332 US gal with both tanks on (165 US gal per tank on a single tank). POH Section 5 cruise, 10,000 ft, 8000 lb, ISA: 1900 RPM max cruise 1669 ft-lbs = 379 pph (about 57 US gal/hr at 6.7 lb/gal) for 186 KTAS; best-range 1175 ft-lbs = 276 pph (about 41 US gal/hr) for 154 KTAS. POH Section 2: usable fuel 332 US gal with both tanks on (165 US gal per tank on a single tank). POH Section 5 cruise, 10,000 ft, 8000 lb, ISA: 1900 RPM max cruise 1669 ft-lbs = 379 pph (about 57 US gal/hr at 6.7 lb/gal) for 186 KTAS; best-range 1175 ft-lbs = 276 pph (about 41 US gal/hr) for 154 KTAS. Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: CAUTION: POH Section 2 weight limits: max ramp 8035 lb, max takeoff 8000 lb, max landing 7800 lb. CG forward limit 162.41 in at 4200 lb varying straight-line to 174.06 in at 8000 lb; aft limit 184.35 in at all weights. CAUTION: POH Section 2 weight limits: max ramp 8035 lb, max takeoff 8000 lb, max landing 7800 lb. CG forward limit 162.41 in at 4200 lb varying straight-line to 174.06 in at 8000 lb; aft limit 184.35 in at all weights. CAUTION: POH Section 2 weight limits: max ramp 8035 lb, max takeoff 8000 lb, max landing 7800 lb. CG forward limit 162.41 in at 4200 lb varying straight-line to 174.06 in at 8000 lb; aft limit 184.35 in at all weights. CAUTION: POH Section 2 weight limits: max ramp 8035 lb, max takeoff 8000 lb, max landing 7800 lb. CG forward limit 162.41 in at 4200 lb varying straight-line to 174.06 in at 8000 lb; aft limit 184.35 in at all weights. CAUTION: POH Section 2 weight limits: max ramp 8035 lb, max takeoff 8000 lb, max landing 7800 lb. CG forward limit 162.41 in at 4200 lb varying straight-line to 174.06 in at 8000 lb; aft limit 184.35 in at all weights. CAUTION: POH Section 2 weight limits: max ramp 8035 lb, max takeoff 8000 lb, max landing 7800 lb. CG forward limit 162.41 in at 4200 lb varying straight-line to 174.06 in at 8000 lb; aft limit 184.35 in at all weights. CAUTION: POH Section 2 weight limits: max ramp 8035 lb, max takeoff 8000 lb, max landing 7800 lb. CG forward limit 162.41 in at 4200 lb varying straight-line to 174.06 in at 8000 lb; aft limit 184.35 in at all weights. CAUTION: POH Section 2 weight limits: max ramp 8035 lb, max takeoff 8000 lb, max landing 7800 lb. CG forward limit 162.41 in at 4200 lb varying straight-line to 174.06 in at 8000 lb; aft limit 184.35 in at all weights. CAUTION: POH Section 2 weight limits: max ramp 8035 lb, max takeoff 8000 lb, max landing 7800 lb. CG forward limit 162.41 in at 4200 lb varying straight-line to 174.06 in at 8000 lb; aft limit 184.35 in at all weights. Verify within limits.
   ["WEIGHT AND BALANCE", "WITHIN LIMITS"],
+  # note: POH Section 5 short field (flaps 20 deg, 1900 RPM, paved level dry runway, zero wind), 8000 lb, sea level: 20 degC ground roll 1195 ft, 2110 ft over a 50 ft obstacle. Increase ground roll 15 percent on dry grass.
   ["TAKEOFF AND LANDING DISTANCES", "CALCULATED"],
+  # note: Review departure, enroute, destination and alternate charts.
   ["CHARTS AND APPROACH PLATES", "REVIEWED"],
   ["FLIGHT PLAN", "FILED"],
+  # note: POH Section 2: certificated maximum operating altitude 25,000 ft.
   ["MAXIMUM OPERATING ALTITUDE", "NOTED"],
   ["PILOT'S OPERATING HANDBOOK AND OTHER REQUIRED DOCUMENTS", "AVAILABLE IN THE AIRPLANE"],
+  # note: Disengage rudder lock, if installed.
   ["CONTROL LOCKS", "REMOVE"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["ALL SWITCHES", "OFF"],
+  # note: CHECK IN.
   ["ALL CIRCUIT BREAKERS", "IN"],
   ["STATIC PRESSURE ALTERNATE SOURCE VALVE", "OFF"],
   ["INERTIAL SEPARATOR T-HANDLE", "NORMAL"],
@@ -32,28 +41,38 @@ items = [
   ["RADAR (IF INSTALLED)", "OFF"],
   ["AIR CONDITIONER (IF INSTALLED)", "OFF"],
   ["BLEED AIR HEAT SWITCH", "OFF"],
+  # note: If applicable, check the copper witness wire is present and intact.
   ["EMERGENCY POWER LEVER", "NORMAL"],
   ["TRIM CONTROLS", "SET"],
   ["FUEL SHUTOFF", "ON"],
   ["CABIN HEAT FIREWALL SHUTOFF CONTROL", "CHECK IN"],
-  ["BATTERY SWITCH", "ON"],
-  ["AVIONICS POWER SWITCH NO. 2", "ON"],
-  ["AVIONICS POWER SWITCH NO. 2", "OFF"],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: Check audibly that the avionics cooling fan is operating.
+  ["AVIONICS POWER SWITCH NO. 2", "ON", ["avionics_master", "eq", true]],
+  # note: Check audibly that the avionics cooling fan is operating.
+  ["AVIONICS POWER SWITCH NO. 2", "OFF", ["avionics_master", "eq", false]],
   ["FUEL QUANTITY INDICATORS", "CHECK QUANTITY"],
   ["WING FLAPS", "FULL DOWN"],
-  ["PITOT/STATIC AND STALL HEAT SWITCHES", "ON FOR 30 SECONDS, THEN OFF"],
-  ["BATTERY SWITCH", "OFF"],
+  # note: Ensure pitot/static tube covers are removed.
+  ["PITOT/STATIC AND STALL HEAT SWITCHES", "ON FOR 30 SECONDS, THEN OFF", ["pitot_heat", "eq", false]],
+  ["BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
+  # note: Bottom of fuselage or left side of cargo pod. Use a fuel sampler to check for water, sediment and proper fuel before each flight and after each refueling.
   ["LEFT SIDE - FUEL RESERVOIR DRAIN", "DRAIN"],
+  # note: Proper tire inflation and condition of gear.
   ["LEFT SIDE - MAIN LANDING GEAR", "CHECK"],
   ["LEFT SIDE - INBOARD FUEL TANK SUMP AND EXTERNAL SUMP QUICK-DRAIN VALVES", "DRAIN"],
+  # note: Tears, abrasion and cleanliness.
   ["LEFT WING LEADING EDGE - WING STRUT DEICE BOOTS (IF INSTALLED)", "CHECK"],
   ["LEFT WING LEADING EDGE - WING TIE-DOWN", "DISCONNECT"],
   ["LEFT WING LEADING EDGE - WING DEICE BOOTS (IF INSTALLED)", "CHECK"],
+  # note: Freedom of movement, audible warning and warmth.
   ["LEFT WING LEADING EDGE - STALL WARNING VANE", "CHECK"],
+  # note: Security, openings for stoppage and warmth.
   ["LEFT WING LEADING EDGE - PITOT/STATIC TUBE", "CHECK"],
   ["LEFT WING LEADING EDGE - LANDING AND TAXI LIGHTS", "CHECK CONDITION AND CLEANLINESS"],
   ["LEFT WING LEADING EDGE - FUEL QUANTITY", "VISUALLY CHECK FOR DESIRED LEVEL"],
   ["LEFT WING LEADING EDGE - FUEL FILLER CAP", "SECURE"],
+  # note: Required if the airplane is parked with one wing low on a sloping ramp.
   ["LEFT WING LEADING EDGE - OUTBOARD FUEL TANK SUMP QUICK-DRAIN VALVE (IF INSTALLED)", "DRAIN"],
   ["LEFT WING LEADING EDGE - NAVIGATION AND STROBE LIGHTS", "CHECK CONDITION AND CLEANLINESS"],
   ["LEFT WING TRAILING EDGE - FUEL TANK VENT", "CHECK FOR OBSTRUCTIONS"],
@@ -62,13 +81,14 @@ items = [
   ["LEFT WING TRAILING EDGE - SPOILER", "CHECK CONDITION AND SECURITY"],
   ["LEFT WING TRAILING EDGE - FLAP", "CHECK CONDITION AND SECURITY"],
   ["EMPENNAGE - BAGGAGE", "CHECK SECURE THROUGH CARGO DOOR"],
-  ["EMPENNAGE - CARGO DOOR", "CLOSED AND LATCHED"],
+  ["EMPENNAGE - CARGO DOOR", "CLOSED AND LATCHED", ["exits_open_pct", "max", 5]],
   ["EMPENNAGE - TAIL TIE-DOWN", "DISCONNECT"],
   ["EMPENNAGE - DEICE BOOTS (IF INSTALLED)", "CHECK"],
   ["EMPENNAGE - RUDDER GUST LOCK (IF INSTALLED)", "DISENGAGE"],
+  # note: Condition, security, freedom of movement and tab position.
   ["EMPENNAGE - CONTROL SURFACES AND ELEVATOR TRIM TABS", "CHECK"],
   ["EMPENNAGE - STATIC WICKS", "CHECK CONDITION"],
-  ["EMPENNAGE - PASSENGER ENTRY DOOR (IF INSTALLED)", "CLOSED AND LATCHED"],
+  ["EMPENNAGE - PASSENGER ENTRY DOOR (IF INSTALLED)", "CLOSED AND LATCHED", ["exits_open_pct", "max", 5]],
   ["RIGHT WING TRAILING EDGE - FLAP", "CHECK CONDITION AND SECURITY"],
   ["RIGHT WING TRAILING EDGE - SPOILER", "CHECK CONDITION AND SECURITY"],
   ["RIGHT WING TRAILING EDGE - AILERON AND TRIM TAB", "CHECK CONDITION AND SECURITY"],
@@ -78,6 +98,7 @@ items = [
   ["RIGHT WING LEADING EDGE - FUEL QUANTITY", "VISUALLY CHECK FOR DESIRED LEVEL"],
   ["RIGHT WING LEADING EDGE - FUEL FILLER CAP", "SECURE"],
   ["RIGHT WING LEADING EDGE - OUTBOARD FUEL TANK SUMP QUICK-DRAIN VALVE (IF INSTALLED)", "DRAIN"],
+  # note: Security, openings for stoppage and warmth.
   ["RIGHT WING LEADING EDGE - PITOT/STATIC TUBE", "CHECK"],
   ["RIGHT WING LEADING EDGE - LANDING AND TAXI LIGHTS", "CHECK CONDITION AND CLEANLINESS"],
   ["RIGHT WING LEADING EDGE - WING DEICE BOOTS (IF INSTALLED)", "CHECK"],
@@ -85,22 +106,33 @@ items = [
   ["RIGHT WING LEADING EDGE - WING TIE-DOWN", "DISCONNECT"],
   ["RIGHT WING LEADING EDGE - WING STRUT DEICE BOOTS (IF INSTALLED)", "CHECK"],
   ["RIGHT WING LEADING EDGE - INBOARD FUEL TANK SUMP AND EXTERNAL SUMP QUICK-DRAIN VALVES", "DRAIN"],
+  # note: Proper tire inflation and condition of gear.
   ["RIGHT WING LEADING EDGE - MAIN LANDING GEAR", "CHECK"],
   ["NOSE - EXHAUST COVER (IF INSTALLED)", "REMOVE"],
   ["NOSE - COWLING (RIGHT SIDE)", "OPEN AND CHECK CONDITION AND SECURITY"],
+  # note: General condition, security, fuel and oil leakage and damage to any components.
   ["NOSE - ENGINE (RIGHT SIDE)", "CHECK"],
+  # note: Power cables secure.
   ["NOSE - BATTERY", "CHECK CONDITION AND SECURITY"],
+  # note: Condition, security, cracks, distortion and damage.
   ["NOSE - EXHAUST SYSTEM", "CHECK"],
   ["NOSE - COWLING (RIGHT SIDE)", "CLOSE AND LATCH"],
   ["NOSE - AIR INLET COVERS", "REMOVE"],
+  # note: Starter/generator blast tube opening, oil cooler inlet (right) and engine induction air inlet (left) for condition, restrictions and debris.
   ["NOSE - AIR INLETS", "CHECK"],
   ["NOSE - PROPELLER ANCHOR", "REMOVE"],
+  # note: Blades for nicks, gouges, looseness of material, erosion, cracks and debonds; lightning strike (darkened area near tips); anti-ice boots for security and evidence of grease and oil leaks.
   ["NOSE - PROPELLER", "CHECK"],
+  # note: CHECK for nicks and security.
   ["NOSE - PROPELLER SPINNER", "CHECK CONDITION AND SECURITY"],
+  # note: Condition, red over-travel indicator block and cable intact (not fallen into view), and proper tire inflation.
   ["NOSE - NOSE WHEEL STRUT AND TIRE", "CHECK"],
   ["NOSE - COWLING (LEFT SIDE)", "OPEN AND CHECK CONDITION AND SECURITY"],
+  # note: General condition, security, fuel and oil leakage and damage to any components.
   ["NOSE - ENGINE (LEFT SIDE)", "CHECK"],
+  # note: Duct free of debris.
   ["NOSE - INERTIAL SEPARATOR BYPASS OUTLET", "CHECK CLOSED"],
+  # note: Fill to within 1-1/2 quarts of MAX HOT or MAX COLD (as appropriate) on the dipstick. Markings indicate US quarts low if oil is hot.
   ["NOSE - OIL DIPSTICK/FILLER CAP", "CHECK LEVEL AND SECURE"],
   ["NOSE - FUEL FILTER", "CHECK FUEL FILTER BYPASS FLAG FLUSH"],
   ["NOSE - BRAKE FLUID RESERVOIR", "CHECK LEVEL"],
@@ -108,23 +140,35 @@ items = [
   ["NOSE - FUEL FILTER QUICK-DRAIN VALVE", "DRAIN"],
   ["NOSE - FUEL DRAIN CAN", "DRAIN UNTIL EMPTY"],
   ["NOSE - FUEL PUMP DRAIN RESERVOIR (IF INSTALLED)", "DRAIN UNTIL EMPTY"],
+  # note: Check current conditions and forecast.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: Calculate fuel required for trip plus reserve.
   ["FUEL REQUIRED", "CHECK"],
+  # note: Verify within limits.
   ["WEIGHT & BALANCE", "CHECK"],
+  # note: Remove - check for pitot blockage.
   ["PITOT TUBE COVER", "CHECK"],
   ["CONTROL WHEEL LOCK", "CHECK"],
-  ["MASTER SWITCH", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CHECK freedom of movement.
   ["CONTROL SURFACES", "CHECK"],
+  # note: DRAIN and check for contamination.
   ["FUEL TANK SUMPS", "CHECK"],
+  # note: CHECK AND SECURE.
   ["OIL LEVEL", "SECURE"],
+  # note: CHECK for nicks and security.
   ["PROPELLER AND SPINNER", "CHECK"],
+  # note: CHECK inflation and condition.
   ["TIRES", "CHECK"],
   ["PREFLIGHT INSPECTION", "COMPLETE"],
+  # note: ADJUST and LOCK.
   ["SEATS AND SEAT BELTS", "CHECK"],
+  # note: TEST and SET.
   ["BRAKES", "SET"],
   ["ELECTRICAL EQUIPMENT", "OFF"],
-  ["AVIONICS SWITCH", "OFF"],
+  ["AVIONICS SWITCH", "OFF", ["avionics_master", "eq", false]],
 ]
 
 [[list]]
@@ -133,31 +177,38 @@ name = "Before start"
 phase = "before_start"
 items = [
   ["PREFLIGHT INSPECTION AND WEIGHT AND BALANCE CHECK", "COMPLETE"],
-  ["ALL KEY LOCKING CABIN DOORS", "UNLOCKED"],
+  # note: Except cargo configured aircraft; the cargo door may be locked if no passengers occupy the cargo section.
+  ["ALL KEY LOCKING CABIN DOORS", "UNLOCKED", ["exits_open_pct", "max", 5]],
   ["PASSENGER BRIEFING", "COMPLETE"],
-  ["CABIN DOORS", "LATCHED"],
-  ["LEFT CREW DOOR LOCK OVERRIDE KNOB AND RIGHT CREW DOOR INSIDE LOCK", "UNLOCKED"],
-  ["PARKING BRAKE", "SET"],
+  # note: Check aft doors.
+  ["CABIN DOORS", "LATCHED", ["exits_open_pct", "max", 5]],
+  ["LEFT CREW DOOR LOCK OVERRIDE KNOB AND RIGHT CREW DOOR INSIDE LOCK", "UNLOCKED", ["exits_open_pct", "max", 5]],
+  # note: Pull control out and depress brake pedals.
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["CONTROL LOCK", "REMOVE"],
+  # note: Crew seat lock indicator pin(s) extended.
   ["SEATS, SEAT BELTS, SHOULDER HARNESSES", "ADJUST AND SECURE"],
   ["SWITCHES", "OFF"],
   ["IGNITION SWITCH", "NORM"],
+  # note: CHECK IN.
   ["CIRCUIT BREAKERS", "CHECK IN"],
   ["FUEL TANK SELECTORS", "LEFT ON, RIGHT ON"],
   ["RADAR (IF INSTALLED)", "OFF"],
   ["AIR CONDITIONER (IF INSTALLED)", "OFF"],
+  # note: CAUTION: Leaving the bleed air heat switch ON may result in a hot start or abnormal acceleration to idle.
   ["BLEED AIR HEAT SWITCH", "OFF"],
   ["CABIN HEAT MIXING AIR CONTROL", "FLT-PUSH"],
   ["EMERGENCY POWER LEVER", "NORMAL"],
-  ["POWER LEVER", "IDLE"],
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
   ["PROPELLER CONTROL LEVER", "MAX (FULL FORWARD)"],
-  ["FUEL CONDITION LEVER", "CUTOFF"],
+  ["FUEL CONDITION LEVER", "CUTOFF", ["condition_pct", "max", 10]],
   ["RUDDER LOCK (IF INSTALLED)", "TURN AND PUSH TO UNLOCK"],
   ["FUEL SHUTOFF", "ON (PUSH IN)"],
-  ["BATTERY SWITCH", "ON"],
-  ["WING FLAPS", "UP"],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
+  ["WING FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["NO SMOKING / SEAT BELT SIGN SWITCHES (IF INSTALLED)", "ON AS REQUIRED"],
   ["FIRE DETECTOR TEST SWITCH", "PRESS-TO-TEST"],
+  # note: All annunciator lamps illuminate and both Fuel Selectors Off warning horns are activated.
   ["ANNUNCIATOR PANEL LAMP TEST SWITCH", "PRESS-TO-TEST"],
   ["ANNUNCIATOR PANEL DAY/NIGHT SWITCH", "SET"],
 ]
@@ -167,19 +218,28 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["BATTERY SWITCH", "ON"],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
+  # note: CAUTION: A minimum battery voltage of 24 volts is not always an indication that the battery is near full charge or in good condition, especially with the optional Ni-Cad battery. If gas generator acceleration in the initial part of the start is less than normally observed, return the fuel condition lever to CUTOFF and discontinue the start.
   ["VOLT/AMMETER", "CHECK (24 VOLTS MINIMUM)"],
+  # note: Check EMERGENCY POWER LEVER annunciator OFF. CAUTION: Ensure that the emergency power lever is in the NORMAL (full aft) position or an over-temperature condition will result during engine start.
   ["EMERGENCY POWER LEVER", "NORMAL (FULL AFT)"],
   ["PROPELLER AREA", "CLEAR"],
+  # note: AUX FUEL PUMP ON annunciator ON, FUEL PRESS LOW annunciator OFF, and no fuel flow.
   ["FUEL BOOST SWITCH", "ON AND OBSERVE"],
-  ["STARTER SWITCH", "START AND OBSERVE"],
-  ["FUEL CONDITION LEVER", "LOW IDLE AND OBSERVE"],
+  # note: IGNITION ON annunciator CHECK ON; engine oil pressure CHECK for indication; Ng STABLE (12 percent minimum). CAUTION: POH Section 2 starting cycle limits using the airplane battery: 30 seconds ON / 60 seconds OFF, 30 seconds ON / 60 seconds OFF, 30 seconds ON / 30 minutes OFF.
+  ["STARTER SWITCH", "START AND OBSERVE", ["ignition_on", "eq", true]],
+  # note: Move to LOW IDLE once Ng is stable at 12 percent minimum. Check fuel flow 80 to 110 pph.
+  ["FUEL CONDITION LEVER", "LOW IDLE AND OBSERVE", ["condition_pct", "near", 50, 15]],
+  # note: CAUTION: Under hot OAT and/or high ground elevation conditions, idle ITT may exceed the maximum idle ITT limitation of 685 degC. Increase Ng and/or reduce accessory load to maintain ITT within limits.
   ["NG", "52 PERCENT MINIMUM"],
-  ["STARTER SWITCH", "OFF"],
+  # note: Check STARTER ENERGIZED annunciator OFF. With a cold engine or after a battery start it may be necessary to advance the power lever slightly ahead of the idle detent to maintain a minimum idle of 52 percent Ng; advance the power lever to obtain approximately 55 percent Ng before turning the starter switch OFF. IGNITION ON annunciator CHECK ON; engine oil pressure CHECK for indication; Ng STABLE (12 percent minimum). CAUTION: POH Section 2 starting cycle limits using the airplane battery: 30 seconds ON / 60 seconds OFF, 30 seconds ON / 60 seconds OFF, 30 seconds ON / 30 minutes OFF.
+  ["STARTER SWITCH", "OFF", ["ignition_on", "eq", false]],
   ["ENGINE INSTRUMENTS", "CHECK"],
+  # note: GENERATOR OFF annunciator OFF and battery charging.
   ["GENERATOR", "CHECK"],
+  # note: Check AUX FUEL PUMP ON annunciator OFF. AUX FUEL PUMP ON annunciator ON, FUEL PRESS LOW annunciator OFF, and no fuel flow.
   ["FUEL BOOST SWITCH", "NORM"],
-  ["AVIONICS NO. 1 AND NO. 2 POWER SWITCHES", "ON"],
+  ["AVIONICS NO. 1 AND NO. 2 POWER SWITCHES", "ON", ["avionics_master", "eq", true]],
   ["NAVIGATION LIGHTS AND FLASHING BEACON (IF INSTALLED)", "ON AS REQUIRED"],
   ["SUCTION GAUGE", "CHECK"],
   ["CABIN HEATING, VENTILATING AND DEFROSTING CONTROLS", "AS DESIRED"],
@@ -191,6 +251,7 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: For improved brake life the propeller BETA range may be used during taxi with minimum blade erosion, up to the point where Ng increases against the beta range spring.
   ["BRAKES", "CHECK"],
   ["FLIGHT INSTRUMENTS", "CHECK"],
 ]
@@ -200,33 +261,41 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["SEATS, SEAT BELTS, SHOULDER HARNESSES", "CHECK SECURE"],
   ["FLIGHT CONTROLS", "FREE AND CORRECT"],
   ["FLIGHT INSTRUMENTS", "CHECK AND SET"],
   ["FUEL BOOST SWITCH", "RECHECK NORM"],
   ["FUEL TANK SELECTORS", "RECHECK BOTH ON"],
+  # note: CHECK VISUALLY.
   ["FUEL QUANTITY", "RECHECK"],
   ["FUEL SHUTOFF", "RECHECK FULLY ON"],
   ["ELEVATOR, AILERON AND RUDDER TRIM CONTROLS", "SET FOR TAKEOFF"],
+  # note: With torque set at 400 ft-lbs: check suction gauge; check volt/ammeter and return the selector to BATT; check the inertial separator by turning the control counterclockwise and pulling to BYPASS, noting the torque drop, then returning to NORMAL and checking the original torque is regained; check engine instruments including minimum oil temperature required for flight.
   ["POWER LEVER", "400 FT-LBS"],
+  # note: First flight of the day and after maintenance. Propeller control lever MAX, press and hold the Overspeed Governor Test Switch, advance the power lever - the propeller should stabilize at 1750 +/- 60 RPM - then power lever IDLE and release the switch.
   ["OVERSPEED GOVERNOR", "CHECK"],
-  ["POWER LEVER", "IDLE"],
+  # note: With torque set at 400 ft-lbs: check suction gauge; check volt/ammeter and return the selector to BATT; check the inertial separator by turning the control counterclockwise and pulling to BYPASS, noting the torque drop, then returning to NORMAL and checking the original torque is regained; check engine instruments including minimum oil temperature required for flight.
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
   ["QUADRANT FRICTION LOCK", "ADJUST"],
   ["STANDBY POWER (IF INSTALLED)", "CHECK"],
   ["AUTOPILOT (IF INSTALLED)", "PREFLIGHT TEST"],
+  # note: Required prior to any flight in icing conditions.
   ["KNOWN ICING SYSTEM (IF INSTALLED)", "PREFLIGHT COMPLETE"],
-  ["PITOT/STATIC HEAT", "ON WHEN OAT IS BELOW 4 DEGC (40 DEGF)"],
+  ["PITOT/STATIC HEAT", "ON WHEN OAT IS BELOW 4 DEGC (40 DEGF)", ["pitot_heat", "eq", true]],
   ["ICE PROTECTION", "AS REQUIRED"],
-  ["AVIONICS AND RADAR (IF INSTALLED)", "CHECK AND SET"],
+  ["AVIONICS AND RADAR (IF INSTALLED)", "CHECK AND SET", ["avionics_master", "eq", true]],
   ["GPS/NAV SWITCH", "SET"],
   ["STROBE LIGHTS", "AS REQUIRED"],
   ["ANNUNCIATORS", "EXTINGUISHED OR CONSIDERED"],
+  # note: 10 deg normal, 20 deg short field. POH Section 2 approved takeoff flap range is 0 deg to 20 deg.
   ["WING FLAPS", "SET FOR TAKEOFF"],
   ["CABIN HEAT MIXING AIR CONTROL", "FLT-PUSH"],
   ["WINDOW", "CLOSE"],
+  # note: TEST and SET.
   ["BRAKES", "RELEASE"],
-  ["FUEL CONDITION LEVER", "HIGH IDLE"],
+  ["FUEL CONDITION LEVER", "HIGH IDLE", ["condition_pct", "min", 90]],
+  # note: STANDBY POWER INOP annunciator OFF.
   ["STANDBY POWER SWITCH (IF INSTALLED)", "ON"],
 ]
 
@@ -236,6 +305,7 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["WING FLAPS", "0 DEG TO 20 DEG (10 DEG RECOMMENDED)"],
+  # note: Refer to Section 5 for takeoff power. Observe takeoff ITT and Ng limits.
   ["POWER", "SET FOR TAKEOFF"],
   ["ANNUNCIATORS", "CHECK"],
   ["ROTATE", "70-75 KIAS"],
@@ -249,9 +319,11 @@ name = "After takeoff"
 phase = "after_takeoff"
 items = [
   ["ICE PROTECTION", "AS REQUIRED"],
-  ["PITOT/STATIC HEAT", "ON WHEN OAT IS BELOW 4 DEGC (40 DEGF)"],
+  ["PITOT/STATIC HEAT", "ON WHEN OAT IS BELOW 4 DEGC (40 DEGF)", ["pitot_heat", "eq", true]],
   ["AIRSPEED", "115-125 KIAS"],
+  # note: To achieve maximum flat rated horsepower, use a minimum of 1800 RPM.
   ["PROPELLER", "1600-1900 RPM"],
+  # note: Refer to the RPM/MAX TORQUE placard for the corresponding RPM. Observe maximum climb ITT (765 degC) and Ng limits. Engine operations which exceed 740 degC ITT may reduce engine life. CAUTION: For every 10 degC below -30 degC ambient temperature, reduce the maximum allowable Ng by 2.2 percent.
   ["TORQUE", "SET"],
 ]
 
@@ -261,8 +333,9 @@ name = "Cruise"
 phase = "cruise"
 items = [
   ["ICE PROTECTION", "AS REQUIRED"],
-  ["PITOT/STATIC HEAT", "ON WHEN OAT IS BELOW 4 DEGC (40 DEGF)"],
+  ["PITOT/STATIC HEAT", "ON WHEN OAT IS BELOW 4 DEGC (40 DEGF)", ["pitot_heat", "eq", true]],
   ["PROPELLER", "1600 TO 1900 RPM"],
+  # note: Observe maximum cruise ITT (740 degC) and Ng limits. The highest torque shown for each temperature and RPM is the maximum allowable cruise power; the lowest is the recommended best-range setting in zero wind. CAUTION: For every 10 degC below -30 degC ambient temperature, reduce the maximum allowable Ng by 2.2 percent.
   ["POWER", "SET PER CRUISE POWER TABLES"],
 ]
 
@@ -272,10 +345,11 @@ name = "Descent"
 phase = "descent"
 items = [
   ["ICE PROTECTION", "AS REQUIRED"],
-  ["PITOT/STATIC HEAT", "ON WHEN OAT IS BELOW 4 DEGC (40 DEGF)"],
+  ["PITOT/STATIC HEAT", "ON WHEN OAT IS BELOW 4 DEGC (40 DEGF)", ["pitot_heat", "eq", true]],
   ["NO SMOKING / SEAT BELT SIGN SWITCHES (IF INSTALLED)", "AS REQUIRED"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["GPS/NAV SWITCH", "SET"],
+  # note: VMO is 175 KIAS - do not exceed this speed in any operation.
   ["POWER", "AS REQUIRED TO GIVE DESIRED RATE OF DESCENT"],
 ]
 
@@ -286,10 +360,11 @@ phase = "approach"
 items = [
   ["SEATS, SEAT BELTS, SHOULDER HARNESSES", "SECURE"],
   ["FUEL TANK SELECTORS", "LEFT ON, RIGHT ON"],
-  ["FUEL CONDITION LEVER", "HIGH IDLE"],
+  ["FUEL CONDITION LEVER", "HIGH IDLE", ["condition_pct", "min", 90]],
   ["PROPELLER CONTROL LEVER", "MAX (FULL FORWARD)"],
   ["RADAR (IF INSTALLED)", "STANDBY OR OFF"],
-  ["AUTOPILOT (IF INSTALLED)", "OFF"],
+  ["AUTOPILOT (IF INSTALLED)", "OFF", ["autopilot", "eq", false]],
+  # note: 0 deg to 10 deg below 175 KIAS, 10 deg to 20 deg below 150 KIAS, 20 deg to 30 deg below 125 KIAS. POH Section 2 approved landing flap range is 0 deg to 30 deg, and 0 deg to 20 deg in icing conditions. CAUTION: Refer to the Landing Distance table in Section 5 for anticipated ground roll and total distance requirements.
   ["WING FLAPS", "AS DESIRED"],
 ]
 
@@ -299,6 +374,7 @@ name = "Landing"
 phase = "landing"
 items = [
   ["AIRSPEED", "95-110 KIAS (FLAPS UP)"],
+  # note: Flaps down preferred.
   ["WING FLAPS", "AS DESIRED"],
   ["AIRSPEED", "75-85 KIAS (FLAPS FULL DOWN)"],
   ["TOUCHDOWN", "MAIN WHEELS FIRST"],
@@ -311,12 +387,13 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["WING FLAPS", "UP"],
+  ["WING FLAPS", "UP", ["flaps_index", "eq", 0]],
   ["ICE PROTECTION EQUIPMENT", "OFF"],
   ["STANDBY POWER SWITCH (IF INSTALLED)", "OFF"],
-  ["STROBE LIGHTS", "OFF"],
+  ["STROBE LIGHTS", "OFF", ["strobe_light", "eq", false]],
   ["LANDING AND TAXI LIGHTS", "AS REQUIRED"],
-  ["FUEL CONDITION LEVER", "LOW IDLE WHEN CLEAR OF THE RUNWAY"],
+  # note: CAUTION: If the fuel condition lever is moved past the LOW IDLE position and Ng falls below 53 percent, moving the lever back to LOW IDLE can cause an ITT over-temperature condition. If the engine has started to shut down, allow it to complete its shutdown sequence and then perform a normal start.
+  ["FUEL CONDITION LEVER", "LOW IDLE WHEN CLEAR OF THE RUNWAY", ["condition_pct", "near", 50, 15]],
 ]
 
 [[list]]
@@ -324,26 +401,28 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["AVIONICS SWITCHES", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["AVIONICS SWITCHES", "OFF", ["avionics_master", "eq", false]],
   ["STANDBY POWER SWITCH (IF INSTALLED)", "OFF"],
   ["FUEL BOOST SWITCH", "OFF"],
   ["BLEED AIR HEAT, VENTILATION FANS AND AIR CONDITIONER", "OFF"],
-  ["POWER LEVER", "IDLE"],
+  ["POWER LEVER", "IDLE", ["throttle_pct", "max", 10]],
   ["ITT", "STABILIZED AT MINIMUM TEMPERATURE FOR ONE MINUTE"],
-  ["PROPELLER CONTROL LEVER", "FEATHER"],
-  ["FUEL CONDITION LEVER", "CUTOFF"],
-  ["OXYGEN SUPPLY CONTROL LEVER (IF INSTALLED)", "OFF"],
+  ["PROPELLER CONTROL LEVER", "FEATHER", ["prop_pct", "max", 10]],
+  ["FUEL CONDITION LEVER", "CUTOFF", ["condition_pct", "max", 10]],
+  ["OXYGEN SUPPLY CONTROL LEVER (IF INSTALLED)", "OFF", ["oxygen_on", "eq", false]],
   ["LIGHTING SWITCHES", "OFF"],
-  ["BATTERY SWITCH", "OFF"],
+  ["BATTERY SWITCH", "OFF", ["battery_master", "eq", false]],
   ["CONTROLS", "LOCK"],
-  ["FUEL TANK SELECTORS", "LEFT OFF OR RIGHT OFF"],
+  # note: Turn the high wing tank off if parked on a sloping surface to prevent cross feeding.
+  ["FUEL TANK SELECTORS", "LEFT OFF OR RIGHT OFF", ["fuel_selector", "eq", 0]],
   ["TIE-DOWNS AND CHOCKS", "AS REQUIRED"],
   ["EXTERNAL COVERS", "INSTALL"],
   ["FUEL FILTER", "CHECK FUEL FILTER BYPASS FLAG FLUSH"],
+  # note: A brief postflight inspection - a visual check for condition, security, leakage and tire inflation - is recommended.
   ["OIL BREATHER DRAIN CAN", "DRAIN UNTIL EMPTY"],
-  ["AVIONICS", "OFF"],
-  ["ENGINE", "OFF"],
-  ["BEACON AND EXTERIOR LIGHTS", "OFF"],
-  ["GENERATOR", "OFF"],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["ENGINE", "OFF", ["engines_running", "eq", false]],
+  ["BEACON AND EXTERIOR LIGHTS", "OFF", ["beacon_light", "eq", false]],
+  ["GENERATOR", "OFF", ["generator_on", "eq", false]],
 ]

@@ -9,51 +9,92 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: The X-Plane manual's flight planning section lists weather, NOTAMs, airspace restrictions and terrain as inputs to the plan. Check departure, destination and alternate.
   ["WEATHER AND NOTAMS", "REVIEWED"],
+  # note: The X-Plane manual recommends generating the flight plan before using the FMS. The X-Plane FMS loads saved plans in FLP or FML format from the Output/FMS Plans folder.
   ["ROUTE AND FLIGHT PLAN", "PREPARED"],
+  # note: X-Plane manual Load Sheet Tables: 1,000 lb for takeoff and climb plus 2,050 lb per 20 minutes of cruise (6,150 lb per hour). The specifications page gives an average burn of 5,700 lb per hour. Add your reserve and alternate fuel on top.
   ["TRIP FUEL", "CALCULATED"],
+  # note: X-Plane manual: the load sheet tables exclude ground operations. Add 500 lb of fuel for every 10 minutes of taxi time.
   ["TAXI FUEL", "CALCULATED"],
+  # note: In the X-Plane load sheet tables the left and right wing tanks are filled equally up to 8,500 lb each before any fuel goes into the center tank. Total capacity is 6,875 US gal / 46,000 lb.
   ["FUEL DISTRIBUTION", "WINGS FIRST, THEN CENTER"],
+  # note: CAUTION: X-Plane manual figures: max takeoff weight 174,000 lb (79,000 kg), max landing weight 145,500 lb (66,000 kg), empty operating weight 91,700 lb, max payload 45,300 lb, max 189 passengers. The load sheets assume 165 lb per passenger plus 2 pilots and 6 cabin crew, and give CG between 13.6% and 14.7% MAC.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: X-Plane manual: Flight menu, Customize, Weight, Balance & Fuel. Enter the Center of Gravity, Payload Weight and Fuel Weight for Fuel Tanks 1, 2 and 3.
   ["LOAD AIRCRAFT IN X-PLANE", "SET"],
+  # note: X-Plane manual specifications: takeoff distance 8,700 ft (2,650 m), landing distance 5,360 ft (1,635 m). Real-aircraft limits (Miami Air 737 Operations Manual): max takeoff and landing pressure altitude 8,400 ft, max tailwind 15 kt, runway slope +/- 2%. The Laminar manual publishes no V-speeds and its FMS does not compute them.
   ["TAKEOFF & LANDING DISTANCES", "CHECKED"],
+  # note: Hold the roll axis at full deflection and visually check the corresponding movement of the ailerons and speed brakes.
   ["AILERONS AND SPEED BRAKES", "CHECK MOVEMENT"],
+  # note: Hold the pitch axis at full deflection and visually check the corresponding movement of the elevators.
   ["ELEVATORS", "CHECK MOVEMENT"],
+  # note: Hold the yaw axis at full deflection and visually check the corresponding movement of the rudder.
   ["RUDDER", "CHECK MOVEMENT"],
-  ["PARKING BRAKE", "ON"],
-  ["BATTERY MASTER", "ON"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  # note: On the AC and DC Metering panel of the forward overhead.
+  ["BATTERY MASTER", "ON", ["battery_master", "eq", true]],
+  # note: The X-Plane manual describes the switch positions as AUTO (normal), BAT (forces transfer to the standby buses) and OFF.
   ["STANDBY POWER", "ON"],
+  # note: GRD PWR switch, used when ground power is available.
   ["GROUND POWER", "ON"],
-  ["APU", "START"],
-  ["APU GENERATOR 1", "ON"],
-  ["APU GENERATOR 2", "ON"],
+  # note: Move the switch to START, then release to ON. Wait for the blue light to illuminate on the APU panel. CAUTION: Real-aircraft limit (Southwest AOM): wait 90 seconds between APU start attempts and do not attempt a fourth start.
+  ["APU", "START", ["apu_on", "eq", true]],
+  ["APU GENERATOR 1", "ON", ["apu_gen_on", "eq", true]],
+  ["APU GENERATOR 2", "ON", ["apu_gen_on", "eq", true]],
+  # note: GRD PWR switch, used when ground power is available.
   ["GROUND POWER", "OFF"],
-  ["AFT & FWD FUEL PUMPS 1", "ON"],
-  ["AFT & FWD FUEL PUMPS 2", "ON"],
-  ["APU BLEED", "ON"],
+  ["AFT & FWD FUEL PUMPS 1", "ON", ["fuel_pump_on", "eq", true]],
+  # note: The left engine normally feeds from the left and center tanks and the right engine from the right and center tanks. The center tank pumps are on the same panel.
+  ["AFT & FWD FUEL PUMPS 2", "ON", ["fuel_pump_on", "eq", true]],
+  # note: Pressurises the pneumatic system for engine start. Real-aircraft limit (Southwest AOM): once stabilised, run the APU for 2 minutes before using it as a bleed air source.
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  # note: Supplementary. X-Plane manual, Annunciators: move the LIGHTS switch to TEST to illuminate every annunciator and confirm they work before flight. Matches the Lights Test item on the Southwest normal checklist.
   ["ANNUNCIATOR LIGHTS", "TEST"],
+  # note: Supplementary. Southwest normal checklist, Before Start: EECs ON. X-Plane manual: ON engages NORMAL mode, which protects the N1 redline using current flight conditions.
   ["EEC SWITCHES", "ON"],
-  ["WINDOW HEAT", "ON"],
+  # note: Supplementary. Southwest normal checklist, Before Start: Window Heat ON. Switches at the top of the Ice & Rain Protection panel.
+  ["WINDOW HEAT", "ON", ["window_heat_on", "eq", true]],
+  # note: Supplementary. Southwest normal checklist, Before Start: Pressurization SET. X-Plane manual: FLT ALT is the planned cruise altitude, LAND ALT the destination field elevation.
   ["PRESSURIZATION (FLT ALT / LAND ALT)", "SET"],
+  # note: Supplementary. Southwest normal checklist, Before Start. X-Plane manual: wing-down switch for aileron trim and Rudder rotary for yaw trim, on the pedestal Trim panel.
   ["AILERON AND RUDDER TRIM", "CENTERED"],
+  # note: Supplementary. Southwest normal checklist, Before Start: Auto Brake RTO. The X-Plane manual calls this control the Anti-Skid rotary on the center panel and does not list its positions.
   ["AUTO BRAKE (ANTI-SKID ROTARY)", "RTO"],
+  # note: Supplementary. Outer rotary sets the whole number, inner rotary the decimal; the toggle between the displays swaps standby and active. NAV1 drives the captain's EHSI and Autopilot A, NAV2 the first officer's EHSI and Autopilot B.
   ["COM AND NAV RADIOS", "SET"],
-  ["TRANSPONDER CODE", "SET"],
+  # note: Supplementary. Left outer and inner rotaries set the thousands and hundreds, right outer and inner the tens and units. The X-Plane manual says use STBY on the ground.
+  ["TRANSPONDER CODE", "SET", ["transponder_code", "eq", "$squawk"]],
+  # note: X-Plane FMS Manual: the INIT REF / POS INIT initialisation of a real Boeing CDU (IRS alignment, V-speeds, loading and performance) is not available in the X-Plane FMS, so programming starts at the FPLN page. Clear the scratch pad with CLR before typing.
   ["CDU FLIGHT PLAN PAGE (FPLN)", "SELECT"],
+  # note: INDEX, ROUTE MENU, CO ROUTE LIST, then the line select key beside the plan. Plans saved in Output/FMS Plans are listed. If you load one, skip to the route check.
   ["SAVED FLIGHT PLAN", "LOAD (OPTIONAL)"],
+  # note: Type the departure ICAO code and line-select it into ORIGIN.
   ["ORIGIN", "ENTER"],
+  # note: Type the destination ICAO code and line-select it into DEST.
   ["DESTINATION", "ENTER"],
+  # note: Line-select into FLT NO.
   ["FLIGHT NUMBER", "ENTER"],
+  # note: The EXEC button illuminates when changes are ready to be executed.
   ["EXEC", "PRESS"],
+  # note: DEP ARR key, Departures page, then runway, SID and transition with NEXT PAGE and the line select keys. Program any FIX the SID requires on the FIX INFO page.
   ["DEPARTURE RUNWAY, SID AND TRANSITION", "SELECT, EXEC"],
+  # note: FPLN, NEXT PAGE, then enter each waypoint or a VIA airway with its TO exit point. When a duplicate identifier appears, pick the correct one, usually the closest.
   ["ROUTE SEGMENT", "ENTER, EXEC"],
+  # note: DEP ARR key, Arrivals page. Only approaches associated with the chosen STAR are listed. Can also be done before descent.
   ["ARRIVAL STAR, APPROACH AND TRANSITION", "SELECT, EXEC"],
   ["FLIGHT PLAN DISCONTINUITIES", "RESOLVED"],
+  # note: FPLN, VNAV. The X-Plane CDU defaults to an 18,000 ft transition altitude and a 250 kt restriction at 10,000 ft. Up to two speed restrictions can be programmed.
   ["VNAV CLIMB PAGE (TRANSITION ALTITUDE / SPEED RESTRICTION)", "CHECK / SET"],
+  # note: VNAV CRUISE page 2/3 or the CRZ key. For FL280 enter 280.
   ["CRUISE ALTITUDE (CRZ ALT)", "SET"],
+  # note: Set the EFIS map to PLAN, open the LEGS page and step through each waypoint against the route on the navigation display.
   ["ROUTE", "VERIFIED (LEGS STEP)"],
+  # note: X-Plane FMS Manual, Autopilot Operations: set a Flight Director ON before engaging the autopilot.
   ["FLIGHT DIRECTOR SWITCHES", "ON"],
+  # note: Supplementary. Southwest normal checklist Before Start: Flight Instruments SET. IAS / MACH, HEADING and ALTITUDE windows on the autopilot panel.
   ["MCP SPEED, HEADING AND ALTITUDE", "SET"],
+  # note: Supplementary. Southwest normal checklist Departure Plan: N1s SET. X-Plane manual: the N1 SET rotary sets the maximum N1 the autothrottle may use in TOGA; outer rotary selects the engine, inner rotary the value.
   ["N1 SET", "SET"],
 ]
 
@@ -62,13 +103,15 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["HYDRAULIC PUMPS A & B", "ON"],
+  ["HYDRAULIC PUMPS A & B", "ON", ["hydraulic_pump_on", "eq", true]],
   ["ELECTRICAL PUMPS A & B", "ON"],
-  ["APU GENERATORS ONE AND TWO", "ON"],
-  ["AFT AND FORWARD FUEL PUMPS ONE AND TWO", "ON"],
-  ["HYDRAULIC PUMPS A AND B", "ON"],
+  ["APU GENERATORS ONE AND TWO", "ON", ["apu_gen_on", "eq", true]],
+  ["AFT AND FORWARD FUEL PUMPS ONE AND TWO", "ON", ["fuel_pump_on", "eq", true]],
+  ["HYDRAULIC PUMPS A AND B", "ON", ["hydraulic_pump_on", "eq", true]],
   ["ELECTRICAL PUMPS A AND B", "ON"],
+  # note: Wait until OIL FILTER BYPASS and LOW OIL PRESSURE extinguish.
   ["ENGINE ONE", "GROUND START"],
+  # note: Wait until OIL FILTER BYPASS and LOW OIL PRESSURE extinguish.
   ["ENGINE TWO", "GROUND START"],
 ]
 
@@ -77,11 +120,12 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["ENGINE 1 START SWITCH", "GRD (GROUND)"],
+  # note: CAUTION: Real-aircraft limit (Southwest AOM, NG): starter duty cycle 2 minutes ON, 10 seconds OFF between start attempts.
+  ["ENGINE 1 START SWITCH", "GRD (GROUND)", ["ignition_on", "eq", true]],
   ["OIL FILTER BYPASS AND LOW OIL PRESSURE LIGHTS", "WAIT UNTIL EXTINGUISHED"],
-  ["ENGINE 1 FUEL CONTROL LEVER", "UP (ON)"],
-  ["ENGINE 2 START SWITCH", "GRD (GROUND)"],
-  ["ENGINE 2 FUEL CONTROL LEVER", "UP (ON)"],
+  ["ENGINE 1 FUEL CONTROL LEVER", "UP (ON)", ["mixture_pct", "min", 95]],
+  ["ENGINE 2 START SWITCH", "GRD (GROUND)", ["eng2_ignition_on", "eq", true]],
+  ["ENGINE 2 FUEL CONTROL LEVER", "UP (ON)", ["eng2_mixture_pct", "min", 95]],
 ]
 
 [[list]]
@@ -89,23 +133,28 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["(ENGINE) GENERATOR 1", "ON"],
-  ["(ENGINE) GENERATOR 2", "ON"],
-  ["APU GENERATOR 1", "OFF"],
-  ["APU GENERATOR 2", "OFF"],
-  ["APU BLEED", "OFF"],
-  ["APU", "OFF"],
-  ["ENGINE START SWITCHES", "AUTO"],
-  ["SEATBELT SIGN", "ON"],
+  ["(ENGINE) GENERATOR 1", "ON", ["generator_on", "eq", true]],
+  ["(ENGINE) GENERATOR 2", "ON", ["generator_on", "eq", true]],
+  ["APU GENERATOR 1", "OFF", ["apu_gen_on", "eq", false]],
+  ["APU GENERATOR 2", "OFF", ["apu_gen_on", "eq", false]],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  ["APU", "OFF", ["apu_on", "eq", false]],
+  # note: Supplementary, from the X-Plane manual's start panel description: once the engine has started the switch is normally set to AUTO; use CONT or FLT in severe precipitation, turbulence or icing to prevent a flameout.
+  ["ENGINE START SWITCHES", "AUTO", ["ignition_on", "eq", true]],
+  ["SEATBELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  # note: The X-Plane manual gives the takeoff setting as +10 degrees.
   ["ELEVATOR TRIM", "SET FOR TAKEOFF"],
+  # note: Real-aircraft limit (Southwest AOM): authorised takeoff flaps are 1, 5, 10, 15 and 25; flaps 2 is not authorised.
   ["FLAPS", "SET (5 DEGREES)"],
   ["FLIGHT CONTROLS", "CHECKED (PITCH / ROLL / YAW)"],
-  ["PROBE HEAT (PITOT A & B)", "ON"],
-  ["TAXI LIGHTS", "ON"],
-  ["TRANSPONDER", "ALT OFF"],
-  ["PARKING BRAKE", "OFF"],
-  ["ENGINE GENERATORS ONE AND TWO", "ON"],
-  ["APU GENERATORS ONE AND TWO", "OFF"],
+  # note: Supplementary. Southwest normal checklist, Before Taxi: Probe Heat ON. Pitot heat switches on the Ice & Rain Protection panel.
+  ["PROBE HEAT (PITOT A & B)", "ON", ["pitot_heat", "eq", true]],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["TRANSPONDER", "ALT OFF", ["transponder_state", "eq", 3]],
+  # note: The tiller responds to rudder commands for nosewheel steering on the ground.
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
+  ["ENGINE GENERATORS ONE AND TWO", "ON", ["generator_on", "eq", true]],
+  ["APU GENERATORS ONE AND TWO", "OFF", ["apu_gen_on", "eq", false]],
 ]
 
 [[list]]
@@ -113,11 +162,13 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
-  ["ALTIMETER", "SET"],
-  ["TRANSPONDER", "ALT ON"],
-  ["LANDING LIGHTS", "ON (TAXI LIGHTS OFF)"],
-  ["ENGINE START SWITCHES", "CONT"],
-  ["TAXI LIGHTS", "OFF"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: UNVERIFIED: TRANSPONDER STATE values are program-defined and unmeasured on a live sim.
+  ["TRANSPONDER", "ALT ON", ["transponder_state", "eq", 4]],
+  ["LANDING LIGHTS", "ON (TAXI LIGHTS OFF)", ["landing_light", "eq", true]],
+  # note: Supplementary. Southwest normal checklist, Before Takeoff: Start Switches CONT. Southwest AOM limitation: ignition must be on for takeoff and landing.
+  ["ENGINE START SWITCHES", "CONT", ["ignition_on", "eq", true]],
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
 ]
 
 [[list]]
@@ -125,15 +176,23 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Supplementary. Southwest AOM (NG): operate the engines at or near idle for at least 2 minutes after rollback before applying takeoff thrust, 5 minutes on the first flight of the day.
   ["ENGINE WARM-UP", "COMPLETE"],
+  # note: CAUTION: Southwest NG quick reference card: if the intermittent warning horn sounds or the TAKEOFF CONFIG light illuminates as the thrust levers are advanced, ensure the correct takeoff configuration.
   ["THRUST LEVERS", "ADVANCE TO TAKEOFF THRUST"],
+  # note: CAUTION: Southwest AOM limitation: if engine oil pressure is in the yellow band with takeoff thrust set, do not take off.
   ["ENGINE OIL PRESSURE", "CHECK"],
+  # note: The Laminar manual publishes no takeoff speeds and the X-Plane FMS does not compute them. Take VR from your own performance source.
   ["ROTATE", "AT VR"],
-  ["LANDING GEAR", "UP"],
-  ["FLAPS", "RETRACTED"],
+  # note: With a positive rate of climb.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
   ["THRUST", "SET AS REQUIRED"],
+  # note: Supplementary. X-Plane FMS Manual, Autopilot Operations: LNAV follows the lateral and VNAV the vertical component of the flight plan.
   ["LNAV AND VNAV", "SELECT"],
-  ["AUTOPILOT CMD A OR CMD B", "ENGAGE"],
+  # note: Supplementary. X-Plane manual: systems A and B are normally engaged one at a time, and a mode must still be selected after engaging. CWS A and CWS B engage Control Wheel Steering.
+  ["AUTOPILOT CMD A OR CMD B", "ENGAGE", ["autopilot", "eq", true]],
+  # note: Supplementary. Southwest normal checklist, Climb: Start Switches AS REQUIRED.
   ["ENGINE START SWITCHES", "AS REQUIRED"],
 ]
 
@@ -142,11 +201,13 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
-  ["SEATBELT SIGN", "OFF"],
-  ["WING / LANDING LIGHTS", "OFF"],
-  ["ALTIMETER", "SET"],
-  ["CENTER TANK FUEL PUMPS", "OFF WHEN EMPTY"],
-  ["WING AND LANDING LIGHTS", "OFF"],
+  ["SEATBELT SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  ["WING / LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  # note: STD (29.92 inHg) above the transition altitude. The X-Plane CDU defaults to 18,000 ft.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  # note: Supplementary. Boeing 737 FCOM: set both center tank pump switches OFF when a center tank LOW PRESSURE light illuminates and the center tank is empty.
+  ["CENTER TANK FUEL PUMPS", "OFF WHEN EMPTY", ["fuel_pump_on", "eq", false]],
+  ["WING AND LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
 ]
 
 [[list]]
@@ -154,13 +215,21 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Supplementary. Boeing 737 FCOM Descent Procedure: start it before leaving cruise altitude and complete it by 10,000 ft MSL. Modify the active route for the arrival and approach before top of descent.
   ["ARRIVAL AND APPROACH", "PROGRAMMED"],
-  ["CENTER TANK FUEL PUMPS", "OFF"],
+  # note: Supplementary. Boeing 737 FCOM Descent Procedure (AD 2002-19-52 airplanes): set both center tank pump switches OFF at approximately 3,000 lb center tank fuel.
+  ["CENTER TANK FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  # note: Supplementary. Boeing 737 FCOM: verify pressurization is set to landing altitude.
   ["LAND ALT", "SET"],
+  # note: Supplementary. Boeing 737 FCOM Descent Procedure.
   ["SYSTEM ANNUNCIATORS", "RECALLED AND REVIEWED"],
+  # note: Supplementary. Boeing 737 FCOM: set the RADIO/BARO minimums for the approach. MINS reference selector on the EHSI control panel.
   ["MINIMUMS", "SET"],
+  # note: Supplementary. Boeing 737 FCOM Descent Procedure.
   ["NAV RADIOS AND COURSE", "SET"],
+  # note: Supplementary. Boeing 737 FCOM Descent Procedure. Miami Air 737 manual: if braking action is less than good, use MAX AUTO from touchdown until stopping is assured.
   ["AUTO BRAKE (ANTI-SKID ROTARY)", "SET"],
+  # note: Supplementary. Boeing 737 FCOM Descent Procedure.
   ["APPROACH BRIEFING", "COMPLETE"],
 ]
 
@@ -169,10 +238,11 @@ id = "before_landing"
 name = "Before landing"
 phase = "approach"
 items = [
-  ["SEATBELT SIGN", "ON"],
-  ["ALTIMETER", "SET"],
-  ["WING / LANDING LIGHTS", "ON"],
-  ["WING AND LANDING LIGHTS", "ON"],
+  ["SEATBELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  # note: Local QNH below the transition level.
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["WING / LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["WING AND LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
 ]
 
 [[list]]
@@ -180,16 +250,20 @@ id = "approach"
 name = "Approach"
 phase = "approach"
 items = [
+  # note: X-Plane manual Auto-Land: full auto-land requires a CAT III ILS (check on the X-Plane map). Establish a sensible intercept for both localizer and glideslope first.
   ["ILS", "CAT III APPROVED"],
+  # note: Manage the selected speed throughout the approach: begin at 180 kt with no flaps and end at 140 kt with full flap (X-Plane manual).
   ["SPEED AND AUTO-THROTTLE", "SET, ARMED AND ENGAGED"],
-  ["SPEED BRAKES", "ARMED"],
+  ["SPEED BRAKES", "ARMED", ["spoilers_armed", "eq", true]],
   ["ILS ON NAV1 AND NAV2", "TUNED"],
   ["ILS FRONT COURSE ON CRS1 AND CRS2", "SET"],
   ["FLIGHT DIRECTOR SWITCHES (FD1 AND FD2)", "CHECK ON"],
-  ["AUTOPILOT A OR B (CMD)", "ENGAGED"],
+  ["AUTOPILOT A OR B (CMD)", "ENGAGED", ["autopilot", "eq", true]],
   ["APP MODE", "ARM"],
+  # note: Supplementary. Miami Air 737 manual: use the standard gates 1, 5, 15, 25, 30/40, selecting each approximately 10-15 kt above its maneuver speed. Flaps 5 max 250 kt, flaps 15 max 200 kt. Using 25 between 15 and 30 helps avoid flap load relief from 30 to 25 at 176 kt. Do not use speedbrakes with flaps greater than 10.
   ["FLAPS", "EXTEND ON SCHEDULE"],
-  ["SECOND AUTOPILOT (CMD)", "ENGAGE ABOVE 1,500 FT RA"],
+  # note: While still above 1,500 ft radar altitude with approach mode active, engage the other autopilot.
+  ["SECOND AUTOPILOT (CMD)", "ENGAGE ABOVE 1,500 FT RA", ["autopilot", "eq", true]],
   ["ROLLOUT AND FLARE", "ARMED (BELOW 1,500 FT RA)"],
   ["STABILIZED APPROACH", "BY 1,000 FT AFL"],
 ]
@@ -201,11 +275,16 @@ phase = "landing"
 items = [
   ["SPEED BRAKES", "SET AS REQUIRED"],
   ["FLAPS", "SET AS REQUIRED"],
-  ["LANDING GEAR", "DOWN"],
-  ["AUTOPILOT (MANUAL LANDING)", "DISENGAGE"],
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
+  # note: Supplementary. Miami Air 737 manual: disengage autopilot and autothrottle no later than 50 ft below DA, DDA or DH on all approaches except autolandings.
+  ["AUTOPILOT (MANUAL LANDING)", "DISENGAGE", ["autopilot", "eq", false]],
+  # note: Supplementary. Miami Air 737 manual: increase pitch about 3 degrees at about 20 ft, retard thrust to idle; touchdown attitude 4 to 7 degrees. Target touchdown point 1,000 ft past the threshold. Do not trim during the flare.
   ["FLARE (MANUAL LANDING)", "AT APPROX 20 FT"],
+  # note: X-Plane manual Auto-Land: disable the auto-throttle immediately after touchdown to allow braking and taxi.
   ["AUTO-THROTTLE", "DISENGAGE AFTER TOUCHDOWN"],
+  # note: Supplementary. Boeing 737 NG FCTM: apply reverse thrust as needed until 60 KIAS, reverse idle by taxi speed, then full down once the engines reach idle.
   ["REVERSE THRUST", "AS REQUIRED, IDLE BY 60 KT"],
+  # note: Supplementary. Miami Air 737 manual missed approach: TOGA, go-around thrust, flaps 15, positive rate, gear up; at 400 ft AGL engage LNAV.
   ["GO-AROUND (IF REQUIRED)", "TOGA, FLAPS 15, GEAR UP"],
 ]
 
@@ -214,10 +293,10 @@ id = "after_landing"
 name = "After landing"
 phase = "after_landing"
 items = [
-  ["FLAPS", "RETRACTED"],
-  ["SPEED BRAKES", "RETRACTED"],
-  ["WING / LANDING LIGHTS", "OFF"],
-  ["TRANSPONDER", "ALT OFF"],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
+  ["SPEED BRAKES", "RETRACTED", ["speedbrake_pct", "max", 5]],
+  ["WING / LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["TRANSPONDER", "ALT OFF", ["transponder_state", "eq", 3]],
 ]
 
 [[list]]
@@ -225,26 +304,31 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "ON"],
-  ["SEATBELT SIGN", "OFF"],
-  ["TRANSPONDER", "STBY (STANDBY)"],
-  ["(ENGINE) GENERATOR 1", "OFF"],
-  ["(ENGINE) GENERATOR 2", "OFF"],
-  ["FUEL CONTROL LEVERS", "DOWN (OFF)"],
-  ["ENGINE START SWITCHES", "OFF"],
-  ["WINDOW HEAT", "OFF"],
-  ["HYDRAULIC PUMPS A & B", "OFF"],
+  ["PARKING BRAKE", "ON", ["parking_brake", "eq", true]],
+  ["SEATBELT SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  ["TRANSPONDER", "STBY (STANDBY)", ["transponder_state", "eq", 1]],
+  ["(ENGINE) GENERATOR 1", "OFF", ["generator_on", "eq", false]],
+  ["(ENGINE) GENERATOR 2", "OFF", ["generator_on", "eq", false]],
+  # note: CAUTION: Real-aircraft limit (Southwest AOM, NG): operate the engines at or near idle for at least 1 minute before shutdown, 3 minutes when conditions permit.
+  ["FUEL CONTROL LEVERS", "DOWN (OFF)", ["mixture_pct", "max", 5]],
+  # note: Supplementary. Southwest normal checklist, Parking.
+  ["ENGINE START SWITCHES", "OFF", ["ignition_on", "eq", false]],
+  # note: Supplementary. Southwest normal checklist, Parking.
+  ["WINDOW HEAT", "OFF", ["window_heat_on", "eq", false]],
+  ["HYDRAULIC PUMPS A & B", "OFF", ["hydraulic_pump_on", "eq", false]],
   ["ELECTRICAL PUMPS A & B", "OFF"],
-  ["AFT & FWD FUEL PUMPS 1", "OFF"],
-  ["AFT & FWD FUEL PUMPS 2", "OFF"],
+  ["AFT & FWD FUEL PUMPS 1", "OFF", ["fuel_pump_on", "eq", false]],
+  ["AFT & FWD FUEL PUMPS 2", "OFF", ["fuel_pump_on", "eq", false]],
+  # note: Supplementary. Southwest normal checklist, Terminating. Guarded switch on the Miscellaneous panel of the forward overhead.
   ["EMERGENCY EXIT LIGHTS", "OFF"],
+  # note: Supplementary. Southwest normal checklist, Terminating.
   ["EXTERNAL LIGHTS", "OFF"],
   ["STANDBY POWER", "OFF"],
-  ["BATTERY MASTER", "OFF"],
-  ["ENGINE GENERATORS ONE AND TWO", "OFF"],
-  ["HYDRAULIC PUMPS A AND B", "OFF"],
+  ["BATTERY MASTER", "OFF", ["battery_master", "eq", false]],
+  ["ENGINE GENERATORS ONE AND TWO", "OFF", ["generator_on", "eq", false]],
+  ["HYDRAULIC PUMPS A AND B", "OFF", ["hydraulic_pump_on", "eq", false]],
   ["ELECTRICAL PUMPS A AND B", "OFF"],
-  ["AFT AND FORWARD FUEL PUMPS ONE AND TWO", "OFF"],
+  ["AFT AND FORWARD FUEL PUMPS ONE AND TWO", "OFF", ["fuel_pump_on", "eq", false]],
 ]
 
 [[list]]
@@ -252,13 +336,13 @@ id = "taxi"
 name = "Before taxi"
 phase = "taxi"
 items = [
-  ["SEATBELT SIGN", "ON"],
+  ["SEATBELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
   ["ELEVATOR TRIM", "SET FOR TAKEOFF, PLUS TEN DEGREES"],
   ["FLAPS", "SET, FIVE DEGREES"],
   ["FLIGHT CONTROLS", "CHECKED, PITCH ROLL YAW"],
-  ["TAXI LIGHTS", "ON"],
-  ["TRANSPONDER", "ALT OFF"],
-  ["PARKING BRAKE", "OFF"],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["TRANSPONDER", "ALT OFF", ["transponder_state", "eq", 3]],
+  ["PARKING BRAKE", "OFF", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -266,7 +350,7 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["LANDING GEAR", "UP"],
-  ["FLAPS", "RETRACTED"],
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  ["FLAPS", "RETRACTED", ["flaps_index", "eq", 0]],
   ["THRUST", "SET AS REQUIRED"],
 ]

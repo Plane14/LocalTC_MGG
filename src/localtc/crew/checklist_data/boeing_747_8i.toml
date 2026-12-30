@@ -9,69 +9,105 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, enroute, destination, and alternate weather. For long-haul, review SIGWX charts for jet stream and turbulence.
   ["WEATHER BRIEFING (METAR / TAF / SIGMET)", "REVIEWED"],
+  # note: Check for runway closures, navigation aid outages, and airspace restrictions along entire route. Check for runway closures, navigation aid outages, and airspace restrictions along entire route. Check for runway closures, navigation aid outages, and airspace restrictions along entire route. Check for runway closures, navigation aid outages, and airspace restrictions along entire route. Check for runway closures, navigation aid outages, and airspace restrictions along entire route. Check for runway closures, navigation aid outages, and airspace restrictions along entire route. Check for runway closures, navigation aid outages, and airspace restrictions along entire route. Check for runway closures, navigation aid outages, and airspace restrictions along entire route. Check for runway closures, navigation aid outages, and airspace restrictions along entire route. Check for runway closures and airspace restrictions.
   ["NOTAMS", "REVIEWED"],
+  # note: Generate and review Operational Flight Plan - route, fuel, winds, alternates. Consider ETOPS routing if over water.
   ["OFP / SIMBRIEF FLIGHT PLAN", "LOADED"],
+  # note: Block fuel includes taxi, trip, contingency (5%), alternate, final reserve (30 min), and extra. 747-8i range up to 7,730 nmi - verify fuel for step climbs. CAUTION: MTOW is 987,000 lbs (447,696 kg). Verify ramp weight does not exceed limits.
   ["FUEL PLANNING (LONG-HAUL)", "VERIFIED"],
+  # note: CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). Heavy aircraft - CG range is critical. CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). Heavy aircraft - CG range is critical. CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). Heavy aircraft - CG range is critical. CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). Heavy aircraft - CG range is critical. CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). Heavy aircraft - CG range is critical. CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). Heavy aircraft - CG range is critical. CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). Heavy aircraft - CG range is critical. CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). Heavy aircraft - CG range is critical. CAUTION: Verify ZFW, TOW, and LW are within limits. Check trim setting (CG%). Heavy aircraft - CG range is critical. Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "WITHIN LIMITS"],
+  # note: Review departure and expected arrival procedures. Check transition altitudes. Note any noise abatement procedures.
   ["SID / STAR / APPROACH REVIEW", "BRIEFED"],
+  # note: Review any Minimum Equipment List or Configuration Deviation List items.
   ["MEL / CDL ITEMS", "CHECKED"],
+  # note: V1, VR, V2 based on TOW, runway length, conditions, and flap setting (typically Flaps 10 or 20). V1, VR, V2 based on TOW, runway length, conditions, and flap setting (typically Flaps 10 or 20). V1, VR, V2 based on TOW, runway length, conditions, and flap setting (typically Flaps 10 or 20). V1, VR, V2 based on TOW, runway length, conditions, and flap setting (typically Flaps 10 or 20). V1, VR, V2 based on TOW, runway length, conditions, and flap setting (typically Flaps 10 or 20). V1, VR, V2 based on TOW, runway length, conditions, and flap setting (typically Flaps 10 or 20). V1, VR, V2 based on TOW, runway length, conditions, and flap setting (typically Flaps 10 or 20). V1, VR, V2 based on TOW, runway length, conditions, and flap setting (typically Flaps 10 or 20). V1, VR, V2 based on TOW, runway length, conditions, and flap setting (typically Flaps 10 or 20). V1, VR, V2 calculated.
   ["PERFORMANCE - TAKEOFF SPEEDS", "CALCULATED"],
-  ["BATTERY SWITCH", "ON"],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
   ["STANDBY POWER SWITCH", "AUTO"],
+  # note: Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. ON if available.
   ["EXTERNAL POWER", "ON (IF AVAILABLE)"],
+  # note: Hold until APU starts. Wait for AVAIL light (~1 min).
   ["APU SELECTOR SWITCH", "START"],
-  ["APU GENERATOR SWITCHES (L AND R)", "ON"],
-  ["APU BLEED", "ON"],
+  # note: Both APU GEN bus switches ON. Verify buses powered.
+  ["APU GENERATOR SWITCHES (L AND R)", "ON", ["apu_gen_on", "eq", true]],
+  ["APU BLEED", "ON", ["apu_bleed_on", "eq", true]],
+  # note: Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. Check ELEC synoptic for power source. Two external power connections available. ON if available.
   ["EXTERNAL POWER", "DISCONNECT (IF APU RUNNING)"],
+  # note: The demand pumps go to AUTO later, on the pushback and engine start checklist.
   ["HYDRAULIC DEMAND SWITCHES", "OFF"],
-  ["CREW OXYGEN", "TESTED AND ON"],
+  # note: Check pressure gauge for adequate supply.
+  ["CREW OXYGEN", "TESTED AND ON", ["oxygen_on", "eq", true]],
+  # note: CAUTION: Do not move aircraft during alignment (~10 min). All 3 units must align.
   ["IRS SELECTORS (L, C, R)", "NAV"],
   ["EMERGENCY EXIT LIGHTS", "ARM"],
-  ["SEAT BELT SIGN", "ON"],
+  ["SEAT BELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
   ["NO SMOKING SIGN", "AUTO"],
-  ["WINDOW HEAT (L, C, R, SIDE)", "ON"],
-  ["FUEL PUMP SWITCHES - LEFT WING (FWD / AFT)", "ON"],
-  ["FUEL PUMP SWITCHES - RIGHT WING (FWD / AFT)", "ON"],
-  ["FUEL PUMP SWITCHES - CENTER TANK (L / R)", "ON (IF FUEL IN CENTER TANK)"],
+  # note: All window heat switches ON. Verify annunciators extinguish.
+  ["WINDOW HEAT (L, C, R, SIDE)", "ON", ["window_heat_on", "eq", true]],
+  ["FUEL PUMP SWITCHES - LEFT WING (FWD / AFT)", "ON", ["fuel_pump_on", "eq", true]],
+  ["FUEL PUMP SWITCHES - RIGHT WING (FWD / AFT)", "ON", ["eng2_fuel_pump_on", "eq", true]],
+  # note: Center tank pumps ON only when center tank has fuel.
+  ["FUEL PUMP SWITCHES - CENTER TANK (L / R)", "ON (IF FUEL IN CENTER TANK)", ["fuel_pump_on", "eq", true]],
+  # note: Stabilizer tank used on long-haul flights for CG management.
   ["FUEL PUMP SWITCH - STABILIZER TANK", "AS REQUIRED"],
-  ["HYDRAULIC PUMP SWITCHES - SYSTEM 1", "ON"],
-  ["HYDRAULIC PUMP SWITCHES - SYSTEM 2", "ON"],
-  ["HYDRAULIC PUMP SWITCHES - SYSTEM 3", "ON"],
-  ["HYDRAULIC PUMP SWITCHES - SYSTEM 4", "ON"],
+  ["HYDRAULIC PUMP SWITCHES - SYSTEM 1", "ON", ["hydraulic_pump_on", "eq", true]],
+  ["HYDRAULIC PUMP SWITCHES - SYSTEM 2", "ON", ["hydraulic_pump_on", "eq", true]],
+  ["HYDRAULIC PUMP SWITCHES - SYSTEM 3", "ON", ["hydraulic_pump_on", "eq", true]],
+  ["HYDRAULIC PUMP SWITCHES - SYSTEM 4", "ON", ["hydraulic_pump_on", "eq", true]],
   ["PANEL LIGHTS", "SET AS NEEDED"],
-  ["NAVIGATION LIGHTS", "ON"],
-  ["WIPER SELECTORS", "OFF"],
-  ["YAW DAMPER SWITCHES", "ON"],
+  ["NAVIGATION LIGHTS", "ON", ["nav_light", "eq", true]],
+  ["WIPER SELECTORS", "OFF", ["wiper_pos", "eq", 0]],
+  ["YAW DAMPER SWITCHES", "ON", ["yaw_damper_on", "eq", true]],
   ["LOGO LIGHTS", "ON"],
+  # note: Confirm aircraft model and navigation database currency.
   ["CDU - IDENT PAGE", "VERIFY GENX-2B67 ENGINE MODEL"],
+  # note: Verify IRS position matches airport coordinates.
   ["CDU - POS INIT PAGE", "SET GATE/RAMP POSITION"],
+  # note: Enter company route or airways. Verify SID selection.
   ["CDU - ROUTE PAGE", "ENTER ORIGIN, DESTINATION, ROUTE"],
   ["CDU - ROUTE - VERIFY LEGS", "CHECK WAYPOINTS AND ALTITUDES"],
+  # note: Typical cruise FL350-FL430. Heavy weights may require lower initial altitude.
   ["CDU - PERF INIT PAGE", "ENTER ZFW, RESERVES, COST INDEX, CRZ FL"],
+  # note: Set derate and assumed temperature as required for runway length and conditions.
   ["CDU - N1 LIMIT PAGE", "SELECT ASSUMED TEMPERATURE OR RATED TO THRUST"],
+  # note: Typical flaps 10 or 20. Enter V1, VR, V2 from performance calculation.
   ["CDU - TAKEOFF REF PAGE", "ENTER FLAP SETTING, V-SPEEDS, CG TRIM"],
   ["MCP ALTITUDE", "SET INITIAL CLEARED ALTITUDE"],
   ["MCP HEADING / SPEED", "SET AS REQUIRED"],
   ["FLIGHT DIRECTORS", "ON (BOTH)"],
+  # note: Check departure, enroute, destination, and alternate weather.
   ["WEATHER BRIEFING (METAR / TAF)", "CHECK"],
+  # note: Check for runway closures and airspace restrictions.
   ["NOTAMS", "CHECK"],
+  # note: LOAD and verify route, fuel, winds, alternates.
   ["FLIGHT PLAN", "CHECK"],
+  # note: Block fuel includes taxi, trip, contingency, alternate, final reserve.
   ["FUEL PLANNING", "CHECK"],
+  # note: Verify ZFW, TOW, and LW within limits.
   ["WEIGHT & BALANCE / LOADSHEET", "CHECK"],
-  ["BATTERY", "ON"],
-  ["APU MASTER SWITCH", "ON"],
-  ["APU START", "ON"],
+  ["BATTERY", "ON", ["battery_master", "eq", true]],
+  ["APU MASTER SWITCH", "ON", ["apu_on", "eq", true]],
+  ["APU START", "ON", ["apu_pct", "min", 80]],
   ["IRS / INERTIAL REFERENCE", "NAV"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["FUEL PUMPS", "ON"],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  # note: ENTER Flight Number, Cost Index.
   ["FMC - INIT PAGE", "CHECK"],
+  # note: SET Departure/Arrival airports.
   ["FMC - FROM/TO", "CHECK"],
+  # note: VERIFY or ENTER route.
   ["FMC - ROUTE", "CHECK"],
+  # note: ENTER Fuel, ZFW, CG.
   ["FMC - PERFORMANCE", "CHECK"],
+  # note: ENTER V1, VR, V2.
   ["FMC - TAKEOFF", "CHECK"],
-  ["MCP / ALTITUDE SELECTOR", "CHECK"],
-  ["TRANSPONDER", "STANDBY"],
+  # note: SET Initial Climb Altitude.
+  ["MCP / ALTITUDE SELECTOR", "CHECK", ["ap_altitude_ft", "near", "$altitude", 100]],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STANDBY", ["transponder_state", "eq", 1]],
   ["ENGINE START SWITCHES", "CHECK"],
 ]
 
@@ -80,18 +116,26 @@ id = "before_start"
 name = "Before start"
 phase = "before_start"
 items = [
-  ["DOORS", "CLOSED - VERIFY EICAS DOOR DISPLAY"],
-  ["PARKING BRAKE", "SET"],
-  ["BEACON LIGHT", "ON"],
+  # note: Check upper deck doors as well as main deck.
+  ["DOORS", "CLOSED - VERIFY EICAS DOOR DISPLAY", ["exits_open_pct", "max", 5]],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: Signal to ground crew that engines will start.
+  ["BEACON LIGHT", "ON", ["beacon_light", "eq", true]],
+  # note: Systems 1, 2, 3, 4. Verify demand pump switches normal.
   ["HYDRAULIC PANEL", "ALL 4 SYSTEMS - PUMPS ON"],
+  # note: Unique to 747 - enables nose and body gear steering for taxi.
   ["BODY GEAR STEERING SWITCH", "ARM"],
+  # note: Ailerons, elevators, rudder - check for free and correct movement.
   ["FLIGHT CONTROLS", "CHECK (FULL TRAVEL BOTH AXES)"],
+  # note: Set per loadsheet CG% on CDU TAKEOFF REF page.
   ["TRIM - STABILIZER", "SET FOR TAKEOFF"],
   ["TRIM - AILERON / RUDDER", "CENTERED"],
-  ["TRANSPONDER", "SET CODE - STBY"],
-  ["THRUST LEVERS", "IDLE"],
-  ["PACK SWITCHES", "OFF"],
+  ["TRANSPONDER", "SET CODE - STBY", ["transponder_state", "eq", 1]],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: Reduces APU bleed load for engine start. 747-8 has 3 packs.
+  ["PACK SWITCHES", "OFF", [["pack_left_on", "eq", false], ["pack_right_on", "eq", false]]],
   ["ENGINE START SELECTOR", "GND"],
+  # note: CAUTION: Wait for pushback clearance if required.
   ["GROUND CREW", "CLEARED TO START"],
 ]
 
@@ -100,27 +144,35 @@ id = "engine_start"
 name = "Engine start"
 phase = "before_start"
 items = [
-  ["ENGINE 4 (RIGHT OUTBOARD) - START SWITCH", "START"],
+  # note: 747-8 start sequence: 4-3-2-1 (outboard to inboard).
+  ["ENGINE 4 (RIGHT OUTBOARD) - START SWITCH", "START", ["eng4_ignition_on", "eq", true]],
   ["ENGINE 4 - N2 ROTATION", "MONITOR - WAIT FOR ~20% N2"],
-  ["ENGINE 4 - FUEL CONTROL SWITCH", "RUN (AT ~20% N2)"],
+  # note: CAUTION: Watch EGT rise - normal start EGT well below 935°C limit.
+  ["ENGINE 4 - FUEL CONTROL SWITCH", "RUN (AT ~20% N2)", ["eng4_mixture_pct", "min", 95]],
   ["ENGINE 4 - N1, N2, EGT, OIL PRESSURE", "STABILIZE AT IDLE"],
-  ["ENGINE 3 (RIGHT INBOARD) - START SWITCH", "START"],
+  # note: 747-8 start sequence: 4-3-2-1 (outboard to inboard).
+  ["ENGINE 3 (RIGHT INBOARD) - START SWITCH", "START", ["eng3_ignition_on", "eq", true]],
   ["ENGINE 3 - N2 ROTATION", "MONITOR - WAIT FOR ~20% N2"],
-  ["ENGINE 3 - FUEL CONTROL SWITCH", "RUN (AT ~20% N2)"],
+  # note: CAUTION: Watch EGT rise - monitor for hot start. CAUTION: Watch EGT rise - monitor for hot start. CAUTION: Watch EGT rise - normal start EGT well below 935°C limit.
+  ["ENGINE 3 - FUEL CONTROL SWITCH", "RUN (AT ~20% N2)", ["eng3_mixture_pct", "min", 95]],
   ["ENGINE 3 - N1, N2, EGT, OIL PRESSURE", "STABILIZE AT IDLE"],
-  ["ENGINE 2 (LEFT INBOARD) - START SWITCH", "START"],
+  ["ENGINE 2 (LEFT INBOARD) - START SWITCH", "START", ["eng2_ignition_on", "eq", true]],
   ["ENGINE 2 - N2 ROTATION", "MONITOR - WAIT FOR ~20% N2"],
-  ["ENGINE 2 - FUEL CONTROL SWITCH", "RUN (AT ~20% N2)"],
+  # note: CAUTION: Watch EGT rise - monitor for hot start.
+  ["ENGINE 2 - FUEL CONTROL SWITCH", "RUN (AT ~20% N2)", ["eng2_mixture_pct", "min", 95]],
   ["ENGINE 2 - N1, N2, EGT, OIL PRESSURE", "STABILIZE AT IDLE"],
-  ["ENGINE 1 (LEFT OUTBOARD) - START SWITCH", "START"],
+  ["ENGINE 1 (LEFT OUTBOARD) - START SWITCH", "START", ["ignition_on", "eq", true]],
   ["ENGINE 1 - N2 ROTATION", "MONITOR - WAIT FOR ~20% N2"],
-  ["ENGINE 1 - FUEL CONTROL SWITCH", "RUN (AT ~20% N2)"],
+  # note: CAUTION: Watch EGT rise - monitor for hot start.
+  ["ENGINE 1 - FUEL CONTROL SWITCH", "RUN (AT ~20% N2)", ["mixture_pct", "min", 95]],
   ["ENGINE 1 - N1, N2, EGT, OIL PRESSURE", "STABILIZE AT IDLE"],
   ["ENGINE START SELECTOR", "OFF (ALL 4 ENGINES STABLE)"],
-  ["ALL 4 GENERATORS", "ON - VERIFY BUSES POWERED"],
-  ["APU BLEED", "OFF"],
+  # note: Each engine drives one generator. Verify GEN OFF BUS lights extinguished.
+  ["ALL 4 GENERATORS", "ON - VERIFY BUSES POWERED", ["generator_on", "eq", true]],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  # note: Engine bleed switches 1, 2, 3, 4 ON.
   ["ENGINE BLEEDS", "ON (ALL 4)"],
-  ["PACK SWITCHES", "AUTO (ALL 3 PACKS)"],
+  ["PACK SWITCHES", "AUTO (ALL 3 PACKS)", [["pack_left_on", "eq", true], ["pack_right_on", "eq", true]]],
   ["TRIM AIR SWITCHES", "ON"],
   ["RECIRCULATION SWITCHES", "ON"],
   ["ISOLATION VALVE SWITCHES", "ON"],
@@ -133,16 +185,20 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
-  ["ALL 4 GENERATORS", "VERIFY ON - NO GEN OFF BUS LIGHTS"],
-  ["APU", "OFF"],
+  ["ALL 4 GENERATORS", "VERIFY ON - NO GEN OFF BUS LIGHTS", ["generator_on", "eq", false]],
+  # note: APU no longer needed with all engines running.
+  ["APU", "OFF", ["apu_on", "eq", false]],
   ["HYDRAULIC PRESSURE - SYSTEMS 1, 2, 3, 4", "CHECK NORMAL (GREEN)"],
-  ["PROBE HEAT", "ON"],
+  ["PROBE HEAT", "ON", ["pitot_heat", "eq", true]],
+  # note: Engine anti-ice ON if OAT <10°C and visible moisture. Wing anti-ice as needed.
   ["ANTI-ICE", "AS REQUIRED"],
+  # note: Typical setting per CDU TAKEOFF REF page.
   ["FLAPS", "SET FOR TAKEOFF (10 OR 20)"],
+  # note: Body gear steering helps navigate tight taxiway turns.
   ["BODY GEAR STEERING", "VERIFY ARM"],
   ["TAXI CLEARANCE", "OBTAINED"],
-  ["TAXI LIGHTS", "ON"],
-  ["PARKING BRAKE", "RELEASE"],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
 ]
 
 [[list]]
@@ -150,11 +206,13 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: Test brakes within first few feet of taxi.
   ["BRAKES", "CHECK DURING TAXI"],
+  # note: Verify compass headings match taxiway direction.
   ["FLIGHT INSTRUMENTS", "CHECK DURING TAXI"],
   ["TRANSPONDER MODE", "TA ONLY"],
   ["FLIGHT DIRECTOR", "ON"],
-  ["BARO KNOB", "SET LOCAL PRESSURE"],
+  ["BARO KNOB", "SET LOCAL PRESSURE", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["TAXI ROUTE", "VERIFY"],
 ]
 
@@ -163,20 +221,25 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: Review departure procedure, engine failure procedure, V-speeds.
   ["TAKEOFF BRIEFING", "COMPLETED"],
   ["FLIGHT CONTROLS", "CHECK - FREE AND CORRECT"],
+  # note: Cross-check CDU TAKEOFF REF page and flap indicator.
   ["FLAPS", "VERIFY TAKEOFF SETTING (10 OR 20)"],
   ["STABILIZER TRIM", "VERIFY - SET IN GREEN BAND"],
   ["MCP", "SET (ALTITUDE, HEADING, IAS/MACH)"],
-  ["SPEED BRAKE", "DOWN DETENT"],
+  ["SPEED BRAKE", "DOWN DETENT", ["speedbrake_pct", "max", 5]],
   ["AUTOBRAKE", "RTO"],
-  ["TRANSPONDER", "TA/RA"],
-  ["STROBE LIGHTS", "ON"],
-  ["LANDING LIGHTS", "ON"],
+  # note: Set before entering runway.
+  ["TRANSPONDER", "TA/RA", ["transponder_state", "eq", 4]],
+  ["STROBE LIGHTS", "ON", ["strobe_light", "eq", true]],
+  ["LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
   ["RUNWAY TURNOFF LIGHTS", "ON"],
-  ["TAXI LIGHTS", "OFF"],
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
+  # note: Must be OFF for takeoff.
   ["BODY GEAR STEERING", "OFF"],
-  ["ENGINE START SWITCHES", "CONT"],
+  # note: Provides continuous ignition for takeoff.
+  ["ENGINE START SWITCHES", "CONT", ["ignition_on", "eq", true]],
   ["MCP SPEED WINDOW", "CONFIRM V2 SET"],
   ["LINE UP", "CONFIRM ON ASSIGNED RUNWAY"],
   ["LNAV", "ARM AS REQUIRED"],
@@ -191,30 +254,41 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["BRAKES", "HOLD"],
+  # note: Allow all 4 engines to stabilize symmetrically.
   ["THRUST LEVERS", "ADVANCE TO ~40% N1"],
   ["ALL 4 ENGINES", "STABILIZE - CHECK SYMMETRIC THRUST"],
   ["BRAKES", "RELEASE"],
-  ["THRUST LEVERS", "ADVANCE TO TO/GA"],
+  # note: Engage autothrottle. Verify EICAS thrust mode. Allow all 4 engines to stabilize symmetrically.
+  ["THRUST LEVERS", "ADVANCE TO TO/GA", ["throttle_pct", "min", 95]],
+  # note: CAUTION: Reject if FMA shows unexpected modes.
   ["FMA", "VERIFY MODES (THR REF, LNAV OR HDG)"],
   ["80 KNOTS", "CALLOUT - CROSS-CHECK AIRSPEED"],
   ["V1", "CALLOUT - COMMITTED TO FLY"],
+  # note: Smooth rotation. 747-8 is 250 ft long - tail strike awareness.
   ["VR", "ROTATE - PITCH ~8° NOSE UP"],
   ["V2", "MAINTAIN - VERIFY POSITIVE CLIMB"],
   ["POSITIVE RATE", "CONFIRMED"],
-  ["LANDING GEAR", "UP"],
+  # note: Gear includes nose gear, wing gear, and body gear - all retract.
+  ["LANDING GEAR", "UP", ["gear_down", "eq", false]],
+  # note: Typically 1,000-1,500 ft AGL.
   ["THRUST REDUCTION", "AT ACCELERATION ALTITUDE"],
-  ["AUTOPILOT", "ON (CMD)"],
+  # note: Engage after positive rate and stable flight path.
+  ["AUTOPILOT", "ON (CMD)", ["autopilot", "eq", true]],
+  # note: Retract in steps: 20→10→5→1→UP with airspeed increase.
   ["FLAPS", "RETRACT ON SCHEDULE"],
-  ["LANDING GEAR", "CONFIRM UP AND LOCKED"],
+  # note: Gear includes nose gear, wing gear, and body gear - all retract.
+  ["LANDING GEAR", "CONFIRM UP AND LOCKED", ["gear_down", "eq", false]],
+  # note: Move gear lever to OFF after gear fully retracted and indicated up.
   ["GEAR LEVER", "OFF"],
-  ["ENGINE START SWITCHES", "AUTO"],
-  ["SPEED BRAKE", "CONFIRM DOWN"],
+  ["ENGINE START SWITCHES", "AUTO", ["ignition_on", "eq", true]],
+  ["SPEED BRAKE", "CONFIRM DOWN", ["speedbrake_pct", "max", 5]],
   ["TAXI / RUNWAY TURNOFF LIGHTS", "OFF"],
-  ["10,000 FT - LANDING LIGHTS", "OFF"],
-  ["10,000 FT - SEAT BELT SIGN", "OFF (CONDITIONS PERMITTING)"],
-  ["TRANSITION ALTITUDE - ALTIMETER", "SET STD (29.92 / 1013)"],
+  ["10,000 FT - LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["10,000 FT - SEAT BELT SIGN", "OFF (CONDITIONS PERMITTING)", ["seatbelt_sign", "eq", false]],
+  ["TRANSITION ALTITUDE - ALTIMETER", "SET STD (29.92 / 1013)", ["kohlsman_hpa", "near", 1013.25, 1.0]],
+  # note: Verify autothrottle maintaining correct N1 limits.
   ["CLIMB THRUST", "SET"],
-  ["AUTOBRAKE", "OFF"],
+  ["AUTOBRAKE", "OFF", ["autobrake_pos", "eq", 0]],
 ]
 
 [[list]]
@@ -222,14 +296,20 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Typical FL350-FL430. Heavy takeoff weights may require FL310-FL350 initially.
   ["CRUISE ALTITUDE", "VERIFY AT CRUISE FL"],
-  ["AUTOPILOT", "ON - VERIFY LNAV/VNAV OR HDG/ALT"],
+  ["AUTOPILOT", "ON - VERIFY LNAV/VNAV OR HDG/ALT", ["autopilot", "eq", true]],
+  # note: Monitor N1, N2, EGT, fuel flow, oil pressure/temperature on all 4 GEnx engines.
   ["ENGINE PARAMETERS (ALL 4)", "CHECK NORMAL"],
+  # note: Verify fuel burn matches flight plan. Monitor main, center, and stabilizer tanks.
   ["FUEL QUANTITY & BALANCE", "CHECK"],
+  # note: CAUTION: Keep wing tanks balanced. Cross-feed as needed for fuel imbalance >1,000 lbs.
   ["FUEL BALANCING", "MONITOR"],
+  # note: As fuel burns off, plan step climbs to higher FL for fuel efficiency. Check CDU VNAV CRZ page.
   ["STEP CLIMB PLANNING", "REVIEW"],
   ["FLIGHT PROGRESS", "MONITOR ON CDU LEGS PAGE"],
   ["RADIOS", "SET FOR ATC SECTORS"],
+  # note: Vmo 365 KIAS / Mmo 0.92. Typical cruise M0.855.
   ["SPEED", "CHECK"],
 ]
 
@@ -238,13 +318,18 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: Note QNH, wind, active runway, transition level.
   ["ATIS", "OBTAINED"],
   ["CDU - ARRIVALS PAGE", "SELECT STAR AND APPROACH"],
+  # note: Review chart, decision altitude/MDA, missed approach procedure.
   ["APPROACH BRIEFING", "COMPLETED"],
   ["MCP ALTITUDE", "SET FIRST CLEARED ALTITUDE OR CONSTRAINT"],
-  ["AUTOBRAKE", "SET (1, 2, 3, OR MAX)"],
+  # note: Select based on runway length and conditions.
+  ["AUTOBRAKE", "SET (1, 2, 3, OR MAX)", ["autobrake_pos", "min", 1]],
+  # note: Verify on both nav radios.
   ["ILS / RNAV FREQUENCY", "SET AND IDENTIFIED"],
   ["LANDING ALTITUDE", "SET ON PRESSURIZATION PANEL"],
+  # note: VREF based on landing weight and flap setting.
   ["VREF", "SET ON CDU APPROACH REF PAGE"],
   ["CANCEL/RECALL SWITCH", "PUSH"],
 ]
@@ -255,23 +340,29 @@ name = "Approach"
 phase = "approach"
 items = [
   ["ATC CLEARANCE", "OBTAINED FOR APPROACH"],
-  ["TRANSITION LEVEL - ALTIMETER", "SET LOCAL QNH"],
-  ["10,000 FT - LANDING LIGHTS", "ON"],
-  ["10,000 FT - SEAT BELT SIGN", "ON"],
+  # note: Cross-check both altimeters.
+  ["TRANSITION LEVEL - ALTIMETER", "SET LOCAL QNH", ["kohlsman_hpa", "near", 1013.25, 1.0]],
+  ["10,000 FT - LANDING LIGHTS", "ON", ["landing_light", "eq", true]],
+  ["10,000 FT - SEAT BELT SIGN", "ON", ["seatbelt_sign", "eq", true]],
   ["SPEED", "BELOW 250 KIAS BELOW 10,000 FT"],
-  ["SPEED BRAKE", "ARM"],
+  ["SPEED BRAKE", "ARM", ["spoilers_armed", "eq", true]],
+  # note: At flap maneuvering speed.
   ["FLAPS 1", "SET"],
+  # note: Arms LOC and G/S capture.
   ["APP MODE", "PRESS WHEN CLEARED FOR APPROACH"],
   ["FLAPS 5", "SET"],
   ["FLAPS 10", "SET"],
-  ["LANDING GEAR", "DOWN"],
+  # note: All gear extends - nose, wing, and body gear. Verify 5 green lights.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
   ["FLAPS 20", "SET"],
   ["FLAPS 25", "SET (IF REQUIRED)"],
+  # note: Flaps 25 or 30 typical for 747-8i landing.
   ["FLAPS 30", "SET FOR LANDING"],
   ["SPEED", "VREF + WIND ADDITIVE"],
-  ["LANDING GEAR", "CONFIRM DOWN - 5 GREEN LIGHTS (NOSE, BODY, 2 WING, BODY)"],
-  ["AUTOBRAKE", "CONFIRM ARMED"],
-  ["SPEED BRAKE", "CONFIRM ARMED"],
+  # note: All gear extends - nose, wing, and body gear. Verify 5 green lights.
+  ["LANDING GEAR", "CONFIRM DOWN - 5 GREEN LIGHTS (NOSE, BODY, 2 WING, BODY)", ["gear_down", "eq", true]],
+  ["AUTOBRAKE", "CONFIRM ARMED", ["autobrake_pos", "min", 1]],
+  ["SPEED BRAKE", "CONFIRM ARMED", ["spoilers_armed", "eq", true]],
   ["RUNWAY TURNOFF LIGHTS", "ON"],
   ["MCP ALTITUDE", "SET FOR MISSED APPROACH"],
 ]
@@ -282,14 +373,20 @@ name = "Landing"
 phase = "landing"
 items = [
   ["1,000 FT - STABILIZED APPROACH", "VERIFY"],
-  ["500 FT - AUTOPILOT", "DISCONNECT (OR CONTINUE FOR AUTOLAND)"],
+  # note: Leave engaged for CAT II/III autoland.
+  ["500 FT - AUTOPILOT", "DISCONNECT (OR CONTINUE FOR AUTOLAND)", ["autopilot", "eq", false]],
+  # note: Adjust for wind additive.
   ["VREF", "MAINTAIN"],
+  # note: Gentle backstick. 747-8 is 250 ft - use body gear as reference, not tail.
   ["FLARE (~50 FT)", "REDUCE DESCENT RATE"],
-  ["THRUST LEVERS", "IDLE AT TOUCHDOWN"],
-  ["SPEEDBRAKE", "VERIFY DEPLOYED"],
+  ["THRUST LEVERS", "IDLE AT TOUCHDOWN", ["throttle_pct", "max", 10]],
+  ["SPEEDBRAKE", "VERIFY DEPLOYED", ["speedbrake_pct", "min", 90]],
+  # note: All 4 reversers deploy. Max reverse for wet/short runways. CAUTION: Inboard reversers (#2 and #3) - verify deployment.
   ["REVERSE THRUST - ALL 4 ENGINES", "SELECT"],
   ["AUTOBRAKE", "VERIFY ACTIVE"],
+  # note: The manual calls for returning thrust to idle and disconnecting the autopilot below 60 knots.
   ["60 KNOTS", "REVERSE IDLE - STOW ALL 4 REVERSERS"],
+  # note: The manual calls for returning thrust to idle and disconnecting the autopilot below 60 knots.
   ["60 KNOTS", "MANUAL BRAKING AS NEEDED"],
 ]
 
@@ -299,23 +396,26 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["RUNWAY VACATED", "CONFIRMED"],
-  ["FLAPS", "UP"],
-  ["SPEED BRAKE", "DOWN"],
-  ["STROBE LIGHTS", "OFF"],
-  ["LANDING LIGHTS", "OFF"],
-  ["TAXI LIGHTS", "ON"],
+  ["FLAPS", "UP", ["flaps_index", "eq", 0]],
+  ["SPEED BRAKE", "DOWN", ["speedbrake_pct", "max", 5]],
+  ["STROBE LIGHTS", "OFF", ["strobe_light", "eq", false]],
+  ["LANDING LIGHTS", "OFF", ["landing_light", "eq", false]],
+  ["TAXI LIGHTS", "ON", ["taxi_light", "eq", true]],
   ["RUNWAY TURNOFF LIGHTS", "ON"],
-  ["TRANSPONDER", "STBY"],
-  ["AUTOBRAKE", "OFF"],
+  # note: SET assigned code - STBY.
+  ["TRANSPONDER", "STBY", ["transponder_state", "eq", 1]],
+  ["AUTOBRAKE", "OFF", ["autobrake_pos", "eq", 0]],
+  # note: Re-engage for taxi to gate.
   ["BODY GEAR STEERING", "ARM"],
-  ["APU", "START"],
+  # note: Start APU for bleed air and electrical at gate.
+  ["APU", "START", ["apu_on", "eq", true]],
   ["WEATHER RADAR", "OFF"],
-  ["PROBE HEAT", "OFF"],
-  ["ENGINE START SWITCHES", "AUTO"],
-  ["AUTOPILOT", "OFF"],
+  ["PROBE HEAT", "OFF", ["pitot_heat", "eq", false]],
+  ["ENGINE START SWITCHES", "AUTO", ["ignition_on", "eq", true]],
+  ["AUTOPILOT", "OFF", ["autopilot", "eq", false]],
   ["A/T ARM SWITCH", "OFF"],
   ["FLIGHT DIRECTOR", "OFF"],
-  ["APU GEN 1/2", "ON WHEN AVAIL LIT"],
+  ["APU GEN 1/2", "ON WHEN AVAIL LIT", ["apu_on", "eq", true]],
 ]
 
 [[list]]
@@ -323,28 +423,34 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["TAXI LIGHTS", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["TAXI LIGHTS", "OFF", ["taxi_light", "eq", false]],
   ["RUNWAY TURNOFF LIGHTS", "OFF"],
-  ["APU GENERATORS", "ON (BOTH BUSES)"],
-  ["ENGINE 1 - FUEL CONTROL SWITCH", "CUTOFF"],
-  ["ENGINE 2 - FUEL CONTROL SWITCH", "CUTOFF"],
-  ["ENGINE 3 - FUEL CONTROL SWITCH", "CUTOFF"],
-  ["ENGINE 4 - FUEL CONTROL SWITCH", "CUTOFF"],
-  ["SEAT BELT SIGN", "OFF"],
-  ["BEACON LIGHT", "OFF"],
-  ["FUEL PUMPS", "ALL OFF"],
-  ["HYDRAULIC PUMPS - SYSTEMS 1, 2, 3, 4", "OFF"],
-  ["PACK SWITCHES", "OFF (ALL 3)"],
+  # note: Ensure APU powering buses before engine shutdown.
+  ["APU GENERATORS", "ON (BOTH BUSES)", ["apu_gen_on", "eq", true]],
+  ["ENGINE 1 - FUEL CONTROL SWITCH", "CUTOFF", ["mixture_pct", "max", 5]],
+  ["ENGINE 2 - FUEL CONTROL SWITCH", "CUTOFF", ["eng2_mixture_pct", "max", 5]],
+  ["ENGINE 3 - FUEL CONTROL SWITCH", "CUTOFF", ["mixture_pct", "max", 5]],
+  # note: All 4 engines shut down. Verify N2 spooldown on EICAS.
+  ["ENGINE 4 - FUEL CONTROL SWITCH", "CUTOFF", ["mixture_pct", "max", 5]],
+  ["SEAT BELT SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  ["BEACON LIGHT", "OFF", ["beacon_light", "eq", false]],
+  # note: All wing, center, and stabilizer tank pumps OFF.
+  ["FUEL PUMPS", "ALL OFF", ["fuel_pump_on", "eq", false]],
+  ["HYDRAULIC PUMPS - SYSTEMS 1, 2, 3, 4", "OFF", ["hydraulic_pump_on", "eq", false]],
+  ["PACK SWITCHES", "OFF (ALL 3)", [["pack_left_on", "eq", false], ["pack_right_on", "eq", false]]],
   ["ENGINE BLEEDS", "OFF (ALL 4)"],
-  ["WINDOW HEAT", "OFF (ALL)"],
+  ["WINDOW HEAT", "OFF (ALL)", ["window_heat_on", "eq", false]],
+  # note: Ground crew installs body gear steering pin for towing.
   ["BODY GEAR STEERING", "OFF - INSTALL STEERING BYPASS PIN"],
-  ["ANTI-ICE", "OFF"],
+  ["ANTI-ICE", "OFF", ["engine_anti_ice_on", "eq", false]],
   ["IRS SELECTORS (L, C, R)", "OFF"],
   ["EMERGENCY EXIT LIGHTS", "OFF"],
-  ["APU BLEED", "OFF"],
-  ["APU", "OFF"],
+  ["APU BLEED", "OFF", ["apu_bleed_on", "eq", false]],
+  # note: Allow 2 min cooling before switching off.
+  ["APU", "OFF", ["apu_on", "eq", false]],
   ["STANDBY POWER", "OFF"],
-  ["BATTERY", "OFF"],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
+  # note: Connect external power once the engines have spooled down and the beacon is off, then set the APU to off.
   ["EXTERNAL POWER", "CONNECT IF AVAILABLE"],
 ]

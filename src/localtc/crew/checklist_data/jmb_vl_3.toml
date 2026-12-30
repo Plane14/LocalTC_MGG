@@ -9,42 +9,61 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Day VFR only. Max demonstrated crosswind 5 m/s (about 10 kts), max headwind 8 m/s (about 16 kts) for take-off and landing.
   ["WEATHER (METAR/TAF)", "CHECKED"],
   ["NOTAMS", "CHECKED"],
+  # note: Two integral wing tanks, 44 l (11.6 US gal) each. Fuel warning light at 8 l left / 7 l right.
   ["FUEL REQUIRED", "CALCULATED"],
+  # note: MTOW 472 kg. Operating CG range 21 - 34 % MAC. Max baggage 15 kg. Min crew weight 65 kg.
   ["WEIGHT & BALANCE", "WITHIN LIMITS"],
+  # note: Sea level, grass: take-off run 160 m, 290 m over 15 m obstacle. Landing run 90 m (full braking), 270 m over 15 m obstacle.
   ["TAKE-OFF & LANDING DISTANCES", "CHECKED"],
   ["VFR CHARTS / FLIGHT PLAN", "PREPARED"],
   ["PASSENGER BRIEFING", "COMPLETE"],
-  ["IGNITION", "OFF - CHECKED IN COCKPIT"],
+  ["IGNITION", "OFF - CHECKED IN COCKPIT", ["ignition_on", "eq", false]],
+  # note: Surface and leading edge condition, flap and aileron controls correctly connected, pitot-static tube condition.
   ["WING", "CHECKED"],
+  # note: Surface condition, tip attachment, position lights (if installed).
   ["WING TIP", "CHECKED"],
+  # note: Surface condition, attachment, play.
   ["AILERON", "CHECKED"],
+  # note: Surface condition, attachment, play.
   ["FLAP", "CHECKED"],
   ["FUSELAGE REAR", "SURFACE CONDITION CHECKED"],
+  # note: Surface condition, play, free movement.
   ["VERTICAL TAIL UNIT", "CHECKED"],
+  # note: Surface condition, attachment, play, free movement. Elevator and trim tab controls correctly connected.
   ["HORIZONTAL TAIL", "CHECKED"],
   ["OPPOSITE SIDE (FUSELAGE, FLAP, AILERON, WING TIP, WING)", "CHECKED"],
+  # note: Main and nose gear attachment, nose wheel steering, tyre condition and inflation (1.6 +/- 0.1 bar), wheel fairings.
   ["LANDING GEAR", "CHECKED"],
   ["ENGINE COWLINGS / MOUNT / ATTACHMENT", "CHECKED"],
+  # note: Turn the propeller until a gurgling sound is heard, then check the oil. CAUTION: Turn the propeller by hand with ignition OFF. Avoid excessive pressure on a blade tip and trailing edge.
   ["OIL", "CHECKED"],
   ["FUEL AND ELECTRICAL SYSTEM", "VISUAL CHECK"],
+  # note: Drain valve is on the bottom of the wing.
   ["FUEL SYSTEM", "DRAINED"],
+  # note: Attachment, blades, hub and spinner condition.
   ["PROPELLER", "CHECKED"],
-  ["COCKPIT - IGNITION / SWITCH BOX / MASTER SWITCH", "OFF"],
+  ["COCKPIT - IGNITION / SWITCH BOX / MASTER SWITCH", "OFF", ["ignition_on", "eq", false]],
   ["INSTRUMENTS", "CONDITION CHECKED"],
+  # note: Switch on Switch box and Master switch for the check, then switch off.
   ["FUEL GAUGE", "QUANTITY CHECKED"],
+  # note: Visual check, proper function, play in each control circuit, flap extension, free movement up to the stops.
   ["CONTROLS", "CHECKED"],
   ["LOOSE ITEMS", "SECURED"],
+  # note: Condition of attachment, cleanliness.
   ["CANOPY", "CHECKED"],
   ["AEROPLANE SURFACE", "COVERS AND CAPS CHECKED"],
   ["COCKPIT", "ITEMS INSIDE CHECKED"],
-  ["IGNITION", "OFF"],
-  ["MASTER SWITCH", "OFF"],
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
+  ["MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
   ["RUDDER CONTROL", "FREE MOVEMENT CHECKED"],
   ["BRAKES", "FUNCTION CHECKED"],
+  # note: Visual check, proper function, play in each control circuit, flap extension, free movement up to the stops.
   ["CONTROL STICK", "FREE MOVEMENT CHECKED"],
   ["TRIM", "CONTROL MOVEMENT CHECKED"],
+  # note: Surface condition, attachment, play.
   ["FLAPS", "FUNCTION CHECKED"],
   ["ENGINE CONTROLS", "THROTTLE AND CHOKE MOVEMENT CHECKED"],
   ["FUEL VALVE", "OFF"],
@@ -53,8 +72,9 @@ items = [
   ["INSTRUMENTS, COMM", "CONDITION CHECKED"],
   ["SAFETY HARNESS", "INTEGRITY AND ATTACHMENT CHECKED"],
   ["COCKPIT", "CONDITION AND CANOPY LOCK CHECKED"],
-  ["PARKING BRAKE", "SET"],
-  ["FUEL SELECTOR", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  # note: Left or right tank.
+  ["FUEL SELECTOR", "SET", ["fuel_selector", "in", [2, 3]]],
 ]
 
 [[list]]
@@ -63,17 +83,20 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["FUEL VALVE", "ON"],
-  ["MASTER SWITCH", "BATT & ALT ON"],
+  ["MASTER SWITCH", "BATT & ALT ON", ["battery_master", "eq", true]],
   ["CIRCUIT BREAKERS", "IN"],
   ["THROTTLE", "SET FOR IDLING"],
   ["CHOKE", "AS REQUIRED FOR ENGINE TEMPERATURE"],
   ["CONTROL STICK", "FULLY PULLED"],
   ["PROPELLER AREA", "CLEAR"],
-  ["MASTER SWITCH", "ON"],
-  ["IGNITION", "ON"],
+  ["MASTER SWITCH", "ON", ["battery_master", "eq", true]],
+  ["IGNITION", "ON", ["ignition_on", "eq", true]],
   ["BRAKES", "FULLY APPLIED"],
-  ["STARTER", "ENGAGE"],
-  ["THROTTLE (AFTER START)", "IDLE"],
+  # note: CAUTION: Activate the starter for max 10 sec, then a 2 min pause for engine cooling.
+  ["STARTER", "ENGAGE", ["ignition_on", "eq", true]],
+  # note: Adjust for smooth running at 1,500 RPM.
+  ["THROTTLE (AFTER START)", "IDLE", ["throttle_pct", "max", 10]],
+  # note: CAUTION: Oil pressure should increase within 10 sec. Increase engine speed only after oil pressure reaches 2 bar and is steady.
   ["OIL PRESSURE", "MIN PRESSURE WITHIN 10 SEC"],
   ["CHOKE", "OFF"],
 ]
@@ -83,9 +106,13 @@ id = "after_start"
 name = "After start"
 phase = "after_start"
 items = [
+  # note: In the sim, hold the parking brake.
   ["MAIN WHEELS", "CHOCKED"],
+  # note: Oil temperature minimum 50 °C; normal 90 - 110 °C.
   ["ENGINE WARM UP", "PER ENGINE MANUAL"],
+  # note: CAUTION: Only one magneto should be switched off (on) at a time during the ignition check.
   ["MAGNETO CHECK", "COMPLETE"],
+  # note: Aircraft pointed upwind, not on loose terrain.
   ["MAX POWER", "SET - CHECKED"],
   ["ACCELERATION IDLE TO MAX POWER", "CHECKED"],
 ]
@@ -95,6 +122,7 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
+  # note: Steer with the nose wheel and rudder, or with brakes.
   ["TAXI SPEED", "MAX 15 KM/H (8 KTS)"],
 ]
 
@@ -106,7 +134,7 @@ items = [
   ["BRAKES", "FULLY APPLIED"],
   ["RUDDER CONTROL", "FREE MOVEMENT CHECKED"],
   ["HAND CONTROL", "FREE MOVEMENT CHECKED"],
-  ["TRIM", "NEUTRAL"],
+  ["TRIM", "NEUTRAL", ["elevator_trim_pct", "near", 0, 3]],
   ["FLAPS", "15°"],
   ["CHOKE", "OFF"],
   ["FUEL VALVE", "OPEN"],
@@ -114,7 +142,7 @@ items = [
   ["CIRCUIT BREAKERS", "IN"],
   ["INSTRUMENTS, COMM", "WITHIN LIMITS - FREQUENCY SET"],
   ["SAFETY HARNESS", "SECURED AND TIGHTENED"],
-  ["CANOPY", "CONDITION CHECKED - LOCKED"],
+  ["CANOPY", "CONDITION CHECKED - LOCKED", ["exits_open_pct", "max", 5]],
 ]
 
 [[list]]
@@ -122,10 +150,12 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
-  ["THROTTLE", "GRADUALLY TO MAX POWER"],
+  # note: Max take-off 5,800 RPM, 5 minutes max.
+  ["THROTTLE", "GRADUALLY TO MAX POWER", ["throttle_pct", "min", 95]],
   ["DIRECTION", "NOSE WHEEL AND RUDDER"],
   ["NOSE WHEEL", "LIFT - STICK SLIGHTLY BACK"],
   ["LIFT-OFF", "ABOVE 70 KM/H (38 KTS)"],
+  # note: Push the stick slightly forward to reach climb speed. CAUTION: Max flap extended speed is 120 km/h (65 kts).
   ["CLIMB SPEED", "110 KM/H (60 KTS)"],
 ]
 
@@ -134,9 +164,12 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: 5,500 RPM.
   ["THROTTLE", "MAX CONTINUOUS POWER"],
+  # note: Best rate of climb 130 km/h IAS, 6 m/s.
   ["SPEED", "120 KM/H (65 KTS)"],
   ["TRIM", "ADJUST"],
+  # note: CAUTION: If CHT or oil temperature exceeds limits, reduce the climb angle to increase airspeed and cooling.
   ["CHT, OIL TEMP AND PRESSURE", "WITHIN LIMITS"],
 ]
 
@@ -145,7 +178,9 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: Economy cruise 4,800 RPM, 24 inHg, 185 km/h IAS (unlimited). Max continuous 5,500 RPM, 27 inHg, 235 km/h IAS.
   ["POWER", "SET"],
+  # note: Yellow arc 210 - 305 km/h: smooth air only.
   ["SPEED", "BELOW 210 KM/H (VNO) IN TURBULENCE"],
   ["ENGINE INSTRUMENTS", "WITHIN LIMITS"],
 ]
@@ -155,6 +190,7 @@ id = "descent"
 name = "Descent"
 phase = "descent"
 items = [
+  # note: CAUTION: On long final or descending from high altitude, do not reduce to idle. Use increased idle so engine readings stay within normal limits.
   ["THROTTLE", "IDLING"],
   ["SPEED", "140 KM/H (75 KTS)"],
   ["TRIM", "ADJUST"],
@@ -197,8 +233,8 @@ name = "After landing"
 phase = "after_landing"
 items = [
   ["ENGINE SPEED", "AS NECESSARY FOR TAXI"],
-  ["FLAPS", "RETRACTED AND LOCKED"],
-  ["TRIM", "NEUTRAL"],
+  ["FLAPS", "RETRACTED AND LOCKED", ["flaps_index", "eq", 0]],
+  ["TRIM", "NEUTRAL", ["elevator_trim_pct", "near", 0, 3]],
 ]
 
 [[list]]
@@ -206,12 +242,13 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
+  # note: Cool the engine before shutdown if necessary.
   ["ENGINE SPEED", "IDLING"],
   ["ENGINE INSTRUMENTS", "WITHIN LIMITS"],
   ["COMM + INTERCOM", "OFF"],
-  ["IGNITION", "OFF"],
+  ["IGNITION", "OFF", ["ignition_on", "eq", false]],
   ["CIRCUIT BREAKERS", "OFF"],
-  ["MASTER SWITCH", "OFF"],
+  ["MASTER SWITCH", "OFF", ["battery_master", "eq", false]],
   ["SWITCH BOX", "KEY OFF"],
   ["FUEL VALVE", "OFF"],
   ["FUEL VALVE / CBS / MASTER / SWITCH BOX", "OFF - CHECKED"],
@@ -219,6 +256,6 @@ items = [
   ["COCKPIT", "CLOSED AND LOCKED"],
   ["VENTILATION WINDOWS", "SHUT"],
   ["TIE-DOWNS", "WING TIPS, TAIL AND NOSE WHEEL SECURED"],
-  ["AVIONICS", "OFF"],
-  ["IGNITION SWITCHES", "OFF"],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["IGNITION SWITCHES", "OFF", ["engines_running", "eq", false]],
 ]

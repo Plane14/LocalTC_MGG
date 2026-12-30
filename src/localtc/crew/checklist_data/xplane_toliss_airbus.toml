@@ -9,44 +9,70 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: Check departure, destination and alternates. Review SIGMETs and wind charts for the cruise level.
   ["WEATHER BRIEFING (METAR / TAF)", "REVIEWED"],
   ["NOTAMS", "REVIEWED"],
+  # note: ToLiss integrated the SimBrief OFP into the EFB in V1.9. The ACARS link imports the flight plan into the FMGS.
   ["SIMBRIEF OFP", "IMPORTED"],
+  # note: Loading and fuel are set through the ISCS, which V1.7 moved into the EFB. The EFB also carries the weight and balance computer.
   ["ISCS (EFB) - FUEL AND PAYLOAD", "SET"],
+  # note: ToLiss models the IAE V2533-A5 and the CFM56-5B3, and wingtip fences or sharklets with their own drag effects. Sounds follow the engine selection.
   ["ENGINE AND WINGTIP OPTION", "CONFIRMED"],
+  # note: ToLiss makes the additional tanks configurable per mission. Three-tank A321: 23,700 litres (18,960 kg) usable. With one or two additional centre tanks: up to 29,684 litres (23,746 kg) usable.
   ["ADDITIONAL CENTRE TANKS (ACT)", "CONFIGURED AS REQUIRED"],
+  # note: A321-211 (CFM56-5B3) and A321-231 (V2533-A5): maximum takeoff 93,500 kg, maximum landing 77,800 kg, maximum zero fuel 73,800 kg, minimum weight 47,500 kg. CAUTION: Operator weight variants are lower than the certificated maximum. Delta lists 89,000 kg takeoff and American lists 93,000 kg takeoff for the non-Sharklet A321.
   ["CERTIFICATED WEIGHTS", "CHECKED"],
+  # note: VMO 350 kt, MMO Mach 0.82. Maximum operating altitude 39,100 ft, or 39,800 ft with modification 30748. Maximum takeoff and landing pressure altitude 9,200 ft, minimum -1,000 ft. Maximum runway slope +2.0% / -2.0%.
   ["OPERATING LIMITS", "REVIEWED"],
+  # note: CAUTION: Maximum wind for takeoff and landing 50 kt including gusts. Maximum crosswind 35 kt including gusts, reduced to 15 kt when visibility is below 4000 RVR or 3/4 SM, and 20 kt for autoland. Maximum tailwind for takeoff 10 kt with IAE engines, 15 kt with CFM engines. Maximum tailwind for landing 10 kt non-Sharklet, 15 kt Sharklet.
   ["WIND LIMITS", "CHECKED"],
+  # note: The ToLiss EFB carries a takeoff performance calculator, added in V1.4.
   ["TAKEOFF PERFORMANCE (EFB)", "CALCULATED"],
   ["ATIS", "OBTAINED"],
+  # note: ToLiss ships four startup configurations, from Cold & Dark to Engines Running.
   ["STARTUP CONFIGURATION", "COLD & DARK"],
   ["BATTERIES 1 AND 2", "ON"],
   ["EXTERNAL POWER", "ON (IF AVAILABLE)"],
+  # note: From V1.6 ToLiss simulates MCDU, FWC and FMGS startup times, so the displays do not come alive instantly.
   ["AVIONICS WARM-UP", "ALLOW TO COMPLETE"],
+  # note: Over 240 circuit breakers are modelled and any one of them can be out.
   ["CIRCUIT BREAKER PANELS", "CHECKED"],
   ["ADIRS 1 / 2 / 3", "NAV"],
   ["MCDU - INIT / F-PLN / PERF", "ENTERED"],
+  # note: V1.5 added an interactive checklist page that reads user-customisable XML checklists.
   ["INTERACTIVE CHECKLIST PAGE (EFB)", "AS REQUIRED"],
+  # note: On VHF 1 in the high frequency band (for example 135.97) there may be an increase in background noise from electrical interference. Use VHF 2 if necessary.
   ["AUDIO CONTROL PANEL (ACP)", "AS REQUIRED"],
-  ["THRUST LEVERS", "IDLE"],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  # note: Verify gain is in the AUTO position and the image selector is in WX/TURB.
   ["WX RADAR", "OFF"],
   ["PWS SWITCH", "OFF"],
+  # note: Confirms the flight deck door locking system is powered.
   ["FLIGHT DECK DOOR OPEN LIGHT", "VERIFY ON"],
   ["GRAVITY GEAR EXTENSION HANDLE", "STOWED"],
+  # note: Check clarity, volume and operation of the handset.
   ["PASSENGER ADDRESS SYSTEM", "CHECK"],
+  # note: Either pilot may initialize at any time during flight deck preparation; the other pilot independently verifies all entries, without assistance or influence from the other pilot.
   ["ACARS / FMGC", "INITIALIZE AND PROGRAM"],
-  ["PARKING BRAKE", "SET, PRESSURE NORMAL"],
+  # note: The brake accumulator is normally charged in the green range, approximately 3000 PSI. Recharge if the pressure drop is greater than 300 PSI. The parking brake must be set before beginning the Preflight Checklist. CAUTION: The only confirmation that the parking brake is set is an indication of brake pressure on the BRAKES and ACCU PRESS indicators. Set the parking brake if the ramp is icy or if wind speed or gusts of 40 kt or higher are anticipated.
+  ["PARKING BRAKE", "SET, PRESSURE NORMAL", ["parking_brake", "eq", true]],
+  # note: Obtain clearance and compare routing with the flight plan routing. Make any necessary FMGC corrections.
   ["ATC CLEARANCE", "OBTAIN"],
+  # note: Managed speed is indicated by dashes.
   ["FCU - SPEED WINDOW", "MANAGED"],
+  # note: Dashes are displayed for a NAV departure, with NAV armed in the lateral column of the FMA. Set a heading per the planned SID or runway heading to disarm NAV, and verify the lateral column of the FMA is blank.
   ["FCU - HEADING WINDOW", "NAV OR HEADING"],
   ["FCU - ALTITUDE WINDOW", "SET"],
   ["FCU - VERTICAL SPEED WINDOW", "DASHED"],
+  # note: After the FCU is set, verify climb mode armed, lateral mode as required, and the FCU altitude displayed.
   ["PFD", "CHECK"],
+  # note: If weather radar is not required, both pilots select TERR ON ND. The terrain pop-up remains available when both pilots have weather radar displayed.
   ["EGPWS / RADAR DISPLAYS", "AS REQUIRED"],
   ["PILOT AND FLIGHT ATTENDANT BRIEFINGS", "COMPLETE"],
   ["PREFLIGHT CHECKLIST", "ACCOMPLISH"],
-  ["APU", "START"],
+  # note: Start the APU as close to pushback as possible.
+  ["APU", "START", ["apu_on", "eq", true]],
+  # note: Ensure the CVR GND CTL switch ON light remains illuminated. CAUTION: Select the EXT PWR switch off before disconnecting ground power to avoid power surges.
   ["EXTERNAL POWER", "OFF"],
 ]
 
@@ -58,17 +84,17 @@ items = [
   ["FUEL QUANTITY (BOTH)", "REQUIRED AND ON BOARD"],
   ["ADIRS", "NAV"],
   ["PASSENGER SIGNS", "ON AND AUTO"],
-  ["BARO REF (BOTH)", "SET"],
+  ["BARO REF (BOTH)", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["PARKING BRAKE", "ON / OFF"],
   ["DEPARTURE BRIEF", "COMPLETE"],
   ["LOGBOOK (BOTH)", "CHECKED"],
-  ["BEACON", "ON"],
+  ["BEACON", "ON", ["beacon_light", "eq", true]],
   ["NWS (NOSE WHEEL STEERING)", "DISCON / CON"],
-  ["DOORS AND SLIDES (BOTH)", "CLOSED AND ARMED"],
+  ["DOORS AND SLIDES (BOTH)", "CLOSED AND ARMED", ["exits_open_pct", "max", 5]],
   ["TAKEOFF DATA (BOTH)", "SET"],
-  ["THRUST LEVERS", "IDLE"],
-  ["COCKPIT DOOR", "CLOSED AND NORM"],
-  ["FUEL PUMPS", "ON"],
+  ["THRUST LEVERS", "IDLE", ["throttle_pct", "max", 10]],
+  ["COCKPIT DOOR", "CLOSED AND NORM", ["exits_open_pct", "max", 5]],
+  ["FUEL PUMPS", "ON", ["fuel_pump_on", "eq", true]],
 ]
 
 [[list]]
@@ -79,6 +105,7 @@ items = [
   ["ENG MODE SELECTOR", "IGN / START"],
   ["ENG MASTER 2", "ON"],
   ["EGT", "MONITOR"],
+  # note: CAUTION: Abort the start if the N2 vibration level exceeds the 6.5 unit advisory threshold. Start again only after the engine has completely spooled down, and no more than three times. Report any N2 vibration advisory in the log book.
   ["N2 VIBRATION", "MONITOR"],
   ["ENGINE 2", "STABILISED AT IDLE"],
   ["ENG MASTER 1", "ON"],
@@ -95,8 +122,10 @@ items = [
   ["ECAM STATUS", "CHECKED"],
   ["PITCH TRIM", "SET UP / DOWN"],
   ["RUDDER TRIM", "ZERO"],
+  # note: V1.8 corrected APU BLEED behaviour, which affects the takeoff N1 rating.
   ["APU BLEED", "AS REQUIRED"],
-  ["THRUST LEVER HARDWARE AXIS", "CHECKED AT IDLE"],
+  # note: V1.3.1 added a smart thrust lever idle lock so a hardware lever sitting slightly off the idle stop does not command thrust.
+  ["THRUST LEVER HARDWARE AXIS", "CHECKED AT IDLE", ["throttle_pct", "max", 10]],
   ["ENGINE ANTI-ICE", "AS REQUIRED"],
   ["FLAPS", "TAKEOFF SETTING"],
 ]
@@ -106,11 +135,12 @@ id = "taxi"
 name = "Taxi"
 phase = "taxi"
 items = [
-  ["PARKING BRAKE", "RELEASE"],
+  ["PARKING BRAKE", "RELEASE", ["parking_brake", "eq", false]],
   ["BRAKES", "CHECKED"],
   ["FLIGHT CONTROLS", "CHECKED"],
+  # note: Certified takeoff configurations are CONF 1+F (slats 18 / flaps 10), CONF 2 (22/14) and CONF 3 (22/21).
   ["FLAPS", "SET FOR TAKEOFF"],
-  ["SPOILERS", "ARMED"],
+  ["SPOILERS", "ARMED", ["spoilers_armed", "eq", true]],
   ["TRANSPONDER", "AS REQUIRED"],
 ]
 
@@ -119,19 +149,25 @@ id = "before_takeoff"
 name = "Before takeoff"
 phase = "line_up"
 items = [
+  # note: Cover thrust reduction and acceleration altitudes, the flap setting, the FLEX takeoff temperature if appropriate, and the engine-out acceleration altitude and procedure.
   ["TAKEOFF BRIEFING", "COMPLETE"],
+  # note: Verify the speed window displays dashes and V2 is displayed on the PFD speed scale.
   ["FCU - SPD WINDOW", "DISPLAYS DASHES"],
+  # note: If the departure is flown on heading, set the assigned or runway heading. If NAV is used, the heading window displays dashes and NAV engages automatically at 30 ft. Verify the ND runway display is closely aligned with the actual runway heading. CAUTION: If a heading is preset on the FCU, RWY TRK guidance engages automatically at 30 ft. If no heading is preset and an engine fails, HDG must be engaged and the wind adjusted to track the extended centreline or follow the engine failure procedure.
   ["FCU - HDG / NAV", "VERIFY"],
+  # note: Verify the correct altitude for the departure procedure is displayed in the FCU altitude window and on the PFD altitude scale.
   ["FCU - ALT", "VERIFY"],
   ["FMGC (F-PLN)", "VERIFY DEPARTURE PROGRAMMING"],
   ["PWS", "AUTO"],
   ["WEATHER RADAR", "AS REQUIRED"],
+  # note: Select weather radar or terrain as appropriate. The terrain pop-up remains available if both pilots have weather radar displayed.
   ["RADAR / TERRAIN", "AS REQUIRED"],
   ["BEFORE TAKEOFF CHECKLIST", "ANNOUNCE"],
+  # note: The pilot monitoring responds with the final weight manifest gross weight and the takeoff weight change.
   ["FINAL WEIGHTS", "GROSS WEIGHT AND TAKEOFF WEIGHT CHANGE"],
   ["FLIGHT CONTROLS (BOTH)", "CHECKED"],
   ["T.O CONFIG", "NORMAL"],
-  ["STROBES AND LANDING LIGHTS", "ON"],
+  ["STROBES AND LANDING LIGHTS", "ON", [["strobe_light", "eq", true], ["landing_light", "eq", true]]],
 ]
 
 [[list]]
@@ -139,12 +175,17 @@ id = "takeoff"
 name = "Takeoff"
 phase = "line_up"
 items = [
+  # note: Below 80 kt the Captain may reject at discretion, and should seriously consider it for any ECAM warning or caution. Above 80 kt and below V1 the Captain should be go-minded: reject only for a fire warning or severe damage, sudden loss of engine thrust, unambiguous indications the aircraft will not fly safely, any red ECAM warning, or the amber cautions F/CTL SIDESTICK FAULT, ENG 1 (2) FAIL, ENG 1 (2) REVERSER FAULT, ENG 1 (2) REVERSER UNLOCKED and ENG 1 (2) THR LEVER FAULT.
   ["REJECT DECISION CRITERIA", "BRIEFED"],
+  # note: The decision to reject and the stop action are the Captain's, whether Captain is pilot flying or pilot monitoring.
   ["CAPTAIN'S HAND ON THRUST LEVERS", "UNTIL V1"],
+  # note: CAUTION: The traditional use of upwind aileron is not recommended. Excessive lateral input deploys spoilers, which increases the weathervane tendency and drag. Centre the sidestick during rotation so the aircraft becomes airborne with zero roll rate demand.
   ["CROSSWIND TECHNIQUE", "SMALL LATERAL INPUT ONLY"],
   ["TYRE LIMIT SPEED", "195.5 KT GROUNDSPEED"],
+  # note: Unless tyre debris has caused serious engine anomalies it is better to get airborne, reduce the fuel load and land with full runway length available. The V1 call has precedence over any other call.
   ["TYRE FAILURE BETWEEN V1 MINUS 20 KT AND V1", "CONTINUE"],
-  ["POSITIVE RATE", "GEAR UP"],
+  # note: CAUTION: Maximum landing gear retraction speed 220 kt.
+  ["POSITIVE RATE", "GEAR UP", ["gear_down", "eq", false]],
 ]
 
 [[list]]
@@ -152,11 +193,14 @@ id = "after_takeoff"
 name = "After takeoff"
 phase = "after_takeoff"
 items = [
+  # note: VFE limits: CONF 3 195 kt, CONF 2 205 kt (215 kt where the FWC standard D2 and FAC standard BAM 0510 placard applies), CONF 1+F 215 kt, CONF 1 230 kt.
   ["SLAT AND FLAP RETRACTION", "ON SCHEDULE"],
-  ["LANDING GEAR", "UP AND LOCKED"],
+  # note: Maximum gear extended speed 280 kt or Mach 0.67.
+  ["LANDING GEAR", "UP AND LOCKED", ["gear_down", "eq", false]],
   ["CLIMB SPEED", "MANAGED"],
   ["ALTIMETERS", "STD AT TRANSITION ALTITUDE"],
   ["ANTI-ICE", "AS REQUIRED"],
+  # note: 39,800 ft if modification 30748 is embodied.
   ["MAXIMUM OPERATING ALTITUDE", "39,100 FT"],
 ]
 
@@ -165,11 +209,14 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: VMO 350 kt, MMO Mach 0.82.
   ["SPEED", "WITHIN VMO / MMO"],
   ["FUEL CHECK", "COMPARE TO OFP"],
   ["FUEL BALANCE", "MONITOR"],
+  # note: CFM56-5B3: maximum continuous EGT 905 deg C, maximum N1 104 percent, maximum N2 105 percent. IAE V2533-A5: maximum continuous EGT 610 deg C, N1 and N2 limits 100 percent.
   ["ENGINE PARAMETERS", "MONITOR"],
   ["ECAM", "NO WARNINGS"],
+  # note: The ECAM VIB advisory (N1 at or above 5 units, N2 at or above 5 units) is a guideline to monitor engine parameters more closely. VIB detection alone does not require an engine shutdown.
   ["VIBRATION ADVISORY", "MONITOR"],
 ]
 
@@ -182,7 +229,8 @@ items = [
   ["ARRIVAL ATIS", "OBTAINED"],
   ["APPROACH BRIEFING", "COMPLETE"],
   ["MCDU ARRIVAL / STAR", "SELECTED"],
-  ["ALTIMETERS", "QNH AT TRANSITION LEVEL"],
+  ["ALTIMETERS", "QNH AT TRANSITION LEVEL", ["kohlsman_hpa", "near", 1013.25, 1.0]],
+  # note: Do not accept a final of less than 5 NM or inside the final approach fix. Avoid cross-cockpit approaches. Do not begin descent until reaching a 3 to 1 glidepath. CAUTION: A go-around is required when either pilot calls for it. A configuration warning below 1,000 ft should result in an automatic go-around response.
   ["STABILISED APPROACH PLAN", "BRIEFED"],
 ]
 
@@ -192,16 +240,20 @@ name = "Approach"
 phase = "approach"
 items = [
   ["APPROACH BRIEF", "COMPLETE"],
-  ["SEAT BELTS SIGN", "ON"],
-  ["BARO, MDA / DH (BOTH)", "SET"],
+  ["SEAT BELTS SIGN", "ON", ["seatbelt_sign", "eq", true]],
+  ["BARO, MDA / DH (BOTH)", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["ECAM STATUS", "CHECKED"],
   ["CONF 1", "BELOW 230 KT"],
+  # note: 215 kt where the FWC standard D2 and FAC standard BAM 0510 speed limitation placard applies.
   ["CONF 2", "BELOW 205 KT"],
-  ["LANDING GEAR", "DOWN"],
+  # note: CAUTION: Maximum gear extension speed 250 kt. Maximum gear extended speed 280 kt or Mach 0.67.
+  ["LANDING GEAR", "DOWN", ["gear_down", "eq", true]],
   ["CONF 3", "BELOW 195 KT"],
   ["CONF FULL", "BELOW 190 KT"],
-  ["SPOILERS", "ARMED"],
+  ["SPOILERS", "ARMED", ["spoilers_armed", "eq", true]],
+  # note: CAUTION: Landings have occurred without a clearance after the crew failed to switch to Tower. A common reminder is the NOSE light switch, moved to T.O. when the clearance is received and verified with the landing memo at 1,000 ft.
   ["LANDING CLEARANCE", "OBTAINED"],
+  # note: Light, gear down, CONF 3 and a slight tailwind can drive the autothrust momentarily to flight idle, which is 6 to 7 percent N1 above normal idle. With ground speed mini the target speed decreases to VAPP below 500 ft.
   ["APPROACH THRUST", "EXPECT MOMENTARY IDLE"],
 ]
 
@@ -213,14 +265,21 @@ items = [
   ["CABIN CREW", "ADVISED"],
   ["A/THR", "SPEED OR OFF"],
   ["ECAM LANDING MEMO", "LDG NO BLUE"],
+  # note: The A321 sits about 1 degree lower than the A319 and A320 because of its double slotted flaps.
   ["APPROACH PITCH ATTITUDE", "APPROX 3 DEG CONF FULL / 4 DEG CONF 3"],
+  # note: Do this smoothly and slowly to prevent the aircraft levelling off or climbing.
   ["AT THE THIRTY CALL", "RAISE PITCH APPROX 2 DEG"],
+  # note: The retard callout is a reminder, not a command. The pilot decides when to retard the thrust.
   ["AT THE RETARD CALL (20 FT)", "THRUST LEVERS TO IDLE"],
   ["FLARE PITCH LIMIT", "DO NOT EXCEED APPROX 8 DEG"],
   ["AFTER A BOUNCE", "5 TO 6 DEG PITCH"],
+  # note: This ensures spoiler deployment and autobrake activation. MAX REV may be selected at main gear touchdown; there is no requirement to wait for the nose gear.
   ["REVERSE THRUST", "AT LEAST IDLE REVERSE AT MAIN GEAR TOUCHDOWN"],
+  # note: About 1 degree per second of de-rotation. Aerodynamic braking is neither effective nor safe.
   ["NOSEWHEEL", "DOWN WITHIN 4 TO 5 SECONDS"],
+  # note: Braking to a low speed lets the pilot concentrate on directional control with the rudder and generally reduces veering.
   ["AUTOBRAKE", "UNTIL 40 TO 60 KT"],
+  # note: CAUTION: Select reverse idle immediately to ensure spoiler deployment. Reverse above idle can blank the rudder and complicates directional control. Airbus does not recommend idle reverse combined with a CONF 3 landing when moderate braking is applied.
   ["CROSSWIND ROLLOUT", "NEUTRALISE LATERAL INPUT"],
 ]
 
@@ -231,9 +290,10 @@ phase = "after_landing"
 items = [
   ["WX RADAR", "OFF"],
   ["WINDSHEAR (PWS)", "OFF"],
-  ["SPOILERS", "DISARMED"],
+  ["SPOILERS", "DISARMED", ["spoilers_armed", "eq", false]],
   ["ENGINE MODE SELECTOR", "NORM"],
   ["FLAPS", "AS REQUIRED"],
+  # note: CAUTION: Excessively high brake temperatures, on the order of 800 to 900 deg C, must be reported to station operations before reaching the gate.
   ["BRAKE TEMPERATURES", "CHECK"],
 ]
 
@@ -242,14 +302,16 @@ id = "shutdown"
 name = "Shutdown"
 phase = "parking"
 items = [
-  ["FUEL PUMPS", "OFF"],
+  ["FUEL PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
   ["EXTERIOR LIGHTS", "AS REQUIRED"],
-  ["SEAT BELTS SIGN", "OFF"],
+  ["SEAT BELTS SIGN", "OFF", ["seatbelt_sign", "eq", false]],
+  # note: The remaining PARKING items on the operator checklist card were cut off in the scanned copy; the shutdown items that follow are the app's own flow.
   ["ENGINES 1 AND 2", "OFF"],
-  ["PARKING BRAKE", "SET"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
   ["DOORS AND SLIDES", "DISARMED"],
   ["APU / EXTERNAL POWER", "AS REQUIRED"],
   ["ADIRS", "OFF"],
   ["BATTERIES", "OFF"],
+  # note: ToLiss saves and reloads situations, with autosave, so a cold and dark aircraft can be picked up again where it was left.
   ["SITUATION SAVE", "AS REQUIRED"],
 ]

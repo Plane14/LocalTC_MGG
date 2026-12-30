@@ -6,57 +6,57 @@ match = ["f4", "f 4", "f-4", "phantom"]
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+name = "Before start"
 phase = "before_start"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["BATTERY AND BEACON", "ON"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["BATTERY AND BEACON", "ON", [["battery_master", "eq", true], ["beacon_light", "eq", true]]],
 ]
 
 [[list]]
 id = "after_start"
-name = "{'en': 'after start', 'fr': 'après démarrage'}"
+name = "After start"
 phase = "after_start"
 items = [
-  ["BOTH J79 ENGINES", "IDLE, NORMAL"],
-  ["GENERATORS AND AVIONICS", "ON"],
+  ["BOTH J79 ENGINES", "IDLE, NORMAL", ["engines_running", "eq", true]],
+  ["GENERATORS AND AVIONICS", "ON", [["generator_on", "eq", true], ["avionics_master", "eq", true]]],
 ]
 
 [[list]]
 id = "before_takeoff"
-name = "{'en': 'before takeoff', 'fr': 'avant décollage'}"
+name = "Before takeoff"
 phase = "line_up"
 items = [
   ["FLAPS", "HALF / TAKEOFF"],
-  ["PITOT HEAT AND STROBES", "ON"],
-  ["TRANSPONDER", "ALT"],
+  ["PITOT HEAT AND STROBES", "ON", [["pitot_heat", "eq", true], ["strobe_light", "eq", true]]],
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
 ]
 
 [[list]]
 id = "after_takeoff"
-name = "{'en': 'after takeoff', 'fr': 'après décollage'}"
+name = "After takeoff"
 phase = "after_takeoff"
 items = [
-  ["GEAR AND FLAPS", "UP"],
+  ["GEAR AND FLAPS", "UP", [["gear_down", "eq", false], ["flaps_index", "eq", 0]]],
 ]
 
 [[list]]
 id = "before_landing"
-name = "{'en': 'before landing', 'fr': 'avant atterrissage'}"
+name = "Before landing"
 phase = "approach"
 items = [
-  ["GEAR", "DOWN, THREE GREEN"],
+  ["GEAR", "DOWN, THREE GREEN", ["gear_down", "eq", true]],
   ["FLAPS", "FULL"],
-  ["LANDING LIGHT", "ON"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
 ]
 
 [[list]]
 id = "shutdown"
-name = "{'en': 'shutdown', 'fr': 'arrêt'}"
+name = "Shutdown"
 phase = "parking"
 items = [
-  ["PARKING BRAKE", "SET"],
-  ["THROTTLES", "CUTOFF"],
-  ["AVIONICS", "OFF"],
-  ["BATTERY", "OFF"],
+  ["PARKING BRAKE", "SET", ["parking_brake", "eq", true]],
+  ["THROTTLES", "CUTOFF", ["throttle_pct", "max", 10]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]

@@ -9,108 +9,154 @@ id = "preflight"
 name = "Preflight"
 phase = "cockpit_prep"
 items = [
+  # note: RFM 2-3-A step 1.
   ["FLIGHT PLANNING", "COMPLETED"],
+  # note: RFM 2-3-A step 2. Includes the flight manual and any applicable flight manual supplements for optional equipment.
   ["PUBLICATIONS", "CHECKED"],
+  # note: CAUTION: RFM 1-11: ENG ANTI ICE shall be ON in visible moisture when OAT is below 5 degC (40 degF). The helicopter is certified for day or night VFR in non-icing conditions only.
   ["WEATHER BRIEFING", "REVIEWED"],
+  # note: RFM 1-11: maximum sea level ambient air temperature for operation is +51.7 degC (+125 degF), decreasing with pressure altitude at the standard lapse rate of 2 degC (3.6 degF) per 1000 feet to 20,000 feet. Minimum ambient temperature at all altitudes is -40 degC (-40 degF).
   ["AMBIENT TEMPERATURE", "WITHIN LIMITS"],
+  # note: RFM 2-3-A step 3. CAUTION: RFM 1-6-A: maximum approved internal gross weight for takeoff and landing is 5,000 pounds (2,268 kg). Maximum with a jettisonable external load is 6,000 pounds (2,722 kg). Minimum gross weight for flight is 2,650 pounds (1,202 kg).
   ["GROSS WEIGHT AND CG", "COMPUTED"],
+  # note: RFM 1-3-B: maximum cabin deck loading for cargo is 75 pounds per square foot. Maximum baggage compartment deck loading is 86 pounds per square foot with a maximum allowable weight of 250 pounds (113.4 kg).
   ["CABIN AND BAGGAGE LOADING", "WITHIN LIMITS"],
+  # note: RFM 2-3-A step 4.
   ["HELICOPTER SERVICING", "COMPLETED"],
-  ["BATTERY", "CONNECTED"],
+  # note: RFM 2-3-A step 5.
+  ["BATTERY", "CONNECTED", ["battery_master", "eq", false]],
+  # note: Refer to RFM Section 4 for performance charts. CAUTION: RFM 1-8: maximum operating altitude is 20,000 feet density altitude or 20,000 feet pressure altitude, whichever is lower. RFM 1-9-B: maximum rate of climb is 2,000 feet per minute.
   ["PERFORMANCE PLANNING", "CHECKED"],
+  # note: Refer to RFM Section 4, Height-Velocity diagram. RFM 2-8 step 5 directs adjusting power and airspeed as desired once clear of the H-V diagram shaded areas.
   ["HEIGHT-VELOCITY DIAGRAM", "REVIEWED"],
+  # note: CAUTION: RFM 1-9-C: slope landings are limited to 10 degree side slopes, 10 degree nose up slope and 5 degree nose down slope.
   ["LANDING ZONE SURVEY", "REVIEWED"],
   ["RADIO FREQUENCIES", "SET"],
   ["MAIN ROTOR BLADE TIEDOWNS", "REMOVED"],
   ["STATIC PORTS (BOTH SIDES)", "CHECK CONDITION"],
   ["CABIN DOORS, HINGE BOLTS AND WINDOWS", "CHECK - CONDITION AND SECURITY"],
+  # note: Ground handling wheels removed.
   ["LANDING GEAR", "CHECK CONDITION"],
   ["ENGINE INLET", "CHECK - INLET COVERS REMOVED"],
+  # note: RFM 2-3-B-2 step 4: verify actual presence of oil in the sight gauge.
   ["TRANSMISSION OIL LEVEL", "CHECK"],
   ["FUEL FILLER CAP", "CHECK - FUEL LEVEL AND CAP SECURED"],
+  # note: RIGHT and LEFT FUEL BOOST/XFR circuit breaker switches OFF, BATT switch ON, FUEL VALVE switch OFF, then press the FWD and AFT FUEL SUMP drain buttons. CAUTION: If the helicopter is not parked on a level surface the fuel sump may not properly drain contaminants.
   ["FUEL SUMP", "DRAIN SAMPLE"],
+  # note: Before the first flight of the day. FUEL BOOST/XFR switches ON, FUEL VALVE switch ON, open the drain valve, drain a sample and close.
   ["AIRFRAME FUEL FILTER", "DRAIN AND CHECK"],
+  # note: Check the FUEL FILTER caution light illuminates, then release and check it extinguishes. Afterwards set FUEL VALVE switch OFF, FUEL BOOST/XFR switches OFF and BATT switch OFF.
   ["FUEL FILTER TEST SWITCH", "PRESS AND CHECK"],
+  # note: Main driveshaft aft flexure, engine and mounts, throttle linkage, engine fuel pump, hydromechanical unit, hoses and tubing, oil cooler blower inlet duct and screen.
   ["POWERPLANT AREA", "CHECK"],
   ["ENGINE COWL AND GENERATOR COOLING SCOOP", "SECURED AND CLEAR OF DEBRIS"],
   ["OIL TANK", "CHECK - LEAKS, SECURITY, CAP SECURED"],
   ["TAILBOOM AND TAIL ROTOR DRIVESHAFT COVER", "CHECK - CONDITION AND SECURITY"],
   ["HORIZONTAL STABILIZER AND VERTICAL FIN", "CHECK - CONDITION AND SECURITY"],
   ["TAIL ROTOR GEARBOX", "CHECK - OIL LEVEL, LEAKS AND SECURITY"],
+  # note: Check blades for general condition, tip block security and seal integrity, and internal blade root clear of snow and ice. Check the tail rotor yoke for evidence of static stop contact damage.
   ["TAIL ROTOR", "CHECK - TIEDOWN REMOVED, CONDITION AND FREE MOVEMENT"],
   ["OIL COOLER AND BLOWER", "CHECK - CLEAR OF OBSTRUCTIONS, CONDITION AND LEAKS"],
   ["OIL TANK SIGHT GLASS", "CHECK OIL LEVEL"],
   ["BAGGAGE COMPARTMENT", "CARGO TIED DOWN - DOOR SECURED"],
   ["EXHAUST COVER", "REMOVED"],
+  # note: Condition, security of attachment and leakage. Ensure brake pads are retracted from the brake disc.
   ["ROTOR BRAKE DISC AND CALIPER (IF INSTALLED)", "CHECK"],
+  # note: Main rotor dampers and fairing, hub, yoke and frahm, blades and skin, pitch horn bearing, pitch links, swashplate assembly and control linkages.
   ["CABIN ROOF - MAIN ROTOR HUB AND CONTROLS", "CHECK"],
+  # note: Filler cap closed and locked, system filter bypass indicator retracted, actuators and lines checked for condition, security, interference and leakage.
   ["HYDRAULIC RESERVOIR", "CHECK FLUID LEVEL"],
   ["WINDSHIELD", "CHECK - CONDITION AND CLEANLINESS"],
+  # note: HOUR METER circuit breaker IN, battery access door secured.
   ["BATTERY AND VENT LINES", "CHECK - CONDITION AND SECURITY"],
   ["PITOT TUBE", "COVER REMOVED - CLEAR OF OBSTRUCTIONS"],
   ["LANDING LIGHT LAMPS AND ANTENNAS", "CHECK CONDITION"],
   ["CABIN INTERIOR", "CLEAN - EQUIPMENT SECURED"],
   ["FIRE EXTINGUISHER", "INSTALLED AND SECURED"],
   ["CABIN LOADING", "CG WITHIN LIMITS"],
+  # note: Passenger seat belts secured; copilot seat belt secured if flying solo.
   ["SEAT BELTS", "SECURED"],
+  # note: CAUTION: RFM 1-7: VNE is 100 KIAS with any door removed, not to exceed placarded VNE. With the litter door removed, the left passenger door shall also be removed.
   ["DOORS", "SECURED"],
-  ["THROTTLE", "CLOSED"],
+  ["THROTTLE", "CLOSED", ["throttle_pct", "max", 10]],
   ["LDG LTS SWITCH", "OFF"],
   ["COMMUNICATIONS SWITCHES", "SET"],
-  ["ALTIMETER", "SET"],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
   ["INSTRUMENTS", "CORRECT INDICATIONS"],
-  ["BATT AND GEN SWITCHES", "OFF"],
+  ["BATT AND GEN SWITCHES", "OFF", ["battery_master", "eq", false]],
   ["PART SEP SWITCH (IF INSTALLED)", "OFF"],
   ["ANTI COLL LT SWITCH", "ANTI COLL LT (ON)"],
   ["HYD SYS SWITCH", "HYD SYS (ON)"],
   ["CABIN LT/PASS SWITCH", "OFF"],
   ["POS LT SWITCH", "AS DESIRED"],
-  ["DEFOG AND PITOT HEATER SWITCHES", "OFF"],
+  ["DEFOG AND PITOT HEATER SWITCHES", "OFF", ["pitot_heat", "eq", false]],
   ["ENG ANTI ICE SWITCH", "OFF"],
-  ["AVIONICS MASTER SWITCH", "OFF"],
+  ["AVIONICS MASTER SWITCH", "OFF", ["avionics_master", "eq", false]],
   ["HEATER SWITCH (IF INSTALLED)", "OFF"],
   ["INSTR LT RHEOSTAT", "OFF"],
   ["OVERHEAD CIRCUIT BREAKER SWITCHES", "OFF"],
   ["OVERHEAD CIRCUIT BREAKERS", "IN"],
+  # note: Condition, security of attachment and leakage. Ensure brake pads are retracted from the brake disc.
   ["ROTOR BRAKE HANDLE (IF INSTALLED)", "UP AND LATCHED"],
+  # note: CAUTION: RFM 2-4: a 28 VDC GPU shall be 500 amperes or less to reduce the risk of starter damage from overheating.
   ["GPU", "CONNECTED (IF USED)"],
-  ["BATT SWITCH", "ON FOR BATTERY OR GPU START"],
+  # note: OFF for a battery cart start. Observe the low rotor audio horn activate. For 8 seconds the LCD trend arcs indicate full scale, TORQUE and NG digits display 8188.8, MGT and FUEL digits display 81888, and NR and NP needles move to 107 and 100 percent respectively. After 3 seconds the ENG OUT, FADEC DEGRADE, FADEC FAULT, RESTART FAULT and ENGINE OVSPD lights illuminate with the engine out audio.
+  ["BATT SWITCH", "ON FOR BATTERY OR GPU START", ["battery_master", "eq", true]],
   ["HORN MUTE BUTTON", "PRESS TO MUTE"],
+  # note: ENG OUT, XMSN OIL PRESS, RPM, HYDRAULIC SYSTEM, GEN FAIL, L/FUEL BOOST, R/FUEL BOOST, L/FUEL XFR and R/FUEL XFR will be illuminated. L/FUEL XFR and R/FUEL XFR will not be illuminated when the forward fuel tank is empty.
   ["CAUTION LIGHTS", "CHECK"],
+  # note: Pedals centered. Press and verify the PEDAL STOP caution and ENGAGED annunciator illuminate and left pedal travel is restricted. Release and verify both extinguish and pedal travel is unrestricted.
   ["PEDAL STOP PTT SWITCH", "CHECK"],
+  # note: Loosen frictions, check travel and verify CYCLIC CENTERING light operation. Position for start and tighten friction as desired.
   ["FLIGHT CONTROLS", "CHECK"],
-  ["THROTTLE", "CHECK FREEDOM OF TRAVEL"],
+  # note: Check appropriate operation at OFF, I (idle), FLY and MAX positions. Return the throttle to the OFF position.
+  ["THROTTLE", "CHECK FREEDOM OF TRAVEL", ["throttle_pct", "max", 10]],
   ["INSTR LT RHEOSTAT AND CAUT LT SWITCH", "AS DESIRED"],
+  # note: Verify all boost and transfer caution lights extinguish.
   ["FUEL BOOST/XFR CIRCUIT BREAKER SWITCHES", "LEFT AND RIGHT (ON)"],
+  # note: RFM 1-13-E: minimum 8 PSI, continuous operation 8 to 25 PSI, maximum 25 PSI.
   ["FUEL PRESSURE", "CHECK"],
   ["CAUTION LT TEST BUTTON", "PRESS TO TEST"],
   ["INSTR CHK BUTTON", "PRESS - CHECK FOR EXCEEDANCES"],
   ["LCD TEST AND FADEC HORN TEST BUTTONS", "PRESS TO TEST"],
   ["FADEC MODE SWITCH", "AUTO"],
+  # note: The FUEL VALVE light illuminates then extinguishes.
   ["FUEL VALVE SWITCH", "ON - GUARD CLOSED"],
   ["FUEL QTY", "CHECK TOTAL AND FWD TANK"],
+  # note: CAUTION: RFM 2-4: any attempt to start the engine when voltage is below 24 volts may result in a hot start. Monitor for FADEC failure. If the FADEC fails, abort the start by rolling the throttle to cutoff and engage the starter to reduce MGT.
   ["OAT/VOLTS DISPLAY", "CHECK OAT - SELECT VOLTS"],
+  # note: Preliminary hydraulic systems check, RFM 2-6-A. CAUTION: Uncommanded control movement or motoring with the hydraulic system off may indicate a hydraulic system malfunction.
   ["HYD SYS SWITCH", "OFF"],
   ["HYDRAULIC SYSTEM CAUTION LIGHT", "ILLUMINATED"],
   ["FADEC MANUAL CHECK - THROTTLE", "IDLE (63 PERCENT NG)"],
+  # note: FADEC MANUAL and AUTO RELIGHT lights illuminated. Check NG stabilized at 75 percent or less.
   ["FADEC MODE SWITCH", "MAN"],
+  # note: Ensure the engine responds.
   ["THROTTLE", "INCREASE SLOWLY THEN RETURN TO IDLE"],
-  ["THROTTLE", "INCREASE SMOOTHLY TO FLY DETENT"],
+  # note: Engine runup, RFM 2-6-C. Check the RPM warning light extinguishes at 95 percent NR.
+  ["THROTTLE", "INCREASE SMOOTHLY TO FLY DETENT", ["throttle_pct", "max", 10]],
+  # note: RFM 1-15-A: rotor RPM power on is 99 to 100 percent continuous, 100 percent maximum continuous. In MANUAL mode NR should be maintained between 95 and 100 percent.
   ["NR AND NP NEEDLES", "MATCHED AND INDICATING 100 PERCENT"],
-  ["AVIONICS MASTER SWITCH", "AVIONICS MASTER (ON)"],
+  ["AVIONICS MASTER SWITCH", "AVIONICS MASTER (ON)", ["avionics_master", "eq", true]],
   ["ELT (IF INSTALLED)", "CHECK FOR INADVERTENT TRANSMISSION"],
+  # note: Loosen frictions, check travel and verify CYCLIC CENTERING light operation. Position for start and tighten friction as desired.
   ["FLIGHT CONTROLS", "CHECK FREEDOM WITH MINIMUM FRICTION"],
+  # note: Check for MGT increase and illumination of the ENGINE ANTI-ICE light, then OFF and check MGT returns to normal and the light extinguishes. Set ENG ANTI ICE ON again if required. CAUTION: If temperature is below 5 degC (40 degF) and visible moisture is present, ENG ANTI ICE shall be on.
   ["ENG ANTI ICE SWITCH", "ON THEN OFF"],
   ["PART SEP SWITCH (IF INSTALLED)", "AS REQUIRED"],
+  # note: RFM 2-6-D. This check determines proper operation of the hydraulic actuators for each flight control system.
   ["HYDRAULIC SYSTEMS CHECK - COLLECTIVE", "FULL DOWN"],
   ["NR", "100 PERCENT RPM"],
+  # note: Move the cyclic forward and aft, then left and right, approximately 1 inch. Center the cyclic. CAUTION: If abnormal forces, unequal forces, control binding or motoring are encountered, it may indicate a malfunctioning flight control actuator.
   ["CYCLIC", "CHECK NORMAL OPERATION"],
+  # note: Increase collective slightly, 1 to 2 inches, and repeat two to three times as required. Return to the full down position.
   ["COLLECTIVE", "CHECK NORMAL OPERATION"],
+  # note: Displace pedals slightly, approximately 1 inch.
   ["PEDALS", "CHECK NORMAL OPERATION"],
   ["CYCLIC AND COLLECTIVE FRICTION", "SET AS DESIRED"],
   ["ROTOR TIE-DOWNS AND BLADES", "FREE AND SECURE"],
-  ["BATTERY SWITCH", "ON"],
-  ["ROTOR BRAKE", "OFF"],
+  ["BATTERY SWITCH", "ON", ["battery_master", "eq", true]],
+  ["ROTOR BRAKE", "OFF", ["rotor_brake_active", "eq", false]],
 ]
 
 [[list]]
@@ -119,20 +165,30 @@ name = "Engine start"
 phase = "before_start"
 items = [
   ["COLLECTIVE", "FULL DOWN"],
+  # note: CYCLIC CENTERING light extinguished.
   ["CYCLIC AND PEDALS", "CENTERED"],
+  # note: RFM 2-5: it is recommended that MGT be below 150 degC when below 10,000 feet HP, or below 65 degC when above 10,000 feet HP, prior to attempting a start. If not, carry out a dry motoring run: throttle closed, START switch held engaged for 15 seconds then released, and follow the engine start procedure once 0 percent NG is indicated.
   ["RESIDUAL MGT", "CHECK"],
-  ["THROTTLE", "IDLE POSITION"],
+  # note: If the throttle is positioned in idle for more than 60 seconds, starter latching is disabled and the throttle must be repositioned to cutoff and then back to idle to re-enable it for another 60 seconds.
+  ["THROTTLE", "IDLE POSITION", ["throttle_pct", "max", 10]],
+  # note: Hold for approximately 1 second and observe the START and AUTO RELIGHT lights are illuminated. CAUTION: RFM 1-12-B: for a battery start the starter duty cycle is 60 seconds ON and 60 seconds OFF for three cycles, then 30 minutes OFF. For an external power start it is 40 seconds ON and 30 seconds OFF for three cycles, then 30 minutes OFF.
   ["START SWITCH", "MOMENTARILY PRESS"],
+  # note: CAUTION: Two MGT gauge part numbers are approved and their transient bands differ. Confirm which gauge is installed before applying a limit: the -101/-103 gauge allows 780 to 826 degC for 12 seconds, the -105 and subsequent gauge allows 780 to 905 degC for 12 seconds.
   ["MGT", "MONITOR"],
   ["MAIN ROTOR", "CHECK ROTATING BY 25 PERCENT NG"],
+  # note: The starter has disengaged.
   ["START LIGHT", "EXTINGUISHED AT 50 PERCENT NG"],
   ["AUTO RELIGHT LIGHT", "EXTINGUISHED AT 60 PERCENT NG"],
+  # note: RFM 1-13-F: engine oil pressure minimum is 50 PSI below 79 percent NG, 90 PSI from 79 to 94 percent NG and 115 PSI above 94 percent NG. Maximum is 130 PSI, or 200 PSI for cold starts only. When 130 PSI is exceeded during start, operate the engine at idle until oil pressure drops below 130 PSI. RFM 1-14-A: transmission oil pressure minimum is 30 PSI, continuous 40 to 70 PSI, maximum 70 PSI. CAUTION: During cold temperature operations, normal transmission and engine oil pressure limits may be exceeded during start. Stabilize the engine at idle until minimum temperature and pressure limits are attained.
   ["ENG AND XMSN OIL PRESSURES", "CHECK"],
+  # note: CAUTION: RFM 2-5: if the engine has been shut down for more than 15 minutes, stabilize at idle for 1 minute before increasing the throttle.
   ["IDLE", "63 PLUS OR MINUS 1 PERCENT NG"],
-  ["BATT SWITCH", "ON (IF APPLICABLE)"],
+  ["BATT SWITCH", "ON (IF APPLICABLE)", ["battery_master", "eq", true]],
   ["GPU", "DISCONNECT - CLOSE DOOR (IF APPLICABLE)"],
+  # note: Observe the GEN FAIL light extinguishes. Turn the generator OFF if the ammeter indication drops to zero amps after an initial full scale indication; one reset is allowed.
   ["GEN SWITCH", "GEN (ON)"],
   ["VOLTMETER", "28.5 PLUS OR MINUS 0.5 VOLTS"],
+  # note: If dual controls are installed, guard the throttle to prevent inadvertent manipulation from the copilot position.
   ["FLIGHT INSTR CIRCUIT BREAKER SWITCHES (IF INSTALLED)", "DG, ATT AND TURN (ON)"],
 ]
 
@@ -143,16 +199,20 @@ phase = "line_up"
 items = [
   ["ENG ANTI ICE SWITCH", "AS REQUIRED"],
   ["LIGHT SWITCHES", "AS REQUIRED"],
+  # note: For night flight it is recommended to point the map light at the flight instruments and set it to a low intensity, so that sufficient night lighting is available in the event of an instrument lighting failure.
   ["INSTR LT RHEOSTAT", "AS DESIRED"],
   ["RADIOS", "CHECK AS REQUIRED"],
   ["FLIGHT CONTROLS", "POSITION AND ADJUST FRICTIONS FOR TAKEOFF"],
+  # note: CAUTION: RFM 2-7: failure to position and maintain the throttle in the FLY detent position prior to takeoff and during normal flight operations can limit available engine power.
   ["THROTTLE", "OPEN TO FLY DETENT - CHECK 99 TO 100 PERCENT NR/NP"],
+  # note: RFM 1-13-D: engine torque continuous is 0 to 93.5 percent, takeoff (5 minutes) 93.5 to 100 percent, transient (5 seconds) 105 percent. RFM 1-13-C: MGT continuous 100 to 727 degC, takeoff (5 minutes) 727 to 779 degC.
   ["ENGINE, TRANSMISSION AND ELECTRICAL INSTRUMENTS", "WITHIN LIMITS"],
   ["FLIGHT AND NAVIGATION INSTRUMENTS", "CHECK"],
+  # note: Press the FUEL QTY FWD TANK button and note fuel remaining in the forward cell.
   ["FUEL QTY", "NOTE INDICATION"],
-  ["PITOT HEAT", "ON"],
-  ["STROBE AND LANDING LIGHT", "ON"],
-  ["TRANSPONDER", "ALT"],
+  ["PITOT HEAT", "ON", ["pitot_heat", "eq", true]],
+  ["STROBE AND LANDING LIGHT", "ON", [["strobe_light", "eq", true], ["landing_light", "eq", true]]],
+  ["TRANSPONDER", "ALT", ["transponder_state", "eq", 4]],
 ]
 
 [[list]]
@@ -161,10 +221,13 @@ name = "Takeoff"
 phase = "line_up"
 items = [
   ["REAR FACING SEAT HEADRESTS", "ADJUSTED TO PROPER POSITION"],
+  # note: During takeoffs, disregard the CYCLIC CENTERING light and position the cyclic as required.
   ["COLLECTIVE", "INCREASE TO HOVER"],
   ["DIRECTIONAL CONTROL", "AS REQUIRED TO MAINTAIN HEADING"],
   ["CYCLIC", "APPLY AS REQUIRED TO ACCELERATE SMOOTHLY"],
+  # note: To obtain the desired rate of climb and airspeed. Once clear of the H-V diagram shaded areas, adjust power and airspeed as desired. CAUTION: RFM 1-13-D: use of takeoff power (93.5 to 100 percent torque) is limited to 5 minutes and to 100 KIAS, not to exceed placarded VNE. During takeoffs, disregard the CYCLIC CENTERING light and position the cyclic as required.
   ["COLLECTIVE", "INCREASE UP TO 5 PERCENT TORQUE ABOVE HOVER POWER"],
+  # note: Above 55 plus or minus 5 KIAS.
   ["PEDAL STOP PTT SWITCH", "CHECK ENGAGED ANNUNCIATOR ILLUMINATED"],
 ]
 
@@ -173,12 +236,19 @@ id = "cruise"
 name = "Cruise"
 phase = "cruise"
 items = [
+  # note: CAUTION: RFM 2-9: at high power and high airspeed, cyclic-only accelerations and maneuvering may significantly increase MGT and torque with no collective input. This increase is more rapid at lower OAT.
   ["AIRSPEED", "AS DESIRED - NOT TO EXCEED VNE AT FLIGHT ALTITUDE"],
+  # note: Above 55 plus or minus 5 KIAS. CAUTION: The pilot shall keep feet on the tail rotor pedals at all times. Do not press the PEDAL STOP PTT switch in flight.
   ["PEDAL STOP PTT SWITCH", "CHECK ENGAGED ANNUNCIATOR ILLUMINATED"],
-  ["ENG ANTI ICE AND PITOT HEATER SWITCHES", "ON IN VISIBLE MOISTURE"],
+  # note: When ambient temperature is at or below 5 degC (40 degF). When ENG ANTI ICE is on, MGT will increase, so monitor MGT when selecting it at high power settings.
+  ["ENG ANTI ICE AND PITOT HEATER SWITCHES", "ON IN VISIBLE MOISTURE", ["pitot_heat", "eq", true]],
+  # note: Increase in ammeter load.
   ["PITOT HEATER", "CONFIRM OPERATION"],
+  # note: RFM 1-8: maximum operating altitude is 20,000 feet HD or 20,000 feet HP, whichever is lower.
   ["ALTIMETER", "WITHIN LIMITS"],
+  # note: Full forward fuel tank quantity, approximately 256 pounds, will be indicated at approximately 770 pounds or greater total fuel. Fuel transfer will be complete at approximately 185 pounds total fuel.
   ["FUEL QTY FWD TANK BUTTON", "PRESS - NOTE FORWARD FUEL TANK INDICATION"],
+  # note: CAUTION: RFM 1-7: maximum allowable airspeed for sideward and rearward flight, or crosswind hover, is 35 KTAS.
   ["SIDEWARD AND REARWARD FLIGHT", "WITHIN LIMITS"],
 ]
 
@@ -189,14 +259,18 @@ phase = "approach"
 items = [
   ["REAR FACING SEAT HEADRESTS", "ADJUSTED TO PROPER POSITION"],
   ["FLIGHT CONTROLS", "ADJUST FRICTION AS DESIRED"],
+  # note: CAUTION: RFM 2-10: large reductions in collective pitch at heavy gross weight may permit NR to increase independent of NP (needles split). The main rotor may be reengaged with a smooth increase in collective pitch.
   ["THROTTLE", "FLY DETENT POSITION - CHECK 99 TO 100 PERCENT NP"],
   ["FLIGHT PATH", "AS REQUIRED FOR TYPE OF APPROACH"],
   ["ENG ANTI ICE", "AS REQUIRED"],
   ["LDG LTS SWITCH", "AS DESIRED"],
+  # note: Below 50 plus or minus 5 KIAS.
   ["PEDAL STOP PTT SWITCH", "CHECK ENGAGED ANNUNCIATOR EXTINGUISHED"],
+  # note: During run-on or slope landings, disregard the CYCLIC CENTERING light and position the cyclic as required. After the landing is completed and the collective is full down, reposition the cyclic so that the CYCLIC CENTERING light is extinguished.
   ["CYCLIC AFTER LANDING", "REPOSITION"],
+  # note: CAUTION: RFM 1-13-G: if hovering with a tailwind greater than 10 knots at OAT above 37.8 degC (100 degF), closely monitor engine oil temperature. Oil temperature may be reduced by turning into wind, reducing power, or transitioning to forward flight. Maximum is 107 degC.
   ["ENGINE OIL TEMPERATURE", "MONITOR"],
-  ["LANDING LIGHT", "ON"],
+  ["LANDING LIGHT", "ON", ["landing_light", "eq", true]],
   ["RPM AND FADEC", "100 PERCENT, AUTO"],
 ]
 
@@ -206,58 +280,71 @@ name = "Shutdown"
 phase = "parking"
 items = [
   ["COLLECTIVE", "FULL DOWN"],
+  # note: CYCLIC CENTERING light extinguished.
   ["CYCLIC AND PEDALS", "CENTERED"],
+  # note: So that the cyclic maintains a centered position.
   ["CYCLIC FRICTION", "INCREASE"],
   ["LDG LTS SWITCH", "OFF"],
-  ["THROTTLE", "REDUCE TO IDLE STOP"],
+  # note: Check the RPM warning light illuminated and audio on at 95 percent NR. If dual controls are installed, guard the throttle to prevent inadvertent manipulation from the copilot position.
+  ["THROTTLE", "REDUCE TO IDLE STOP", ["throttle_pct", "max", 10]],
   ["HORN MUTE BUTTON", "PRESS TO MUTE"],
   ["MGT", "STABILIZE AT IDLE FOR 2 MINUTES"],
   ["ENG ANTI ICE SWITCH", "OFF"],
   ["FLIGHT INSTR CIRCUIT BREAKER SWITCHES (IF INSTALLED)", "OFF"],
+  # note: CAUTION: The left fuel boost and transfer pumps continue to operate until either the LEFT FUEL BOOST/XFR circuit breaker switch or the FUEL VALVE switch is OFF. These pumps operate directly from the battery and are not deactivated by the BATT switch. Battery power will be depleted if both switches remain on.
   ["FUEL BOOST/XFR LEFT CIRCUIT BREAKER SWITCH", "OFF"],
   ["ELT (IF INSTALLED)", "CHECK FOR INADVERTENT TRANSMISSION"],
-  ["AVIONICS MASTER SWITCH", "OFF"],
+  ["AVIONICS MASTER SWITCH", "OFF", ["avionics_master", "eq", false]],
   ["GEN SWITCH", "OFF"],
+  # note: The overspeed shutdown test should be accomplished on the first engine shutdown of the day. The ENGINE OVSPD light will momentarily illuminate in addition to the lights that illuminate during a normal shutdown.
   ["OVSPD TEST BUTTON", "IF REQUIRED - PRESS, HOLD 1 SECOND, RELEASE"],
   ["IDLE REL SWITCH", "PRESS AND HOLD"],
-  ["THROTTLE", "CLOSED"],
+  # note: Check MGT and NG decreasing, ENGINE OUT warning light illuminated and audio on at 55 plus or minus 1 percent. CAUTION: RFM 2-11: positioning the throttle out of cutoff during NG spool down may cause a post engine shutdown fire. Check the RPM warning light illuminated and audio on at 95 percent NR. If dual controls are installed, guard the throttle to prevent inadvertent manipulation from the copilot position.
+  ["THROTTLE", "CLOSED", ["throttle_pct", "max", 10]],
+  # note: Return the rotor brake handle to the stowed position just prior to the main rotor stopping.
   ["ROTOR BRAKE (IF INSTALLED)", "APPLY AT OR BELOW 40 PERCENT NR"],
   ["FUEL VALVE SWITCH", "OFF"],
   ["PILOT", "REMAIN ON FLIGHT CONTROLS"],
   ["ALL OVERHEAD SWITCHES EXCEPT HYD SYS", "OFF"],
-  ["BATT SWITCH", "OFF WITH NG AT 0 PERCENT"],
+  # note: Ensure engine rotation has completely stopped prior to positioning the BATT switch to OFF.
+  ["BATT SWITCH", "OFF WITH NG AT 0 PERCENT", ["battery_master", "eq", false]],
+  # note: CAUTION: RFM 2-11: applicable maintenance action must be performed prior to further flight if a FADEC light has illuminated during the previous flight or on engine shutdown.
   ["FADEC LIGHTS", "CHECK"],
+  # note: RFM 2-12: perform the securing steps if thunderstorms are in the local area or forecast, winds in excess of 35 knots or a gust spread of 15 knots exists or is forecast, the helicopter is parked within 150 feet of hovering or taxiing aircraft in excess of the basic gross weight of the helicopter, or the helicopter is to be left unattended.
   ["SECURING CONDITIONS", "ASSESS"],
   ["MAIN ROTOR BLADE TIEDOWNS", "INSTALL"],
+  # note: Use a tiedown strap to prevent excessive flapping.
   ["TAIL ROTOR", "SECURE LOOSELY TO TAILBOOM"],
   ["EXHAUST COVER, ENGINE INLET PLUGS AND PITOT COVER", "INSTALL"],
+  # note: RFM 1-1: torque events shall be recorded. A torque event is a takeoff or lift, internal or external load. Landings shall be recorded, and run-on landings recorded separately. Any exceedance of an operating limitation requires a logbook entry stating which limit was exceeded, the duration and the extreme value attained.
   ["TORQUE EVENTS AND LANDINGS", "RECORD"],
-  ["IDLE COOL-DOWN, THEN CUTOFF", "IDLE FOR 2 MINUTE COOL-DOWN, THEN CUTOFF"],
-  ["ROTOR BRAKE", "APPLIED AT OR BELOW 40 PERCENT NR"],
-  ["FUEL VALVE AND BOOST PUMPS", "OFF"],
-  ["GENERATOR", "OFF"],
-  ["AVIONICS", "OFF"],
-  ["BATTERY", "OFF"],
+  ["IDLE COOL-DOWN, THEN CUTOFF", "IDLE FOR 2 MINUTE COOL-DOWN, THEN CUTOFF", ["engines_running", "eq", false]],
+  ["ROTOR BRAKE", "APPLIED AT OR BELOW 40 PERCENT NR", ["rotor_brake_active", "eq", true]],
+  ["FUEL VALVE AND BOOST PUMPS", "OFF", ["fuel_pump_on", "eq", false]],
+  ["GENERATOR", "OFF", ["generator_on", "eq", false]],
+  ["AVIONICS", "OFF", ["avionics_master", "eq", false]],
+  ["BATTERY", "OFF", ["battery_master", "eq", false]],
 ]
 
 [[list]]
 id = "before_start"
-name = "{'en': 'before start', 'fr': 'avant démarrage'}"
+name = "Before start"
 phase = "before_start"
 items = [
-  ["BATTERY AND ANTI-COLLISION LIGHT", "ON"],
-  ["FUEL VALVE AND BOOST PUMPS", "ON"],
-  ["THROTTLE TWIST GRIP", "CUTOFF / IDLE"],
+  ["BATTERY AND ANTI-COLLISION LIGHT", "ON", [["battery_master", "eq", true], ["beacon_light", "eq", true]]],
+  ["FUEL VALVE AND BOOST PUMPS", "ON", ["fuel_pump_on", "eq", true]],
+  ["THROTTLE TWIST GRIP", "CUTOFF / IDLE", ["throttle_pct", "max", 15]],
 ]
 
 [[list]]
 id = "after_start"
-name = "{'en': 'after start', 'fr': 'après démarrage'}"
+name = "After start"
 phase = "after_start"
 items = [
-  ["GENERATOR", "ON"],
-  ["AVIONICS MASTER", "ON"],
-  ["ALTIMETER", "SET"],
-  ["ROTOR AND TURBINE RPM", "100 PERCENT"],
-  ["GOVERNOR", "ON, 100 PERCENT"],
+  ["GENERATOR", "ON", ["generator_on", "eq", true]],
+  ["AVIONICS MASTER", "ON", ["avionics_master", "eq", true]],
+  ["ALTIMETER", "SET", ["kohlsman_hpa", "near", "$qnh", 1.0]],
+  ["ROTOR AND TURBINE RPM", "100 PERCENT", [["engines_running", "eq", true], ["rotor_rpm_pct", "min", 90, 5]]],
+  # note: FADEC governor active at flight rotor RPM.
+  ["GOVERNOR", "ON, 100 PERCENT", ["rotor_governor_on", "eq", true]],
 ]
