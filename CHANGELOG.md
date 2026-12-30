@@ -707,6 +707,8 @@ a new minor version adds features, a patch fixes them.
 - **A lower cruise you asked for, taken back:** given FL330 for "request FL330", the next climb check or the next centre
   sent you back up to the filed level. It's your cruise now (thanks to Alex Henry), also when asked for on the climb,
   a little under the level, or as a smoother ride, and "disregard the request" puts the old one back.
+- **The Autofly and Chained switches in your language:** their labels and tooltips were English only; they're in all
+  ten languages now.
 
 ## [0.6.2] - 2026-12-08
 

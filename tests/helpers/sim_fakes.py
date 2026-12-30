@@ -134,7 +134,9 @@ def airport_messages(airport: Airport, request_id: int, *, bool8: bool = False, 
             "LENGTH": r.length_m, "WIDTH": r.width_m, "PATTERN_ALTITUDE": 300.0, "SURFACE": r.surface,
             "PRIMARY_NUMBER": r.primary.number, "PRIMARY_DESIGNATOR": designators[r.primary.designator],
             "SECONDARY_NUMBER": r.secondary.number, "SECONDARY_DESIGNATOR": designators[r.secondary.designator],
-            "PRIMARY_ILS_ICAO": r.primary.ils_ident, "SECONDARY_ILS_ICAO": r.secondary.ils_ident}, bool8=bool8, documented_ids=documented_ids))
+            "PRIMARY_ILS_ICAO": r.primary.ils_ident, "SECONDARY_ILS_ICAO": r.secondary.ils_ident,
+            "PRIMARY_ILS_REGION": r.primary.ils_region, "SECONDARY_ILS_REGION": r.secondary.ils_region},
+        bool8=bool8, documented_ids=documented_ids))
     for i, f in enumerate(airport.frequencies):
         msgs.append(facility_message(request_id, fac.FREQUENCY, i, {
             "TYPE": freq_kinds[f.kind], "FREQUENCY": round(f.mhz * 1e6), "NAME": f.name}, bool8=bool8, documented_ids=documented_ids))
