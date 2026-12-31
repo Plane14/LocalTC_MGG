@@ -158,7 +158,7 @@ class FlightConfig(_Section):
     arr_runway: str = ""
     approach: Literal["auto", "visual", "ils", "rnav"] = "auto"  # auto: what the airport has, the weather and the aircraft allow
     fixes: list[RouteFix] = []  # the plan's route; set from the flight plan for each flight, not saved
-    plan_source: str = ""  # "simbrief" or "manual" when a plan was loaded; "": none (the sim's own flight plan)
+    plan_source: str = ""  # "simbrief", "manual" or "sim" when a plan was loaded; "": none (the sim's own flight plan)
     perf: PlanPerf = PlanPerf()  # SimBrief's fuel, weights and speeds; set from the plan for each flight
 
 
@@ -480,6 +480,7 @@ class AutoflyConfig(_Section):
     chain_turnaround_s: int = 120
     range_fraction: float = 0.8  # how much of the aircraft's still-air range a chained leg may use
     control_hz: float = 8.0
+    read_sim_plan: bool = True  # adopt the plan loaded in the simulator itself, on the ground
 
 
 class CopilotConfig(_Section):

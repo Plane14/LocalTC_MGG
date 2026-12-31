@@ -13,6 +13,7 @@ API on this PC, and the airports and procedures from X-Plane's own files.
 import asyncio
 import contextlib
 import logging
+import socket
 import time
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,7 @@ from localtc.sim_api import (
     ArrivalData,
     ConnectionStatus,
     DeparturesData,
+    FlightPlanData,
     NearbyAirport,
     NearbyAirports,
     NavaidData,
@@ -39,6 +41,8 @@ from localtc.sim_api.commands import (
     RequestDepartures,
     RequestArrival,
     RequestNavaid,
+    RequestFlightPlan,
+    LoadFmsPlan,
     SendSimEvent,
     SimCommand,
     WatchVars,
@@ -92,6 +96,9 @@ class XPlaneSource:
         self._watch: dict[str, Any] = {}  # an aircraft profile's own datarefs (WatchVars), by name
         self._watch_ids: dict[int, tuple[str, Ref]] = {}
         self._ids: dict[int, tuple[str, Ref]] = {}
+        self._fms_ids: dict[int, tuple[str, Ref]] = {}
+        self._fms_values: dict[str, Any] = {}
+        self._fms_requested_at = 0.0
         self._autotune_held = False
         self._speeds = TrafficSpeeds()
 
@@ -240,6 +247,9 @@ class XPlaneSource:
                     elif rid in self._watch_ids:
                         name, ref = self._watch_ids[rid]
                         self._watch[name] = decoded(ref, value)
+                    elif rid in self._fms_ids:
+                        name, ref = self._fms_ids[rid]
+                        self._fms_values[name] = decoded(ref, value)
             elif msg.get("type") == "result" and not msg.get("success", True):
                 log.info("X-Plane said no: %s", msg.get("error_message") or msg.get("error_code"))
 
@@ -254,6 +264,7 @@ class XPlaneSource:
         while True:
             await asyncio.sleep(1.0 / self._cfg.ownship_hz if self._cfg.ownship_hz > 0 else 0.25)
             now, t, v = time.monotonic(), self._clock.now(), self._values
+            self._emit_fms_plan_if_ready(t)
             own = dr.ownship(v, t)
             if own is not None:
                 self._lifecycle(own, v, t)
@@ -365,6 +376,12 @@ class XPlaneSource:
             self._emit(ArrivalData(t=t, airport=command.icao.upper(), name=command.name.upper(), legs=legs,
                                    others=tuple(p.arrivals)))
             return
+        if isinstance(command, RequestFlightPlan):
+            await self._request_fms_plan(api)
+            return
+        if isinstance(command, LoadFmsPlan):
+            await self._load_fms_plan(command)
+            return
         if isinstance(command, WatchVars):
             names = [n for n in command.names if "/" in n]
             new = [n for n in names if n not in self._watch]
@@ -413,6 +430,67 @@ class XPlaneSource:
                     log.info("X-Plane has no dataref %s", op.dataref)
                     continue
                 await api.write(ref, op.value, op.index)
+
+    async def _request_fms_plan(self, api: XPlaneApi) -> None:
+        """Ask for the FMC route through the optional ``fmc2dref`` dataref bridge when it is installed.
+
+        X-Plane itself has no web-API FMS readback. The native ``FPLN`` datagram writes the route; reading it needs
+        an SDK bridge, so these datarefs are probed rather than assumed. No answer is reported as no plan.
+        """
+        names = ["fmc2dref/entries"] + [part for i in range(64)
+                                        for part in (f"fmc2dref/waypoint{i}", f"fmc2dref/waypoint{i}name")]
+        found = await asyncio.to_thread(api.lookup, names)
+        entries = found.get("fmc2dref/entries")
+        if entries is None:
+            self._emit(FlightPlanData(t=self._clock.now(), source="xplane"))
+            return
+        refs = [found[n] for n in names if n in found]
+        for ref in refs:
+            self._fms_ids[ref.id] = (ref.name, ref)
+        await api.subscribe(refs)
+        self._fms_values.clear()
+        self._fms_requested_at = time.monotonic()
+
+    def _emit_fms_plan_if_ready(self, t: float) -> None:
+        if not self._fms_requested_at or time.monotonic() - self._fms_requested_at < 1.5:
+            return
+        self._fms_requested_at = 0.0
+        from localtc.sim_api.flight_plan import FlightPlanFix
+
+        try:
+            count = max(0, min(64, int(float(self._fms_values.get("fmc2dref/entries", 0) or 0))))
+        except (TypeError, ValueError):
+            count = 0
+        fixes: list[FlightPlanFix] = []
+        for index in range(count):
+            point = self._fms_values.get(f"fmc2dref/waypoint{index}")
+            if not isinstance(point, (list, tuple)) or len(point) < 2:
+                continue
+            ident = str(self._fms_values.get(f"fmc2dref/waypoint{index}name", "") or "").strip() or f"FMS{index + 1}"
+            try:
+                fixes.append(FlightPlanFix(ident=ident, lat=float(point[0]), lon=float(point[1])))
+            except (TypeError, ValueError):
+                continue
+        airports = [f.ident for f in fixes if len(f.ident) == 4 and f.ident.isalpha()]
+        self._emit(FlightPlanData(t=t, source="xplane", fixes=tuple(fixes),
+                                  origin=airports[0] if airports else "",
+                                  destination=airports[-1] if len(airports) > 1 else ""))
+
+    async def _load_fms_plan(self, command: LoadFmsPlan) -> None:
+        """The autonomous route into X-Plane's own FMS through its native UDP ``FPLN`` datagram."""
+        from localtc.atc_core.fms_plan import FmsRoute, to_fms, xplane_fpln_packet
+
+        text = to_fms(FmsRoute(fixes=command.fixes, origin=command.origin, destination=command.destination,
+                               cruise_ft=command.cruise_ft, ifr=command.ifr, cycle=command.cycle, sid=command.sid,
+                               sid_runway=command.sid_runway, star=command.star, star_runway=command.star_runway))
+        if not text:
+            return
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+                udp.sendto(xplane_fpln_packet(text), ("127.0.0.1", 49000))
+            log.info("FMS flight plan sent to X-Plane (%d fixes)", len(command.fixes))
+        except OSError as exc:
+            log.info("X-Plane wouldn't take the FMS flight plan: %s", exc)
 
     async def _subscribe_watch(self, api: XPlaneApi, names: list[str]) -> None:
         found = await asyncio.to_thread(api.lookup, names)

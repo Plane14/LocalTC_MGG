@@ -4,6 +4,8 @@ from typing import Union
 
 import msgspec
 
+from localtc.sim_api.flight_plan import FlightPlanFix
+
 
 class SimCommand(msgspec.Struct, frozen=True, kw_only=True, tag_field="command"):
     pass
@@ -234,6 +236,25 @@ class SetSimVar(SimCommand, tag="set_sim_var"):
     value: float = 0.0
 
 
+class RequestFlightPlan(SimCommand, tag="request_flight_plan"):
+    """Ask which flight plan the simulator itself has loaded; answered with ``FlightPlanData`` where the bridge can read it."""
+
+
+class LoadFmsPlan(SimCommand, tag="load_fms_plan"):
+    """Load this route into the simulator's own FMS: a .pln through SimConnect on MSFS, an FPLN datagram on X-Plane."""
+
+    fixes: tuple[FlightPlanFix, ...]
+    origin: str = ""
+    destination: str = ""
+    cruise_ft: float = 0.0
+    ifr: bool = True
+    cycle: str = ""
+    sid: str = ""
+    sid_runway: str = ""
+    star: str = ""
+    star_runway: str = ""
+
+
 class GroundMarks(SimCommand, tag="ground_marks"):
     """The taxi guidance's marks on the ground, all of them as they should be now (the bridge makes the new ones,
     takes away the ones gone, and leaves the rest where they are): (key, "arrow" or "stop", lat, lon, true heading)
@@ -243,5 +264,5 @@ class GroundMarks(SimCommand, tag="ground_marks"):
 
 
 AnySimCommand = Union[RequestAirportData, RequestArrival, RequestApproaches, RequestNavaid, SetComFrequency, SelectRadio, SendSimEvent, SetSimVar, SetInputEvent, TurnKnob, NudgeVar, SetAiVar,
-                      ClickSequence, WatchVars, AiTrack, AiLights,
+                      ClickSequence, WatchVars, AiTrack, AiLights, RequestFlightPlan, LoadFmsPlan,
                       SpawnAiAircraft, SpawnVehicle, RemoveAiAircraft, EnumerateModels, GroundMarks]

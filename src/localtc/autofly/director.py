@@ -180,6 +180,14 @@ class FlightDirector:
         value = int(round(max(0.0, min(1.0, position)) * 16384.0))
         await self.send("HELICOPTER_COLLECTIVE_SET", value)
 
+    async def thrust_vector(self, ratio: float) -> None:
+        """Powered-lift vector ratio, 0 forward wingborne .. 1 vertical lift, through every control name models use."""
+        ratio = max(0.0, min(1.0, ratio))
+        await self.write("THRUST VECTOR RATIO", ratio)
+        await self.send("AXIS_THRUST_VECTOR_SET", int(round(ratio * 16383.0)))
+        await self.send("THRUST_VECTOR_SET", int(round(ratio * 100.0)))
+        await self.send("NACELLE_TILT_SET", int(round(ratio * 100.0)))
+
     async def cyclic(self, lateral: float, longitudinal: float, t: float) -> None:
         """Helicopter cyclic axes, each -1..1."""
         await self.send("AXIS_CYCLIC_LATERAL_SET", axis_value(self._slewing("CYCLIC_LAT", lateral, t)))

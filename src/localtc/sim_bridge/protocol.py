@@ -67,6 +67,8 @@ class RecvId(enum.IntEnum):
     SIMOBJECT_DATA = 8
     SIMOBJECT_DATA_BYTYPE = 9
     ASSIGNED_OBJECT_ID = 12
+    SYSTEM_STATE = 15
+    CLIENT_DATA = 16
     AIRPORT_LIST = 18
     # The docs number these 29/30/31, but MSFS 2024 was observed sending FACILITY_DATA_END as 29
     # (so FACILITY_DATA = 28). parse_message() tells them apart by layout; see FACILITY_IDS.
@@ -149,6 +151,12 @@ class RecvEventFrame(RecvEvent):
 class RecvEventFilename(RecvEvent):
     _pack_ = 1
     _fields_ = [("szFileName", ctypes.c_char * 260), ("dwFlags", DWORD)]
+
+
+class RecvSystemState(Recv):
+    _pack_ = 1
+    _fields_ = [("dwRequestID", DWORD), ("dwInteger", DWORD), ("fFloat", ctypes.c_float),
+                ("szString", ctypes.c_char * 260)]
 
 
 class RecvSimObjectData(Recv):
@@ -273,6 +281,14 @@ INPUT_EVENT_SIZE = 76  # SIMCONNECT_INPUT_EVENT_DESCRIPTOR: char Name[64], UINT6
 
 
 @dataclass(frozen=True)
+class SystemStateInfo:
+    request_id: int
+    integer: int
+    float_value: float
+    text: str
+
+
+@dataclass(frozen=True)
 class AssignedObject:
     """The object id the sim gave an AI aircraft LocalTC created."""
 
@@ -322,7 +338,7 @@ class ObjectData:
 
 Message = (
     OpenInfo | QuitInfo | ExceptionInfo | EventInfo | FrameInfo | ObjectData | AirportList | FacilityData | FacilityDataEnd
-    | InputEventList | AssignedObject | ModelLivery
+    | InputEventList | AssignedObject | ModelLivery | SystemStateInfo
 )
 
 
@@ -360,7 +376,11 @@ def parse_message(buf: bytes) -> Message | None:
     if rid == RecvId.EVENT_FILENAME:
         m = _read(RecvEventFilename, buf)
         return EventInfo(event_id=m.uEventID, data=m.dwData, filename=_cstr(m.szFileName))
-    if rid in (RecvId.SIMOBJECT_DATA, RecvId.SIMOBJECT_DATA_BYTYPE):
+    if rid == RecvId.SYSTEM_STATE and len(buf) >= ctypes.sizeof(RecvSystemState):
+        m = _read(RecvSystemState, buf)
+        return SystemStateInfo(request_id=m.dwRequestID, integer=m.dwInteger, float_value=float(m.fFloat),
+                               text=_cstr(m.szString))
+    if rid in (RecvId.SIMOBJECT_DATA, RecvId.SIMOBJECT_DATA_BYTYPE, RecvId.CLIENT_DATA):
         m = _read(RecvSimObjectData, buf)
         end = m.dwSize if SIMOBJECT_DATA_OFFSET <= m.dwSize <= len(buf) else len(buf)
         return ObjectData(

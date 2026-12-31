@@ -13,6 +13,7 @@ from typing import Literal, Union, get_args
 import msgspec
 
 from localtc.sim_api.airport import Airport
+from localtc.sim_api.flight_plan import FlightPlanFix
 
 
 class Event(msgspec.Struct, frozen=True, kw_only=True, tag_field="type"):
@@ -602,6 +603,24 @@ class NavaidData(Event, tag="navaid_data"):
     runway: str = ""
 
 
+class FlightPlanData(Event, tag="flight_plan_data"):
+    """The flight plan the simulator itself has loaded, where the bridge can read it. ``own`` marks the readback of
+    LocalTC's own FMS upload rather than a plan the pilot loaded."""
+
+    source: str = ""  # "msfs" or "xplane"
+    path: str = ""
+    origin: str = ""
+    destination: str = ""
+    cruise_ft: float = 0.0
+    ifr: bool = True
+    sid: str = ""
+    sid_runway: str = ""
+    star: str = ""
+    star_runway: str = ""
+    fixes: tuple[FlightPlanFix, ...] = ()
+    own: bool = False
+
+
 class ApproachesData(Event, tag="approaches_data"):
     """An airport's instrument approaches and their transitions, from the sim's navdata."""
 
@@ -1029,7 +1048,7 @@ class TrafficControlStatus(Event, tag="traffic_control_status"):
 
 
 SimEvent = Union[OwnshipState, AircraftIdentity, TrafficSnapshot, TrafficDetails, SimLifecycle, ConnectionStatus, AirportData,
-                 NearbyAirports, AircraftSystems, ArrivalData, DeparturesData, ApproachesData, NavaidData, TrafficIdentity, AiObjectAssigned, AiParkedBySim, AiGround, ModelList,
+                 NearbyAirports, AircraftSystems, ArrivalData, DeparturesData, ApproachesData, NavaidData, FlightPlanData, TrafficIdentity, AiObjectAssigned, AiParkedBySim, AiGround, ModelList,
                  TrafficControlStatus, LocalTrafficFlights, AircraftInputEvents, WeatherReport, PilotReports, AtisReport, AircraftVars, NoticesReport,
                  OpsSnapshot, TerrainGrid, SimFrameRate, OnlineAtc]
 RadioEvent = Union[PttPressed, PttReleased, Transcript, AtcTransmission]

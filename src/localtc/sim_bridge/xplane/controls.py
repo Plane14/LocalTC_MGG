@@ -128,6 +128,8 @@ def translate(command: SimCommand, flap_detents: int = 0, engine_count: int = 0,
         if command.name.upper().startswith("TRANSPONDER STATE"):
             return [Write("sim/cockpit2/radios/actuators/transponder_mode", XPDR_STATES.get(int(command.value), 3))]
         upper = command.name.upper()
+        if upper == "THRUST VECTOR RATIO":
+            return [Write("sim/cockpit2/controls/thrust_vector_ratio", round(max(0.0, min(1.0, command.value)), 3))]
         if upper.startswith("GENERAL ENG ANTI ICE POSITION:"):
             try:
                 index = int(upper.rsplit(":", 1)[1]) - 1

@@ -235,3 +235,146 @@ def test_unhandled_message_types_are_ignored():
 
     exc = parse_message(build_message(RecvException(dwException=7), RecvId.EXCEPTION))
     assert isinstance(exc, ExceptionInfo) and exc.name == "NAME_UNRECOGNIZED"
+
+
+def test_fms_text_serializers_and_msfs_pln_readback_round_trip():
+    from localtc.atc_core.fms_plan import FmsRoute, parse_pln, to_fms, to_pln, xplane_fpln_packet
+    from localtc.sim_api.flight_plan import FlightPlanFix
+
+    route = FmsRoute(fixes=(
+        FlightPlanFix(ident="KSEA", lat=47.449, lon=-122.309),
+        FlightPlanFix(ident="PPOS", lat=47.6, lon=-122.1),
+        FlightPlanFix(ident="MID", lat=47.8, lon=-122.0),
+        FlightPlanFix(ident="KPDX", lat=45.588, lon=-122.597),
+    ), origin="KSEA", destination="KPDX", cruise_ft=7000, sid="MONTN2", sid_runway="16L",
+        star="HAWKZ5", star_runway="34R")
+    fms = to_fms(route)
+    assert fms.startswith("I\n1100 Version\nCYCLE ") and "ADEP KSEA" in fms and "ADES KPDX" in fms
+    assert "11 MID DRCT" in fms and "SID MONTN2" in fms and "STAR HAWKZ5" in fms
+    packet = xplane_fpln_packet(fms)
+    assert packet.startswith(b"FPLN\x00") and len(packet) >= 1400
+
+    parsed = parse_pln(to_pln(route))
+    assert parsed is not None
+    assert parsed.origin == "KSEA" and parsed.destination == "KPDX" and parsed.cruise_ft == 7000
+    assert [f.ident for f in parsed.fixes] == ["KSEA", "PPOS", "MID", "KPDX"]
+    assert parsed.sid == "MONTN2" and parsed.sid_runway == "16L"
+    assert parsed.star == "HAWKZ5" and parsed.star_runway == "34R"
+    assert abs(parsed.fixes[1].lat - 47.6) < 0.001
+
+
+def test_parse_simconnect_system_state():
+    import ctypes
+    from localtc.sim_bridge.protocol import RecvSystemState, SystemStateInfo, build_message
+
+    state = RecvSystemState(dwRequestID=0x464C4E, szString=b"C:\\sim\\plan.pln")
+    msg = parse_message(build_message(state, RecvId.SYSTEM_STATE))
+    assert isinstance(msg, SystemStateInfo)
+    assert msg.request_id == 0x464C4E and msg.text == "C:\\sim\\plan.pln"
+
+
+def test_msfs_flight_plan_reply_reads_the_pln_file(tmp_path):
+    from localtc.atc_core.fms_plan import FmsRoute, to_pln
+    from localtc.sim_api import FlightPlanData
+    from localtc.sim_api.flight_plan import FlightPlanFix
+    from localtc.sim_bridge.protocol import SystemStateInfo
+
+    path = tmp_path / "active.pln"
+    route = FmsRoute(fixes=(FlightPlanFix(ident="KSEA", lat=47.449, lon=-122.309),
+                            FlightPlanFix(ident="KPDX", lat=45.588, lon=-122.597)),
+                     origin="KSEA", destination="KPDX", cruise_ft=7000)
+    path.write_text(to_pln(route), encoding="utf-8")
+    source = object.__new__(SimConnectSource)
+    source._pln_uploaded = str(path)
+    events = []
+    source._emit = events.append
+    source._on_flight_plan_reply(SystemStateInfo(request_id=0x464C4E, integer=0, float_value=0.0, text=str(path)), 3.0)
+    assert len(events) == 1 and isinstance(events[0], FlightPlanData)
+    assert events[0].own is True and events[0].origin == "KSEA" and events[0].destination == "KPDX"
+
+
+def test_xplane_optional_fmc_readback_collates_datarefs():
+    from localtc.sim_bridge.xplane.source import XPlaneSource
+
+    source = object.__new__(XPlaneSource)
+    source._fms_requested_at = 1.0
+    source._fms_values = {
+        "fmc2dref/entries": 2,
+        "fmc2dref/waypoint0": [47.449, -122.309], "fmc2dref/waypoint0name": "KSEA",
+        "fmc2dref/waypoint1": [45.588, -122.597], "fmc2dref/waypoint1name": "KPDX",
+    }
+    events = []
+    source._emit = events.append
+    source._emit_fms_plan_if_ready(4.0)
+    assert len(events) == 1
+    assert events[0].origin == "KSEA" and events[0].destination == "KPDX"
+    assert [f.ident for f in events[0].fixes] == ["KSEA", "KPDX"]
+
+
+
+def test_msfs_live_route_module_answer_becomes_flight_plan_data():
+    import struct
+
+    from helpers.sim_fakes import FakeSimConnect, data_message
+    from localtc.sim_api import FlightPlanData, RequestFlightPlan
+    from localtc.sim_bridge.protocol import RecvId
+    from localtc.sim_bridge.simconnect_source import REQ_ROUTE
+
+    class RouteFake(FakeSimConnect):
+        def __init__(self):
+            super().__init__()
+            self.client_data = []
+
+        def map_client_data_name(self, handle, name, area_id):
+            pass
+
+        def add_to_client_data_definition(self, handle, define_id, size):
+            pass
+
+        def request_client_data(self, handle, area_id, request_id, define_id, period, flags=0):
+            pass
+
+        def set_client_data(self, handle, area_id, define_id, data):
+            self.client_data.append(data)
+            text = (
+                "MROUTE1|OK|2|2|0\n"
+                "H|A|KSEA|A|KPDX|16L|MONTN2||34R|HAWKZ5||||1|9000|0\n"
+                "L|0|A|K6|KSEA|KSEA||0|0|47.44890000|-122.30930000| | || |0.000|0.000\n"
+                "L|0|A|K7|KPDX|KPDX||0|0|45.58870000|-122.59750000| | || |0.000|0.000\n"
+            )
+            packet = struct.pack("<I", 1) + text.encode().ljust(8188, b"\0")
+            self.push(data_message(RecvId.CLIENT_DATA, REQ_ROUTE, 0, 0, 1, packet))
+
+    fake = RouteFake()
+
+    async def main():
+        source = SimConnectSource(FAST, dll_factory=lambda: fake)
+        await asyncio.wait_for(source.start(), 3)
+        await source.send(RequestFlightPlan())
+        seen = await _collect_until(source, lambda rows: any(isinstance(e, FlightPlanData) and e.origin == "KSEA" for e in rows))
+        await source.stop()
+        return seen
+
+    seen = asyncio.run(main())
+    plan = next(e for e in seen if isinstance(e, FlightPlanData) and e.origin == "KSEA")
+    assert plan.source == "msfs-efb" and plan.destination == "KPDX" and plan.sid == "MONTN2"
+    assert [fix.ident for fix in plan.fixes] == ["KSEA", "KPDX"] and plan.cruise_ft == 9000
+    assert fake.client_data and fake.client_data[0][4:9] == b"ROUTE"
+
+def test_msfs_live_route_bridge_packet_parse():
+    import struct
+
+    from localtc.sim_bridge.msfs_route_bridge import parse_packet, route_fixes
+
+    text = (
+        "MROUTE1|OK|3|3|0\n"
+        "H|A|KSEA|A|KPDX|16L|MONTN2||34R|HAWKZ5||ILS 34R||2|210|0\n"
+        "L|0|A|K6|KSEA|KSEA||0|0|47.44890000|-122.30930000| | || |0.000|0.000\n"
+        "L|0|W|K6||MID|BVT|2|210|46.00000000|-122.00000000| | || |0.000|0.000\n"
+        "L|0|A|K7|KPDX|KPDX||0|0|45.58870000|-122.59750000| | || |0.000|0.000\n"
+    )
+    packet = struct.pack("<I", 7) + text.encode() + b"\0" * 100
+    plan = parse_packet(packet)
+    assert plan is not None and plan.origin == "KSEA" and plan.destination == "KPDX"
+    assert plan.cruise_ft == 21000 and plan.sid == "MONTN2" and plan.star == "HAWKZ5"
+    assert [(f.ident, f.via) for f in route_fixes(plan)] == [("KSEA", ""), ("MID", "BVT"), ("KPDX", "")]

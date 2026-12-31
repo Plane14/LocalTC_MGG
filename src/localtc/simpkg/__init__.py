@@ -12,6 +12,7 @@ log = logging.getLogger(__name__)
 
 PACKAGE = Path(__file__).with_name("localtc-taxi-guidance")
 PANEL = Path(__file__).with_name("localtc-panel")  # the toolbar panel (tools/sim_panel, built by tools/build_sim_panel.py)
+FMS_BRIDGE = Path(__file__).with_name("localtc-fms-bridge")  # MSFS 2024's live-EFB route reader
 FILETIME_EPOCH_S = 11_644_473_600  # 1601 to 1970: layout.json's dates are Windows file times
 
 
@@ -69,6 +70,15 @@ def install(roots: list[Path] | None = None, package: Path = PACKAGE, what: str 
         log.info("%s: its package is in %s (shown from the sim's next start)", what, target)
         put.append(target)
     return put
+
+
+def install_fms_bridge(roots: list[Path] | None = None, *, sim_running: bool = False) -> list[Path]:
+    """The MSFS 2024 live-EFB route module in MSFS 2024's Community folder (not MSFS 2020's)."""
+    if roots is None:
+        from localtc.simpaths import package_roots
+
+        roots = package_roots("2024")
+    return install(roots, FMS_BRIDGE, "The MSFS live-route bridge", sim_running=sim_running)
 
 
 def install_panel(roots: list[Path] | None = None, *, sim_running: bool = False) -> list[Path]:

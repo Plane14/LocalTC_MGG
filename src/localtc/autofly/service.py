@@ -5,20 +5,30 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 from collections.abc import Callable
 
 from localtc.atc_core.facilities import channel_khz
 from localtc.bus import EventBus
 from localtc.config import AutoflyConfig
 from localtc.crew.profiles import for_aircraft
-from localtc.sim_api import AircraftIdentity, AircraftSystems, AircraftVars, BusEvent, ChecklistState, CrewSpeech, NavaidData, OwnshipState, SetComFrequency, SimLifecycle, SimSource, TrafficSnapshot, WatchVars
+from localtc.sim_api import AircraftIdentity, AircraftSystems, AircraftVars, BusEvent, ChecklistState, CrewSpeech, FlightPlanData, NavaidData, OwnshipState, RequestFlightPlan, SetComFrequency, SimLifecycle, SimSource, TrafficSnapshot, WatchVars
 
 from .director import FlightDirector
 from .fixed_wing import AutonomousPhase, ChainPlan, FixedWingFlight, FlightContext, aircraft_type_code, choose_chain_destination
 from .performance import apply_msfs_aircraft_config, classify, is_helicopter, is_powered_lift, performance_for
+from .powered_lift import PoweredLiftFlight
 from .rotorcraft import RotorcraftFlight
 
 log = logging.getLogger(__name__)
+
+def _fixes_fingerprint(fixes) -> tuple:
+    return tuple((fix.ident.upper(), round(fix.lat, 5), round(fix.lon, 5), int(fix.alt_ft or 0)) for fix in fixes)
+
+
+def _fms_fingerprint(event: FlightPlanData) -> tuple:
+    return _fixes_fingerprint(event.fixes)
+
 
 RADIO_TUNE_GRACE_S = 8.0    # the radio copilot's own tune and check-in go first; the FO is the backstop
 RADIO_TUNE_RETRY_S = 4.0    # a write the sim didn't take is written again
@@ -44,6 +54,7 @@ class AutonomousService:
         aircraft_config_loader: Callable[[str], object] | None = None,
         profiles: tuple = (),
         deck: object | None = None,
+        sim_plan_adopter: Callable[[object], None] | None = None,
     ) -> None:
         self.bus = bus
         self.source = source
@@ -55,22 +66,28 @@ class AutonomousService:
         self.aircraft_config_loader = aircraft_config_loader
         self.profiles = tuple(profiles or ())
         self.deck = deck
+        self.sim_plan_adopter = sim_plan_adopter
         self._profile_watch: tuple[str, ...] = ()
         self.director = FlightDirector(source.send)
         self.enabled = cfg.enabled
         # High-rate frames on a bounded drop-oldest queue (fresh beats queued), rare events on an unbounded one:
         # a stalled first minute must not lose the once-per-flight AircraftIdentity to a burst of ownship.
         self._frames = bus.subscribe(OwnshipState, TrafficSnapshot, maxsize=32)
-        self._inputs = bus.subscribe(AircraftSystems, AircraftIdentity, AircraftVars, ChecklistState, NavaidData)
+        self._inputs = bus.subscribe(AircraftSystems, AircraftIdentity, AircraftVars, ChecklistState, NavaidData, FlightPlanData)
         self._own: OwnshipState | None = None
         self._systems: AircraftSystems | None = None
         self._identity: AircraftIdentity | None = None
         self._traffic: tuple = ()
         self._navaids: dict[tuple[str, str], NavaidData] = {}
+        self._sim_fms: FlightPlanData | None = None
+        self._sim_plan_fp: tuple | None = None
+        self._fms_route_upload_fp: tuple | None = None
+        self._fms_write_protect_until = 0.0
+        self._next_fms_request = 0.0
         self._checklists: dict[str, str] = {}  # checklist id -> latest runner status
         self._checklist_phase_cards: dict[str, dict[str, str]] = {}  # phase -> checklist id -> latest status
         self._checklist_cards: dict[str, tuple[str, tuple[dict, ...]]] = {}
-        self._controller: FixedWingFlight | RotorcraftFlight | None = None
+        self._controller: FixedWingFlight | RotorcraftFlight | PoweredLiftFlight | None = None
         self._kind = ""
         self._last_status: tuple | None = None
         self._chain_wait_started = 0.0
@@ -128,6 +145,11 @@ class AutonomousService:
     async def _handle(self, event: BusEvent) -> None:
         if isinstance(event, AircraftSystems):
             self._systems = event
+        elif isinstance(event, FlightPlanData):
+            self._sim_fms = event
+            if event.fixes and (event.own or any(fix.ident.upper() == "PPOS" for fix in event.fixes)):
+                # The echo of the direct-to upload is evidence that the box took it, not a new pilot-filed plan.
+                self._sim_plan_fp = _fms_fingerprint(event)
         elif isinstance(event, AircraftVars):
             self.director.aircraft_vars.update(event.values)
         elif isinstance(event, ChecklistState):
@@ -177,7 +199,7 @@ class AutonomousService:
             leg=self._chain_leg,
         ))
 
-    def _make_controller(self) -> FixedWingFlight | RotorcraftFlight | None:
+    def _make_controller(self) -> FixedWingFlight | RotorcraftFlight | PoweredLiftFlight | None:
         if self._identity is None or self._systems is None:
             return None
         type_code = aircraft_type_code(self._identity)
@@ -188,18 +210,111 @@ class AutonomousService:
                                light=light, systems=self._systems)
         if type(self.source).__name__ == "SimConnectSource":
             perf = apply_msfs_aircraft_config(perf, self._identity.title, self.aircraft_config_loader)
-        controller = (RotorcraftFlight(self.director, perf) if kind == "rotorcraft"
-                      # Powered lift is flown as a fixed-wing aircraft in airplane mode; helicopter-mode nacelle work
-                      # is aircraft-specific and belongs in profiles rather than a generic unsafe vertical transition.
+        controller = (PoweredLiftFlight(self.director, perf) if kind == "powered_lift"
+                      else RotorcraftFlight(self.director, perf) if kind == "rotorcraft"
                       else FixedWingFlight(self.director, perf, control=self.cfg.control))
         controller.state.chain_leg = self._chain_leg
         controller.state.last_destinations = list(self._chain_exclusions)
         return controller
 
+    def _adopt_sim_plan(self) -> None:
+        """Take the simulator's own loaded plan as the filed route, on the ground only, as MeridianATC does."""
+        event = self._sim_fms
+        own = self._own
+        if event is None or own is None or not own.on_ground or not event.fixes or event.own \
+                or self.sim_plan_adopter is None:
+            return
+        fingerprint = _fms_fingerprint(event)
+        if any(fix.ident.upper() == "PPOS" for fix in event.fixes):
+            self._sim_plan_fp = fingerprint
+            return
+        if time.monotonic() <= self._fms_write_protect_until:
+            # A reply already in flight can still describe the plan the upload replaced. Inside the short write
+            # window it is echo evidence, never a new pilot plan; after it, a genuinely different plan is adopted.
+            self._sim_plan_fp = fingerprint
+            return
+        if fingerprint in (self._sim_plan_fp, self._fms_route_upload_fp):
+            return
+        old = self._sim_plan_fp
+        if old is not None and fingerprint and len(fingerprint) < len(old) and old[len(old) - len(fingerprint):] == fingerprint:
+            # An FMS consumes legs already passed. That shorter suffix is the same plan being flown, not a new one.
+            self._sim_plan_fp = fingerprint
+            return
+        engine = self.engine_getter()
+        current = getattr(engine, "route", None) if engine is not None else None
+        same_positions = current is not None and \
+            [(f.ident, round(f.lat, 5), round(f.lon, 5)) for f in current.fixes] == \
+            [(f.ident, round(f.lat, 5), round(f.lon, 5)) for f in event.fixes]
+        if same_positions:
+            # MSFS 2024's live route carries an exact cruise field the legacy file read often does not: a cruise-only
+            # edit still refines the same positional route, as MeridianATC does.
+            flight = getattr(getattr(engine, "state", None), "flight", None)
+            if not event.cruise_ft or int(getattr(flight, "cruise_ft", 0) or 0) == int(event.cruise_ft):
+                self._sim_plan_fp = fingerprint
+                return
+        try:
+            from localtc.flightplan import Fix, FlightPlan
+
+            plan = FlightPlan(
+                source="sim", origin=event.origin or event.fixes[0].ident,
+                destination=event.destination or event.fixes[-1].ident, cruise_ft=int(event.cruise_ft or 0),
+                sid=event.sid, star=event.star, dep_runway=event.sid_runway, arr_runway=event.star_runway,
+                route=" ".join(fix.ident for fix in event.fixes[1:-1][:80]),
+                rules="IFR" if event.ifr else "VFR",
+                fixes=[Fix(ident=fix.ident, lat=fix.lat, lon=fix.lon, alt_ft=int(fix.alt_ft or 0), via=fix.via,
+                           stage=fix.stage) for fix in event.fixes[:512]],
+            )
+            self.sim_plan_adopter(plan)
+            self._sim_plan_fp = fingerprint
+            self._fms_route_upload_fp = fingerprint  # never write the sim's own read straight back into the box
+        except Exception:  # noqa: BLE001 - a malformed box readback must never interrupt the flight
+            log.exception("The simulator's flight plan could not be adopted")
+
+    async def _upload_filed_fms_plan(self) -> None:
+        """The plan LocalTC is working as filed, loaded into the simulator's own FMS once per route.
+
+        A route read back from the simulator is excluded by the adoption fingerprint above; everything typed in,
+        fetched from SimBrief or prepared for a chained leg is what the box should show as well.
+        """
+        engine = self.engine_getter()
+        route = getattr(engine, "route", None) if engine is not None else None
+        if route is None or not getattr(route, "fixes", ()):
+            return
+        fingerprint = _fixes_fingerprint(route.fixes)
+        if fingerprint == self._fms_route_upload_fp:
+            return
+        from localtc.atc_core.fms_plan import payload_route
+        from localtc.sim_api import LoadFmsPlan
+
+        flight = getattr(getattr(engine, "state", None), "flight", None)
+        cfg = getattr(engine, "cfg", None)
+        payload = payload_route(route, cruise_ft=float(getattr(flight, "cruise_ft", 0) or getattr(cfg, "cruise_ft", 0) or 0),
+                                ifr=str(getattr(cfg, "rules", "IFR") or "IFR").upper() != "VFR",
+                                sid=str(getattr(cfg, "sid", "") or ""),
+                                sid_runway=str(getattr(cfg, "dep_runway", "") or ""),
+                                star=str(getattr(cfg, "star", "") or ""),
+                                star_runway=str(getattr(cfg, "arr_runway", "") or ""))
+        if payload is None or len(payload.fixes) < 2:
+            return
+        self._fms_route_upload_fp = fingerprint
+        self._fms_write_protect_until = time.monotonic() + 30.0
+        await self.source.send(LoadFmsPlan(fixes=payload.fixes, origin=payload.origin, destination=payload.destination,
+                                           cruise_ft=payload.cruise_ft, ifr=payload.ifr, cycle=payload.cycle, sid=payload.sid,
+                                                   sid_runway=payload.sid_runway, star=payload.star,
+                                                   star_runway=payload.star_runway))
+
     async def _tick(self) -> None:
         own = self._own
         if own is None:
             return
+        if self.cfg.read_sim_plan and own.t >= self._next_fms_request:
+            # The simulator's own plan is the pilot's independent word. It is read whether or not the first officer
+            # is flying: adoption happens on the ground, while the autonomous upload's echo never becomes a new plan.
+            self._next_fms_request = own.t + 10.0
+            await self.source.send(RequestFlightPlan())
+        if self.cfg.read_sim_plan:
+            self._adopt_sim_plan()
+        await self._upload_filed_fms_plan()
         if not self.enabled:
             self._publish_status(False, "off", "")
             return
@@ -224,6 +339,7 @@ class AutonomousService:
             checklist_phase_cards=self._checklist_phase_cards,
             sim=("msfs" if type(self.source).__name__ == "SimConnectSource"
                  else "xplane" if type(self.source).__name__ == "XPlaneSource" else ""),
+            sim_fms=self._sim_fms,
         )
         await controller.tick(ctx)
         self._publish_status(True, controller.state.phase, controller.state.detail)

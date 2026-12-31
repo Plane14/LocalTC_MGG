@@ -328,6 +328,9 @@ def test_aircraft_classification_and_chain_destination():
     assert classify("C172", "Cessna Skyhawk") == "fixed_wing"
     assert classify("H125", "Airbus Helicopters H125") == "rotorcraft"
     assert classify("V22", "Bell Boeing Osprey") == "powered_lift"
+    assert classify("VOLO", "Volocopter Volocity") == "powered_lift"
+    assert classify("F35", "F-35B Lightning II") == "powered_lift"
+    assert classify("F35", "F-35A Lightning II") == "fixed_wing"
     plan = choose_chain_destination("KPAE", 47.9063, -122.281, LIGHT, rng=random.Random(4))
     assert plan is not None
     assert plan.origin == "KPAE"
@@ -2308,5 +2311,140 @@ def test_rotorcraft_shutdown_cutoff_waits_for_the_shutdown_card():
         ctx.checklists["shutdown"] = "completed"
         await flight._shutdown(ctx, 122.0)
         assert any(getattr(c, "name", "") == "ENGINE_AUTO_SHUTDOWN" for c in sent.commands)
+
+    asyncio.run(run())
+
+def test_powered_lift_corridor_is_continuous_and_never_steps_full_forward_low_down():
+    from localtc.autofly.powered_lift import PoweredLiftFlight
+    from localtc.autofly.performance import POWERED_LIFT
+
+    flight = PoweredLiftFlight(FlightDirector(Recorder().send), POWERED_LIFT)
+    at_min = flight._corridor_max_ratio(0.0, outbound=True)
+    at_transition = flight._corridor_max_ratio(flight.state.transition_kt, outbound=True)
+    half = flight._corridor_max_ratio(flight.state.transition_kt / 2.0, outbound=True)
+    assert at_min == 1.0 and at_transition == 0.0
+    assert 0.0 < half < 1.0  # a conversion boundary, not a step
+
+    flight.state.vector_ratio = 0.8
+    assert flight._corridor_clamp(0.0, 90.0, 20.0) >= 0.5  # low down, full-forward conversion is not commanded
+    assert flight._corridor_clamp(0.0, 90.0, 200.0) < 0.8
+
+
+def test_powered_lift_vertical_mode_writes_the_vector_and_vertical_thrust():
+    from localtc.autofly.powered_lift import PoweredLiftFlight
+    from localtc.autofly.performance import POWERED_LIFT
+
+    async def run():
+        sent = Recorder()
+        flight = PoweredLiftFlight(FlightDirector(sent.send), POWERED_LIFT)
+        state = own(on_ground=False, alt_msl_ft=650.0, alt_indicated_ft=650.0, alt_agl_ft=100.0, ias_kt=70.0)
+        systems = AircraftSystems(t=1.0, collective_ratio=0.4, battery=True)
+        ctx = FlightContext(own=state, systems=systems, identity=None, engine=None)
+        await flight._set_vector(ctx, 0.0, rate_per_s=0.2, corridor=True)
+        ctx.own = own(t=2.0, on_ground=False, alt_msl_ft=650.0, alt_indicated_ft=650.0, alt_agl_ft=100.0, ias_kt=70.0)
+        ratio = await flight._set_vector(ctx, 0.0, rate_per_s=0.2, corridor=True)
+        assert 0.0 < ratio < 1.0
+        assert SendSimEvent(name="THRUST_VECTOR_SET", value=int(round(ratio * 100.0))) in sent.commands
+        sent.commands.clear()
+        await flight._fly_vertical(ctx, None, 700.0, 0.0, 0.2, heading=90.0)
+        names = [c.name for c in sent.commands if isinstance(c, SendSimEvent)]
+        assert "THROTTLE_SET" in names and "HELICOPTER_COLLECTIVE_SET" in names
+
+    asyncio.run(run())
+
+
+def test_fms_sync_uploads_origin_ppos_and_the_active_fix_onward():
+    from localtc.atc_core.route import Route, RouteFix
+    from localtc.autofly.fms_sync import sync_direct
+    from localtc.sim_api import LoadFmsPlan
+
+    async def run():
+        sent = Recorder()
+        flight = FixedWingFlight(FlightDirector(sent.send), LIGHT)
+        route = Route((RouteFix("KSEA", 47.4, -122.3), RouteFix("AAA", 47.5, -122.2),
+                       RouteFix("MID", 47.8, -122.0), RouteFix("KPDX", 45.6, -122.6)))
+        engine = SimpleNamespace(route=route, state=SimpleNamespace(
+            assignments=SimpleNamespace(heading=None), flight=SimpleNamespace(cruise_ft=7000, rules="IFR")))
+        ctx = FlightContext(own=own(on_ground=False, lat=47.6, lon=-122.1), systems=None, identity=None, engine=engine)
+        flight.state.route_target_ident = "MID"
+        assert await sync_direct(ctx, flight.director, flight.state, initial=True)
+        upload = next(c for c in sent.commands if isinstance(c, LoadFmsPlan))
+        assert [f.ident for f in upload.fixes] == ["KSEA", "PPOS", "MID", "KPDX"]
+        ppos = upload.fixes[1]
+        assert abs(ppos.lat - 47.6) < 1e-6 and abs(ppos.lon + 122.1) < 1e-6
+        assert upload.cruise_ft == 7000 and upload.ifr
+
+    asyncio.run(run())
+
+
+def test_powered_lift_is_selected_for_a_tiltrotor_type():
+    from localtc.autofly.powered_lift import PoweredLiftFlight
+    from localtc.autofly.service import AutonomousService
+    from localtc.bus import EventBus
+
+    async def run():
+        service = AutonomousService(EventBus(), Recorder(), SimpleNamespace(enabled=True, control="managed"),
+                                    lambda: None)
+        service._identity = SimpleNamespace(atc_model="V22", title="Bell Boeing V-22 Osprey")
+        service._systems = AircraftSystems(t=1.0)
+        controller = service._make_controller()
+        assert isinstance(controller, PoweredLiftFlight)
+
+    asyncio.run(run())
+
+def test_simulator_fms_plan_is_adopted_on_the_ground_but_upload_echoes_are_not():
+    from localtc.atc_core.route import Route
+    from localtc.autofly.service import AutonomousService
+    from localtc.bus import EventBus
+    from localtc.sim_api import FlightPlanData, FlightPlanFix
+
+    adopted = []
+    engine = SimpleNamespace(route=Route(()), state=SimpleNamespace(flight=SimpleNamespace(origin="", destination="")))
+    service = AutonomousService(EventBus(), Recorder(), SimpleNamespace(enabled=False, control="managed"), lambda: engine,
+                                sim_plan_adopter=adopted.append)
+    service._own = own(on_ground=True)
+    service._sim_fms = FlightPlanData(t=1.0, source="msfs", origin="KSEA", destination="KPDX", cruise_ft=7000,
+                                      fixes=(FlightPlanFix(ident="KSEA", lat=47.449, lon=-122.309),
+                                             FlightPlanFix(ident="MID", lat=47.8, lon=-122.0),
+                                             FlightPlanFix(ident="KPDX", lat=45.588, lon=-122.597)))
+    service._adopt_sim_plan()
+    original_fp = service._sim_plan_fp
+    assert len(adopted) == 1
+    assert adopted[0].source == "sim" and adopted[0].destination == "KPDX"
+    assert [f.ident for f in adopted[0].fixes] == ["KSEA", "MID", "KPDX"]
+
+    service._sim_fms = FlightPlanData(t=2.0, source="msfs", origin="KSEA", destination="KPDX", cruise_ft=7000,
+                                      fixes=(FlightPlanFix(ident="KSEA", lat=47.449, lon=-122.309),
+                                             FlightPlanFix(ident="PPOS", lat=47.6, lon=-122.1),
+                                             FlightPlanFix(ident="KPDX", lat=45.588, lon=-122.597)))
+    service._adopt_sim_plan()
+    assert len(adopted) == 1  # PPOS is the autonomous direct-to upload's echo, never a newly filed route
+
+    service._sim_plan_fp = original_fp
+    service._sim_fms = FlightPlanData(t=3.0, source="xplane", destination="KPDX",
+                                      fixes=(FlightPlanFix(ident="MID", lat=47.8, lon=-122.0),
+                                             FlightPlanFix(ident="KPDX", lat=45.588, lon=-122.597)))
+    service._adopt_sim_plan()
+    assert len(adopted) == 1  # the same plan with consumed head legs is not refiled as a new one
+
+def test_filed_route_is_written_to_the_simulator_fms_once():
+    from localtc.atc_core.route import Route, RouteFix
+    from localtc.autofly.service import AutonomousService
+    from localtc.bus import EventBus
+    from localtc.sim_api import LoadFmsPlan
+
+    async def run():
+        sent = Recorder()
+        route = Route((RouteFix("KSEA", 47.449, -122.309), RouteFix("MID", 47.8, -122.0),
+                       RouteFix("KPDX", 45.588, -122.597)))
+        engine = SimpleNamespace(route=route, state=SimpleNamespace(flight=SimpleNamespace(cruise_ft=7000)),
+                                 cfg=SimpleNamespace(rules="IFR", cruise_ft=7000))
+        service = AutonomousService(EventBus(), sent, SimpleNamespace(enabled=False, control="managed"), lambda: engine)
+        await service._upload_filed_fms_plan()
+        await service._upload_filed_fms_plan()
+        uploads = [c for c in sent.commands if isinstance(c, LoadFmsPlan)]
+        assert len(uploads) == 1
+        assert [f.ident for f in uploads[0].fixes] == ["KSEA", "MID", "KPDX"]
+        assert uploads[0].cruise_ft == 7000
 
     asyncio.run(run())

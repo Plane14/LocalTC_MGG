@@ -29,6 +29,8 @@ from localtc.sim_api.commands import (
     RequestArrival,
     RequestApproaches,
     RequestDepartures,
+    RequestFlightPlan,
+    LoadFmsPlan,
     SendSimEvent,
     SelectRadio,
     SetComFrequency,
@@ -63,6 +65,7 @@ from localtc.sim_api.events import (
     ApproachRoute,
     ApproachesData,
     NavaidData,
+    FlightPlanData,
     AtcAlert,
     AtcDecision,
     AtcEvent,
@@ -129,6 +132,7 @@ from localtc.sim_api.events import (
     Transcript,
     event_type,
 )
+from localtc.sim_api.flight_plan import FlightPlanFix
 from localtc.sim_api.source import SimSource, SourceUnavailable
 
 __all__ = [
@@ -148,6 +152,9 @@ __all__ = [
     "ApproachRoute",
     "ApproachesData",
     "NavaidData",
+    "FlightPlanData",
+    "FlightPlanFix",
+    "LoadFmsPlan",
     "ArrivalLeg",
     "ApproachProcedure",
     "AnySimCommand",
@@ -180,6 +187,7 @@ __all__ = [
     "RequestArrival",
     "RequestApproaches",
     "RequestDepartures",
+    "RequestFlightPlan",
     "SelectRadio",
     "SetComFrequency",
     "SendSimEvent",

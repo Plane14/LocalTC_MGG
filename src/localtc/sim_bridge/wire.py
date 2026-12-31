@@ -44,6 +44,9 @@ AI_CREATE_PARKED_ATC, AI_CREATE_ENROUTE_ATC = 0x27, 0x28
 AI_CREATE_NON_ATC, AI_CREATE_SIMULATED_OBJECT, AI_RELEASE_CONTROL, AI_REMOVE_OBJECT, AI_SET_FLIGHT_PLAN = \
     0x29, 0x2A, 0x2B, 0x2C, 0x2D
 REQUEST_SYSTEM_STATE = 0x35
+MAP_CLIENT_DATA_NAME, CREATE_CLIENT_DATA, ADD_TO_CLIENT_DATA_DEFINITION = 0x37, 0x38, 0x39
+REQUEST_CLIENT_DATA, SET_CLIENT_DATA = 0x3B, 0x3C
+FLIGHT_PLAN_LOAD = 0x3F
 TRANSMIT_CLIENT_EVENT_EX1, ADD_TO_FACILITY_DEFINITION, REQUEST_FACILITY_DATA = 0x44, 0x45, 0x46
 REQUEST_FACILITIES_LIST_EX1, ENUMERATE_INPUT_EVENTS, SET_INPUT_EVENT = 0x49, 0x4F, 0x51
 AI_CREATE_PARKED_ATC_EX1, AI_CREATE_ENROUTE_ATC_EX1, AI_CREATE_NON_ATC_EX1, ENUMERATE_MODELS = 0x57, 0x58, 0x59, 0x5B
@@ -287,6 +290,28 @@ class SimConnectWire:
 
     def map_client_event_to_sim_event(self, handle: int, event_id: int, name: str) -> None:
         self._c(handle).send(MAP_CLIENT_EVENT, struct.pack("<I", event_id) + _s(name, 256))
+
+    def request_system_state(self, handle: int, request_id: int, state: str) -> None:
+        self._c(handle).send(REQUEST_SYSTEM_STATE, struct.pack("<I", request_id) + _s(state, 256))
+
+    def map_client_data_name(self, handle: int, name: str, area_id: int) -> None:
+        self._c(handle).send(MAP_CLIENT_DATA_NAME, _s(name, 256) + struct.pack("<I", area_id))
+
+    def create_client_data(self, handle: int, area_id: int, size: int, flags: int = 0) -> None:
+        self._c(handle).send(CREATE_CLIENT_DATA, struct.pack("<III", area_id, size, flags))
+
+    def add_to_client_data_definition(self, handle: int, define_id: int, size: int) -> None:
+        self._c(handle).send(ADD_TO_CLIENT_DATA_DEFINITION, struct.pack("<IIIfI", define_id, 0, size, 0.0, 0xFFFFFFFF))
+
+    def request_client_data(self, handle: int, area_id: int, request_id: int, define_id: int, period: int,
+                            flags: int = 0) -> None:
+        self._c(handle).send(REQUEST_CLIENT_DATA, struct.pack("<8I", area_id, request_id, define_id, period, flags, 0, 0, 0))
+
+    def set_client_data(self, handle: int, area_id: int, define_id: int, data: bytes) -> None:
+        self._c(handle).send(SET_CLIENT_DATA, struct.pack("<5I", area_id, define_id, 0, 0, len(data)) + data)
+
+    def flight_plan_load(self, handle: int, path: str) -> None:
+        self._c(handle).send(FLIGHT_PLAN_LOAD, _s(path, 260))
 
     def transmit_client_event(self, handle: int, object_id: int, event_id: int, data: int, group: int, flags: int) -> None:
         self._c(handle).send(TRANSMIT_CLIENT_EVENT,

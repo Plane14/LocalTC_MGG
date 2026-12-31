@@ -22,6 +22,7 @@ from localtc.atc_core.region import region_for
 from localtc.atc_core.route import TOD_NM_PER_1000FT
 from localtc.autofly.control import Pid
 from localtc.autofly.gains import fixed_wing_gains
+from localtc.autofly.fms_sync import route_fixes, sync_direct
 from localtc.autofly.performance import Performance
 from localtc.autofly.powerplant import cooling_for, ice_kit_for, limits_for
 from localtc.autofly.stall import StallSample, StallState, monitor as monitor_stall, recovery_command
@@ -91,6 +92,7 @@ class FlightContext:
     checklist_cards: dict[str, tuple[str, tuple[dict, ...]]] | None = None  # checklist id -> phase and rendered lines
     checklist_phase_cards: dict[str, dict[str, str]] | None = None  # converted phase -> checklist id -> status
     sim: str = ""  # which bridge is connected ("msfs" / "xplane"); empty = unknown
+    sim_fms: object | None = None  # the simulator's own loaded flight plan, where its bridge can read it
 
 
 _CHECKLIST_PHASE = {
@@ -243,6 +245,9 @@ class FixedWingState:
     upset: UpsetState = field(default_factory=UpsetState)
     stall: StallState = field(default_factory=StallState)
     wind_z_hist: list[tuple[float, float]] = field(default_factory=list)
+    fms_initial_done: bool = False
+    fms_vector_heading: float | None = None
+    route_target_ident: str = ""
     windshear_since: float = 0.0
     turbulence_until: float = 0.0
     upset_spoilers: bool = False
@@ -1996,7 +2001,7 @@ class FixedWingFlight:
             self.state.route_amended = bool(self.state.route_destination)
             self.state.route_destination = flight.destination
             self.state.route_index = 0
-        fixes = list(getattr(ctx.engine, "route", None).fixes) if ctx.engine is not None and getattr(ctx.engine, "route", None) else []
+        fixes = route_fixes(ctx)
         meaningful = [] if self.state.route_amended else [
             f for f in fixes if f.ident.upper() not in ("TOC", "TOD")
             and not (len(f.ident) == 4 and f.ident.isalpha())]  # airport endpoints, not enroute fixes
@@ -2199,7 +2204,13 @@ class FixedWingFlight:
     async def _fly_enroute(self, ctx: FlightContext, t: float, dt: float, phase: AutonomousPhase) -> None:
         own = ctx.own
         altitude, speed, heading, _target = self._targets(ctx, phase)
+        self.state.route_target_ident = _target[2] if _target is not None else ""
         a = self._assignments(ctx)
+        vector = float(a.heading) if a is not None and a.heading is not None else None
+        # The first wingborne NAV leg starts from where the aeroplane is, not back overhead the departure field;
+        # each later ATC vector rewrites the box direct to the leg it will rejoin, as MeridianATC does.
+        await sync_direct(ctx, self.director, self.state, vector=vector,
+                          initial=phase in (AutonomousPhase.CLIMB, AutonomousPhase.CRUISE))
         hold = getattr(ctx.engine, "hold", None) if ctx.engine is not None else None
         holding_active = hold is not None and getattr(hold, "state", "") in ("cleared", "entering", "holding")
         if holding_active:

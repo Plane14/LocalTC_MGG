@@ -78,7 +78,10 @@ _LIGHT_TYPES = frozenset({
     "SR22", "BE36", "TB20", "AT3", "C25A", "BE58", "PA18", "RV10", "L5", "A103", "ASK21",
 })
 _TURBOPROP_TYPES = frozenset({"AT76", "DH8D", "TBM9", "PC12", "BE9L", "EVOT", "B350", "C208", "DHC2", "DHC6", "DC3"})
-POWERED_LIFT_TYPES = frozenset({"V22", "A609", "AW69", "HAR", "AV8B", "ALIA", "A250", "JBY4", "AMID", "JAS4", "MDNT"})
+POWERED_LIFT_TYPES = frozenset({
+    "V22", "A609", "AW69", "HAR", "AV8B", "ALIA", "A250", "JBY4", "AMID", "JAS4", "MDNT",
+    "ROTO", "PELI", "VOLO", "D031", "DO31", "ES30",
+})
 HELICOPTER_TYPES = frozenset({
     "R22", "R44", "R66", "CBRI", "G2CA", "B47J", "B47G", "H125", "AS50", "AS55", "EC30",
     "B06", "B407", "EC35", "EC45", "H145", "H160", "AS32", "EC25", "H225", "S76", "S64", "S61",
@@ -106,8 +109,14 @@ def is_helicopter(type_code: str, title: str = "") -> bool:
 
 def is_powered_lift(type_code: str, title: str = "") -> bool:
     code = canonical_type(type_code)
-    words = (title or "").lower()
-    return code in POWERED_LIFT_TYPES or any(word in words for word in ("tiltrotor", "evtol", "osprey", "harrier"))
+    words = (title or "").lower().replace("-", " ").replace("_", " ")
+    if code in POWERED_LIFT_TYPES:
+        return True
+    if code == "F35":
+        return bool("f35b" in words.replace(" ", "") or "stovl" in words)
+    return any(word in words for word in (
+        "tiltrotor", "evtol", "osprey", "harrier", "beta alia", "alia 250", "archer midnight",
+        "archer aviation midnight", "joby s4", "joby", "volocity", "volocopter", "jetson one", "rotodyne", "pelican"))
 
 
 def apply_type_performance(base: Performance, code: str) -> Performance:

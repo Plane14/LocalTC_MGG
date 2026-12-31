@@ -128,6 +128,15 @@ class SimConnectDll:
         self._get_next_dispatch = _bind(
             lib, "SimConnect_GetNextDispatch", [c_void_p, POINTER(c_void_p), POINTER(c_uint32)]
         )
+        self._request_system_state = _bind(lib, "SimConnect_RequestSystemState", [c_void_p, c_uint32, c_char_p])
+        self._flight_plan_load = _bind(lib, "SimConnect_FlightPlanLoad", [c_void_p, c_char_p])
+        self._map_client_data_name = _bind(lib, "SimConnect_MapClientDataNameToID", [c_void_p, c_char_p, c_uint32])
+        self._add_to_client_data_definition = _bind(
+            lib, "SimConnect_AddToClientDataDefinition", [c_void_p, c_uint32, c_uint32, c_uint32, c_float, c_uint32])
+        self._request_client_data = _bind(
+            lib, "SimConnect_RequestClientData", [c_void_p] + [c_uint32] * 8)
+        self._set_client_data = _bind(
+            lib, "SimConnect_SetClientData", [c_void_p, c_uint32, c_uint32, c_uint32, c_uint32, c_uint32, c_void_p])
 
     def open(self, app_name: str) -> int:
         handle = c_void_p()
@@ -177,6 +186,29 @@ class SimConnectDll:
 
     def subscribe_to_system_event(self, handle: int, event_id: int, name: str) -> None:
         _check(self._subscribe_to_system_event(handle, event_id, name.encode()), f"SubscribeToSystemEvent({name})")
+
+    def request_system_state(self, handle: int, request_id: int, state: str) -> None:
+        _check(self._request_system_state(handle, request_id, state.encode()), f"RequestSystemState({state})")
+
+    def flight_plan_load(self, handle: int, path: str) -> None:
+        _check(self._flight_plan_load(handle, path.encode()), "FlightPlanLoad")
+
+    def map_client_data_name(self, handle: int, name: str, area_id: int) -> None:
+        _check(self._map_client_data_name(handle, name.encode(), area_id), f"MapClientDataNameToID({name})")
+
+    def add_to_client_data_definition(self, handle: int, define_id: int, size: int) -> None:
+        _check(self._add_to_client_data_definition(handle, define_id, 0, size, 0.0, 0xFFFFFFFF),
+               "AddToClientDataDefinition")
+
+    def request_client_data(self, handle: int, area_id: int, request_id: int, define_id: int, period: int,
+                            flags: int = 0) -> None:
+        _check(self._request_client_data(handle, area_id, request_id, define_id, period, flags, 0, 0, 0),
+               "RequestClientData")
+
+    def set_client_data(self, handle: int, area_id: int, define_id: int, data: bytes) -> None:
+        buf = ctypes.create_string_buffer(data, len(data))
+        _check(self._set_client_data(handle, area_id, define_id, 0, 0, len(data), ctypes.cast(buf, c_void_p)),
+               "SetClientData")
 
     def add_to_facility_definition(self, handle: int, define_id: int, field: str) -> None:
         _check(self._add_to_facility_definition(handle, define_id, field.encode()), f"AddToFacilityDefinition({field})")

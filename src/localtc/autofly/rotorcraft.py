@@ -16,6 +16,7 @@ from localtc.atc_core.airport.taxi_route import TaxiGraph, TaxiRoute
 from localtc.autofly.control import Pid, PidTerms
 from localtc.autofly.fixed_wing import (AutonomousPhase, FlightContext, checklist_ready, checklists_ready, clearance_ok,
                                         clamp, shutdown_cutoff_allowed, signed_diff)
+from localtc.autofly.fms_sync import route_fixes
 from localtc.autofly.performance import Performance
 from localtc.sim_api.geo import angle_diff, bearing_deg, haversine_nm
 
@@ -52,6 +53,7 @@ class RotorcraftState:
     route_index: int = 0
     route_destination: str = ""
     route_amended: bool = False
+    route_target_ident: str = ""
     sink_target_ft: float = 0.0
     xpdr_alt_t: float = -1e9
     xpdr_code_t: float = -1e9
@@ -383,16 +385,18 @@ class RotorcraftFlight:
             self.state.route_amended = bool(self.state.route_destination)
             self.state.route_destination = flight.destination
             self.state.route_index = 0
-        fixes = list(getattr(ctx.engine, "route", None).fixes) if ctx.engine is not None and getattr(ctx.engine, "route", None) else []
+        fixes = route_fixes(ctx)
         meaningful = [] if self.state.route_amended else [
             f for f in fixes if f.ident.upper() not in ("TOC", "TOD")
             and not (len(f.ident) == 4 and f.ident.isalpha())]  # airport endpoints, not enroute fixes
         while self.state.route_index < len(meaningful):
             fix = meaningful[self.state.route_index]
             if haversine_nm(ctx.own.lat, ctx.own.lon, fix.lat, fix.lon) > 2.0:
+                self.state.route_target_ident = fix.ident
                 return fix.lat, fix.lon
             self.state.route_index += 1
         geo = self._geometry(ctx, flight.destination)
+        self.state.route_target_ident = flight.destination
         return (geo.airport.lat, geo.airport.lon) if geo is not None else None
 
     async def _enroute(self, ctx: FlightContext, t: float, dt: float, phase: AutonomousPhase) -> None:
@@ -702,6 +706,9 @@ class RotorcraftFlight:
         self.state.approach_end = None
         self.state.sink_target_ft = 0.0
 
+    def _descent_trigger_nm(self, ctx: FlightContext) -> float:
+        return 22.0
+
     async def tick(self, ctx: FlightContext) -> None:
         t = ctx.own.t
         dt = 0.0 if self._last_t is None else max(0.0, min(1.0, t - self._last_t))
@@ -723,7 +730,7 @@ class RotorcraftFlight:
                 await self._takeoff(ctx, t, dt)
             elif self.state.phase in (AutonomousPhase.CLIMB, AutonomousPhase.CRUISE):
                 await self._enroute(ctx, t, dt, self.state.phase)
-                if self._destination_distance(ctx) < 22.0:
+                if self._destination_distance(ctx) < self._descent_trigger_nm(ctx):
                     self._transition(AutonomousPhase.DESCENT, t, "descending")
             elif self.state.phase is AutonomousPhase.DESCENT:
                 await self._enroute(ctx, t, dt, self.state.phase)

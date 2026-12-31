@@ -864,7 +864,7 @@ class Monitor(WatchMixin):
                           else f"{self._name(f.origin)} to {self._name(f.destination)}")
                 lines = [self.rng.choice(["Hi, I'm with you.", "Hey. All set on my side."]),
                          ", ".join(x for x in (callsign, route, f"in the {aircraft}" if aircraft else "") if x) + "."]
-                if not self.plan_source:
+                if self.plan_source not in ("manual", "simbrief"):
                     lines.append("No SimBrief plan loaded, so I'm going by the sim.")
                 if not self.c.profile.hands and self.hands_setting:
                     lines.append("I can't reach this aircraft's switches from here, so they're yours; I'll call.")

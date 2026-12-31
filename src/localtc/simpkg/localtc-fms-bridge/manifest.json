@@ -1,0 +1,20 @@
+{
+  "dependencies": [],
+  "content_type": "MISC",
+  "title": "LocalTC FMS Bridge",
+  "manufacturer": "",
+  "creator": "LocalTC",
+  "package_version": "1.0.0",
+  "minimum_game_version": "1.8.14",
+  "minimum_compatibility_version": "8.11.0.236",
+  "export_type": "Community",
+  "builder": "Microsoft Flight Simulator 2024",
+  "package_order_hint": "MISC",
+  "release_notes": {
+    "neutral": {
+      "LastUpdate": "MSFS 2024 live EFB flight-plan reader used by LocalTC's simulator FMS integration.",
+      "OlderHistory": ""
+    }
+  },
+  "total_package_size": "45534"
+}

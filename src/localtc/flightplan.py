@@ -50,7 +50,7 @@ class Fix(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class FlightPlan(msgspec.Struct, kw_only=True):
-    source: Literal["manual", "simbrief"] = "manual"
+    source: Literal["manual", "simbrief", "sim"] = "manual"
     callsign: str = ""
     origin: str = ""
     destination: str = ""

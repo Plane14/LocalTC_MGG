@@ -9,9 +9,11 @@ thread reconnects with back-off and reports ``ConnectionStatus`` events.
 import asyncio
 import logging
 import math
+import os
 import queue
 import re
 import struct
+import tempfile
 import threading
 import time
 from collections import deque
@@ -37,6 +39,9 @@ from localtc.sim_api import (
     RequestDepartures,
     RequestArrival,
     RequestNavaid,
+    RequestFlightPlan,
+    LoadFmsPlan,
+    FlightPlanData,
     SendSimEvent,
     SetInputEvent,
     TurnKnob,
@@ -75,6 +80,7 @@ from localtc.sim_bridge import approaches, arrivals, departures, facilities, nav
 from localtc.sim_bridge.knob import KnobTurn
 from localtc.sim_bridge.traffic_speed import TrafficSpeeds
 from localtc.sim_bridge.motion import Track
+from localtc.sim_bridge.msfs_route_bridge import parse_packet as parse_planned_route_packet, route_fixes as planned_route_fixes
 from localtc.sim_bridge.dll import SimConnectError
 from localtc.sim_bridge.wire import make_client
 from localtc.sim_bridge.protocol import (
@@ -103,6 +109,7 @@ from localtc.sim_bridge.protocol import (
     RecvId,
     RequestFlag,
     SimObjectType,
+    SystemStateInfo,
     parse_message,
 )
 
@@ -123,6 +130,14 @@ DEF_TRAFFIC_IDENT, DEF_TRAFFIC_LIVERY = 12, 13
 DEF_AI_MOVE, DEF_AI_GROUND, REQ_AI_GROUND = 14, 15, 15  # LocalTC's traffic: moved, and the ground under it
 DEF_TRAFFIC_FLIGHT, REQ_TRAFFIC_FLIGHT = 16, 16  # what the sim's AI says of each aircraft (TrafficDetails)
 REQ_AI_STAND = 17  # where the sim's ATC parked one of LocalTC's (read through DEF_AI_MOVE)
+REQ_FLIGHT_PLAN = 0x464C4E  # RequestSystemState("FlightPlan")'s answer, tagged with the word's own letters
+# MSFS 2024's live EFB route, through the optional WASM module in the localtc-fms-bridge package. The client-data
+# names are the protocol MeridianATC's route module publishes; the module is shared rather than recompiled here.
+AREA_ROUTE_COMMAND, AREA_ROUTE = 2103, 2104
+DEF_ROUTE_COMMAND, DEF_ROUTE, REQ_ROUTE = 2103, 2104, 2104
+ROUTE_COMMAND_SIZE, ROUTE_PACKET_SIZE = 1024, 8192
+CLIENTDATA_ON_SET = 3
+ROUTE_TIMEOUT_S = 2.0
 TRAFFIC_FLIGHT_EVERY_S = 5.0
 AI_GROUND_EVERY_S = 0.5  # the ground under each of them taxiing, asked this often
 AI_GROUND_FAR_S, AI_GROUND_NEAR_NM = 2.0, 1.5  # ... further off than this: seldom
@@ -210,6 +225,13 @@ class SimConnectApi(Protocol):
         self, handle: int, request_id: int, define_id: int, radius_m: int, object_type: SimObjectType
     ) -> None: ...
     def subscribe_to_system_event(self, handle: int, event_id: int, name: str) -> None: ...
+    def request_system_state(self, handle: int, request_id: int, state: str) -> None: ...
+    def map_client_data_name(self, handle: int, name: str, area_id: int) -> None: ...
+    def add_to_client_data_definition(self, handle: int, define_id: int, size: int) -> None: ...
+    def request_client_data(self, handle: int, area_id: int, request_id: int, define_id: int, period: int,
+                            flags: int = 0) -> None: ...
+    def set_client_data(self, handle: int, area_id: int, define_id: int, data: bytes) -> None: ...
+    def flight_plan_load(self, handle: int, path: str) -> None: ...
     def add_to_facility_definition(self, handle: int, define_id: int, field: str) -> None: ...
     def request_facility_data(self, handle: int, define_id: int, request_id: int, icao: str, region: str = "") -> None: ...
     def request_facilities_list(self, handle: int, list_type: FacilityListType, request_id: int) -> None: ...
@@ -375,6 +397,12 @@ class SimConnectSource:
         self._hand: tuple | None = None
         self._watch: tuple[str, ...] = ()
         self._watch_lists: dict[str, tuple[str, ...]] = {}  # each reader's (WatchVars' owner)
+        self._pln_uploaded = ""
+        self._route_ready = False
+        self._route_supported = False
+        self._route_missing = False
+        self._route_pending_since = 0.0
+        self._route_seq = 0
         self._watch_define = 0
         self._watch_count = 0
         self._ai_tracks: dict[int, Track] = {}  # LocalTC's traffic, as it's being moved (AiTrack)
@@ -412,6 +440,7 @@ class SimConnectSource:
                 dll.map_client_event_to_sim_event(handle, event_id, name)
             except SimConnectError as exc:  # the copilot can't tune, but everything else works
                 log.warning("Can't map %s: %s", name, exc)
+        self._setup_route_bridge(dll, handle)
         self._traffic_liveries: dict[int, str] = {}
         self._models: list[tuple[str, str]] = []
         self._flights_sent: dict[int, TrafficFlight] = {}  # (TrafficDetails) as last sent, by object id
@@ -542,6 +571,7 @@ class SimConnectSource:
                         dll.enumerate_input_events(handle, REQ_INPUT_EVENTS)
                     except SimConnectError as exc:
                         log.info("No input events from this sim: %s", exc)
+                self._expire_route_request(dll, handle)
                 self._run_commands(dll, handle)
                 self._work_hands(dll, handle)
                 self._move_ai(dll, handle)
@@ -553,6 +583,63 @@ class SimConnectSource:
                 self._expire_assemblers()
                 self._settle_pause()
             self._stop.wait(POLL_INTERVAL_S)
+
+    def _setup_route_bridge(self, dll: SimConnectApi, handle: int) -> None:
+        """Subscribe to the optional MSFS 2024 planned-route WASM module; absent in MSFS 2020, harmless there."""
+        needed = ("map_client_data_name", "add_to_client_data_definition", "request_client_data", "set_client_data")
+        if not all(hasattr(dll, name) for name in needed):
+            return
+        try:
+            dll.map_client_data_name(handle, "MeridianATC.RouteCommand", AREA_ROUTE_COMMAND)
+            dll.add_to_client_data_definition(handle, DEF_ROUTE_COMMAND, ROUTE_COMMAND_SIZE)
+            dll.map_client_data_name(handle, "MeridianATC.Route", AREA_ROUTE)
+            dll.add_to_client_data_definition(handle, DEF_ROUTE, ROUTE_PACKET_SIZE)
+            dll.request_client_data(handle, AREA_ROUTE, REQ_ROUTE, DEF_ROUTE, CLIENTDATA_ON_SET)
+            self._route_ready = True
+        except (SimConnectError, AttributeError) as exc:
+            self._route_ready = False
+            log.info("MSFS live-route client data unavailable: %s", exc)
+
+    def _ask_route_module(self, dll: SimConnectApi, handle: int) -> bool:
+        """Ask the live-route module for the EFB plan; false means use the legacy .pln path instead."""
+        if not self._route_ready or self._route_missing:
+            return False
+        try:
+            self._route_seq = (self._route_seq + 1) & 0xFFFFFFFF or 1
+            text = b"ROUTE"
+            data = struct.pack("<I1020s", self._route_seq, text)
+            dll.set_client_data(handle, AREA_ROUTE_COMMAND, DEF_ROUTE_COMMAND, data)
+            self._route_pending_since = time.monotonic()
+            return True
+        except (SimConnectError, AttributeError) as exc:
+            log.info("MSFS live route couldn't be asked for: %s", exc)
+            self._route_missing = True
+            return False
+
+    def _expire_route_request(self, dll: SimConnectApi, handle: int) -> None:
+        """A module that never answers is absent: fall back to the legacy FlightPlan state path."""
+        if self._route_pending_since and time.monotonic() - self._route_pending_since > ROUTE_TIMEOUT_S:
+            self._route_pending_since = 0.0
+            if not self._route_supported:
+                self._route_missing = True
+                try:
+                    dll.request_system_state(handle, REQ_FLIGHT_PLAN, "FlightPlan")
+                except (SimConnectError, AttributeError) as exc:
+                    log.info("The sim's loaded flight plan couldn't be asked for: %s", exc)
+
+    def _on_planned_route(self, msg: ObjectData, t: float) -> None:
+        plan = parse_planned_route_packet(msg.payload)
+        if plan is None:
+            return
+        self._route_supported = True
+        self._route_missing = False
+        self._route_pending_since = 0.0
+        if not plan.available:
+            self._emit(FlightPlanData(t=t, source="msfs-efb"))
+            return
+        self._emit(FlightPlanData(t=t, source="msfs-efb", origin=plan.origin, destination=plan.destination,
+                                  cruise_ft=float(plan.cruise_ft), ifr=not plan.is_vfr, sid=plan.sid, sid_runway=plan.departure_runway,
+                                  star=plan.star, star_runway=plan.arrival_runway, fixes=planned_route_fixes(plan)))
 
     def _on_lifecycle(self, event: SimLifecycle) -> None:
         """Pauses wait PAUSE_SETTLE_S before they're passed on; one undone sooner never happened."""
@@ -623,6 +710,11 @@ class SimConnectSource:
         elif isinstance(msg, EventInfo):
             if (event := _lifecycle_event(msg, t)) is not None:
                 self._on_lifecycle(event)
+        elif isinstance(msg, SystemStateInfo):
+            if msg.request_id == REQ_FLIGHT_PLAN:
+                self._on_flight_plan_reply(msg, t)
+        elif isinstance(msg, ObjectData) and msg.request_id == REQ_ROUTE:
+            self._on_planned_route(msg, t)
         elif isinstance(msg, ObjectData):
             self._on_data(msg, t)
         elif isinstance(msg, FacilityData):
@@ -718,6 +810,14 @@ class SimConnectSource:
             elif isinstance(command, SelectRadio):
                 self._tx_choice, self._tx_sim = (2 if command.radio == 2 else 1), None
                 self._send_event(dll, handle, SendSimEvent(name="COM2_TRANSMIT_SELECT" if command.radio == 2 else "COM1_TRANSMIT_SELECT"))
+            elif isinstance(command, RequestFlightPlan):
+                if not self._ask_route_module(dll, handle):
+                    try:
+                        dll.request_system_state(handle, REQ_FLIGHT_PLAN, "FlightPlan")
+                    except (SimConnectError, AttributeError) as exc:
+                        log.info("The sim's loaded flight plan couldn't be asked for: %s", exc)
+            elif isinstance(command, LoadFmsPlan):
+                self._load_fms_plan(dll, handle, command)
             elif isinstance(command, SendSimEvent):
                 self._send_event(dll, handle, command)
             elif isinstance(command, SetSimVar):
@@ -849,6 +949,57 @@ class SimConnectSource:
                 self._tx_choice = None
                 return own
         return replace(own, com1_tx=choice == 1, com2_tx=choice == 2)
+
+    def _load_fms_plan(self, dll: SimConnectApi, handle: int, command: LoadFmsPlan) -> None:
+        """The autonomous route into MSFS's own flight plan, as MeridianATC does with ``FlightPlanLoad``."""
+        from localtc.atc_core.fms_plan import FmsRoute, to_pln
+
+        text = to_pln(FmsRoute(fixes=command.fixes, origin=command.origin, destination=command.destination,
+                               cruise_ft=command.cruise_ft, ifr=command.ifr, cycle=command.cycle))
+        if not text:
+            return
+        path = os.path.join(tempfile.gettempdir(), "localtc_plan.pln")
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+        except OSError as exc:
+            log.info("The FMS .pln couldn't be written: %s", exc)
+            return
+        try:
+            dll.flight_plan_load(handle, os.path.abspath(path))
+            self._pln_uploaded = os.path.abspath(path)
+            log.info("FMS flight plan loaded into MSFS (%d fixes)", len(command.fixes))
+        except (SimConnectError, AttributeError) as exc:
+            log.info("MSFS wouldn't load the FMS flight plan: %s", exc)
+
+    def _on_flight_plan_reply(self, msg: SystemStateInfo, t: float) -> None:
+        """The active .pln path, read back into fixes where the file can be opened."""
+        from localtc.atc_core.fms_plan import LOCALTC_PLN_NOTE, parse_pln
+
+        path = msg.text
+        if not path:
+            self._emit(FlightPlanData(t=t, source="msfs"))
+            return
+        own = bool(self._pln_uploaded and os.path.normcase(os.path.abspath(path)) ==
+                   os.path.normcase(os.path.abspath(self._pln_uploaded)))
+        route = None
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                text = f.read(262144)
+            own = own or LOCALTC_PLN_NOTE in text
+            route = parse_pln(text)
+        except OSError as exc:
+            log.info("The simulator's flight plan %s couldn't be read: %s", path, exc)
+        self._emit(FlightPlanData(t=t, source="msfs", path=path, own=own,
+                                  origin=route.origin if route is not None else "",
+                                  destination=route.destination if route is not None else "",
+                                  cruise_ft=route.cruise_ft if route is not None else 0.0,
+                                  ifr=route.ifr if route is not None else True,
+                                  sid=route.sid if route is not None else "",
+                                  sid_runway=route.sid_runway if route is not None else "",
+                                  star=route.star if route is not None else "",
+                                  star_runway=route.star_runway if route is not None else "",
+                                  fixes=route.fixes if route is not None else ()))
 
     def _send_event(self, dll: SimConnectApi, handle: int, command: SendSimEvent) -> None:
         """A key event from the copilot ("GEAR_DOWN"), mapped to a client event the first time it's sent."""

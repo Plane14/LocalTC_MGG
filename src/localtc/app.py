@@ -919,6 +919,12 @@ async def run_session(
             from localtc.autofly.service import AutonomousService
             from localtc.sim_bridge.msfs_config import aircraft_config as msfs_aircraft_config
 
+            if not is_xplane(session):
+                from localtc import simpkg
+
+                # The live-EFB route reader is an MSFS 2024 WASM package; the legacy .pln path remains the fallback.
+                await asyncio.to_thread(simpkg.install_fms_bridge, sim_running=await asyncio.to_thread(msfs_running))
+
             def prepare_chain(plan) -> bool:
                 cfg.flight.origin = plan.origin
                 cfg.flight.destination = plan.destination
@@ -936,7 +942,7 @@ async def run_session(
             autofly = AutonomousService(bus, source, cfg.autofly, lambda: engine, chain_reset=prepare_chain,
                                         emergency_want=deck.want, ground_getter=lambda: ground,
                                         aircraft_config_loader=msfs_aircraft_config, profiles=aircraft_profiles,
-                                        deck=deck)
+                                        deck=deck, sim_plan_adopter=self.file_plan)
             consumers.append(asyncio.create_task(autofly.run()))
             if cfg.autofly.enabled:
                 log.info("Autonomous first officer: on%s", " with chained flights" if cfg.autofly.chained else "", extra=CONSOLE)
